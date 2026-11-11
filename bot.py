@@ -15,6 +15,10 @@ TOKEN = os.environ.get("TELEGRAM_BOT_TOKEN", "")
 CHAT_ID = os.environ.get("TELEGRAM_CHAT_ID", "")
 DRY_RUN = os.environ.get("DRY_RUN") == "1"
 
+FLAGS = {"USD": "🇺🇸", "EUR": "🇪🇺", "GBP": "🇬🇧", "JPY": "🇯🇵", "AUD": "🇦🇺",
+         "NZD": "🇳🇿", "CAD": "🇨🇦", "CHF": "🇨🇭", "CNY": "🇨🇳"}
+LINE = "━━━━━━━━━━━━━━━━━━"
+
 
 def fetch_events():
     last_err = None
@@ -50,29 +54,45 @@ def collect(events, today):
 
 
 def line(dt, e):
-    t = dt.strftime("%I:%M %p") if dt else "All day"
-    parts = [f"<b>{html.escape(t)}</b> {html.escape(e.get('country', ''))} - {html.escape(e.get('title', ''))}"]
+    cur = e.get("country", "")
+    flag = FLAGS.get(cur, "🌐")
+    t = dt.strftime("%I:%M %p") if dt else "All day "
+    out = f"<code>{html.escape(t)}</code>  {flag} <b>{html.escape(cur)}</b> · {html.escape(e.get('title', ''))}"
     extra = []
     if e.get("forecast"):
-        extra.append(f"F: {html.escape(e['forecast'])}")
+        extra.append(f"Forecast <b>{html.escape(e['forecast'])}</b>")
     if e.get("previous"):
-        extra.append(f"P: {html.escape(e['previous'])}")
+        extra.append(f"Previous {html.escape(e['previous'])}")
     if extra:
-        parts.append(" (" + " | ".join(extra) + ")")
-    return "".join(parts)
+        out += "\n          <i>↳ " + "  ·  ".join(extra) + "</i>"
+    return out
 
 
 def build_message(today, holidays, high, medium):
-    out = [f"📅 <b>ForexFactory - {today.strftime('%a, %d %b %Y')} (IST)</b>"]
+    counts = []
+    if high:
+        counts.append(f"🔴 {len(high)}")
+    if medium:
+        counts.append(f"🟠 {len(medium)}")
     if holidays:
-        out.append("\n🏦 <b>Bank Holidays</b>")
+        counts.append(f"🏦 {len(holidays)}")
+    out = [
+        f"📅 <b>{today.strftime('%A · %d %b %Y').upper()}</b>",
+        "<i>ForexFactory · all times IST</i>",
+        "   ".join(counts),
+        LINE,
+    ]
+    if holidays:
+        out.append("\n🏦 <b>BANK HOLIDAYS</b>")
         out += [line(d, e) for d, e in holidays]
     if high:
-        out.append("\n🔴 <b>High Impact</b>")
+        out.append("\n🔴 <b>HIGH IMPACT</b>")
         out += [line(d, e) for d, e in high]
     if medium:
-        out.append("\n🟠 <b>Medium Impact</b>")
+        out.append("\n🟠 <b>MEDIUM IMPACT</b>")
         out += [line(d, e) for d, e in medium]
+    out.append("\n" + LINE)
+    out.append("<i>Trade safe 📈</i>")
     return "\n".join(out)
 
 
