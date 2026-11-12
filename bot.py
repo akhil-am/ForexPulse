@@ -1,3 +1,9 @@
+"""ForexFactory daily alert bot.
+
+Fetches this week's ForexFactory calendar (free public feed) and sends a
+Telegram message with today's (IST) High (red) + Medium (orange) impact
+events and bank holidays. Standard library only - nothing to install.
+"""
 import html
 import json
 import os
@@ -15,10 +21,6 @@ TOKEN = os.environ.get("TELEGRAM_BOT_TOKEN", "")
 CHAT_ID = os.environ.get("TELEGRAM_CHAT_ID", "")
 DRY_RUN = os.environ.get("DRY_RUN") == "1"
 
-FLAGS = {"USD": "🇺🇸", "EUR": "🇪🇺", "GBP": "🇬🇧", "JPY": "🇯🇵", "AUD": "🇦🇺",
-         "NZD": "🇳🇿", "CAD": "🇨🇦", "CHF": "🇨🇭", "CNY": "🇨🇳"}
-LINE = "━━━━━━━━━━━━━━━━━━"
-
 
 def fetch_events():
     last_err = None
@@ -27,7 +29,7 @@ def fetch_events():
             req = urllib.request.Request(FEED_URL, headers={"User-Agent": "Mozilla/5.0 ff-alert-bot"})
             with urllib.request.urlopen(req, timeout=30) as r:
                 return json.loads(r.read().decode("utf-8"))
-        except Exception as e:
+        except Exception as e:  # rate limit (429) or network hiccup
             last_err = e
             time.sleep(30 * (attempt + 1))
     raise RuntimeError(f"Could not fetch ForexFactory feed: {last_err}")
@@ -53,19 +55,108 @@ def collect(events, today):
     return holidays, high, medium
 
 
-def line(dt, e):
-    cur = e.get("country", "")
-    flag = FLAGS.get(cur, "🌐")
-    t = dt.strftime("%I:%M %p") if dt else "All day "
-    out = f"<code>{html.escape(t)}</code>  {flag} <b>{html.escape(cur)}</b> · {html.escape(e.get('title', ''))}"
-    extra = []
-    if e.get("forecast"):
-        extra.append(f"Forecast <b>{html.escape(e['forecast'])}</b>")
-    if e.get("previous"):
-        extra.append(f"Previous {html.escape(e['previous'])}")
-    if extra:
-        out += "\n          <i>↳ " + "  ·  ".join(extra) + "</i>"
-    return out
+# Pick a look: card | compact | grouped | quote
+STYLE = os.environ.get("FF_STYLE", "card")
+
+FLAGS = {"USD": "🇺🇸", "EUR": "🇪🇺", "GBP": "🇬🇧", "JPY": "🇯🇵", "AUD": "🇦🇺",
+         "NZD": "🇳🇿", "CAD": "🇨🇦", "CHF": "🇨🇭", "CNY": "🇨🇳"}
+DOT = {"High": "🔴", "Medium": "🟠", "Holiday": "🏦"}
+LINE = "━━━━━━━━━━━━━━━━━━"
+
+
+def esc(x):
+    return html.escape(x or "")
+
+
+def tstr(dt):
+    return dt.strftime("%I:%M %p") if dt else "All day"
+
+
+def flag(e):
+    return FLAGS.get(e.get("country", ""), "🌐")
+
+
+def details(e, short=False):
+    f, p = e.get("forecast"), e.get("previous")
+    parts = []
+    if short:
+        if f:
+            parts.append(f"F {esc(f)}")
+        if p:
+            parts.append(f"P {esc(p)}")
+        return " · ".join(parts)
+    if f:
+        parts.append(f"Forecast: <b>{esc(f)}</b>")
+    if p:
+        parts.append(f"Previous: {esc(p)}")
+    return "  ·  ".join(parts)
+
+
+def all_items(holidays, high, medium):
+    """Everything in one chronological list: holidays first, then by time."""
+    items = [(d, e, "Holiday") for d, e in holidays]
+    items += sorted([(d, e, "High") for d, e in high] + [(d, e, "Medium") for d, e in medium],
+                    key=lambda x: x[0])
+    return items
+
+
+def fmt_card(holidays, high, medium):
+    blocks = []
+    for dt, e, imp in all_items(holidays, high, medium):
+        b = f"{DOT[imp]} <b>{tstr(dt)}</b> · {flag(e)} {esc(e.get('country'))}\n<b>{esc(e.get('title'))}</b>"
+        d = details(e)
+        if d:
+            b += "\n" + d
+        blocks.append(b)
+    return "\n\n".join(blocks)
+
+
+def fmt_compact(holidays, high, medium):
+    rows = []
+    for dt, e, imp in all_items(holidays, high, medium):
+        r = f"{DOT[imp]} <b>{tstr(dt)}</b> {flag(e)} {esc(e.get('country'))} · {esc(e.get('title'))}"
+        d = details(e, short=True)
+        if d:
+            r += f"  <i>({d})</i>"
+        rows.append(r)
+    return "\n".join(rows)
+
+
+def fmt_grouped(holidays, high, medium):
+    sections = []
+    for title, dot, rows in (("BANK HOLIDAYS", "🏦", holidays), ("HIGH IMPACT", "🔴", high),
+                             ("MEDIUM IMPACT", "🟠", medium)):
+        if not rows:
+            continue
+        blocks = []
+        for dt, e in rows:
+            b = f"🕐 <b>{tstr(dt)}</b> · {flag(e)} {esc(e.get('country'))}\n{esc(e.get('title'))}"
+            d = details(e)
+            if d:
+                b += "\n<i>" + d + "</i>"
+            blocks.append(b)
+        sections.append(f"{dot} <b>{title}</b>\n\n" + "\n\n".join(blocks))
+    return "\n\n".join(sections)
+
+
+def fmt_quote(holidays, high, medium):
+    sections = []
+    for title, dot, rows in (("BANK HOLIDAYS", "🏦", holidays), ("HIGH IMPACT", "🔴", high),
+                             ("MEDIUM IMPACT", "🟠", medium)):
+        if not rows:
+            continue
+        lines = []
+        for dt, e in rows:
+            l = f"<b>{tstr(dt)}</b> · {flag(e)} {esc(e.get('country'))} · {esc(e.get('title'))}"
+            d = details(e, short=True)
+            if d:
+                l += f"\n{d}"
+            lines.append(l)
+        sections.append(f"{dot} <b>{title}</b>\n<blockquote>" + "\n\n".join(lines) + "</blockquote>")
+    return "\n".join(sections)
+
+
+FORMATS = {"card": fmt_card, "compact": fmt_compact, "grouped": fmt_grouped, "quote": fmt_quote}
 
 
 def build_message(today, holidays, high, medium):
@@ -76,24 +167,17 @@ def build_message(today, holidays, high, medium):
         counts.append(f"🟠 {len(medium)}")
     if holidays:
         counts.append(f"🏦 {len(holidays)}")
-    out = [
+    body = FORMATS.get(STYLE, fmt_card)(holidays, high, medium)
+    return "\n".join([
         f"📅 <b>{today.strftime('%A · %d %b %Y').upper()}</b>",
         "<i>ForexFactory · all times IST</i>",
         "   ".join(counts),
         LINE,
-    ]
-    if holidays:
-        out.append("\n🏦 <b>BANK HOLIDAYS</b>")
-        out += [line(d, e) for d, e in holidays]
-    if high:
-        out.append("\n🔴 <b>HIGH IMPACT</b>")
-        out += [line(d, e) for d, e in high]
-    if medium:
-        out.append("\n🟠 <b>MEDIUM IMPACT</b>")
-        out += [line(d, e) for d, e in medium]
-    out.append("\n" + LINE)
-    out.append("<i>Trade safe 📈</i>")
-    return "\n".join(out)
+        "",
+        body,
+        "",
+        LINE,
+    ])
 
 
 def send(text):
@@ -125,7 +209,7 @@ def main():
         raise
     holidays, high, medium = collect(events, today)
     if not (holidays or high or medium):
-        if today.weekday() >= 5:
+        if today.weekday() >= 5:  # stay quiet on weekends
             return
         send(f"📅 <b>{today.strftime('%a, %d %b')}</b>: no high/medium impact events or bank holidays today.")
         return
