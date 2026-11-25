@@ -1,7 +1,7 @@
 """Screener.in -> Telegram bot.
 
 Opens your saved Screener screen, reads the result table and sends the list
-of companies to Telegram, followed by 30-day daily charts with volume.
+of companies to Telegram. Standard library only - nothing to install.
 
 Secrets needed:  TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID, SCREEN_URL
 Only for private screens:  SCREENER_EMAIL, SCREENER_PASSWORD
@@ -13,6 +13,7 @@ import os
 import re
 import sys
 import time
+import urllib.error
 import urllib.parse
 import urllib.request
 from datetime import datetime
@@ -30,12 +31,15 @@ DRY_RUN = os.environ.get("DRY_RUN") == "1"
 MAX_PAGES = int(os.environ.get("MAX_PAGES", "10"))   # result pages to read
 MAX_SHOW = int(os.environ.get("MAX_SHOW", "100"))    # companies to list
 MAX_COLS = int(os.environ.get("MAX_COLS", "4"))      # data columns per company
-CHARTS = os.environ.get("CHARTS", "1") == "1"         # send 30-day charts
+CHARTS = os.environ.get("CHARTS", "1") == "1"         # send 30-day candle charts
 CHART_MAX = int(os.environ.get("CHART_MAX", "40"))    # max companies to chart
 CHART_PER_IMAGE = int(os.environ.get("CHART_PER_IMAGE", "8"))  # charts per picture
-CHART_SOURCE = os.environ.get("CHART_SOURCE", "auto")  # auto | yahoo | screener
+CHART_SOURCE = os.environ.get("CHART_SOURCE", "screener")  # screener | auto | yahoo
+REQ_GAP = float(os.environ.get("REQ_GAP", "3"))       # seconds between Screener requests
+SHOW_52W = os.environ.get("SHOW_52W", "1") == "1"     # add 52-week high to the list
+INFO = {}                 # cache of per-company page data (ids, 52w high/low)
 ERRS = {}                 # first error seen per data source (shown if charts fail)
-STATE = {"yahoo_fails": 0}
+STATE = {"yahoo_fails": 0, "last_req": 0.0}
 LINE = "━━━━━━━━━━━━━━━━━━"
 
 UA = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36"
@@ -44,8 +48,27 @@ opener = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(jar))
 opener.addheaders = [("User-Agent", UA), ("Accept-Language", "en-US,en;q=0.9")]
 
 
+def polite_open(req, timeout=40):
+    """Open a Screener URL slowly, and wait + retry when Screener says 'too many requests'."""
+    for attempt in range(5):
+        wait = REQ_GAP - (time.time() - STATE["last_req"])
+        if wait > 0:
+            time.sleep(wait)
+        STATE["last_req"] = time.time()
+        try:
+            return opener.open(req, timeout=timeout)
+        except urllib.error.HTTPError as e:
+            if e.code == 429 and attempt < 4:
+                ra = e.headers.get("Retry-After") if e.headers else None
+                delay = min(int(ra), 90) if ra and str(ra).isdigit() else 20 * (attempt + 1)
+                print(f"Screener said 429 - waiting {delay}s")
+                time.sleep(delay)
+                continue
+            raise
+
+
 def get(url):
-    with opener.open(url, timeout=40) as r:
+    with polite_open(url) as r:
         return r.read().decode("utf-8", "replace"), r.geturl()
 
 
@@ -180,6 +203,15 @@ def build_message(title, companies, today):
         det = " · ".join(f"{html.escape(h)} {html.escape(v)}".strip() for h, v in c["cols"][:MAX_COLS])
         if det:
             out.append(det)
+        hi = c.get("high")
+        if hi:
+            cmp_ = cmp_of(c)
+            if cmp_ and cmp_ >= hi * 0.999:
+                out.append(f"52W High {hi:,.2f} · at high 🔝")
+            elif cmp_:
+                out.append(f"52W High {hi:,.2f} · {(1 - cmp_ / hi) * 100:.1f}% below")
+            else:
+                out.append(f"52W High {hi:,.2f}")
         out.append("")
     if len(companies) > MAX_SHOW:
         out.append(f"<i>+{len(companies) - MAX_SHOW} more - open the screen to see all</i>")
@@ -246,12 +278,56 @@ def fetch_candles(sym):
     return []
 
 
+def parse_hl(page):
+    """52-week High / Low from the Screener company page."""
+    m = re.search(r'High\s*/\s*Low.{0,400}?<span class="number">([\d,\.]+)</span>.{0,120}?'
+                  r'<span class="number">([\d,\.]+)</span>', page, re.S)
+    if not m:
+        return None
+    try:
+        return float(m.group(1).replace(",", "")), float(m.group(2).replace(",", ""))
+    except ValueError:
+        return None
+
+
+def company_info(url):
+    """Fetch a company page once: chart ids + 52-week high/low."""
+    if url in INFO:
+        return INFO[url]
+    info = {"ids": [], "high": None, "low": None}
+    try:
+        page, _ = get(url)
+        info["ids"] = [m.group(1) for m in (re.search(r'data-warehouse-id="(\d+)"', page),
+                                            re.search(r'data-company-id="(\d+)"', page)) if m]
+        hl = parse_hl(page)
+        if hl:
+            info["high"], info["low"] = hl
+    except Exception as e:
+        ERRS.setdefault("Screener", str(e)[:100])
+    INFO[url] = info
+    return info
+
+
+def enrich_52w(companies):
+    for c in companies[:MAX_SHOW]:
+        info = company_info(c["url"])
+        c["high"], c["low"] = info["high"], info["low"]
+
+
+def cmp_of(c):
+    for h, v in c["cols"]:
+        if h.upper().startswith("CMP"):
+            try:
+                return float(v.replace(",", ""))
+            except ValueError:
+                return None
+    return None
+
+
 def fetch_screener_series(url):
     """Source 2: daily close + volume from Screener's own chart data (works from GitHub)."""
     try:
-        page, _ = get(url)
-        ids = [m.group(1) for m in (re.search(r'data-warehouse-id="(\d+)"', page),
-                                    re.search(r'data-company-id="(\d+)"', page)) if m]
+        ids = company_info(url)["ids"]
         if not ids:
             raise RuntimeError("company id not found on page")
         consolidated = "true" if "/consolidated/" in url else "false"
@@ -261,7 +337,7 @@ def fetch_screener_series(url):
                 req = urllib.request.Request(
                     f"{BASE}/api/company/{cid}/chart/?q=Price-Volume&days=30&consolidated={consolidated}",
                     headers={"Referer": url, "Accept": "application/json", "X-Requested-With": "XMLHttpRequest"})
-                with opener.open(req, timeout=40) as r:
+                with polite_open(req) as r:
                     j = json.loads(r.read().decode("utf-8"))
                 ds = {d.get("metric"): d.get("values", []) for d in j.get("datasets", [])}
                 prices = ds.get("Price") or []
@@ -391,8 +467,23 @@ def send_charts(companies):
         if cd:
             data.append((c["name"], cd, kind))
         else:
-            missing.append(c["name"])
-        time.sleep(1)
+            missing.append(c)
+    if missing:                      # one more try for the ones that failed, after a pause
+        print(f"Retrying {len(missing)} companies in 45s")
+        time.sleep(45)
+        ERRS.clear()
+        still = []
+        for c in missing:
+            cd, kind = get_series(c)
+            print(f"{c['name']} (retry): {kind or 'no data'}")
+            if cd:
+                data.append((c["name"], cd, kind))
+            else:
+                still.append(c)
+        missing = still
+    order = {c["name"]: i for i, c in enumerate(picked)}
+    data.sort(key=lambda x: order.get(x[0], 0))
+    missing = [c["name"] for c in missing]
     batches = [data[i:i + CHART_PER_IMAGE] for i in range(0, len(data), CHART_PER_IMAGE)]
     chats = [c.strip() for c in CHAT_ID.split(",") if c.strip()]
     for n, batch in enumerate(batches, 1):
@@ -430,6 +521,11 @@ def main():
     if not companies:
         send(f"📊 <b>{html.escape(title or 'Screener')}</b>\nNo companies matched on {today.strftime('%d %b %Y')}.")
         return
+    if SHOW_52W:
+        try:
+            enrich_52w(companies)
+        except Exception as e:
+            print(f"52-week data skipped: {e}")
     send(build_message(title, companies, today))
     if CHARTS:
         try:
