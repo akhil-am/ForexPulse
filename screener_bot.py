@@ -1,13 +1,14 @@
 """Screener.in -> Telegram bot.
 
 Opens your saved Screener screen, reads the result table and sends the list
-of companies to Telegram. Standard library only - nothing to install.
+of companies to Telegram, followed by 30-day daily candle + volume charts.
 
 Secrets needed:  TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID, SCREEN_URL
 Only for private screens:  SCREENER_EMAIL, SCREENER_PASSWORD
 """
 import html
 import http.cookiejar
+import json
 import os
 import re
 import sys
@@ -29,6 +30,9 @@ DRY_RUN = os.environ.get("DRY_RUN") == "1"
 MAX_PAGES = int(os.environ.get("MAX_PAGES", "10"))   # result pages to read
 MAX_SHOW = int(os.environ.get("MAX_SHOW", "100"))    # companies to list
 MAX_COLS = int(os.environ.get("MAX_COLS", "4"))      # data columns per company
+CHARTS = os.environ.get("CHARTS", "1") == "1"         # send 30-day candle charts
+CHART_MAX = int(os.environ.get("CHART_MAX", "40"))    # max companies to chart
+CHART_PER_IMAGE = int(os.environ.get("CHART_PER_IMAGE", "8"))  # charts per picture
 LINE = "━━━━━━━━━━━━━━━━━━"
 
 UA = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36"
@@ -205,6 +209,148 @@ def send(text):
             print(f"Failed for {chat}: {e}")
 
 
+def yahoo_symbol(url):
+    """Screener /company/RELIANCE/ -> RELIANCE.NS ; /company/532540/ -> 532540.BO"""
+    m = re.search(r"/company/([^/]+)/", url)
+    if not m:
+        return None
+    sym = urllib.parse.unquote(m.group(1))
+    return sym + (".BO" if sym.isdigit() else ".NS")
+
+
+def fetch_candles(sym):
+    """Last ~30 days of daily candles + volume from Yahoo Finance (free, no key)."""
+    path = urllib.parse.quote(sym, safe="-.")
+    for host in ("query1", "query2"):
+        try:
+            req = urllib.request.Request(
+                f"https://{host}.finance.yahoo.com/v8/finance/chart/{path}?range=1mo&interval=1d",
+                headers={"User-Agent": UA})
+            with urllib.request.urlopen(req, timeout=30) as r:
+                j = json.loads(r.read().decode("utf-8"))
+            res = j["chart"]["result"][0]
+            q = res["indicators"]["quote"][0]
+            vols = q.get("volume") or [0] * len(res["timestamp"])
+            out = []
+            for t, o, h, l, c, v in zip(res["timestamp"], q["open"], q["high"], q["low"], q["close"], vols):
+                if None in (o, h, l, c):
+                    continue
+                out.append((datetime.fromtimestamp(t, IST), o, h, l, c, v or 0))
+            return out
+        except Exception:
+            time.sleep(1)
+    return []
+
+
+def fmt_vol(v):
+    for div, suf in ((1e9, "B"), (1e6, "M"), (1e3, "K")):
+        if v >= div:
+            return f"{v / div:.1f}{suf}"
+    return f"{v:.0f}"
+
+
+def make_grid_png(batch):
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    from matplotlib.ticker import FuncFormatter
+    from io import BytesIO
+
+    green, red = "#16a34a", "#dc2626"
+    cols = 2
+    rows = (len(batch) + cols - 1) // cols
+    fig = plt.figure(figsize=(12, 5 * rows))
+    outer = fig.add_gridspec(rows, cols, hspace=0.38, wspace=0.18)
+    for idx, (name, cd) in enumerate(batch):
+        r, cc = divmod(idx, cols)
+        inner = outer[r, cc].subgridspec(2, 1, height_ratios=[3, 1], hspace=0.06)
+        ax = fig.add_subplot(inner[0])
+        axv = fig.add_subplot(inner[1], sharex=ax)
+        n = len(cd)
+        colors = [green if c >= o else red for (_, o, h, l, c, v) in cd]
+        for i, (d, o, h, l, c, v) in enumerate(cd):
+            ax.vlines(i, l, h, color=colors[i], linewidth=1)
+            ax.bar(i, max(abs(c - o), (h - l) * 0.01, 0.01), bottom=min(o, c), width=0.6, color=colors[i])
+        last, first = cd[-1][4], cd[0][4]
+        pct = (last / first - 1) * 100
+        ax.set_title(f"{name[:24]}  {last:,.1f}  ({pct:+.1f}%)", fontsize=12, fontweight="bold",
+                     color=green if pct >= 0 else red)
+        ax.grid(alpha=0.25)
+        ax.tick_params(axis="y", labelsize=9, labelbottom=False)
+        ax.tick_params(axis="x", labelbottom=False)
+
+        vols = [x[5] for x in cd]
+        axv.bar(range(n), vols, width=0.6, color=colors, alpha=0.85)
+        avg = sum(vols) / n
+        if avg > 0:
+            axv.axhline(avg, color="#6b7280", linestyle="--", linewidth=0.9)
+            axv.text(0.01, 0.95, f"Vol {fmt_vol(vols[-1])}  ({vols[-1] / avg:.1f}x avg)",
+                     transform=axv.transAxes, va="top", fontsize=9, color="#374151")
+        axv.yaxis.set_major_formatter(FuncFormatter(lambda y, _: fmt_vol(y)))
+        axv.tick_params(axis="y", labelsize=8)
+        xt = sorted({0, n // 2, n - 1})
+        axv.set_xticks(xt)
+        axv.set_xticklabels([cd[i][0].strftime("%d %b") for i in xt], fontsize=9)
+        axv.grid(alpha=0.2)
+        for a_ in (ax, axv):
+            for sp in ("top", "right"):
+                a_.spines[sp].set_visible(False)
+    fig.subplots_adjust(left=0.06, right=0.98, top=0.96, bottom=0.04)
+    buf = BytesIO()
+    fig.savefig(buf, format="png", dpi=100)
+    plt.close(fig)
+    return buf.getvalue()
+
+
+def send_photo(chat, png, caption):
+    b = "----ffbot" + str(int(time.time() * 1000))
+    parts = []
+    for k, v in (("chat_id", chat), ("caption", caption)):
+        parts.append(f'--{b}\r\nContent-Disposition: form-data; name="{k}"\r\n\r\n{v}\r\n'.encode())
+    parts.append((f'--{b}\r\nContent-Disposition: form-data; name="photo"; filename="chart.png"\r\n'
+                  f'Content-Type: image/png\r\n\r\n').encode() + png + b"\r\n")
+    parts.append(f"--{b}--\r\n".encode())
+    req = urllib.request.Request(
+        f"https://api.telegram.org/bot{TOKEN}/sendPhoto", data=b"".join(parts),
+        headers={"Content-Type": f"multipart/form-data; boundary={b}"})
+    urllib.request.urlopen(req, timeout=60)
+
+
+def send_charts(companies):
+    picked = companies[:CHART_MAX]
+    data, missing = [], []
+    for c in picked:
+        sym = yahoo_symbol(c["url"])
+        cd = fetch_candles(sym) if sym else []
+        if len(cd) >= 5:
+            data.append((c["name"], cd))
+        else:
+            missing.append(c["name"])
+        time.sleep(0.5)
+    batches = [data[i:i + CHART_PER_IMAGE] for i in range(0, len(data), CHART_PER_IMAGE)]
+    chats = [c.strip() for c in CHAT_ID.split(",") if c.strip()]
+    for n, batch in enumerate(batches, 1):
+        png = make_grid_png(batch)
+        caption = f"📈 Daily candles · last 30 days ({n}/{len(batches)})"
+        if DRY_RUN:
+            with open(f"charts_{n}.png", "wb") as f:
+                f.write(png)
+            continue
+        for chat in chats:
+            try:
+                send_photo(chat, png, caption)
+            except Exception as e:
+                print(f"Chart failed for {chat}: {e}")
+        time.sleep(1.5)
+    notes = []
+    if len(companies) > CHART_MAX:
+        notes.append(f"Charts shown for the first {CHART_MAX} of {len(companies)} companies.")
+    if missing:
+        notes.append("No chart data for: " + ", ".join(html.escape(m) for m in missing))
+    if notes:
+        send("<i>" + "\n".join(notes) + "</i>")
+
+
 def main():
     today = datetime.now(IST).date()
     try:
@@ -216,6 +362,11 @@ def main():
         send(f"📊 <b>{html.escape(title or 'Screener')}</b>\nNo companies matched on {today.strftime('%d %b %Y')}.")
         return
     send(build_message(title, companies, today))
+    if CHARTS:
+        try:
+            send_charts(companies)
+        except Exception as e:
+            send(f"⚠️ Charts skipped: {html.escape(str(e))}")
 
 
 if __name__ == "__main__":
