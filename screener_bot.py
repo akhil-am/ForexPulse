@@ -1,7 +1,7 @@
 """Screener.in -> Telegram bot.
 
 Opens your saved Screener screen, reads the result table and sends the list
-of companies to Telegram, followed by 30-day daily candle + volume charts.
+of companies to Telegram, followed by 30-day daily charts with volume.
 
 Secrets needed:  TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID, SCREEN_URL
 Only for private screens:  SCREENER_EMAIL, SCREENER_PASSWORD
@@ -30,9 +30,12 @@ DRY_RUN = os.environ.get("DRY_RUN") == "1"
 MAX_PAGES = int(os.environ.get("MAX_PAGES", "10"))   # result pages to read
 MAX_SHOW = int(os.environ.get("MAX_SHOW", "100"))    # companies to list
 MAX_COLS = int(os.environ.get("MAX_COLS", "4"))      # data columns per company
-CHARTS = os.environ.get("CHARTS", "1") == "1"         # send 30-day candle charts
+CHARTS = os.environ.get("CHARTS", "1") == "1"         # send 30-day charts
 CHART_MAX = int(os.environ.get("CHART_MAX", "40"))    # max companies to chart
 CHART_PER_IMAGE = int(os.environ.get("CHART_PER_IMAGE", "8"))  # charts per picture
+CHART_SOURCE = os.environ.get("CHART_SOURCE", "auto")  # auto | yahoo | screener
+ERRS = {}                 # first error seen per data source (shown if charts fail)
+STATE = {"yahoo_fails": 0}
 LINE = "━━━━━━━━━━━━━━━━━━"
 
 UA = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36"
@@ -219,13 +222,13 @@ def yahoo_symbol(url):
 
 
 def fetch_candles(sym):
-    """Last ~30 days of daily candles + volume from Yahoo Finance (free, no key)."""
+    """Source 1: last ~30 days of daily candles + volume from Yahoo Finance."""
     path = urllib.parse.quote(sym, safe="-.")
     for host in ("query1", "query2"):
         try:
             req = urllib.request.Request(
                 f"https://{host}.finance.yahoo.com/v8/finance/chart/{path}?range=1mo&interval=1d",
-                headers={"User-Agent": UA})
+                headers={"User-Agent": UA, "Accept": "application/json"})
             with urllib.request.urlopen(req, timeout=30) as r:
                 j = json.loads(r.read().decode("utf-8"))
             res = j["chart"]["result"][0]
@@ -237,9 +240,61 @@ def fetch_candles(sym):
                     continue
                 out.append((datetime.fromtimestamp(t, IST), o, h, l, c, v or 0))
             return out
-        except Exception:
+        except Exception as e:
+            ERRS.setdefault("Yahoo", str(e)[:100])
             time.sleep(1)
     return []
+
+
+def fetch_screener_series(url):
+    """Source 2: daily close + volume from Screener's own chart data (works from GitHub)."""
+    try:
+        page, _ = get(url)
+        ids = [m.group(1) for m in (re.search(r'data-warehouse-id="(\d+)"', page),
+                                    re.search(r'data-company-id="(\d+)"', page)) if m]
+        if not ids:
+            raise RuntimeError("company id not found on page")
+        consolidated = "true" if "/consolidated/" in url else "false"
+        last_err = None
+        for cid in ids:
+            try:
+                req = urllib.request.Request(
+                    f"{BASE}/api/company/{cid}/chart/?q=Price-Volume&days=30&consolidated={consolidated}",
+                    headers={"Referer": url, "Accept": "application/json", "X-Requested-With": "XMLHttpRequest"})
+                with opener.open(req, timeout=40) as r:
+                    j = json.loads(r.read().decode("utf-8"))
+                ds = {d.get("metric"): d.get("values", []) for d in j.get("datasets", [])}
+                prices = ds.get("Price") or []
+                if not prices:
+                    raise RuntimeError("no price data in response")
+                vols = {v[0]: v[1] for v in ds.get("Volume", [])}
+                out = []
+                for row in prices:
+                    out.append((datetime.strptime(str(row[0])[:10], "%Y-%m-%d"),
+                                float(row[1]), float(vols.get(row[0]) or 0)))
+                return out
+            except Exception as e:
+                last_err = e
+        raise last_err
+    except Exception as e:
+        ERRS.setdefault("Screener", str(e)[:100])
+        return []
+
+
+def get_series(c):
+    """Returns (data, kind): kind is 'candle' (Yahoo) or 'line' (Screener)."""
+    if CHART_SOURCE in ("auto", "yahoo") and (CHART_SOURCE == "yahoo" or STATE["yahoo_fails"] < 3):
+        sym = yahoo_symbol(c["url"])
+        cd = fetch_candles(sym) if sym else []
+        if len(cd) >= 5:
+            STATE["yahoo_fails"] = 0
+            return cd, "candle"
+        STATE["yahoo_fails"] += 1
+    if CHART_SOURCE in ("auto", "screener"):
+        sd = fetch_screener_series(c["url"])
+        if len(sd) >= 5:
+            return sd, "line"
+    return [], ""
 
 
 def fmt_vol(v):
@@ -261,25 +316,36 @@ def make_grid_png(batch):
     rows = (len(batch) + cols - 1) // cols
     fig = plt.figure(figsize=(12, 5 * rows))
     outer = fig.add_gridspec(rows, cols, hspace=0.38, wspace=0.18)
-    for idx, (name, cd) in enumerate(batch):
+    for idx, (name, cd, kind) in enumerate(batch):
         r, cc = divmod(idx, cols)
         inner = outer[r, cc].subgridspec(2, 1, height_ratios=[3, 1], hspace=0.06)
         ax = fig.add_subplot(inner[0])
         axv = fig.add_subplot(inner[1], sharex=ax)
         n = len(cd)
-        colors = [green if c >= o else red for (_, o, h, l, c, v) in cd]
-        for i, (d, o, h, l, c, v) in enumerate(cd):
-            ax.vlines(i, l, h, color=colors[i], linewidth=1)
-            ax.bar(i, max(abs(c - o), (h - l) * 0.01, 0.01), bottom=min(o, c), width=0.6, color=colors[i])
-        last, first = cd[-1][4], cd[0][4]
+        if kind == "candle":
+            dates = [x[0] for x in cd]
+            closes = [x[4] for x in cd]
+            vols = [x[5] for x in cd]
+            colors = [green if c >= o else red for (_, o, h, l, c, v) in cd]
+            for i, (d, o, h, l, c, v) in enumerate(cd):
+                ax.vlines(i, l, h, color=colors[i], linewidth=1)
+                ax.bar(i, max(abs(c - o), (h - l) * 0.01, 0.01), bottom=min(o, c), width=0.6, color=colors[i])
+        else:
+            dates = [x[0] for x in cd]
+            closes = [x[1] for x in cd]
+            vols = [x[2] for x in cd]
+            colors = [green if closes[i] >= (closes[i - 1] if i else closes[0]) else red for i in range(n)]
+            up = closes[-1] >= closes[0]
+            ax.plot(range(n), closes, color=green if up else red, linewidth=2)
+            ax.fill_between(range(n), closes, min(closes), color=green if up else red, alpha=0.12)
+        last, first = closes[-1], closes[0]
         pct = (last / first - 1) * 100
         ax.set_title(f"{name[:24]}  {last:,.1f}  ({pct:+.1f}%)", fontsize=12, fontweight="bold",
                      color=green if pct >= 0 else red)
         ax.grid(alpha=0.25)
-        ax.tick_params(axis="y", labelsize=9, labelbottom=False)
+        ax.tick_params(axis="y", labelsize=9)
         ax.tick_params(axis="x", labelbottom=False)
 
-        vols = [x[5] for x in cd]
         axv.bar(range(n), vols, width=0.6, color=colors, alpha=0.85)
         avg = sum(vols) / n
         if avg > 0:
@@ -290,7 +356,7 @@ def make_grid_png(batch):
         axv.tick_params(axis="y", labelsize=8)
         xt = sorted({0, n // 2, n - 1})
         axv.set_xticks(xt)
-        axv.set_xticklabels([cd[i][0].strftime("%d %b") for i in xt], fontsize=9)
+        axv.set_xticklabels([dates[i].strftime("%d %b") for i in xt], fontsize=9)
         axv.grid(alpha=0.2)
         for a_ in (ax, axv):
             for sp in ("top", "right"):
@@ -320,18 +386,18 @@ def send_charts(companies):
     picked = companies[:CHART_MAX]
     data, missing = [], []
     for c in picked:
-        sym = yahoo_symbol(c["url"])
-        cd = fetch_candles(sym) if sym else []
-        if len(cd) >= 5:
-            data.append((c["name"], cd))
+        cd, kind = get_series(c)
+        print(f"{c['name']}: {kind or 'no data'}")
+        if cd:
+            data.append((c["name"], cd, kind))
         else:
             missing.append(c["name"])
-        time.sleep(0.5)
+        time.sleep(1)
     batches = [data[i:i + CHART_PER_IMAGE] for i in range(0, len(data), CHART_PER_IMAGE)]
     chats = [c.strip() for c in CHAT_ID.split(",") if c.strip()]
     for n, batch in enumerate(batches, 1):
         png = make_grid_png(batch)
-        caption = f"📈 Daily candles · last 30 days ({n}/{len(batches)})"
+        caption = f"📈 Daily charts · last 30 days ({n}/{len(batches)})"
         if DRY_RUN:
             with open(f"charts_{n}.png", "wb") as f:
                 f.write(png)
@@ -341,12 +407,15 @@ def send_charts(companies):
                 send_photo(chat, png, caption)
             except Exception as e:
                 print(f"Chart failed for {chat}: {e}")
+                send(f"⚠️ Chart upload failed: {html.escape(str(e))}")
         time.sleep(1.5)
     notes = []
     if len(companies) > CHART_MAX:
         notes.append(f"Charts shown for the first {CHART_MAX} of {len(companies)} companies.")
     if missing:
         notes.append("No chart data for: " + ", ".join(html.escape(m) for m in missing))
+        if ERRS:
+            notes.append("Why: " + "; ".join(f"{k} - {html.escape(v)}" for k, v in ERRS.items()))
     if notes:
         send("<i>" + "\n".join(notes) + "</i>")
 
