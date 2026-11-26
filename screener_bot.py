@@ -1,13 +1,16 @@
 """Screener.in -> Telegram bot.
 
 Opens your saved Screener screen, reads the result table and sends the list
-of companies to Telegram. Standard library only - nothing to install.
+of companies to Telegram (with 52-week high), followed by TradingView-style
+30-day daily candle charts with volume.
 
 Secrets needed:  TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID, SCREEN_URL
 Only for private screens:  SCREENER_EMAIL, SCREENER_PASSWORD
 """
+import csv
 import html
 import http.cookiejar
+import io
 import json
 import os
 import re
@@ -16,7 +19,7 @@ import time
 import urllib.error
 import urllib.parse
 import urllib.request
-from datetime import datetime
+from datetime import datetime, timedelta
 from html.parser import HTMLParser
 from zoneinfo import ZoneInfo
 
@@ -33,8 +36,12 @@ MAX_SHOW = int(os.environ.get("MAX_SHOW", "100"))    # companies to list
 MAX_COLS = int(os.environ.get("MAX_COLS", "4"))      # data columns per company
 CHARTS = os.environ.get("CHARTS", "1") == "1"         # send 30-day candle charts
 CHART_MAX = int(os.environ.get("CHART_MAX", "40"))    # max companies to chart
-CHART_PER_IMAGE = int(os.environ.get("CHART_PER_IMAGE", "8"))  # charts per picture
-CHART_SOURCE = os.environ.get("CHART_SOURCE", "screener")  # screener | auto | yahoo
+CHART_PER_IMAGE = int(os.environ.get("CHART_PER_IMAGE", "6"))  # charts per picture (1 = big single charts)
+CHART_SOURCE = os.environ.get("CHART_SOURCE", "nse,screener")  # order to try: nse, yahoo, screener
+SOURCES = ["nse", "yahoo", "screener"] if CHART_SOURCE == "auto" else [x.strip() for x in CHART_SOURCE.split(",") if x.strip()]
+NSE_URL = "https://nsearchives.nseindia.com/products/content/sec_bhavdata_full_{d}.csv"
+NSE_DAYS = 30
+NSE_DATA = {}             # symbol -> list of daily candles from NSE bhavcopy
 REQ_GAP = float(os.environ.get("REQ_GAP", "3"))       # seconds between Screener requests
 SHOW_52W = os.environ.get("SHOW_52W", "1") == "1"     # add 52-week high to the list
 INFO = {}                 # cache of per-company page data (ids, 52w high/low)
@@ -244,6 +251,71 @@ def send(text):
             print(f"Failed for {chat}: {e}")
 
 
+def symbol_of(url):
+    m = re.search(r"/company/([^/]+)/", url)
+    return urllib.parse.unquote(m.group(1)) if m else None
+
+
+def nse_get(url):
+    req = urllib.request.Request(url, headers={
+        "User-Agent": UA, "Accept": "text/csv,*/*", "Referer": "https://www.nseindia.com/"})
+    with urllib.request.urlopen(req, timeout=40) as r:
+        return r.read().decode("utf-8", "replace")
+
+
+def load_nse(companies):
+    """Daily OHLC + volume for all companies at once, from NSE's free daily bhavcopy files."""
+    want = {symbol_of(c["url"]) for c in companies}
+    want = {x for x in want if x and not x.isdigit()}
+    if not want:
+        return {}
+    today = datetime.now(IST).date()
+    found, hard_fails = {}, 0
+    for back in range(NSE_DAYS + 1):
+        d = today - timedelta(days=back)
+        if d.weekday() >= 5:
+            continue
+        try:
+            txt = nse_get(NSE_URL.format(d=d.strftime("%d%m%Y")))
+        except urllib.error.HTTPError as e:
+            if e.code == 404:        # market holiday, or today's file not published yet
+                continue
+            ERRS.setdefault("NSE", str(e)[:100])
+            hard_fails += 1
+            if hard_fails >= 3:
+                break
+            time.sleep(3)
+            continue
+        except Exception as e:
+            ERRS.setdefault("NSE", str(e)[:100])
+            hard_fails += 1
+            if hard_fails >= 3:
+                break
+            time.sleep(3)
+            continue
+        hard_fails = 0
+        for row in csv.DictReader(io.StringIO(txt)):
+            row = {(k or "").strip(): (v or "").strip() for k, v in row.items()}
+            sym = row.get("SYMBOL")
+            if sym not in want:
+                continue
+            series = row.get("SERIES", "")
+            prev = found.get((sym, d))
+            if prev and prev[0] == "EQ" and series != "EQ":
+                continue
+            try:
+                o, h, l, c = (float(row[k]) for k in ("OPEN_PRICE", "HIGH_PRICE", "LOW_PRICE", "CLOSE_PRICE"))
+                v = float(row.get("TTL_TRD_QNTY") or 0)
+            except (KeyError, ValueError):
+                continue
+            found[(sym, d)] = (series, (datetime(d.year, d.month, d.day), o, h, l, c, v))
+        time.sleep(0.7)
+    out = {}
+    for (sym, d), (_, candle) in sorted(found.items(), key=lambda kv: kv[0][1]):
+        out.setdefault(sym, []).append(candle)
+    return out
+
+
 def yahoo_symbol(url):
     """Screener /company/RELIANCE/ -> RELIANCE.NS ; /company/532540/ -> 532540.BO"""
     m = re.search(r"/company/([^/]+)/", url)
@@ -254,7 +326,7 @@ def yahoo_symbol(url):
 
 
 def fetch_candles(sym):
-    """Source 1: last ~30 days of daily candles + volume from Yahoo Finance."""
+    """Optional source: last ~30 days of daily candles + volume from Yahoo Finance."""
     path = urllib.parse.quote(sym, safe="-.")
     for host in ("query1", "query2"):
         try:
@@ -325,7 +397,7 @@ def cmp_of(c):
 
 
 def fetch_screener_series(url):
-    """Source 2: daily close + volume from Screener's own chart data (works from GitHub)."""
+    """Daily close + volume from Screener's own chart data (works from GitHub)."""
     try:
         ids = company_info(url)["ids"]
         if not ids:
@@ -358,18 +430,22 @@ def fetch_screener_series(url):
 
 
 def get_series(c):
-    """Returns (data, kind): kind is 'candle' (Yahoo) or 'line' (Screener)."""
-    if CHART_SOURCE in ("auto", "yahoo") and (CHART_SOURCE == "yahoo" or STATE["yahoo_fails"] < 3):
-        sym = yahoo_symbol(c["url"])
-        cd = fetch_candles(sym) if sym else []
-        if len(cd) >= 5:
-            STATE["yahoo_fails"] = 0
-            return cd, "candle"
-        STATE["yahoo_fails"] += 1
-    if CHART_SOURCE in ("auto", "screener"):
-        sd = fetch_screener_series(c["url"])
-        if len(sd) >= 5:
-            return sd, "line"
+    """Returns (data, kind): kind is 'candle' (NSE / Yahoo) or 'line' (Screener close-only)."""
+    sym = symbol_of(c["url"])
+    for src in SOURCES:
+        if src == "nse" and sym in NSE_DATA and len(NSE_DATA[sym]) >= 5:
+            return NSE_DATA[sym], "candle"
+        if src == "yahoo" and STATE["yahoo_fails"] < 3:
+            ysym = yahoo_symbol(c["url"])
+            cd = fetch_candles(ysym) if ysym else []
+            if len(cd) >= 5:
+                STATE["yahoo_fails"] = 0
+                return cd, "candle"
+            STATE["yahoo_fails"] += 1
+        if src == "screener":
+            sd = fetch_screener_series(c["url"])
+            if len(sd) >= 5:
+                return sd, "line"
     return [], ""
 
 
@@ -387,152 +463,69 @@ def make_grid_png(batch):
     from matplotlib.ticker import FuncFormatter
     from io import BytesIO
 
-    green, red = "#16a34a", "#dc2626"
-    cols = 2
+    BG, GRID, TXT = "#131722", "#2a2e39", "#d1d4dc"       # TradingView dark theme
+    UP, DOWN, BLUE = "#26a69a", "#ef5350", "#2962ff"
+    cols = 1 if CHART_PER_IMAGE == 1 else 2
     rows = (len(batch) + cols - 1) // cols
-    fig = plt.figure(figsize=(12, 5 * rows))
-    outer = fig.add_gridspec(rows, cols, hspace=0.38, wspace=0.18)
+    fig = plt.figure(figsize=(12 if cols == 2 else 8, (5.2 if cols == 2 else 6.5) * rows))
+    fig.patch.set_facecolor(BG)
+    outer = fig.add_gridspec(rows, cols, hspace=0.30, wspace=0.28)
     for idx, (name, cd, kind) in enumerate(batch):
         r, cc = divmod(idx, cols)
-        inner = outer[r, cc].subgridspec(2, 1, height_ratios=[3, 1], hspace=0.06)
+        inner = outer[r, cc].subgridspec(2, 1, height_ratios=[3.4, 1], hspace=0.04)
         ax = fig.add_subplot(inner[0])
         axv = fig.add_subplot(inner[1], sharex=ax)
         n = len(cd)
+        dates = [x[0] for x in cd]
         if kind == "candle":
-            dates = [x[0] for x in cd]
-            closes = [x[4] for x in cd]
-            vols = [x[5] for x in cd]
-            colors = [green if c >= o else red for (_, o, h, l, c, v) in cd]
-            for i, (d, o, h, l, c, v) in enumerate(cd):
-                ax.vlines(i, l, h, color=colors[i], linewidth=1)
-                ax.bar(i, max(abs(c - o), (h - l) * 0.01, 0.01), bottom=min(o, c), width=0.6, color=colors[i])
+            opens, highs = [x[1] for x in cd], [x[2] for x in cd]
+            lows, closes, vols = [x[3] for x in cd], [x[4] for x in cd], [x[5] for x in cd]
+            colors = [UP if closes[i] >= opens[i] else DOWN for i in range(n)]
+            for i in range(n):
+                ax.vlines(i, lows[i], highs[i], color=colors[i], linewidth=1.2)
+                body = max(abs(closes[i] - opens[i]), (highs[i] - lows[i]) * 0.02, 1e-6)
+                ax.bar(i, body, bottom=min(opens[i], closes[i]), width=0.7, color=colors[i])
+            lo, hi = min(lows), max(highs)
+            prev = closes[-2] if n > 1 else opens[-1]
+            chg = (closes[-1] / prev - 1) * 100
+            ohlc = (f"O {opens[-1]:,.2f}  H {highs[-1]:,.2f}  L {lows[-1]:,.2f}  C {closes[-1]:,.2f}"
+                    f"  {chg:+.2f}%")
+            tag_col = UP if closes[-1] >= prev else DOWN
         else:
-            dates = [x[0] for x in cd]
-            closes = [x[1] for x in cd]
-            vols = [x[2] for x in cd]
-            colors = [green if closes[i] >= (closes[i - 1] if i else closes[0]) else red for i in range(n)]
-            up = closes[-1] >= closes[0]
-            ax.plot(range(n), closes, color=green if up else red, linewidth=2)
-            ax.fill_between(range(n), closes, min(closes), color=green if up else red, alpha=0.12)
-        last, first = closes[-1], closes[0]
-        pct = (last / first - 1) * 100
-        ax.set_title(f"{name[:24]}  {last:,.1f}  ({pct:+.1f}%)", fontsize=12, fontweight="bold",
-                     color=green if pct >= 0 else red)
-        ax.grid(alpha=0.25)
-        ax.tick_params(axis="y", labelsize=9)
-        ax.tick_params(axis="x", labelbottom=False)
+            closes, vols = [x[1] for x in cd], [x[2] for x in cd]
+            colors = [UP if closes[i] >= (closes[i - 1] if i else closes[0]) else DOWN for i in range(n)]
+            ax.plot(range(n), closes, color=BLUE, linewidth=2)
+            ax.fill_between(range(n), closes, min(closes), color=BLUE, alpha=0.12)
+            lo, hi = min(closes), max(closes)
+            chg = (closes[-1] / closes[0] - 1) * 100
+            ohlc = f"C {closes[-1]:,.2f}  {chg:+.2f}% (30d)  · close-only line"
+            tag_col = UP if chg >= 0 else DOWN
+        rng = (hi - lo) or max(hi * 0.02, 0.01)
+        ax.set_ylim(lo - rng * 0.06, hi + rng * 0.30)
+        ax.set_xlim(-1, n + 1.5)
+        last = closes[-1]
+        ax.axhline(last, color=tag_col, linestyle=":", linewidth=0.9, alpha=0.9)
+        ax.text(1.0, last, f" {last:,.2f} ", transform=ax.get_yaxis_transform(), ha="left", va="center",
+                color="white", fontsize=9, fontweight="bold", clip_on=False,
+                bbox=dict(facecolor=tag_col, edgecolor="none", boxstyle="square,pad=0.25"))
+        ax.text(0.015, 0.975, f"{name[:30]}  ·  1D", transform=ax.transAxes, va="top",
+                color=TXT, fontsize=13, fontweight="bold")
+        ax.text(0.015, 0.905, ohlc, transform=ax.transAxes, va="top", color=tag_col, fontsize=9.5)
 
-        axv.bar(range(n), vols, width=0.6, color=colors, alpha=0.85)
+        axv.bar(range(n), vols, width=0.7, color=colors, alpha=0.55)
         avg = sum(vols) / n
         if avg > 0:
-            axv.axhline(avg, color="#6b7280", linestyle="--", linewidth=0.9)
-            axv.text(0.01, 0.95, f"Vol {fmt_vol(vols[-1])}  ({vols[-1] / avg:.1f}x avg)",
-                     transform=axv.transAxes, va="top", fontsize=9, color="#374151")
+            axv.axhline(avg, color="#787b86", linestyle="--", linewidth=0.8)
+            axv.text(0.015, 0.93, f"Vol {fmt_vol(vols[-1])}  ({vols[-1] / avg:.1f}x avg)",
+                     transform=axv.transAxes, va="top", fontsize=9, color=TXT)
         axv.yaxis.set_major_formatter(FuncFormatter(lambda y, _: fmt_vol(y)))
-        axv.tick_params(axis="y", labelsize=8)
-        xt = sorted({0, n // 2, n - 1})
+        xt = sorted({0, n // 3, (2 * n) // 3, n - 1})
         axv.set_xticks(xt)
-        axv.set_xticklabels([dates[i].strftime("%d %b") for i in xt], fontsize=9)
-        axv.grid(alpha=0.2)
+        axv.set_xticklabels([dates[i].strftime("%d %b") for i in xt])
         for a_ in (ax, axv):
-            for sp in ("top", "right"):
-                a_.spines[sp].set_visible(False)
-    fig.subplots_adjust(left=0.06, right=0.98, top=0.96, bottom=0.04)
-    buf = BytesIO()
-    fig.savefig(buf, format="png", dpi=100)
-    plt.close(fig)
-    return buf.getvalue()
-
-
-def send_photo(chat, png, caption):
-    b = "----ffbot" + str(int(time.time() * 1000))
-    parts = []
-    for k, v in (("chat_id", chat), ("caption", caption)):
-        parts.append(f'--{b}\r\nContent-Disposition: form-data; name="{k}"\r\n\r\n{v}\r\n'.encode())
-    parts.append((f'--{b}\r\nContent-Disposition: form-data; name="photo"; filename="chart.png"\r\n'
-                  f'Content-Type: image/png\r\n\r\n').encode() + png + b"\r\n")
-    parts.append(f"--{b}--\r\n".encode())
-    req = urllib.request.Request(
-        f"https://api.telegram.org/bot{TOKEN}/sendPhoto", data=b"".join(parts),
-        headers={"Content-Type": f"multipart/form-data; boundary={b}"})
-    urllib.request.urlopen(req, timeout=60)
-
-
-def send_charts(companies):
-    picked = companies[:CHART_MAX]
-    data, missing = [], []
-    for c in picked:
-        cd, kind = get_series(c)
-        print(f"{c['name']}: {kind or 'no data'}")
-        if cd:
-            data.append((c["name"], cd, kind))
-        else:
-            missing.append(c)
-    if missing:                      # one more try for the ones that failed, after a pause
-        print(f"Retrying {len(missing)} companies in 45s")
-        time.sleep(45)
-        ERRS.clear()
-        still = []
-        for c in missing:
-            cd, kind = get_series(c)
-            print(f"{c['name']} (retry): {kind or 'no data'}")
-            if cd:
-                data.append((c["name"], cd, kind))
-            else:
-                still.append(c)
-        missing = still
-    order = {c["name"]: i for i, c in enumerate(picked)}
-    data.sort(key=lambda x: order.get(x[0], 0))
-    missing = [c["name"] for c in missing]
-    batches = [data[i:i + CHART_PER_IMAGE] for i in range(0, len(data), CHART_PER_IMAGE)]
-    chats = [c.strip() for c in CHAT_ID.split(",") if c.strip()]
-    for n, batch in enumerate(batches, 1):
-        png = make_grid_png(batch)
-        caption = f"📈 Daily charts · last 30 days ({n}/{len(batches)})"
-        if DRY_RUN:
-            with open(f"charts_{n}.png", "wb") as f:
-                f.write(png)
-            continue
-        for chat in chats:
-            try:
-                send_photo(chat, png, caption)
-            except Exception as e:
-                print(f"Chart failed for {chat}: {e}")
-                send(f"⚠️ Chart upload failed: {html.escape(str(e))}")
-        time.sleep(1.5)
-    notes = []
-    if len(companies) > CHART_MAX:
-        notes.append(f"Charts shown for the first {CHART_MAX} of {len(companies)} companies.")
-    if missing:
-        notes.append("No chart data for: " + ", ".join(html.escape(m) for m in missing))
-        if ERRS:
-            notes.append("Why: " + "; ".join(f"{k} - {html.escape(v)}" for k, v in ERRS.items()))
-    if notes:
-        send("<i>" + "\n".join(notes) + "</i>")
-
-
-def main():
-    today = datetime.now(IST).date()
-    try:
-        title, companies = fetch_all()
-    except Exception as e:
-        send(f"⚠️ Screener bot error: {html.escape(str(e))}")
-        raise
-    if not companies:
-        send(f"📊 <b>{html.escape(title or 'Screener')}</b>\nNo companies matched on {today.strftime('%d %b %Y')}.")
-        return
-    if SHOW_52W:
-        try:
-            enrich_52w(companies)
-        except Exception as e:
-            print(f"52-week data skipped: {e}")
-    send(build_message(title, companies, today))
-    if CHARTS:
-        try:
-            send_charts(companies)
-        except Exception as e:
-            send(f"⚠️ Charts skipped: {html.escape(str(e))}")
-
-
-if __name__ == "__main__":
-    main()
+            a_.set_facecolor(BG)
+            a_.grid(color=GRID, linewidth=0.6)
+            a_.yaxis.tick_right()
+            a_.tick_params(colors=TXT, labelsize=9)
+            for sp in a_.spines.values():
+                sp.set_color(GRID)
