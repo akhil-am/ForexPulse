@@ -303,7 +303,11 @@ def load_nse(companies):
             if sym not in want:
                 continue
             series = row.get("SERIES", "")
-            prev = found.get((sym, d))
+            try:                      # the real trade date written inside the file
+                rd = datetime.strptime(row.get("DATE1", ""), "%d-%b-%Y").date()
+            except ValueError:
+                rd = d
+            prev = found.get((sym, rd))
             if prev and prev[0] == "EQ" and series != "EQ":
                 continue
             try:
@@ -311,11 +315,14 @@ def load_nse(companies):
                 v = float(row.get("TTL_TRD_QNTY") or 0)
             except (KeyError, ValueError):
                 continue
-            found[(sym, d)] = (series, (datetime(d.year, d.month, d.day), o, h, l, c, v))
+            found[(sym, rd)] = (series, (datetime(rd.year, rd.month, rd.day), o, h, l, c, v))
         time.sleep(0.7)
     out = {}
     for (sym, d), (_, candle) in sorted(found.items(), key=lambda kv: kv[0][1]):
-        out.setdefault(sym, []).append(candle)
+        lst = out.setdefault(sym, [])
+        if lst and lst[-1][1:] == candle[1:]:   # identical to the previous day = holiday copy, skip
+            continue
+        lst.append(candle)
     return out
 
 
@@ -484,11 +491,12 @@ def make_grid_png(batch):
             opens, highs = [x[1] for x in cd], [x[2] for x in cd]
             lows, closes, vols = [x[3] for x in cd], [x[4] for x in cd], [x[5] for x in cd]
             colors = [UP if closes[i] >= opens[i] else DOWN for i in range(n)]
+            lo, hi = min(lows), max(highs)
+            min_body = ((hi - lo) or max(hi * 0.02, 0.01)) * 0.006   # flat candles still show as a thin line
             for i in range(n):
                 ax.vlines(i, lows[i], highs[i], color=colors[i], linewidth=1.2)
-                body = max(abs(closes[i] - opens[i]), (highs[i] - lows[i]) * 0.02, 1e-6)
-                ax.bar(i, body, bottom=min(opens[i], closes[i]), width=0.7, color=colors[i])
-            lo, hi = min(lows), max(highs)
+                body = max(abs(closes[i] - opens[i]), min_body)
+                ax.bar(i, body, bottom=(opens[i] + closes[i]) / 2 - body / 2, width=0.7, color=colors[i])
             prev = closes[-2] if n > 1 else opens[-1]
             chg = (closes[-1] / prev - 1) * 100
             ohlc = (f"O {opens[-1]:,.2f}  H {highs[-1]:,.2f}  L {lows[-1]:,.2f}  C {closes[-1]:,.2f}"
