@@ -2,7 +2,8 @@
 
 Opens your saved Screener screen, reads the result table and sends only the
 companies that are NEW since the last run (with 52-week high), followed by
-TradingView-style 30-day daily candle charts with volume.
+TradingView-style 30-day daily candle charts with volume. Every Sunday it
+sends the full list again.
 
 Secrets needed:  TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID, SCREEN_URL
 Only for private screens:  SCREENER_EMAIL, SCREENER_PASSWORD
@@ -46,6 +47,8 @@ REQ_GAP = float(os.environ.get("REQ_GAP", "3"))       # seconds between Screener
 SHOW_52W = os.environ.get("SHOW_52W", "1") == "1"     # add 52-week high to the list
 ONLY_NEW = os.environ.get("ONLY_NEW", "1") == "1"     # after the first run, send only companies not seen last time
 SEND_EMPTY = os.environ.get("SEND_EMPTY", "1") == "1"  # send a short note when nothing is new
+REFRESH_DAY = os.environ.get("REFRESH_DAY", "sunday").strip().lower()  # weekday for the full list: sunday, monday... or off
+WEEKDAYS = ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"]
 STATE_FILE = os.environ.get("STATE_FILE", "screener_seen.json")
 INFO = {}                 # cache of per-company page data (ids, 52w high/low)
 ERRS = {}                 # first error seen per data source (shown if charts fail)
@@ -200,9 +203,14 @@ def fetch_all():
     return title, companies
 
 
-def build_message(title, companies, today, total=None, is_new=False):
-    count_line = (f"🆕 <b>{len(companies)}</b> new · {total} on the screen" if is_new
-                  else f"<b>{len(companies)}</b> companies matched")
+def build_message(title, companies, today, total=None, is_new=False, refresh=False, fresh=None):
+    fresh = fresh or set()
+    if refresh:
+        count_line = f"🔄 <b>Full refresh</b> · {len(companies)} on the screen · {len(fresh)} new"
+    elif is_new:
+        count_line = f"🆕 <b>{len(companies)}</b> new · {total} on the screen"
+    else:
+        count_line = f"<b>{len(companies)}</b> companies matched"
     out = [
         f"📊 <b>{html.escape(title or 'Screener')}</b>",
         f"<i>{today.strftime('%A · %d %b %Y')}</i>",
@@ -211,7 +219,8 @@ def build_message(title, companies, today, total=None, is_new=False):
         "",
     ]
     for i, c in enumerate(companies[:MAX_SHOW], 1):
-        out.append(f"<b>{i}.</b> <a href=\"{html.escape(c['url'])}\">{html.escape(c['name'])}</a>")
+        mark = " 🆕" if refresh and c["url"] in fresh else ""
+        out.append(f"<b>{i}.</b> <a href=\"{html.escape(c['url'])}\">{html.escape(c['name'])}</a>{mark}")
         det = " · ".join(f"{html.escape(h)} {html.escape(v)}".strip() for h, v in c["cols"][:MAX_COLS])
         if det:
             out.append(det)
@@ -631,18 +640,35 @@ def send_charts(companies):
         send("<i>" + "\n".join(notes) + "</i>")
 
 
-def load_seen():
-    """Companies from the previous run: {url: name}, or None if this is the first run."""
+def refresh_due(today, baseline):
+    """True when the refresh weekday has come round since the last full list.
+    Fires on that weekday itself, or on the next run after it if there was no run that day."""
+    if REFRESH_DAY not in WEEKDAYS:
+        return False
+    try:
+        last_full = datetime.strptime(baseline, "%Y-%m-%d").date()
+    except ValueError:
+        return False
+    target = WEEKDAYS.index(REFRESH_DAY)
+    last_refresh_day = today - timedelta(days=(today.weekday() - target) % 7)
+    return last_full < last_refresh_day
+
+
+def load_state():
+    """Saved state from the previous run: {'companies': {url: name}, 'baseline': 'YYYY-MM-DD'} or None."""
     try:
         with open(STATE_FILE, encoding="utf-8") as f:
-            return json.load(f)["companies"]
-    except (OSError, ValueError, KeyError):
+            st = json.load(f)
+        st["companies"]
+        return st
+    except (OSError, ValueError, KeyError, TypeError):
         return None
 
 
-def save_seen(companies):
+def save_state(companies, baseline):
     with open(STATE_FILE, "w", encoding="utf-8") as f:
         json.dump({"updated": datetime.now(IST).isoformat(timespec="seconds"),
+                   "baseline": baseline,
                    "companies": {c["url"]: c["name"] for c in companies}}, f, indent=1, ensure_ascii=False)
 
 
@@ -657,28 +683,39 @@ def main():
     if not companies:                # do not touch the saved list when the screen came back empty
         send(f"📊 <b>{html.escape(title or 'Screener')}</b>\nNo companies matched on {today.strftime('%d %b %Y')}.")
         return
-    prev = load_seen() if ONLY_NEW else None
-    new = [c for c in companies if c["url"] not in prev] if prev is not None else companies
-    print(f"{len(new)} new of {len(companies)} (previous list: {'none' if prev is None else len(prev)})")
-    if not new:
+
+    state = load_state() if ONLY_NEW else None
+    prev = state["companies"] if state else None
+    baseline = (state or {}).get("baseline") or today.isoformat()   # day of the last full list
+    refresh = prev is not None and refresh_due(today, baseline)
+    fresh = {c["url"] for c in companies if prev is not None and c["url"] not in prev}
+    if prev is None or refresh:      # first run, or time for a full refresh: show everything
+        shown, new_baseline = companies, today.isoformat()
+    else:
+        shown, new_baseline = [c for c in companies if c["url"] not in prev], baseline
+    mode = "first run" if prev is None else ("full refresh" if refresh else "only new")
+    print(f"Mode: {mode} | showing {len(shown)} of {len(companies)} (previous list: {'none' if prev is None else len(prev)})")
+
+    if not shown:
         if SEND_EMPTY:
             send(f"📊 <b>{html.escape(title or 'Screener')}</b>\n"
                  f"No new companies today · {len(companies)} still on the screen.")
-        save_seen(companies)
+        save_state(companies, new_baseline)
         return
     if SHOW_52W:
         try:
-            enrich_52w(new)
+            enrich_52w(shown)
         except Exception as e:
             print(f"52-week data skipped: {e}")
-    delivered = send(build_message(title, new, today, total=len(companies), is_new=prev is not None))
+    delivered = send(build_message(title, shown, today, total=len(companies),
+                                   is_new=prev is not None and not refresh, refresh=refresh, fresh=fresh))
     if delivered:
-        save_seen(companies)
+        save_state(companies, new_baseline)
     else:
         print("Telegram delivery failed - list not saved, so these companies are retried next run")
     if CHARTS:
         try:
-            send_charts(new)
+            send_charts(shown)
         except Exception as e:
             send(f"⚠️ Charts skipped: {html.escape(str(e))}")
 
