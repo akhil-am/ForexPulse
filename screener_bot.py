@@ -1,8 +1,8 @@
 """Screener.in -> Telegram bot.
 
-Opens your saved Screener screen, reads the result table and sends the list
-of companies to Telegram (with 52-week high), followed by TradingView-style
-30-day daily candle charts with volume.
+Opens your saved Screener screen, reads the result table and sends only the
+companies that are NEW since the last run (with 52-week high), followed by
+TradingView-style 30-day daily candle charts with volume.
 
 Secrets needed:  TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID, SCREEN_URL
 Only for private screens:  SCREENER_EMAIL, SCREENER_PASSWORD
@@ -44,6 +44,9 @@ NSE_DAYS = 30
 NSE_DATA = {}             # symbol -> list of daily candles from NSE bhavcopy
 REQ_GAP = float(os.environ.get("REQ_GAP", "3"))       # seconds between Screener requests
 SHOW_52W = os.environ.get("SHOW_52W", "1") == "1"     # add 52-week high to the list
+ONLY_NEW = os.environ.get("ONLY_NEW", "1") == "1"     # after the first run, send only companies not seen last time
+SEND_EMPTY = os.environ.get("SEND_EMPTY", "1") == "1"  # send a short note when nothing is new
+STATE_FILE = os.environ.get("STATE_FILE", "screener_seen.json")
 INFO = {}                 # cache of per-company page data (ids, 52w high/low)
 ERRS = {}                 # first error seen per data source (shown if charts fail)
 STATE = {"yahoo_fails": 0, "last_req": 0.0}
@@ -197,11 +200,13 @@ def fetch_all():
     return title, companies
 
 
-def build_message(title, companies, today):
+def build_message(title, companies, today, total=None, is_new=False):
+    count_line = (f"🆕 <b>{len(companies)}</b> new · {total} on the screen" if is_new
+                  else f"<b>{len(companies)}</b> companies matched")
     out = [
         f"📊 <b>{html.escape(title or 'Screener')}</b>",
         f"<i>{today.strftime('%A · %d %b %Y')}</i>",
-        f"<b>{len(companies)}</b> companies matched",
+        count_line,
         LINE,
         "",
     ]
@@ -228,9 +233,10 @@ def build_message(title, companies, today):
 
 
 def send(text):
+    """Returns True if at least one chat received it."""
     if DRY_RUN:
         print(text)
-        return
+        return True
     if not TOKEN or not CHAT_ID:
         sys.exit("Missing TELEGRAM_BOT_TOKEN or TELEGRAM_CHAT_ID")
     chunks, cur = [], ""
@@ -240,6 +246,7 @@ def send(text):
             cur = ""
         cur += ln + "\n"
     chunks.append(cur)
+    ok = False
     for chat in [c.strip() for c in CHAT_ID.split(",") if c.strip()]:
         try:
             for c in chunks:
@@ -248,10 +255,12 @@ def send(text):
                     "disable_web_page_preview": "true"}).encode()
                 urllib.request.urlopen(f"https://api.telegram.org/bot{TOKEN}/sendMessage", data=data, timeout=30)
             print(f"Telegram OK: sent {len(chunks)} message(s) to {chat}")
+            ok = True
         except urllib.error.HTTPError as e:
             print(f"Telegram FAILED for {chat}: {e.code} {e.read().decode('utf-8', 'replace')[:200]}")
         except Exception as e:
             print(f"Telegram FAILED for {chat}: {e}")
+    return ok
 
 
 def symbol_of(url):
@@ -622,6 +631,21 @@ def send_charts(companies):
         send("<i>" + "\n".join(notes) + "</i>")
 
 
+def load_seen():
+    """Companies from the previous run: {url: name}, or None if this is the first run."""
+    try:
+        with open(STATE_FILE, encoding="utf-8") as f:
+            return json.load(f)["companies"]
+    except (OSError, ValueError, KeyError):
+        return None
+
+
+def save_seen(companies):
+    with open(STATE_FILE, "w", encoding="utf-8") as f:
+        json.dump({"updated": datetime.now(IST).isoformat(timespec="seconds"),
+                   "companies": {c["url"]: c["name"] for c in companies}}, f, indent=1, ensure_ascii=False)
+
+
 def main():
     today = datetime.now(IST).date()
     try:
@@ -630,18 +654,31 @@ def main():
         send(f"⚠️ Screener bot error: {html.escape(str(e))}")
         raise
     print(f"Fetched {len(companies)} companies from the screen")
-    if not companies:
+    if not companies:                # do not touch the saved list when the screen came back empty
         send(f"📊 <b>{html.escape(title or 'Screener')}</b>\nNo companies matched on {today.strftime('%d %b %Y')}.")
+        return
+    prev = load_seen() if ONLY_NEW else None
+    new = [c for c in companies if c["url"] not in prev] if prev is not None else companies
+    print(f"{len(new)} new of {len(companies)} (previous list: {'none' if prev is None else len(prev)})")
+    if not new:
+        if SEND_EMPTY:
+            send(f"📊 <b>{html.escape(title or 'Screener')}</b>\n"
+                 f"No new companies today · {len(companies)} still on the screen.")
+        save_seen(companies)
         return
     if SHOW_52W:
         try:
-            enrich_52w(companies)
+            enrich_52w(new)
         except Exception as e:
             print(f"52-week data skipped: {e}")
-    send(build_message(title, companies, today))
+    delivered = send(build_message(title, new, today, total=len(companies), is_new=prev is not None))
+    if delivered:
+        save_seen(companies)
+    else:
+        print("Telegram delivery failed - list not saved, so these companies are retried next run")
     if CHARTS:
         try:
-            send_charts(companies)
+            send_charts(new)
         except Exception as e:
             send(f"⚠️ Charts skipped: {html.escape(str(e))}")
 
