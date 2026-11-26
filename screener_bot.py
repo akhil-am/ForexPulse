@@ -247,8 +247,11 @@ def send(text):
                     "chat_id": chat, "text": c, "parse_mode": "HTML",
                     "disable_web_page_preview": "true"}).encode()
                 urllib.request.urlopen(f"https://api.telegram.org/bot{TOKEN}/sendMessage", data=data, timeout=30)
+            print(f"Telegram OK: sent {len(chunks)} message(s) to {chat}")
+        except urllib.error.HTTPError as e:
+            print(f"Telegram FAILED for {chat}: {e.code} {e.read().decode('utf-8', 'replace')[:200]}")
         except Exception as e:
-            print(f"Failed for {chat}: {e}")
+            print(f"Telegram FAILED for {chat}: {e}")
 
 
 def symbol_of(url):
@@ -529,3 +532,111 @@ def make_grid_png(batch):
             a_.tick_params(colors=TXT, labelsize=9)
             for sp in a_.spines.values():
                 sp.set_color(GRID)
+        ax.tick_params(axis="x", labelbottom=False)
+    fig.subplots_adjust(left=0.03, right=0.93, top=0.97, bottom=0.04)
+    buf = BytesIO()
+    fig.savefig(buf, format="png", dpi=100, facecolor=BG)
+    plt.close(fig)
+    return buf.getvalue()
+
+
+def send_photo(chat, png, caption):
+    b = "----ffbot" + str(int(time.time() * 1000))
+    parts = []
+    for k, v in (("chat_id", chat), ("caption", caption)):
+        parts.append(f'--{b}\r\nContent-Disposition: form-data; name="{k}"\r\n\r\n{v}\r\n'.encode())
+    parts.append((f'--{b}\r\nContent-Disposition: form-data; name="photo"; filename="chart.png"\r\n'
+                  f'Content-Type: image/png\r\n\r\n').encode() + png + b"\r\n")
+    parts.append(f"--{b}--\r\n".encode())
+    req = urllib.request.Request(
+        f"https://api.telegram.org/bot{TOKEN}/sendPhoto", data=b"".join(parts),
+        headers={"Content-Type": f"multipart/form-data; boundary={b}"})
+    urllib.request.urlopen(req, timeout=60)
+
+
+def send_charts(companies):
+    picked = companies[:CHART_MAX]
+    if "nse" in SOURCES:
+        print("Downloading NSE daily data...")
+        NSE_DATA.update(load_nse(picked))
+        print(f"NSE data found for {len(NSE_DATA)} symbols")
+    data, missing = [], []
+    for c in picked:
+        cd, kind = get_series(c)
+        print(f"{c['name']}: {kind or 'no data'}")
+        if cd:
+            data.append((c["name"], cd, kind))
+        else:
+            missing.append(c)
+    if missing:                      # one more try for the ones that failed, after a pause
+        print(f"Retrying {len(missing)} companies in 45s")
+        time.sleep(45)
+        ERRS.clear()
+        still = []
+        for c in missing:
+            cd, kind = get_series(c)
+            print(f"{c['name']} (retry): {kind or 'no data'}")
+            if cd:
+                data.append((c["name"], cd, kind))
+            else:
+                still.append(c)
+        missing = still
+    order = {c["name"]: i for i, c in enumerate(picked)}
+    data.sort(key=lambda x: order.get(x[0], 0))
+    missing = [c["name"] for c in missing]
+    batches = [data[i:i + CHART_PER_IMAGE] for i in range(0, len(data), CHART_PER_IMAGE)]
+    chats = [c.strip() for c in CHAT_ID.split(",") if c.strip()]
+    for n, batch in enumerate(batches, 1):
+        png = make_grid_png(batch)
+        caption = f"📈 Daily candles · last 30 days ({n}/{len(batches)})"
+        if DRY_RUN:
+            with open(f"charts_{n}.png", "wb") as f:
+                f.write(png)
+            continue
+        for chat in chats:
+            try:
+                send_photo(chat, png, caption)
+            except Exception as e:
+                print(f"Chart failed for {chat}: {e}")
+                send(f"⚠️ Chart upload failed: {html.escape(str(e))}")
+        time.sleep(1.5)
+    notes = []
+    lines = [nm for nm, _, k in data if k == "line"]
+    if lines:
+        notes.append("Close-only line chart (no candle data): " + ", ".join(html.escape(m) for m in lines))
+    if len(companies) > CHART_MAX:
+        notes.append(f"Charts shown for the first {CHART_MAX} of {len(companies)} companies.")
+    if missing:
+        notes.append("No chart data for: " + ", ".join(html.escape(m) for m in missing))
+        if ERRS:
+            notes.append("Why: " + "; ".join(f"{k} - {html.escape(v)}" for k, v in ERRS.items()))
+    if notes:
+        send("<i>" + "\n".join(notes) + "</i>")
+
+
+def main():
+    today = datetime.now(IST).date()
+    try:
+        title, companies = fetch_all()
+    except Exception as e:
+        send(f"⚠️ Screener bot error: {html.escape(str(e))}")
+        raise
+    print(f"Fetched {len(companies)} companies from the screen")
+    if not companies:
+        send(f"📊 <b>{html.escape(title or 'Screener')}</b>\nNo companies matched on {today.strftime('%d %b %Y')}.")
+        return
+    if SHOW_52W:
+        try:
+            enrich_52w(companies)
+        except Exception as e:
+            print(f"52-week data skipped: {e}")
+    send(build_message(title, companies, today))
+    if CHARTS:
+        try:
+            send_charts(companies)
+        except Exception as e:
+            send(f"⚠️ Charts skipped: {html.escape(str(e))}")
+
+
+if __name__ == "__main__":
+    main()
