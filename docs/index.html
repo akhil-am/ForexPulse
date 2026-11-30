@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ForexPulse | News impact dashboard</title>
+<style>
+  :root { --bg:#ffffff; --fg:#1b1f24; --muted:#667085; --card:#f4f5f7; --line:#dfe2e7; --up:#1a7f4b; --down:#c0392b; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#0e1116; --fg:#e8eaed; --muted:#9aa3ad; --card:#171b22; --line:#262c36; --up:#4cc38a; --down:#ff6b5e; } }
+  * { box-sizing: border-box; }
+  body { margin:0; padding:16px; background:var(--bg); color:var(--fg); font:15px/1.45 -apple-system, system-ui, Segoe UI, Roboto, sans-serif; max-width:960px; margin-inline:auto; }
+  h1 { font-size:20px; margin:0 0 4px; } h2 { font-size:16px; margin:24px 0 8px; }
+  .muted { color:var(--muted); font-size:13px; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:8px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:10px 12px; }
+  .card b { display:block; font-size:20px; }
+  .scroll { overflow-x:auto; }
+  table { border-collapse:collapse; width:100%; font-size:13px; min-width:560px; }
+  th, td { text-align:right; padding:6px 8px; border-bottom:1px solid var(--line); white-space:nowrap; }
+  th:first-child, td:first-child, th:nth-child(2), td:nth-child(2) { text-align:left; }
+  .badge { padding:2px 8px; border-radius:99px; font-size:12px; font-weight:600; }
+  .ok { background:rgba(26,127,75,.15); color:var(--up); } .warn { background:rgba(214,158,46,.18); color:#b7791f; } .bad { background:rgba(192,57,43,.15); color:var(--down); }
+  .up { color:var(--up); } .down { color:var(--down); }
+  select { background:var(--card); color:var(--fg); border:1px solid var(--line); border-radius:8px; padding:6px 8px; font-size:14px; }
+</style>
+</head>
+<body>
+<h1>News impact dashboard</h1>
+<div class="muted" id="status">Loading history...</div>
+
+<h2>Data sources</h2>
+<div class="muted" id="srcnote">Loading source status...</div>
+<div class="scroll"><table id="src"></table></div>
+
+<h2>Bot track record</h2>
+<div class="grid" id="track"></div>
+
+<h2>Average reaction by indicator</h2>
+<select id="ind"></select>
+<div class="muted">Event-day move (close vs previous close). Surprise = actual vs forecast, or vs previous when no forecast exists.</div>
+<div class="scroll"><table id="avg"></table></div>
+
+<h2>Latest events</h2>
+<div class="scroll"><table id="recent"></table></div>
+
+<p class="muted">Macro interpretation from past data, not financial advice. Small samples; daily closes for backfilled events.</p>
+
+<script>
+const BASE = "https://raw.githubusercontent.com/akhil-am/ForexPulse/main/";
+const CORE = ["Gold", "Nasdaq", "Oil (WTI)", "DXY", "US10Y"];
+const $ = id => document.getElementById(id);
+
+const get = async f => { try { const r = await fetch(BASE + f, {cache: "no-cache"}); return r.ok ? r.json() : []; } catch (e) { return []; } };
+const fmt = (k, v) => v == null ? "-" : (v > 0 ? "+" : "") + (k === "US10Y" ? v.toFixed(1) + "bp" : v.toFixed(2) + "%");
+const cls = v => v == null ? "" : v > 0 ? "up" : v < 0 ? "down" : "";
+
+function cell(tr, text, c) { const td = document.createElement("td"); td.textContent = text; if (c) td.className = c; tr.appendChild(td); }
+function head(table, cols) { table.textContent = ""; const tr = document.createElement("tr"); cols.forEach(c => { const th = document.createElement("th"); th.textContent = c; tr.appendChild(th); }); table.appendChild(tr); }
+
+function avgTable(recs) {
+  const t = $("avg"); head(t, ["Bucket", "n", ...CORE]);
+  const buckets = {};
+  recs.forEach(r => { const b = r.surprise || (r.vs_previous ? r.vs_previous + " vs prev" : "n/a"); (buckets[b] = buckets[b] || []).push(r); });
+  Object.entries(buckets).forEach(([b, rs]) => {
+    const tr = document.createElement("tr"); cell(tr, b); cell(tr, rs.length);
+    CORE.forEach(a => { const v = rs.map(r => r.daily && r.daily.day0 && r.daily.day0[a]).filter(x => x != null);
+      const m = v.length ? v.reduce((x, y) => x + y, 0) / v.length : null; cell(tr, fmt(a, m), cls(m)); });
+    t.appendChild(tr);
+  });
+}
+
+const STATUS_CLS = {"CONNECTED": "ok", "DELAYED": "warn", "API KEY REQUIRED": "warn", "FAILED": "bad", "UNAVAILABLE": "bad"};
+async function loadSources() {
+  const st = await get("source_status.json");
+  const t = $("src");
+  if (!st || !st.providers) { $("srcnote").textContent = "No status yet. Run the Data Sources Check workflow."; return; }
+  $("srcnote").textContent = "Last real check: " + new Date(st.generated_at).toLocaleString() + ". Status only changes after a real API test.";
+  head(t, ["Provider", "Status", "Data", "Last success", "Latest data", "Rate limit", "Availability", "Notes"]);
+  const when = x => x ? new Date(x).toLocaleString([], {month: "short", day: "numeric", hour: "2-digit", minute: "2-digit"}) : "-";
+  st.providers.forEach(p => {
+    const tr = document.createElement("tr");
+    cell(tr, p.name);
+    const td = document.createElement("td"); const b = document.createElement("span"); b.className = "badge " + (STATUS_CLS[p.status] || "bad"); b.textContent = p.status; td.appendChild(b); tr.appendChild(td);
+    cell(tr, p.mode); cell(tr, when(p.last_success)); cell(tr, when(p.latest_data)); cell(tr, p.rate_limit || "-");
+    const av = Object.entries(p.availability || {}); const bad = av.filter(([, v]) => v !== "ok");
+    cell(tr, av.length ? `${av.length - bad.length}/${av.length} ok` + (bad.length ? ": " + bad.slice(0, 3).map(([k, v]) => `${k} (${v})`).join(", ") : "") : "-");
+    cell(tr, p.status === "API KEY REQUIRED" ? "Add secret " + p.key_env : (p.errors && p.errors.length ? p.errors[p.errors.length - 1] : ""));
+    t.appendChild(tr);
+  });
+}
+loadSources();
+(async () => {
+  const [sched, brk, outs] = await Promise.all([get("history_scheduled.json"), get("history_breaking.json"), get("outcomes.json")]);
+  const all = [...sched, ...brk].sort((a, b) => b.t.localeCompare(a.t));
+  const live = all.filter(r => !r.backfill);
+  $("status").textContent = `${sched.length} scheduled releases and ${brk.length} shocks in memory (${live.length} live alerts).`;
+
+  // track record (4h hit rates, live alerts only)
+  const stats = {};
+  Object.values(outs || {}).forEach(o => Object.entries(((o["4h"] || {}).grades) || {}).forEach(([a, v]) => { const s = stats[a] = stats[a] || [0, 0]; s[1]++; if (v === "hit") s[0]++; }));
+  const tr = $("track");
+  if (!Object.keys(stats).length) { const d = document.createElement("div"); d.className = "card muted"; d.textContent = "No graded alerts yet. Hit rates appear 4 hours after the first live alerts."; tr.appendChild(d); }
+  Object.entries(stats).forEach(([a, [h, n]]) => { const d = document.createElement("div"); d.className = "card"; const l = document.createElement("span"); l.className = "muted"; l.textContent = a + " (4h hit rate)"; const b = document.createElement("b"); b.textContent = `${h}/${n}`; d.append(l, b); tr.appendChild(d); });
+
+  // indicator averages
+  const titles = [...new Set(sched.map(r => r.title))].sort();
+  const sel = $("ind"); titles.forEach(t => { const o = document.createElement("option"); o.value = t; o.textContent = t; sel.appendChild(o); });
+  const draw = () => avgTable(sched.filter(r => r.title === sel.value));
+  sel.onchange = draw; if (titles.length) { sel.value = titles.includes("CPI m/m") ? "CPI m/m" : titles[0]; draw(); }
+
+  // latest events
+  const t = $("recent"); head(t, ["Date", "Event", "Result", ...CORE]);
+  all.slice(0, 30).forEach(r => {
+    const row = document.createElement("tr"); cell(row, r.t.slice(0, 10)); cell(row, r.title.slice(0, 48));
+    cell(row, r.actual ? `${r.actual} (fc ${r.forecast || "n/a"})` : "");
+    const d = (r.daily && r.daily.day0) || r.reaction || {};
+    CORE.forEach(a => cell(row, fmt(a, d[a]), cls(d[a]))); t.appendChild(row);
+  });
+})();
+</script>
+</body>
+</html>

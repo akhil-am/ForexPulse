@@ -1,0 +1,402 @@
+"""
+Breaking / unscheduled news monitor for Gold, Nasdaq, Oil and the Dollar.
+
+Every run (cron-job.org every ~10 min):
+  1. Answer Telegram commands (/today, /week, /prices, /gold ... /history CPI, /digest)
+  2. Grade past alerts (1h / 4h / 24h outcomes)
+  3. Pull free RSS headlines, keep recent keyword matches that are new, score them in ONE cheap Gemini call
+  4. High scores -> live prices + grounded AI analysis + chart -> Telegram
+  5. Price-shock check: sharp move with no scheduled event nearby -> "why is it moving" analysis
+Reuses helpers from news_analysis.py (same secrets).
+"""
+import hashlib
+import json
+import os
+import re
+import xml.etree.ElementTree as ET
+from datetime import datetime, timedelta, timezone
+from email.utils import parsedate_to_datetime
+from pathlib import Path
+
+import requests
+import yfinance as yf
+
+import bot_memory as mem
+from providers import hub as data_hub
+from news_analysis import (GEMINI_KEY, IST, RECIPIENTS, SYSTEM_RULES, TG_TOKEN, fmt_prices, gemini, load_events,
+                           now_utc, price_snapshot, telegram, telegram_photo)
+
+STATE_FILE = Path("news_seen.json")
+SCORE_MODEL = os.environ.get("GEMINI_SCORE_MODEL", "gemini-2.5-flash-lite")
+THRESHOLD = int(os.environ.get("ALERT_THRESHOLD", "7"))
+MAX_ALERTS = int(os.environ.get("MAX_ALERTS_PER_RUN", "2"))
+MAX_AGE_MIN = 45
+
+# Shock thresholds: % move over the last 15 minutes
+SHOCKS = {"Gold": ("GC=F", 0.6), "Nasdaq": ("NQ=F", 0.7), "Oil (WTI)": ("CL=F", 1.2), "DXY": ("DX-Y.NYB", 0.35)}
+SHOCK_COOLDOWN_MIN = 60
+
+FEEDS = [
+    ("BBC", "https://feeds.bbci.co.uk/news/world/rss.xml"),
+    ("Al Jazeera", "https://www.aljazeera.com/xml/rss/all.xml"),
+    ("CNBC", "https://search.cnbc.com/rs/search/combinedcms/view.xml?partnerId=wrss01&id=100003114"),
+    ("Guardian", "https://www.theguardian.com/world/rss"),
+    ("NPR", "https://feeds.npr.org/1004/rss.xml"),
+    ("DW", "https://rss.dw.com/rdf/rss-en-world"),
+    ("France24", "https://www.france24.com/en/rss"),
+]
+GOOGLE_QUERIES = [
+    "Trump speech OR tariff OR sanctions when:1h",
+    "Trump says OR Trump signs OR 'Truth Social' when:1h",
+    "attack OR strike OR missile OR explosion OR drone when:1h",
+    "Iran OR Israel OR Gaza OR Houthi OR 'Red Sea' OR Hormuz when:1h",
+    "Russia OR Ukraine OR NATO OR ceasefire OR offensive when:1h",
+    "China OR Taiwan OR 'South China Sea' OR Beijing tariffs when:1h",
+    "OPEC OR Saudi OR 'oil supply' OR pipeline OR refinery when:1h",
+    "Fed OR Powell OR 'emergency rate' OR ECB OR 'Bank of Japan' when:1h",
+    "Nvidia OR Apple OR Microsoft OR Amazon OR Meta OR Tesla earnings when:1h",
+]
+KEYWORDS = [
+    "trump", "tariff", "sanction", "attack", "strike", "missile", "drone", "war", "ceasefire",
+    "invasion", "iran", "israel", "gaza", "russia", "ukraine", "china", "taiwan", "opec", "oil",
+    "crude", "pipeline", "hormuz", "fed ", "powell", "rate cut", "rate hike", "shutdown",
+    "default", "explosion", "nuclear", "houthi", "red sea", "coup", "assassinat", "emergency",
+    "treasury", "dollar", "gold", "earnings", "nvidia", "apple", "microsoft", "amazon", "tesla",
+    "ecb", "bank of japan", "boj", "yen", "yuan", "saudi", "nato", "refinery",
+]
+
+HELP = ("Commands (answered within about 10 minutes):\n"
+        "/today - today's high-impact events\n/week - next 7 days\n/prices - key prices now\n"
+        "/gold /nasdaq /oil /dollar - price and latest view\n/history CPI - past reactions for an indicator\n"
+        "/digest - weekly track record\n/sources - data source status")
+ASSET_CMDS = {"/gold": "Gold", "/nasdaq": "Nasdaq", "/oil": "Oil (WTI)", "/dollar": "DXY"}
+
+
+# ---------------------------------------------------------------- state
+def load_state():
+    if STATE_FILE.exists():
+        try:
+            st = json.loads(STATE_FILE.read_text())
+            st.setdefault("seen", {}), st.setdefault("topics", []), st.setdefault("shock", {})
+            return st
+        except Exception:
+            pass
+    return {"seen": {}, "topics": [], "shock": {}}
+
+
+def save_state(st):
+    cutoff = (now_utc() - timedelta(days=2)).isoformat()
+    st["seen"] = {k: v for k, v in st["seen"].items() if v >= cutoff}
+    st["topics"] = [t for t in st["topics"] if t["t"] >= cutoff]
+    STATE_FILE.write_text(json.dumps(st, indent=1))
+
+
+# ---------------------------------------------------------------- Telegram commands
+def answer(cmd, arg):
+    if cmd in ("/start", "/help"):
+        return HELP
+    if cmd == "/today":
+        today = now_utc().astimezone(IST).date()
+        evs = sorted((e for e in load_events() if e["_when"].astimezone(IST).date() == today), key=lambda e: e["_when"])
+        if not evs:
+            return "No high-impact events today."
+        return "TODAY (IST)\n" + "\n".join(
+            f"{e['_when'].astimezone(IST):%H:%M} {e['title']} ({e['country']}) | fc {e.get('forecast') or 'n/a'} | prev {e.get('previous') or 'n/a'}"
+            for e in evs)
+    if cmd == "/week":
+        from weekly_preview import week_text
+        return "NEXT 7 DAYS (IST)\n\n" + week_text()
+    if cmd == "/prices":
+        return fmt_prices(price_snapshot(now_utc()), False, only=mem.CORE)
+    if cmd in ASSET_CMDS:
+        asset = ASSET_CMDS[cmd]
+        out = fmt_prices(price_snapshot(now_utc()), False, only=[asset])
+        lv = mem.latest_view(asset)
+        if lv:
+            r, d = lv
+            out += f"\nLatest view: {d} ({r['title'][:50]}, {r['t'][:10]})"
+        return out
+    if cmd == "/history":
+        titles = mem.history_titles()
+        hit = next((t for t in titles if arg and arg.lower() in t.lower()), None)
+        if not hit:
+            return "Usage: /history CPI\nKnown: " + ", ".join(titles)
+        outs = mem._load(mem.OUTCOMES, {})
+        recent = "\n".join("- " + mem._fmt(r, outs) for r in mem._scheduled_match(hit)[:3])
+        return (hit + "\n" + "\n".join(mem.typical_reaction(hit)) + "\n\nMost recent:\n" + recent)[:3800]
+    if cmd == "/digest":
+        return mem.weekly_digest()
+    if cmd == "/sources":
+        return data_hub.status_text()
+    return "Unknown command.\n" + HELP
+
+
+def handle_commands(state):
+    allowed = {str(c) for c in RECIPIENTS}
+    try:
+        r = requests.get(f"https://api.telegram.org/bot{TG_TOKEN}/getUpdates",
+                         params={"offset": state.get("tg_offset", 0), "timeout": 0}, timeout=20)
+        r.raise_for_status()
+        updates = r.json().get("result", [])
+    except Exception as ex:
+        print("getUpdates failed:", str(ex)[:80])
+        return False
+    for u in updates:
+        state["tg_offset"] = u["update_id"] + 1
+        msg = u.get("message") or {}
+        text = (msg.get("text") or "").strip()
+        chat = str((msg.get("chat") or {}).get("id", ""))
+        if not text.startswith("/") or chat not in allowed:
+            continue  # only people on your recipient list can use the bot
+        cmd, _, arg = text.partition(" ")
+        try:
+            reply = answer(cmd.split("@")[0].lower(), arg.strip())
+        except Exception as ex:
+            reply = f"Sorry, that failed: {str(ex)[:80]}"
+        telegram(reply, chat_ids=[chat])
+    return bool(updates)
+
+
+# ---------------------------------------------------------------- headlines
+def norm(title):
+    t = re.sub(r"\s+-\s+[^-]{2,40}$", "", title)  # drop trailing " - Source" (Google News)
+    return re.sub(r"[^a-z0-9 ]", "", t.lower()).strip()
+
+
+def parse_feed(source, url, params=None):
+    out = []
+    try:
+        r = requests.get(url, params=params, headers={"User-Agent": "Mozilla/5.0"}, timeout=25)
+        r.raise_for_status()
+        root = ET.fromstring(r.content)
+    except Exception as ex:
+        print(f"feed failed {source}: {str(ex)[:80]}")
+        return out
+    for it in root.iter("item"):
+        title = (it.findtext("title") or "").strip()
+        link = (it.findtext("link") or "").strip()
+        try:
+            pub = parsedate_to_datetime(it.findtext("pubDate")).astimezone(timezone.utc)
+        except Exception:
+            continue
+        if title:
+            out.append({"source": source, "title": title, "link": link, "pub": pub})
+    return out
+
+
+def fresh_headlines(state):
+    items = []
+    for name, url in FEEDS:
+        items += parse_feed(name, url)
+    for q in GOOGLE_QUERIES:
+        items += parse_feed("Google News", "https://news.google.com/rss/search",
+                            {"q": q, "hl": "en-US", "gl": "US", "ceid": "US:en"})
+    cutoff = now_utc() - timedelta(minutes=MAX_AGE_MIN)
+    picked, keys = [], set()
+    for it in items:
+        if it["pub"] < cutoff:
+            continue
+        low = it["title"].lower() + " "
+        if not any(k in low for k in KEYWORDS):
+            continue
+        h = hashlib.md5(norm(it["title"]).encode()).hexdigest()
+        if h in state["seen"] or h in keys:
+            continue
+        it["h"] = h
+        keys.add(h)
+        picked.append(it)
+    return picked[:40]
+
+
+# ---------------------------------------------------------------- AI
+def score(items, state):
+    recent = [t["topic"] for t in state["topics"] if t["t"] >= (now_utc() - timedelta(hours=4)).isoformat()]
+    lines = "\n".join(f"{i}. [{it['source']}] {it['title']}" for i, it in enumerate(items))
+    prompt = f"""You triage breaking news for a trader of Gold, Nasdaq futures, WTI oil and the US dollar.
+Score each headline 1-10 for likely market impact on those assets in the next hours:
+10 = major war escalation or attack on key infrastructure, surprise tariff/Fed shock; 7 = clearly market-moving
+(including big-tech earnings surprises and central-bank surprises); 4 = background; 1 = irrelevant (sports, crime, lifestyle).
+Opinion, recaps, explainers and old stories score 1-3.
+Recently alerted stories (set dup=true if a headline is the same story without a major new development): {recent or 'none'}
+
+Headlines:
+{lines}
+
+Return ONLY a JSON array, one object per headline:
+[{{"id":0,"score":7,"topic":"short story label, max 6 words","dup":false}}]"""
+    r = requests.post(
+        f"https://generativelanguage.googleapis.com/v1beta/models/{SCORE_MODEL}:generateContent",
+        params={"key": GEMINI_KEY},
+        json={"contents": [{"parts": [{"text": prompt}]}]},
+        timeout=90,
+    )
+    r.raise_for_status()
+    txt = "".join(p.get("text", "") for p in r.json()["candidates"][0]["content"]["parts"])
+    return json.loads(txt[txt.index("["): txt.rindex("]") + 1])
+
+
+def breaking_prompt(it, snap, hist, ctx=""):
+    return f"""{SYSTEM_RULES}
+
+BREAKING headline ({it['source']}, {it['pub'].astimezone(IST):%d %b %H:%M} IST): {it['title']}
+
+Market now:
+{fmt_prices(snap, True, "since headline")}
+
+{hist}
+
+{ctx}
+
+Use live search to verify this is real and confirmed (not a rumour) and to find the latest facts. Then work through these points and give ONLY the final answer in the format of item 5:
+1) What happened (confirmed facts only; say clearly if unconfirmed).
+2) Why it matters: likely direction bias for Nasdaq, Gold, Oil and the Dollar (with yields), and the reason (safe haven, supply risk, rates).
+3) Whether the moves so far fit the news or look like noise.
+4) What to watch next and what would flip this view.
+5) {mem.BIAS_INSTR}"""
+
+
+def shock_prompt(moves, snap, hist, ctx=""):
+    return f"""{SYSTEM_RULES}
+
+Unusual price moves in the last 15 minutes with NO scheduled economic release:
+{moves}
+
+Market now:
+{fmt_prices(snap, False)}
+
+{hist}
+
+{ctx}
+
+Use live search to find what is driving this right now (news, speeches, geopolitical events, data, flows).
+Work through these points, then give ONLY the final answer in the format of item 4:
+1) Most likely cause, with confidence level and sources you found; if you cannot find a cause, say so plainly.
+2) Whether the moves look connected (safe-haven, risk-off, oil-driven, dollar-driven).
+3) View and risks for Nasdaq, Gold, Oil and the Dollar, and what to watch next.
+4) {mem.BIAS_INSTR}"""
+
+
+# ---------------------------------------------------------------- shocks
+def detect_shocks(state):
+    hits = []
+    now = now_utc()
+    for name, (sym, thr) in SHOCKS.items():
+        last_sent = state["shock"].get(name)
+        if last_sent and datetime.fromisoformat(last_sent) > now - timedelta(minutes=SHOCK_COOLDOWN_MIN):
+            continue
+        try:
+            close = yf.Ticker(sym).history(period="1d", interval="1m")["Close"].dropna()
+            last_ts = close.index[-1]
+            if last_ts < now - timedelta(minutes=10):
+                continue  # market closed / stale data
+            ref = close[close.index <= last_ts - timedelta(minutes=15)]
+            if ref.empty:
+                continue
+            move = (float(close.iloc[-1]) / float(ref.iloc[-1]) - 1) * 100
+            if abs(move) >= thr:
+                hits.append((name, move))
+        except Exception as ex:
+            print(f"shock check failed {name}: {str(ex)[:60]}")
+    return hits
+
+
+def near_scheduled_event():
+    now = now_utc()
+    try:
+        for ev in load_events():
+            d = (ev["_when"] - now).total_seconds() / 60
+            if -30 <= d <= 20:
+                return True
+    except Exception:
+        pass
+    return False
+
+
+def send_chart(mark, caption):
+    try:
+        import bot_chart
+        telegram_photo(bot_chart.make_chart(mark), caption)
+    except Exception as ex:
+        print("chart failed:", str(ex)[:80])
+
+
+# ---------------------------------------------------------------- main
+def main():
+    state = load_state()
+    changed = False
+
+    if handle_commands(state):
+        changed = True
+    try:
+        mem.fill_outcomes()  # grade past alerts that have reached 1h / 4h / 24h
+    except Exception as ex:
+        print("outcome tracking failed:", str(ex)[:100])
+
+    # ---- headlines
+    items = fresh_headlines(state)
+    if items:
+        try:
+            scores = score(items, state)
+            state["fails"] = 0
+            for it in items:
+                state["seen"][it["h"]] = now_utc().isoformat()
+            changed = True
+            best = {}
+            for s in scores:
+                i = s.get("id")
+                if not isinstance(i, int) or i >= len(items):
+                    continue
+                if s.get("score", 0) >= THRESHOLD and not s.get("dup"):
+                    key = str(s.get("topic", i)).lower()
+                    if key not in best or s["score"] > best[key][0]["score"]:
+                        best[key] = (s, items[i])
+            top = sorted(best.values(), key=lambda x: -x[0]["score"])[:MAX_ALERTS]
+            for s, it in top:
+                snap = price_snapshot(it["pub"])
+                ctx, used, _ = data_hub.context()
+                text = gemini(breaking_prompt(it, snap, mem.history_block("breaking", it["title"] + " " + str(s.get("topic", ""))), ctx))
+                telegram(f"BREAKING {s['score']}/10 | {it['source']} | {it['pub'].astimezone(IST):%H:%M} IST\n"
+                         f"{it['title']}\n{it['link']}\n\n{fmt_prices(snap, True, 'since headline', only=mem.CORE)}\n\n"
+                         f"{mem.render_conclusion(text)}{data_hub.attribution(used)}")
+                send_chart(it["pub"], "Last 6h, dashed line = headline time")
+                mem.log_alert("breaking", mem.make_record("breaking", it["title"], now_utc(), snap, text,
+                                                           source=it["source"], score=s["score"]))
+                state["topics"].append({"topic": s.get("topic", it["title"][:40]), "t": now_utc().isoformat()})
+        except Exception as ex:
+            print("scoring/analysis failed, will retry next run:", str(ex)[:120])
+            state["fails"] = state.get("fails", 0) + 1
+            changed = True
+            if state["fails"] == 3:  # one warning after 3 failed runs in a row
+                try:
+                    telegram("Warning: the news monitor's AI step failed 3 runs in a row (possible Gemini quota or key issue). "
+                             f"Last error: {str(ex)[:150]}", chat_ids=[RECIPIENTS[0]])
+                except Exception:
+                    pass
+
+    # ---- price shocks
+    hits = detect_shocks(state)
+    if hits and not near_scheduled_event():
+        moves = "\n".join(f"{n}: {m:+.2f}% in 15 min" for n, m in hits)
+        snap = price_snapshot(now_utc() - timedelta(minutes=15))
+        try:
+            ctx, used, _ = data_hub.context()
+            text = gemini(shock_prompt(moves, snap, mem.history_block("breaking", "price shock " + " ".join(n for n, _ in hits)), ctx))
+            telegram(f"PRICE SHOCK | {now_utc().astimezone(IST):%H:%M} IST\n{moves}\n\n"
+                     f"{fmt_prices(snap, True, 'last 15 min', only=mem.CORE)}\n\n{mem.render_conclusion(text)}{data_hub.attribution(used)}")
+            send_chart(now_utc() - timedelta(minutes=15), "Last 6h, dashed line = 15 min ago")
+            mem.log_alert("breaking", mem.make_record("breaking", "Price shock: " + moves.replace("\n", "; "),
+                                                       now_utc(), snap, text, source="price"))
+            for n, _ in hits:
+                state["shock"][n] = now_utc().isoformat()
+            changed = True
+        except Exception as ex:
+            print("shock analysis failed:", str(ex)[:120])
+
+    if changed:
+        save_state(state)
+    else:
+        print("Nothing new.")
+
+
+if __name__ == "__main__":
+    main()
