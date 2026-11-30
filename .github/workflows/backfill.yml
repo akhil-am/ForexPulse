@@ -1,0 +1,36 @@
+name: Backfill History
+
+on:
+  workflow_dispatch:      # run once by hand; re-run any time to refresh (live alerts are kept)
+
+permissions:
+  contents: write
+
+jobs:
+  backfill:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements-news.txt
+
+      - run: pip install -r requirements-news.txt
+
+      - name: Build 3-year history
+        env:
+          FRED_API_KEY: ${{ secrets.FRED_API_KEY }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}   # optional: adds consensus forecasts
+          BACKFILL_YEARS: "3"
+        run: python backfill_history.py
+
+      - name: Save history
+        run: |
+          git config user.name "github-actions"
+          git config user.email "actions@github.com"
+          git add history_scheduled.json history_breaking.json
+          git diff --cached --quiet || (git commit -m "Backfill 3-year history" && git pull --rebase && git push)

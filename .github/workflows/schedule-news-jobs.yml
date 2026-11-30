@@ -1,0 +1,37 @@
+name: Schedule News Jobs
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "30 2 * * *"   # 8:00 AM IST daily; a late start is fine, events come hours later
+
+concurrency:
+  group: schedule-news-jobs
+  cancel-in-progress: false
+
+jobs:
+  schedule:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - run: pip install requests
+
+      - name: Create timed jobs
+        env:
+          CRONJOB_API_KEY: ${{ secrets.CRONJOB_API_KEY }}
+          GH_DISPATCH_TOKEN: ${{ secrets.GH_DISPATCH_TOKEN }}
+          CURRENCIES: "USD,EUR,GBP,JPY,CNY"
+          EXTRA_KEYWORDS: "Crude Oil Inventories,OPEC,Unemployment Claims,ISM,PMI,FOMC Meeting Minutes,Fed Chair"
+        run: python schedule_jobs.py
+
+      - name: Notify on failure
+        if: failure()
+        run: |
+          curl -s "https://api.telegram.org/bot${{ secrets.TELEGRAM_BOT_TOKEN }}/sendMessage" \
+            -d chat_id="${{ secrets.TELEGRAM_CHAT_ID }}" -d text="Warning: ${{ github.workflow }} failed. Check the Actions tab."
