@@ -28,7 +28,7 @@ jobs:
       - run: pip install -r requirements-news.txt
 
       - name: Offline tests (mocked responses, no keys needed)
-        run: python -W ignore -m unittest tests.test_providers_offline
+        run: python -W ignore -m unittest tests.test_providers_offline tests.test_grouping_offline tests.test_gemini_offline
 
       - name: Check every provider for real
         env:
