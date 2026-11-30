@@ -1,4 +1,5 @@
 import re
+import time
 from datetime import datetime, timedelta, timezone
 
 from .base import Provider, ProviderError, now
@@ -79,8 +80,14 @@ class Gdelt(Provider):
         for f in (focus or ["gold", "nasdaq", "oil"]):
             topics += [t for t in FOCUS_TOPICS.get(f, []) if t not in topics]
         topics = topics if full else topics[:3]   # keep alert-time latency bounded (5.5 s per call)
+        deadline = time.time() + (150 if full else 40)   # time budget: stop issuing calls instead of hanging the run
+        skipped = ProviderError("timeout", "GDELT: time budget reached, skipped")
         seen_keys, items, trends = set(), [], {}
         for t in topics:
+            if time.time() > deadline:
+                self.record(f"articles:{t}", False, err=skipped)
+                continue
+
             def fn(t=t):
                 arts = self.articles(t)
                 return arts, max((a["seen"] for a in arts), default=None), len(arts)
@@ -93,10 +100,12 @@ class Gdelt(Provider):
                 a["tags"] = classify(a["title"])
                 a["seen"] = a["seen"].isoformat()
                 items.append(a)
-        if full:
+        if full:   # tone trend only (volume doubles the calls and adds little)
             for t in topics:
-                for mode, key in (("timelinetone", "tone"), ("timelinevol", "volume")):
-                    d = self.attempt(f"{key}:{t}", lambda t=t, mode=mode: self.trend(t, mode), max_age_h=12)
-                    if d:
-                        trends.setdefault(t, {})[key] = d
+                if time.time() > deadline:
+                    self.record(f"tone:{t}", False, err=skipped)
+                    continue
+                d = self.attempt(f"tone:{t}", lambda t=t: self.trend(t, "timelinetone"), max_age_h=12)
+                if d:
+                    trends.setdefault(t, {})["tone"] = d
         return {"articles": items, "trend": trends}

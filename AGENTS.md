@@ -9,7 +9,7 @@ Public repo, zero-cost constraint: no paid services, no always-on server.
 ## Commands
 ```bash
 pip install -r requirements-news.txt
-python -W ignore -m unittest tests.test_providers_offline tests.test_grouping_offline   # offline, mocked, no keys
+python -W ignore -m unittest tests.test_providers_offline tests.test_grouping_offline tests.test_gemini_offline   # offline, mocked, no keys
 python -m providers.check        # REAL network check of every provider; needs the API keys in the environment
 ```
 Always run the offline tests before committing. They prove code paths, not that a real API works.
@@ -22,6 +22,7 @@ Always run the offline tests before committing. They prove code paths, not that 
 | `weekly_preview.py` | Sunday preview and digest; `week_text()` also feeds `/week` |
 | `schedule_jobs.py` | Creates one-off cron-job.org jobs (offsets -10, +2, +7, +15 min) |
 | `bot_memory.py` | History records, outcome grading, history prompt blocks, alert format parse/render |
+| `gemini_client.py` | All Gemini calls; discovers the current model at run time and survives retired models |
 | `bot_chart.py` | 6-hour price chart image |
 | `backfill_history.py` | One-time 3-year history from FRED + Yahoo (+ optional Gemini forecasts) |
 | `providers/` | One module per data source, `base.py` plumbing, `hub.py` context/validation/status |
@@ -39,6 +40,8 @@ Always run the offline tests before committing. They prove code paths, not that 
 6. **Alert format is a contract.** The 9-line answer in `bot_memory.BIAS_INSTR` must stay in sync with `parse_conclusion`, `CARDS`, `render_conclusion` and the tests.
 7. **Telegram messages are plain text**, chunked at 3900 characters. Times shown to users are IST.
 8. **One alert per release time.** Events at the same minute are analysed together (`news_analysis.main`). Only the first logged record of a group carries the AI view, so the track record counts it once.
+
+9. **Never hard-code a Gemini model name.** Google retires models (a retired name answers 404). Go through `gemini_client.generate()`; pin a model only with the `GEMINI_MODEL` / `GEMINI_SCORE_MODEL` environment variables.
 
 ## Conventions
 - Python 3.12, `requests` and `yfinance`, no heavy frameworks. Keep modules small and testable.

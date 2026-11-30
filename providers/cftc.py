@@ -71,7 +71,7 @@ class Cftc(Provider):
                         raise ProviderError("schema", "CFTC: positions exceed open interest")
                 d = rows[0]["report_date_as_yyyy_mm_dd"][:10]
                 return {"report_date": d, "open_interest": oi, **g}, datetime.strptime(d, "%Y-%m-%d").replace(tzinfo=timezone.utc), len(rows)
-            res = self.attempt(f"{market} (comm/non-comm)", legacy, max_age_h=12 * 24)
+            res = self.attempt(f"{market} (comm/non-comm)", legacy, max_age_h=16 * 24)
 
             def second(code=code, kind2=kind2):
                 need = ["report_date_as_yyyy_mm_dd"] + [f for pair in SECOND_GROUPS[kind2].values() for f in pair]
@@ -81,7 +81,7 @@ class Cftc(Provider):
                 d = rows[0]["report_date_as_yyyy_mm_dd"][:10]
                 return {n: group(rows, *pair) for n, pair in SECOND_GROUPS[kind2].items()}, \
                     datetime.strptime(d, "%Y-%m-%d").replace(tzinfo=timezone.utc), len(rows)
-            res2 = self.attempt(f"{market} ({'managed money' if kind2 == 'disagg' else 'leveraged funds'})", second, max_age_h=12 * 24)
+            res2 = self.attempt(f"{market} ({'managed money' if kind2 == 'disagg' else 'leveraged funds'})", second, max_age_h=16 * 24)
             if res or res2:
                 out[market] = {**(res or {}), **(res2 or {})}
         return out

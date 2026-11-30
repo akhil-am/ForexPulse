@@ -84,7 +84,7 @@ async function loadSources() {
     cell(tr, p.mode); cell(tr, when(p.last_success)); cell(tr, when(p.latest_data)); cell(tr, p.rate_limit || "-");
     const av = Object.entries(p.availability || {}); const bad = av.filter(([, v]) => v !== "ok");
     cell(tr, av.length ? `${av.length - bad.length}/${av.length} ok` + (bad.length ? ": " + bad.slice(0, 3).map(([k, v]) => `${k} (${v})`).join(", ") : "") : "-");
-    cell(tr, p.status === "API KEY REQUIRED" ? "Add secret " + p.key_env : (p.errors && p.errors.length ? p.errors[p.errors.length - 1] : ""));
+    cell(tr, p.status === "API KEY REQUIRED" ? "Add secret " + p.key_env : (p.errors && p.errors.length ? p.errors[p.errors.length - 1] : ((p.stale && p.stale.length) ? "Stale: " + p.stale.map(x => `${x.endpoint} (${x.age_h}h)`).slice(0, 3).join(", ") : "")));
     t.appendChild(tr);
   });
 }

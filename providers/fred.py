@@ -16,7 +16,7 @@ SPEC = [
     ("Core PCE YoY", "PCEPILFE", "yoy", "%", 100, (-5, 30)),
     ("Unemployment rate", "UNRATE", "level", "%", 70, (0, 30)),
     ("Nonfarm payrolls m/m", "PAYEMS", "chg", "K", 70, (-3000, 3000)),
-    ("Real GDP growth q/q SAAR", "A191RL1Q225SBEA", "level", "%", 150, (-40, 40)),
+    ("Real GDP growth q/q SAAR", "A191RL1Q225SBEA", "level", "%", 220, (-40, 40)),
     ("Initial jobless claims", "ICSA", "k", "K", 14, (50, 3000)),
     ("St. Louis Fed financial stress index", "STLFSI4", "level", "", 16, (-5, 20)),
     ("Chicago Fed NFCI", "NFCI", "level", "", 14, (-5, 10)),

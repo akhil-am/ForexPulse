@@ -17,6 +17,7 @@ import requests
 import yfinance as yf
 
 import bot_memory as mem
+import gemini_client
 from providers import hub as data_hub
 
 IST = ZoneInfo("Asia/Kolkata")
@@ -27,7 +28,6 @@ STATE_FILE = Path("news_state.json")
 TG_TOKEN = os.environ["TELEGRAM_BOT_TOKEN"]
 TG_CHAT = os.environ["TELEGRAM_CHAT_ID"]
 GEMINI_KEY = os.environ["GEMINI_API_KEY"]
-GEMINI_MODEL = os.environ.get("GEMINI_MODEL", "gemini-2.5-flash")
 
 # Everyone who receives alerts: the main chat plus optional friends (comma-separated secret TELEGRAM_CHAT_IDS)
 RECIPIENTS = list(dict.fromkeys([TG_CHAT] + [c.strip() for c in os.environ.get("TELEGRAM_CHAT_IDS", "").split(",") if c.strip()]))
@@ -183,18 +183,7 @@ def fmt_prices(snap, with_reaction, label="since release", only=None):
 
 # ---------------------------------------------------------------- AI
 def gemini(prompt, grounded=True):
-    body = {"contents": [{"parts": [{"text": prompt}]}]}
-    if grounded:
-        body["tools"] = [{"google_search": {}}]  # live web context for fresh data
-    r = requests.post(
-        f"https://generativelanguage.googleapis.com/v1beta/models/{GEMINI_MODEL}:generateContent",
-        params={"key": GEMINI_KEY},
-        json=body,
-        timeout=120,
-    )
-    r.raise_for_status()
-    parts = r.json()["candidates"][0]["content"]["parts"]
-    return "".join(p.get("text", "") for p in parts).strip()
+    return gemini_client.generate(prompt, role="analysis", grounded=grounded)
 
 
 def get_actual(ev):

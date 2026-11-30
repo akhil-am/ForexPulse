@@ -162,16 +162,23 @@ class Provider:
             return "unknown"
         age_min = (now() - max(lat)).total_seconds() / 60
         if self.kind in ("market", "news"):
-            return "live" if age_min <= 15 else "delayed" if age_min <= 36 * 60 else "historical"
+            live = 60 if self.kind == "news" else 15
+            return "live" if age_min <= live else "delayed" if age_min <= 36 * 60 else "historical"
         return "historical"  # official periodic releases
 
     def to_dict(self):
         lat = [e["latest"] for e in self.endpoints.values() if e.get("latest")]
+        stale = []
+        for k, e in self.endpoints.items():
+            if e["ok"] and e.get("latest") and e.get("max_age_h"):
+                age = (now() - parse_ts(e["latest"])).total_seconds() / 3600
+                if age > e["max_age_h"]:
+                    stale.append({"endpoint": k, "latest": e["latest"], "age_h": round(age, 1), "max_age_h": e["max_age_h"]})
         return {
             "name": self.name, "status": self.status(), "mode": self.mode(), "last_success": self.last_ok,
             "latest_data": max(lat) if lat else None, "errors": self.errors, "rate_limit": self.rate_limit,
             "key_env": self.env, "key_present": self.has_key(),
-            "availability": {k: ("ok" if v["ok"] else v["error_kind"]) for k, v in self.endpoints.items()},
+            "availability": {k: ("ok" if v["ok"] else v["error_kind"]) for k, v in self.endpoints.items()}, "stale": stale,
             "source": self.home,
         }
 

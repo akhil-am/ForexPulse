@@ -15,6 +15,8 @@
 3. Fetch RSS and Google News, keep recent keyword matches not seen before, score them in ONE cheap Gemini call (threshold `ALERT_THRESHOLD`), alert on high scores with live search verification.
 4. Price-shock check: sharp 15-minute move with no scheduled event nearby -> "why is it moving" analysis.
 
+**AI calls** go through `gemini_client.py`: it lists the models your key can use, picks the newest stable flash (analysis) and flash-lite (scoring), and switches to the next one if a model is retired. The key is sent in a header, never in the URL.
+
 **Data layer** (`providers/`)
 - `hub.context()` builds a VERIFIED DATA BLOCK for the AI: FRED/CFTC/EIA from `data_snapshot.json` when fresh (36 h), others live in parallel with a timeout. Failed sources are listed as unavailable.
 - `data-refresh.yml` runs `providers.check` every 6 h: real calls to every provider, writes `source_status.json` and the snapshot.

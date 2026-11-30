@@ -60,6 +60,7 @@ Full operations guide: `guides/RUNBOOK.md`.
 - A failed data source is shown as unavailable. Data is never invented or silently replaced.
 - Only public-domain data (FRED, CFTC, EIA, GDELT trends) is stored in this public repo. Data from Twelve Data, Finnhub and FMP is used in memory only.
 - API keys live only in GitHub Secrets and are redacted from logs.
+- Gemini model names are discovered at run time, so a retired model does not stop the bot.
 
 ## Known limits
 Alerts take about 2-5 minutes after a release. Free news feeds lag a few minutes. Daily history uses close-to-close moves. Hit rates need weeks of data before they mean much.

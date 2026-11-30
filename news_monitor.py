@@ -22,12 +22,12 @@ import requests
 import yfinance as yf
 
 import bot_memory as mem
+import gemini_client
 from providers import hub as data_hub
 from news_analysis import (GEMINI_KEY, IST, RECIPIENTS, SYSTEM_RULES, TG_TOKEN, fmt_prices, gemini, load_events,
                            now_utc, price_snapshot, telegram, telegram_photo)
 
 STATE_FILE = Path("news_seen.json")
-SCORE_MODEL = os.environ.get("GEMINI_SCORE_MODEL", "gemini-2.5-flash-lite")
 THRESHOLD = int(os.environ.get("ALERT_THRESHOLD", "7"))
 MAX_ALERTS = int(os.environ.get("MAX_ALERTS_PER_RUN", "2"))
 MAX_AGE_MIN = 45
@@ -224,14 +224,7 @@ Headlines:
 
 Return ONLY a JSON array, one object per headline:
 [{{"id":0,"score":7,"topic":"short story label, max 6 words","dup":false}}]"""
-    r = requests.post(
-        f"https://generativelanguage.googleapis.com/v1beta/models/{SCORE_MODEL}:generateContent",
-        params={"key": GEMINI_KEY},
-        json={"contents": [{"parts": [{"text": prompt}]}]},
-        timeout=90,
-    )
-    r.raise_for_status()
-    txt = "".join(p.get("text", "") for p in r.json()["candidates"][0]["content"]["parts"])
+    txt = gemini_client.generate(prompt, role="score", grounded=False, timeout=90)
     return json.loads(txt[txt.index("["): txt.rindex("]") + 1])
 
 

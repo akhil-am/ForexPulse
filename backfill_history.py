@@ -25,10 +25,10 @@ import requests
 import yfinance as yf
 
 import bot_memory as mem
+import gemini_client
 
 FRED_KEY = os.environ["FRED_API_KEY"]
 GEMINI_KEY = os.environ.get("GEMINI_API_KEY")
-GEMINI_MODEL = os.environ.get("GEMINI_MODEL", "gemini-2.5-flash")
 YEARS = int(os.environ.get("BACKFILL_YEARS", "3"))
 ET = ZoneInfo("America/New_York")
 TODAY = date.today()
@@ -184,14 +184,7 @@ def reactions(closes, d):
 
 # ---------------------------------------------------------------- optional: consensus forecasts
 def gemini_json(prompt):
-    r = requests.post(
-        f"https://generativelanguage.googleapis.com/v1beta/models/{GEMINI_MODEL}:generateContent",
-        params={"key": GEMINI_KEY},
-        json={"contents": [{"parts": [{"text": prompt}]}], "tools": [{"google_search": {}}]},
-        timeout=150,
-    )
-    r.raise_for_status()
-    txt = "".join(p.get("text", "") for p in r.json()["candidates"][0]["content"]["parts"])
+    txt = gemini_client.generate(prompt, role="analysis", grounded=True, timeout=150)
     return json.loads(txt[txt.index("["): txt.rindex("]") + 1])
 
 

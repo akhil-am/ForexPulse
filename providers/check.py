@@ -10,3 +10,5 @@ if __name__ == "__main__":
         for ep, st in p["availability"].items():
             if st != "ok":
                 print(f"    {ep}: {st}")
+        for s in p.get("stale", []):
+            print(f"    STALE {s['endpoint']}: latest {s['latest'][:16]}, {s['age_h']}h old (limit {s['max_age_h']}h)")

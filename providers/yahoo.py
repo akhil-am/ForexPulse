@@ -8,6 +8,7 @@ class Yahoo(Provider):
     name = "Yahoo Finance"
     home = "https://finance.yahoo.com"
     kind = "market"
+    MAX_AGE_H = {"US10Y": 20, "DXY": 2}   # default 0.5 h; the 10Y yield index only trades during US hours
     SYMS = {"Gold": "GC=F", "Nasdaq": "NQ=F", "DXY": "DX-Y.NYB", "US10Y": "^TNX", "Oil (WTI)": "CL=F"}
 
     def collect(self, focus=None, full=False):
@@ -26,7 +27,7 @@ class Yahoo(Provider):
                 chg = (last / float(ref.iloc[-1]) - 1) * 100 if len(ref) else None
                 return {"price": round(last, 3), "ts": ts.isoformat(),
                         "chg_24h_pct": round(chg, 2) if chg is not None else None}, ts, len(s)
-            d = self.attempt(label, fn, max_age_h=0.5)
+            d = self.attempt(label, fn, max_age_h=self.MAX_AGE_H.get(label, 0.5))
             if d:
                 out[label] = d
         return out

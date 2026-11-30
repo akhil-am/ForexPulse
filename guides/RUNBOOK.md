@@ -12,6 +12,7 @@ Actions tab > the workflow > latest run > the step log. The dashboard "Data sour
 | Provider UNAVAILABLE (plan) | Endpoint not in your plan | Ignore, or upgrade; the bot reports it and carries on |
 | Provider UNAVAILABLE (schema) | Dataset/series ID or field names are wrong or changed | Read the log line, fix the ID in the provider module, rerun Data Sources Check |
 | Provider FAILED (rate) | Quota hit | Lower call frequency; GDELT needs 5.5 s spacing |
+| Gemini error 404 "model not found" | Google retired the model name | Handled automatically: `gemini_client.py` picks the newest available model. If it still fails, the key may lack model access: check it in Google AI Studio |
 | "AI step failed 3 runs" Telegram warning | Gemini quota or key problem | Check the key and the free-tier quota; raise `ALERT_THRESHOLD` to reduce calls |
 | Duplicate or missing commits / push rejected | Two workflows writing one file | See state-file table in `guides/ARCHITECTURE.md`; keep one writer per file |
 | Commands never answered | Monitor not running, or chat not in the recipient list | Check the cron-job.org monitor job; add the chat ID to `TELEGRAM_CHAT_IDS` |
