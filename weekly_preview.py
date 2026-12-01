@@ -1,7 +1,8 @@
 """
-Sunday message set: week-ahead preview (events + AI outlook for Nasdaq, Gold, Oil, Dollar) and the weekly digest
-with the bot's own track record. Run by weekly.yml. week_text() is also used by the /week command.
+Weekly digest with the bot's own track record (always), plus an optional week-ahead preview (events + AI outlook for
+Nasdaq, Gold, Oil, Dollar) when SEND_WEEK_AHEAD=1. Run by weekly.yml. week_text() is also used by the /week command.
 """
+import os
 from datetime import timedelta
 
 import bot_memory as mem
@@ -30,7 +31,7 @@ def week_text(days=7):
     return "\n".join(lines).strip()
 
 
-def main():
+def send_week_ahead():
     evs = week_events()
     text = week_text()
     telegram("WEEK AHEAD (times in IST)\n\n" + text)
@@ -56,8 +57,18 @@ Use live search for the current backdrop (Fed path, inflation and growth data, g
 matter most this week and the likely bias into and through the week. In STORY name the 2-3 events that matter most, in CHANGED
 say what changed versus last week, and in OUTLOOK give the bias for the week.
 {mem.BIAS_INSTR}"""
-        telegram(mem.render_conclusion(gemini(prompt)) + data_hub.attribution(used))
-    telegram(mem.weekly_digest())
+        try:
+            telegram(mem.render_conclusion(gemini(prompt)) + data_hub.attribution(used))
+        except Exception as ex:   # quota or model trouble must not stop the digest
+            print("AI step failed:", str(ex)[:300])
+            telegram(f"Week-ahead outlook: AI analysis is unavailable right now ({str(ex)[:140]}). The event list above and the digest below still apply.")
+
+
+def main():
+    # The week ahead is OFF by default (ForexFactory already sends it). Set the repo variable SEND_WEEK_AHEAD=1 to turn it on.
+    if os.environ.get("SEND_WEEK_AHEAD", "").strip() == "1":
+        send_week_ahead()
+    telegram(mem.weekly_digest())   # the weekly track-record digest needs no AI, so it uses no Gemini quota
 
 
 if __name__ == "__main__":
