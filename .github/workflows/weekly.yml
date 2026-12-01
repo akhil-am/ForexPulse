@@ -1,4 +1,4 @@
-name: Weekly Preview and Digest
+name: Weekly Digest
 
 on:
   workflow_dispatch:
@@ -24,12 +24,15 @@ jobs:
 
       - run: pip install -r requirements-news.txt
 
-      - name: Send week-ahead preview and digest
+      - name: Send weekly digest (week-ahead only if SEND_WEEK_AHEAD=1)
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
           TELEGRAM_CHAT_IDS: ${{ secrets.TELEGRAM_CHAT_IDS }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          SEND_WEEK_AHEAD: ${{ vars.SEND_WEEK_AHEAD }}   # optional repo variable; leave unset to skip the week-ahead alert
+          GEMINI_GROUNDING: ${{ vars.GEMINI_GROUNDING }}   # optional repo variable: set to 0 to save quota
+          GEMINI_MODEL: ${{ vars.GEMINI_MODEL }}   # optional repo variable: pin a model
           FRED_API_KEY: ${{ secrets.FRED_API_KEY }}
           TWELVEDATA_API_KEY: ${{ secrets.TWELVEDATA_API_KEY }}
           FINNHUB_API_KEY: ${{ secrets.FINNHUB_API_KEY }}
