@@ -25,6 +25,8 @@ jobs:
         env:
           FRED_API_KEY: ${{ secrets.FRED_API_KEY }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}   # optional: adds consensus forecasts
+          GEMINI_GROUNDING: ${{ vars.GEMINI_GROUNDING }}   # optional repo variable: set to 0 to save quota
+          GEMINI_MODEL: ${{ vars.GEMINI_MODEL }}   # optional repo variable: pin a model
           BACKFILL_YEARS: "3"
         run: python backfill_history.py
 
