@@ -22,10 +22,14 @@ import requests
 import yfinance as yf
 
 import bot_memory as mem
+import formatting as fmt
 import gemini_client
+from botlog import get_logger
 from providers import hub as data_hub
-from news_analysis import (GEMINI_KEY, IST, RECIPIENTS, SYSTEM_RULES, TG_TOKEN, fmt_prices, gemini, load_events,
+from news_analysis import (IST, RECIPIENTS, SYSTEM_RULES, TG_TOKEN, fmt_prices, gemini, load_events,
                            now_utc, price_snapshot, telegram, telegram_photo)
+
+log = get_logger("monitor")
 
 STATE_FILE = Path("news_seen.json")
 THRESHOLD = int(os.environ.get("ALERT_THRESHOLD", "7"))
@@ -139,7 +143,7 @@ def handle_commands(state):
         r.raise_for_status()
         updates = r.json().get("result", [])
     except Exception as ex:
-        print("getUpdates failed:", str(ex)[:80])
+        log.warning("getUpdates failed: %s", str(ex)[:80])
         return False
     for u in updates:
         state["tg_offset"] = u["update_id"] + 1
@@ -170,7 +174,7 @@ def parse_feed(source, url, params=None):
         r.raise_for_status()
         root = ET.fromstring(r.content)
     except Exception as ex:
-        print(f"feed failed {source}: {str(ex)[:80]}")
+        log.warning("feed failed %s: %s", source, str(ex)[:80])
         return out
     for it in root.iter("item"):
         title = (it.findtext("title") or "").strip()
@@ -192,19 +196,18 @@ def fresh_headlines(state):
         items += parse_feed("Google News", "https://news.google.com/rss/search",
                             {"q": q, "hl": "en-US", "gl": "US", "ceid": "US:en"})
     cutoff = now_utc() - timedelta(minutes=MAX_AGE_MIN)
+    recent = [it for it in items if it["pub"] >= cutoff]
+    matched = [it for it in recent if any(k in it["title"].lower() + " " for k in KEYWORDS)]
     picked, keys = [], set()
-    for it in items:
-        if it["pub"] < cutoff:
-            continue
-        low = it["title"].lower() + " "
-        if not any(k in low for k in KEYWORDS):
-            continue
+    for it in matched:
         h = hashlib.md5(norm(it["title"]).encode()).hexdigest()
         if h in state["seen"] or h in keys:
             continue
         it["h"] = h
         keys.add(h)
         picked.append(it)
+    log.info("headlines: %d fetched, %d from the last %d min, %d match market keywords, %d new",
+             len(items), len(recent), MAX_AGE_MIN, len(matched), len(picked))
     return picked[:40]
 
 
@@ -289,7 +292,7 @@ def detect_shocks(state):
             if abs(move) >= thr:
                 hits.append((name, move))
         except Exception as ex:
-            print(f"shock check failed {name}: {str(ex)[:60]}")
+            log.warning("shock check failed %s: %s", name, str(ex)[:60])
     return hits
 
 
@@ -309,86 +312,120 @@ def send_chart(mark, caption):
     try:
         import bot_chart
         telegram_photo(bot_chart.make_chart(mark), caption)
-    except Exception as ex:
-        print("chart failed:", str(ex)[:80])
+    except Exception as error:
+        log.warning("chart failed: %s", str(error)[:80])
 
 
-# ---------------------------------------------------------------- main
+# ---------------------------------------------------------------- breaking headlines
+def _rank_headlines(scores, items):
+    """[(score, score_info, headline)] from the AI scores, best first. Ignores ids that do not match a headline."""
+    ranked = [(info.get("score", 0), info, items[info["id"]]) for info in scores
+              if isinstance(info.get("id"), int) and 0 <= info["id"] < len(items)]
+    return sorted(ranked, key=lambda entry: -entry[0])
+
+
+def _select_alerts(ranked):
+    """Headlines worth an alert: score at or above the threshold, not a repeat, best one per story, at most MAX_ALERTS."""
+    best_per_story = {}
+    for score_value, info, headline in ranked:         # best first, so the first one seen per story wins
+        if score_value >= THRESHOLD and not info.get("dup"):
+            best_per_story.setdefault(str(info.get("topic", headline["title"])).lower(), (info, headline))
+    return sorted(best_per_story.values(), key=lambda pair: -pair[0]["score"])[:MAX_ALERTS]
+
+
+def _send_breaking_alert(state, info, headline):
+    snapshot = price_snapshot(headline["pub"])
+    context, used, _ = data_hub.context()
+    history = mem.history_block("breaking", headline["title"] + " " + str(info.get("topic", "")))
+    text = gemini(breaking_prompt(headline, snapshot, history, context))
+    telegram(fmt.compose(
+        f"🚨 <b>BREAKING {info['score']}/10</b> · {fmt.esc(headline['source'])} · {headline['pub'].astimezone(IST):%H:%M} IST",
+        f"{fmt.esc(headline['title'])}\n{fmt.esc(headline['link'])}",
+        fmt.price_block(snapshot, mem.CORE, "MARKETS · move since headline", "since_event_pct"),
+        mem.render_conclusion(text), data_hub.attribution(used)), html=True)
+    send_chart(headline["pub"], "Last 6h, dashed line = headline time")
+    mem.log_alert("breaking", mem.make_record("breaking", headline["title"], now_utc(), snapshot, text,
+                                               source=headline["source"], score=info["score"]))
+    state["topics"].append({"topic": info.get("topic", headline["title"][:40]), "t": now_utc().isoformat()})
+
+
+def _record_ai_failure(state, error):
+    """Count consecutive AI failures; warn once after three in a row."""
+    log.warning("scoring/analysis failed, will retry next run: %s", str(error)[:300])
+    state["fails"] = state.get("fails", 0) + 1
+    if state["fails"] == 3:
+        try:
+            telegram("Warning: the news monitor's AI step failed 3 runs in a row (possible Gemini quota or key issue). "
+                     f"Last error: {str(error)[:150]}", chat_ids=[RECIPIENTS[0]])
+        except Exception:
+            log.warning("could not send the failure warning")
+
+
+def scan_headlines(state):
+    """Score new headlines and alert on the market-moving ones. Returns True if the saved state changed."""
+    items = fresh_headlines(state)
+    if not items:
+        return False
+    try:
+        ranked = _rank_headlines(score(items, state), items)
+        state["fails"] = 0
+        log.info("highest scores: %s (alert threshold %d)", [(value, item["title"][:50]) for value, _, item in ranked[:3]], THRESHOLD)
+        for item in items:
+            state["seen"][item["h"]] = now_utc().isoformat()
+        alerts = _select_alerts(ranked)
+        if not alerts:
+            log.info("no headline reached the alert threshold, so nothing was sent (normal on quiet news)")
+        for info, headline in alerts:
+            _send_breaking_alert(state, info, headline)
+    except Exception as error:
+        _record_ai_failure(state, error)
+    return True
+
+
+# ---------------------------------------------------------------- price shocks
+def scan_price_shocks(state):
+    """Alert when prices jump with no scheduled release nearby. Returns True if the saved state changed."""
+    hits = detect_shocks(state)
+    if not hits or near_scheduled_event():
+        return False
+    moves = "\n".join(f"{name}: {move:+.2f}% in 15 min" for name, move in hits)
+    fifteen_minutes_ago = now_utc() - timedelta(minutes=15)
+    snapshot = price_snapshot(fifteen_minutes_ago)
+    try:
+        context, used, _ = data_hub.context()
+        history = mem.history_block("breaking", "price shock " + " ".join(name for name, _ in hits))
+        text = gemini(shock_prompt(moves, snapshot, history, context))
+        telegram(fmt.compose(
+            f"⚡ <b>PRICE SHOCK</b> · {now_utc().astimezone(IST):%H:%M} IST\n{fmt.esc(moves)}",
+            fmt.price_block(snapshot, mem.CORE, "MARKETS · move in the last 15 minutes", "since_event_pct"),
+            mem.render_conclusion(text), data_hub.attribution(used)), html=True)
+        send_chart(fifteen_minutes_ago, "Last 6h, dashed line = 15 min ago")
+        mem.log_alert("breaking", mem.make_record("breaking", "Price shock: " + moves.replace("\n", "; "),
+                                                   now_utc(), snapshot, text, source="price"))
+        for name, _ in hits:
+            state["shock"][name] = now_utc().isoformat()
+        return True
+    except Exception as error:
+        log.warning("shock analysis failed: %s", str(error)[:120])
+        return False
+
+
+# ---------------------------------------------------------------- entry point
 def main():
     state = load_state()
-    changed = False
-
-    if handle_commands(state):
-        changed = True
+    changed = handle_commands(state)
     try:
         mem.fill_outcomes()  # grade past alerts that have reached 1h / 4h / 24h
-    except Exception as ex:
-        print("outcome tracking failed:", str(ex)[:100])
+    except Exception as error:
+        log.warning("outcome tracking failed: %s", str(error)[:100])
 
-    # ---- headlines
-    items = fresh_headlines(state)
-    if items:
-        try:
-            scores = score(items, state)
-            state["fails"] = 0
-            for it in items:
-                state["seen"][it["h"]] = now_utc().isoformat()
-            changed = True
-            best = {}
-            for s in scores:
-                i = s.get("id")
-                if not isinstance(i, int) or i >= len(items):
-                    continue
-                if s.get("score", 0) >= THRESHOLD and not s.get("dup"):
-                    key = str(s.get("topic", i)).lower()
-                    if key not in best or s["score"] > best[key][0]["score"]:
-                        best[key] = (s, items[i])
-            top = sorted(best.values(), key=lambda x: -x[0]["score"])[:MAX_ALERTS]
-            for s, it in top:
-                snap = price_snapshot(it["pub"])
-                ctx, used, _ = data_hub.context()
-                text = gemini(breaking_prompt(it, snap, mem.history_block("breaking", it["title"] + " " + str(s.get("topic", ""))), ctx))
-                telegram(f"BREAKING {s['score']}/10 | {it['source']} | {it['pub'].astimezone(IST):%H:%M} IST\n"
-                         f"{it['title']}\n{it['link']}\n\n{fmt_prices(snap, True, 'since headline', only=mem.CORE)}\n\n"
-                         f"{mem.render_conclusion(text)}{data_hub.attribution(used)}")
-                send_chart(it["pub"], "Last 6h, dashed line = headline time")
-                mem.log_alert("breaking", mem.make_record("breaking", it["title"], now_utc(), snap, text,
-                                                           source=it["source"], score=s["score"]))
-                state["topics"].append({"topic": s.get("topic", it["title"][:40]), "t": now_utc().isoformat()})
-        except Exception as ex:
-            print("scoring/analysis failed, will retry next run:", str(ex)[:120])
-            state["fails"] = state.get("fails", 0) + 1
-            changed = True
-            if state["fails"] == 3:  # one warning after 3 failed runs in a row
-                try:
-                    telegram("Warning: the news monitor's AI step failed 3 runs in a row (possible Gemini quota or key issue). "
-                             f"Last error: {str(ex)[:150]}", chat_ids=[RECIPIENTS[0]])
-                except Exception:
-                    pass
-
-    # ---- price shocks
-    hits = detect_shocks(state)
-    if hits and not near_scheduled_event():
-        moves = "\n".join(f"{n}: {m:+.2f}% in 15 min" for n, m in hits)
-        snap = price_snapshot(now_utc() - timedelta(minutes=15))
-        try:
-            ctx, used, _ = data_hub.context()
-            text = gemini(shock_prompt(moves, snap, mem.history_block("breaking", "price shock " + " ".join(n for n, _ in hits)), ctx))
-            telegram(f"PRICE SHOCK | {now_utc().astimezone(IST):%H:%M} IST\n{moves}\n\n"
-                     f"{fmt_prices(snap, True, 'last 15 min', only=mem.CORE)}\n\n{mem.render_conclusion(text)}{data_hub.attribution(used)}")
-            send_chart(now_utc() - timedelta(minutes=15), "Last 6h, dashed line = 15 min ago")
-            mem.log_alert("breaking", mem.make_record("breaking", "Price shock: " + moves.replace("\n", "; "),
-                                                       now_utc(), snap, text, source="price"))
-            for n, _ in hits:
-                state["shock"][n] = now_utc().isoformat()
-            changed = True
-        except Exception as ex:
-            print("shock analysis failed:", str(ex)[:120])
+    changed = scan_headlines(state) or changed
+    changed = scan_price_shocks(state) or changed
 
     if changed:
         save_state(state)
     else:
-        print("Nothing new.")
+        log.info("Nothing new.")
 
 
 if __name__ == "__main__":

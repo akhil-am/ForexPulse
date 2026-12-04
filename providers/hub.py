@@ -8,12 +8,14 @@ Rules enforced here:
   * only public-domain / open data (FRED, CFTC, EIA, GDELT trends) is cached in the repo snapshot
 """
 import json
-import time
 from concurrent.futures import ThreadPoolExecutor, wait
-from datetime import datetime, timedelta, timezone
+from datetime import datetime
+from html import escape
 from pathlib import Path
 
-from .base import CONNECTED, DELAYED, FAILED, KEY_REQUIRED, UNAVAILABLE, now, redact
+from botlog import get_logger
+
+from .base import KEY_REQUIRED, now, redact
 from .cftc import Cftc
 from .eia import Eia
 from .finnhub import Finnhub
@@ -22,6 +24,8 @@ from .fred import Fred
 from .gdelt import Gdelt, classify, dedupe_key
 from .twelvedata import TwelveData
 from .yahoo import Yahoo
+
+log = get_logger("hub")
 
 SNAPSHOT = Path("data_snapshot.json")
 STATUS = Path("source_status.json")
@@ -148,115 +152,176 @@ def validate_markets(results):
     return lines, warns
 
 
-def build_text(results, cached, focus, unavailable, snap):
-    out, used = [], []
-    head = (f"VERIFIED DATA BLOCK (fetched {now():%Y-%m-%d %H:%M} UTC). Every line names its source and as-of date. Use these figures for the facts they "
-            "cover; use web search only for what is missing; never invent numbers for sources listed as unavailable.")
-    out.append(head)
+_BLOCK_HEADER = ("VERIFIED DATA BLOCK (fetched {when:%Y-%m-%d %H:%M} UTC). Every line names its source and as-of date. Use these "
+                 "figures for the facts they cover; use web search only for what is missing; never invent numbers for sources "
+                 "listed as unavailable.")
 
-    fr = results.get("FRED")
-    if fr:
-        def it(label, d=2):
-            x = fr.get(label)
-            return None if not x else f"{label} {n(x['value'], d)}{x['unit']} (prev {n(x['prev'], d)}; {x['date']})"
-        groups = [["US 2Y Treasury yield", "US 10Y Treasury yield", "10Y real yield (TIPS)", "2s10s curve", "Fed funds target (upper)"],
-                  ["CPI YoY", "Core CPI YoY", "PCE YoY", "Core PCE YoY"],
-                  ["Unemployment rate", "Nonfarm payrolls m/m", "Initial jobless claims", "Real GDP growth q/q SAAR",
-                   "St. Louis Fed financial stress index", "Chicago Fed NFCI"]]
-        out.append("Rates and macro (FRED, official releases" + (", cached snapshot" if "FRED" in cached else "") + "):")
-        for g in groups:
-            row = [s for s in (it(label) for label in g) if s]
-            if row:
-                out.append("- " + "; ".join(row))
-        used.append(("FRED", max(x["date"] for x in fr.values()), "historical"))
+_MACRO_GROUPS = (
+    ("US 2Y Treasury yield", "US 10Y Treasury yield", "10Y real yield (TIPS)", "2s10s curve", "Fed funds target (upper)"),
+    ("CPI YoY", "Core CPI YoY", "PCE YoY", "Core PCE YoY"),
+    ("Unemployment rate", "Nonfarm payrolls m/m", "Initial jobless claims", "Real GDP growth q/q SAAR",
+     "St. Louis Fed financial stress index", "Chicago Fed NFCI"),
+)
+_POSITION_MARKETS = (("gold", "Gold"), ("nasdaq", "Nasdaq-100 mini"), ("oil", "WTI crude"))
+_POSITION_GROUPS = (("managed money", "managed_money"), ("leveraged funds", "leveraged_funds"),
+                    ("asset managers", "asset_managers"), ("commercial", "commercial"), ("non-commercial", "noncommercial"))
+# label, divisor, unit, decimals
+_ENERGY_ITEMS = (
+    ("US crude oil stocks (ex-SPR)", 1000, "M bbl", 1), ("Cushing crude stocks", 1000, "M bbl", 1),
+    ("US gasoline stocks", 1000, "M bbl", 1), ("US distillate stocks", 1000, "M bbl", 1),
+    ("US crude production", 1000, "M b/d", 2), ("Refinery utilization", 1, "%", 1),
+)
 
-    cf = results.get("CFTC COT")
-    if cf:
-        wanted = [m for f, m in (("gold", "Gold"), ("nasdaq", "Nasdaq-100 mini"), ("oil", "WTI crude")) if f in focus]
-        out.append("Positioning (CFTC Commitments of Traders, weekly, futures only):")
-        for m in wanted:
-            d = cf.get(m)
-            if not d:
-                continue
 
-            def g(label, k):
-                x = d.get(k)
-                if not x:
-                    return None
-                t12 = x["trend_12w"]
-                return (f"{label} net {n(x['net'], 0)} (long {n(x['long'], 0)}/short {n(x['short'], 0)}; 1w {sg(x['net_chg_1w'], 0)}, "
-                        f"4w {sg(x['net_chg_4w'], 0)}, 52w rank {x['pct_rank_52w'] if x['pct_rank_52w'] is not None else 'n/a'}%, "
-                        f"12w {n(t12[0], 0)} to {n(t12[-1], 0)})")
-            parts = [g("managed money", "managed_money"), g("leveraged funds", "leveraged_funds"), g("asset managers", "asset_managers"),
-                     g("commercial", "commercial"), g("non-commercial", "noncommercial")]
-            out.append(f"- {m} (report {d.get('report_date', 'n/a')}, open interest {n(d.get('open_interest'), 0)}): " + "; ".join(p for p in parts if p))
-        dates = [x.get("report_date") for x in cf.values() if x.get("report_date")]
-        if dates:
-            used.append(("CFTC COT", max(dates), "historical"))
+def _macro_section(fred, from_snapshot):
+    """Rates, inflation, jobs and growth from FRED. Returns (lines, used)."""
+    if not fred:
+        return [], []
 
-    ei = results.get("EIA")
-    if ei:
-        def e(label, scale=1000, unit="M bbl", d=1):
-            x = ei.get(label)
-            return None if not x else f"{label} {n(x['value'] / scale, d)}{unit} (w/w {sg((x['chg_1w'] or 0) / scale, d) if x['chg_1w'] is not None else 'n/a'}, week ending {x['period']})"
-        row = [e("US crude oil stocks (ex-SPR)"), e("Cushing crude stocks"), e("US gasoline stocks"), e("US distillate stocks"),
-               e("US crude production", 1000, "M b/d", 2), e("Refinery utilization", 1, "%", 1)]
-        row = [r for r in row if r]
-        if row:
-            out.append("Energy (EIA weekly petroleum data):")
-            out.append("- " + "; ".join(row))
-            used.append(("EIA", max(x["period"] for x in ei.values()), "historical"))
+    def describe(label):
+        item = fred.get(label)
+        if not item:
+            return None
+        return f"{label} {n(item['value'], 2)}{item['unit']} (prev {n(item['prev'], 2)}; {item['date']})"
 
-    y = results.get("Yahoo Finance")
-    if y:
-        used.append(("Yahoo Finance", "live", "live"))
-    t = results.get("Twelve Data")
-    if t:
-        used.append(("Twelve Data", "validation", "live"))
-    vl, vw = validate_markets(results)
-    if vl or vw:
-        out.append("Market data validation:")
-        out += ["- " + x for x in vl] + ["- WARNING: " + x for x in vw]
+    lines = ["Rates and macro (FRED, official releases" + (", cached snapshot" if from_snapshot else "") + "):"]
+    for group in _MACRO_GROUPS:
+        described = [text for text in map(describe, group) if text]
+        if described:
+            lines.append("- " + "; ".join(described))
+    return lines, [("FRED", max(item["date"] for item in fred.values()), "historical")]
 
-    arts, seen = [], set()
-    for a in (results.get("GDELT", {}).get("articles") or []) + (results.get("Finnhub", {}).get("news") or []):
-        k = dedupe_key(a["title"])
-        if k in seen:
+
+def _describe_positions(label, group):
+    if not group:
+        return None
+    trend = group["trend_12w"]
+    rank = group["pct_rank_52w"] if group["pct_rank_52w"] is not None else "n/a"
+    return (f"{label} net {n(group['net'], 0)} (long {n(group['long'], 0)}/short {n(group['short'], 0)}; "
+            f"1w {sg(group['net_chg_1w'], 0)}, 4w {sg(group['net_chg_4w'], 0)}, 52w rank {rank}%, "
+            f"12w {n(trend[0], 0)} to {n(trend[-1], 0)})")
+
+
+def _positioning_section(cftc, focus):
+    """CFTC weekly positioning for the markets in focus. Returns (lines, used)."""
+    if not cftc:
+        return [], []
+    lines = ["Positioning (CFTC Commitments of Traders, weekly, futures only):"]
+    for focus_name, market in _POSITION_MARKETS:
+        data = cftc.get(market)
+        if focus_name not in focus or not data:
             continue
-        seen.add(k)
-        a["tags"] = a.get("tags") or classify(a["title"])
-        arts.append(a)
-    arts.sort(key=lambda a: a["seen"], reverse=True)
-    if arts:
-        out.append("Recent news (GDELT + Finnhub, deduplicated, newest first):")
-        for a in arts[:8]:
-            out.append(f"- [{', '.join(a['tags']) or 'general'}] {a['title'][:140]} ({a['domain']}, {_ago(a['seen'])})")
-        if results.get("GDELT"):
-            used.append(("GDELT", "news", "live"))
-        if results.get("Finnhub"):
-            used.append(("Finnhub", "news", "live"))
-    trend = (results.get("GDELT") or {}).get("trend") or (snap.get("GDELT") or {}).get("trend") or {}
-    tl = []
-    for topic, tr in trend.items():
-        tone, vol = tr.get("tone"), tr.get("volume")
-        if tone:
-            tl.append(f"{topic} tone {sg(tone['now'], 2)} vs {sg(tone['prior'], 2)} prior" + (f", volume {sg(vol['now'], 3)} vs {sg(vol['prior'], 3)}" if vol else ""))
-    if tl:
-        out.append("News tone and volume, last 24h vs prior 3 days (GDELT): " + "; ".join(tl))
+        described = [_describe_positions(label, data.get(key)) for label, key in _POSITION_GROUPS]
+        lines.append(f"- {market} (report {data.get('report_date', 'n/a')}, open interest {n(data.get('open_interest'), 0)}): "
+                     + "; ".join(text for text in described if text))
+    dates = [data["report_date"] for data in cftc.values() if data.get("report_date")]
+    return lines, ([("CFTC COT", max(dates), "historical")] if dates else [])
 
-    earn, seen_e = [], set()
-    for src, lst in (("Finnhub", (results.get("Finnhub") or {}).get("earnings") or []), ("FMP", (results.get("Financial Modeling Prep") or {}).get("earnings") or [])):
-        for r in lst:
-            if (r["symbol"], r["date"]) not in seen_e:
-                seen_e.add((r["symbol"], r["date"]))
-                earn.append(f"{r['symbol']} {r['date']} (est EPS {n(r.get('eps_est'), 2)}, {src})")
-    if earn and "nasdaq" in focus:
-        out.append("Big-tech earnings in the next 7 days: " + "; ".join(sorted(earn)[:8]))
-        used.append(("Earnings calendar", "7d", "live"))
 
+def _energy_section(eia):
+    """EIA weekly petroleum data. Returns (lines, used)."""
+    if not eia:
+        return [], []
+    described = []
+    for label, divisor, unit, decimals in _ENERGY_ITEMS:
+        item = eia.get(label)
+        if not item:
+            continue
+        weekly = sg((item["chg_1w"] or 0) / divisor, decimals) if item["chg_1w"] is not None else "n/a"
+        described.append(f"{label} {n(item['value'] / divisor, decimals)}{unit} (w/w {weekly}, week ending {item['period']})")
+    if not described:
+        return [], []
+    return (["Energy (EIA weekly petroleum data):", "- " + "; ".join(described)],
+            [("EIA", max(item["period"] for item in eia.values()), "historical")])
+
+
+def _market_section(results):
+    """Price-source cross-checks. Returns (lines, used)."""
+    used = []
+    if results.get("Yahoo Finance"):
+        used.append(("Yahoo Finance", "live", "live"))
+    if results.get("Twelve Data"):
+        used.append(("Twelve Data", "validation", "live"))
+    checks, warnings = validate_markets(results)
+    lines = []
+    if checks or warnings:
+        lines = ["Market data validation:"] + ["- " + text for text in checks] + ["- WARNING: " + text for text in warnings]
+    return lines, used
+
+
+def _news_section(results):
+    """Deduplicated, classified headlines from GDELT and Finnhub. Returns (lines, used)."""
+    articles, seen = [], set()
+    for article in (results.get("GDELT", {}).get("articles") or []) + (results.get("Finnhub", {}).get("news") or []):
+        key = dedupe_key(article["title"])
+        if key in seen:
+            continue
+        seen.add(key)
+        article["tags"] = article.get("tags") or classify(article["title"])
+        articles.append(article)
+    if not articles:
+        return [], []
+    articles.sort(key=lambda article: article["seen"], reverse=True)
+    lines = ["Recent news (GDELT + Finnhub, deduplicated, newest first):"]
+    for article in articles[:8]:
+        tags = ", ".join(article["tags"]) or "general"
+        lines.append(f"- [{tags}] {article['title'][:140]} ({article['domain']}, {_ago(article['seen'])})")
+    used = [(name, "news", "live") for name in ("GDELT", "Finnhub") if results.get(name)]
+    return lines, used
+
+
+def _news_tone_section(results, snapshot):
+    """GDELT tone and volume trends (live if fetched this run, otherwise from the snapshot)."""
+    trend = (results.get("GDELT") or {}).get("trend") or (snapshot.get("GDELT") or {}).get("trend") or {}
+    parts = []
+    for topic, series in trend.items():
+        tone, volume = series.get("tone"), series.get("volume")
+        if not tone:
+            continue
+        text = f"{topic} tone {sg(tone['now'], 2)} vs {sg(tone['prior'], 2)} prior"
+        if volume:
+            text += f", volume {sg(volume['now'], 3)} vs {sg(volume['prior'], 3)}"
+        parts.append(text)
+    if not parts:
+        return [], []
+    return ["News tone and volume, last 24h vs prior 3 days (GDELT): " + "; ".join(parts)], []
+
+
+def _earnings_section(results, focus):
+    """Big-tech earnings in the next week (only when Nasdaq is in focus). Returns (lines, used)."""
+    if "nasdaq" not in focus:
+        return [], []
+    sources = (("Finnhub", (results.get("Finnhub") or {}).get("earnings") or []),
+               ("FMP", (results.get("Financial Modeling Prep") or {}).get("earnings") or []))
+    entries, seen = [], set()
+    for source, rows in sources:
+        for row in rows:
+            if (row["symbol"], row["date"]) not in seen:
+                seen.add((row["symbol"], row["date"]))
+                entries.append(f"{row['symbol']} {row['date']} (est EPS {n(row.get('eps_est'), 2)}, {source})")
+    if not entries:
+        return [], []
+    return ["Big-tech earnings in the next 7 days: " + "; ".join(sorted(entries)[:8])], [("Earnings calendar", "7d", "live")]
+
+
+def build_text(results, cached, focus, unavailable, snap):
+    """Assemble the VERIFIED DATA BLOCK for the AI prompt. Returns (text, used), where used lists (source, as_of, mode)."""
+    lines, used = [_BLOCK_HEADER.format(when=now())], []
+    sections = (
+        _macro_section(results.get("FRED"), "FRED" in cached),
+        _positioning_section(results.get("CFTC COT"), focus),
+        _energy_section(results.get("EIA")),
+        _market_section(results),
+        _news_section(results),
+        _news_tone_section(results, snap),
+        _earnings_section(results, focus),
+    )
+    for section_lines, section_used in sections:
+        lines += section_lines
+        used += section_used
     if unavailable:
-        out.append("UNAVAILABLE SOURCES (no data was received from these; do not guess their values): " + "; ".join(unavailable))
-    return "\n".join(out), used
+        lines.append("UNAVAILABLE SOURCES (no data was received from these; do not guess their values): " + "; ".join(unavailable))
+    return "\n".join(lines), used
 
 
 def unavailable_list(results, snap):
@@ -290,17 +355,16 @@ def context(focus=("gold", "nasdaq", "oil"), timeout=25):
         text, used = build_text(results, cached, focus, unavail, snap)
         return text, used, unavail
     except Exception as ex:
-        print("data hub failed:", redact(ex)[:150])
+        log.warning("data hub failed: %s", redact(ex)[:150])
         return "", [], []
 
 
 def attribution(used):
+    """One italic line naming the sources actually used (Telegram HTML), or '' when none."""
     if not used:
         return ""
-    bits = []
-    for name, asof, mode in used:
-        bits.append(f"{name} ({asof})" if asof not in ("live", "news", "validation", "7d") else f"{name} ({asof if asof != 'live' else 'live'})")
-    return "\n\nData: " + ", ".join(bits)
+    bits = [f"{name} ({asof})" for name, asof, _mode in used]
+    return "<i>" + escape("Data: " + ", ".join(bits), quote=False) + "</i>"
 
 
 # ---------------------------------------------------------------- full check (workflow) + status file

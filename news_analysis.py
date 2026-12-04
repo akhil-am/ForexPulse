@@ -8,7 +8,6 @@ State is kept in news_state.json so each stage is sent only once.
 """
 import json
 import os
-import sys
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from zoneinfo import ZoneInfo
@@ -17,8 +16,12 @@ import requests
 import yfinance as yf
 
 import bot_memory as mem
+import formatting as fmt
 import gemini_client
+from botlog import get_logger
 from providers import hub as data_hub
+
+log = get_logger("analysis")
 
 IST = ZoneInfo("Asia/Kolkata")
 FEED = "https://nfs.faireconomy.media/ff_calendar_thisweek.json"
@@ -50,18 +53,38 @@ def now_utc():
     return datetime.now(timezone.utc)
 
 
-def telegram(text, chat_ids=None):
+def _chunks(text, limit=3800):
+    """Split on line breaks (never inside a tag) so each Telegram message stays under the size limit."""
+    out, cur = [], ""
+    for line in text.split("\n"):
+        while len(line) > limit:
+            out.append(line[:limit])
+            line = line[limit:]
+        if cur and len(cur) + len(line) + 1 > limit:
+            out.append(cur.rstrip("\n"))
+            cur = ""
+        cur += line + "\n"
+    if cur.strip():
+        out.append(cur.rstrip("\n"))
+    return out
+
+
+def telegram(text, chat_ids=None, html=False):
+    """Send to every recipient. html=True uses Telegram HTML; if Telegram rejects the layout it is resent as plain text."""
     for chat in (chat_ids or RECIPIENTS):
         try:
-            for i in range(0, len(text), 3900):
-                r = requests.post(
-                    f"https://api.telegram.org/bot{TG_TOKEN}/sendMessage",
-                    json={"chat_id": chat, "text": text[i:i + 3900], "disable_web_page_preview": True},
-                    timeout=30,
-                )
+            for part in _chunks(text):
+                payload = {"chat_id": chat, "text": part, "disable_web_page_preview": True}
+                if html:
+                    payload["parse_mode"] = "HTML"
+                r = requests.post(f"https://api.telegram.org/bot{TG_TOKEN}/sendMessage", json=payload, timeout=30)
+                if html and r.status_code == 400:
+                    payload.pop("parse_mode")
+                    payload["text"] = fmt.to_plain(part)
+                    r = requests.post(f"https://api.telegram.org/bot{TG_TOKEN}/sendMessage", json=payload, timeout=30)
                 r.raise_for_status()
         except Exception as ex:
-            print(f"telegram failed for one recipient: {str(ex)[:80]}")
+            log.warning("telegram failed for one recipient: %s", str(ex)[:80])
             if chat == TG_CHAT:
                 raise
 
@@ -73,7 +96,7 @@ def telegram_photo(path, caption="", chat_ids=None):
                 requests.post(f"https://api.telegram.org/bot{TG_TOKEN}/sendPhoto",
                               data={"chat_id": chat, "caption": caption[:900]}, files={"photo": f}, timeout=60).raise_for_status()
         except Exception as ex:
-            print(f"photo failed: {str(ex)[:80]}")
+            log.warning("photo failed: %s", str(ex)[:80])
 
 
 def load_state():
@@ -244,11 +267,19 @@ Current market:
 
 {ctx}
 
-Write ONE PRE-RELEASE brief that covers all of these releases together:
-1) What the market currently expects and which release matters most right now.
-2) Three scenarios (hotter / in line / cooler than forecast, or the equivalent) with the likely combined reaction for Gold, Nasdaq, Oil, the Dollar and the 10Y yield, and the reason (rates, dollar, growth). Use the historical averages above.
-3) One line on what could invalidate these reactions.
-4) Where logged history exists, note how these indicators moved these assets before."""
+Write ONE brief covering all of these releases together. Plain text only, no markdown. Use exactly these headings, each on its own line, with 1-2 short lines under each:
+EXPECTATIONS
+(what the market expects and which release matters most right now)
+HOT
+(likely combined move in Gold, Nasdaq, Oil, the Dollar and the 10Y yield if the data comes in hotter or stronger than forecast, and why)
+IN LINE
+(same, if the data is in line)
+COOL
+(same, if the data is cooler or weaker than forecast)
+HISTORY
+(how these indicators moved these assets before, from the logged averages above)
+RISK
+(one line: what could invalidate these reactions)"""
 
 
 def post_prompt(evs, actuals, snap, hist, ctx=""):
@@ -274,107 +305,211 @@ Work through these points, then give ONLY the final answer in the format of item
 5) {mem.BIAS_INSTR}"""
 
 
-# ---------------------------------------------------------------- main
-def _log(evs, actuals, snap, text, gid):
-    """One history record per event. Only the first carries the view, so the track record counts each alert once."""
-    for i, e in enumerate([x for x in evs if x["_id"] in actuals]):
+# ---------------------------------------------------------------- message pieces
+def _try_ai(call):
+    """(text, None) on success, (None, reason) on failure. A quota or model problem must never stop the data-only alert."""
+    try:
+        return call(), None
+    except Exception as error:
+        log.warning("AI step failed: %s", str(error)[:300])
+        return None, str(error)[:160]
+
+
+def _history_lines(events):
+    lines = []
+    for event in events[:4]:
+        reactions = mem.typical_reaction(event["title"])
+        if reactions:
+            lines.append(f"{event['title']}: " + " | ".join(reactions))
+    return "\n".join(lines) or "No logged history yet."
+
+
+def _event_blocks(events, values=None, sources=None):
+    """Event list for a message: forecasts before the release, actuals (or 'pending') after it."""
+    blocks = []
+    for event in events[:8]:
+        forecast, previous = event.get("forecast"), event.get("previous")
+        actual = (values or {}).get(event["_id"])
+        if values is None:
+            blocks.append(fmt.event_block(event["title"], event["country"], forecast, previous))
+        elif actual:
+            from_web = (sources or {}).get(event["_id"], "ForexFactory feed") != "ForexFactory feed"
+            blocks.append(fmt.event_block(event["title"], event["country"], forecast, previous, actual,
+                                          mem.surprise(actual, forecast), "*" if from_web else ""))
+        else:
+            blocks.append(fmt.event_block(event["title"], event["country"], forecast, previous, pending=True))
+    if len(events) > 8:
+        blocks.append(f"…and {len(events) - 8} more")
+    return "\n\n".join(blocks)
+
+
+def _log_to_history(events, values, snapshot, text, group_id):
+    """One history record per released event. Only the first carries the AI view, so the track record counts it once."""
+    released = [event for event in events if event["_id"] in values]
+    for index, event in enumerate(released):
         mem.log_alert("scheduled", mem.make_record(
-            "scheduled", e["title"], now_utc(), snap, text if i == 0 else "",
-            country=e["country"], forecast=e.get("forecast"), previous=e.get("previous"), actual=actuals[e["_id"]], group=gid))
+            "scheduled", event["title"], now_utc(), snapshot, text if index == 0 else "",
+            country=event["country"], forecast=event.get("forecast"), previous=event.get("previous"),
+            actual=values[event["_id"]], group=group_id))
 
 
+def _send_release_message(title, group, values, sources, snapshot, body, used):
+    from_web = any(source != "ForexFactory feed" for source in sources.values())
+    note = "<i>* actual found by web search, please verify it</i>" if from_web else ""
+    telegram(fmt.compose(
+        title, _event_blocks(group.events, values, sources), note,
+        fmt.price_block(snapshot, mem.CORE, "MARKETS · move since release", "since_event_pct"), body,
+        data_hub.attribution(used)), html=True)
+
+
+def _send_chart(group):
+    try:
+        import bot_chart  # imported here so a plotting problem can never stop an alert
+        telegram_photo(bot_chart.make_chart(group.when), f"{group.name} | last 6h, dashed line = release")
+    except Exception as error:
+        log.warning("chart failed: %s", str(error)[:80])
+
+
+# ---------------------------------------------------------------- one release time
+class ReleaseGroup:
+    """Every event released at the same minute. They are analysed and announced together, once."""
+
+    def __init__(self, when, events, state):
+        self.when = when
+        self.events = sorted(events, key=lambda event: event.get("impact") != "High")   # red first, otherwise calendar order
+        self.id = "G|" + when.isoformat()
+        self.record = state.setdefault(self.id, {"t": when.isoformat()})                 # progress saved between runs
+        self.when_ist = when.astimezone(IST)
+        self.name = self.events[0]["title"] if len(self.events) == 1 else f"{len(self.events)} releases"
+
+
+def _send_pre_release(group):
+    snapshot = price_snapshot(group.when)
+    context, used, _ = data_hub.context()
+    history = mem.history_block_multi([(event["title"], None, None) for event in group.events])
+    text, error = _try_ai(lambda: gemini(pre_prompt(group.events, snapshot, history, context)))
+    if text:
+        body = fmt.render_brief(text)
+    else:
+        body = (f"<i>AI analysis is unavailable right now ({fmt.esc(error)}).</i>\n\n<b>Typical past reactions (bot memory)</b>\n"
+                + fmt.esc(_history_lines(group.events)))
+    telegram(fmt.compose(
+        fmt.header("⏰", "PRE-RELEASE", group.name, group.when_ist), _event_blocks(group.events),
+        fmt.price_block(snapshot, mem.CORE, "MARKETS NOW · 24h move", "chg_24h_pct"), body,
+        data_hub.attribution(used)), html=True)
+    group.record["pre"] = True
+
+
+def _collect_actuals(events, actuals):
+    for event in events:
+        if event["_id"] not in actuals:
+            value, source = get_actual(event)
+            if value is not None:
+                actuals[event["_id"]] = {"v": value, "src": source}
+
+
+def _post_release_step(group, minutes_since):
+    """Collect the actuals, then send one combined analysis (or a data-only alert if the AI is down)."""
+    record = group.record
+    actuals = record.setdefault("actuals", {})
+
+    if not record.get("basic"):                       # first pass: gather the numbers
+        _collect_actuals(group.events, actuals)
+        missing = [event for event in group.events if event["_id"] not in actuals]
+        if not actuals or (missing and minutes_since < GROUP_WAIT_MIN):
+            log.info("%s: waiting for actuals (%d missing)", group.name, len(missing))
+            return
+        record["pending"] = [event["_id"] for event in missing]
+
+    values = {key: item["v"] for key, item in actuals.items()}
+    sources = {key: item["src"] for key, item in actuals.items()}
+    snapshot = price_snapshot(group.when)
+    context, used, _ = data_hub.context()
+    history_items = [
+        (event["title"], mem.surprise(values[event["_id"]], event.get("forecast")),
+         mem.vs_previous(values[event["_id"]], event.get("previous")))
+        for event in group.events if event["_id"] in values
+    ]
+    text, error = _try_ai(lambda: gemini(
+        post_prompt(group.events, values, snapshot, mem.history_block_multi(history_items), context)))
+    title = fmt.header("📊", "RELEASED", group.name, group.when_ist)
+
+    if text is None:                                  # AI unavailable: send the data now, retry the analysis on the next runs
+        if not record.get("basic"):
+            note = f"<i>AI conclusion unavailable right now ({fmt.esc(error)}). It will follow here if the AI recovers within 90 minutes.</i>"
+            _send_release_message(title, group, values, sources, snapshot, note, [])
+            _log_to_history(group.events, values, snapshot, "", group.id)
+            record["basic"] = True
+        return
+
+    if record.get("basic"):                           # the data went out earlier; this is the delayed analysis
+        telegram(fmt.compose(fmt.header("🧠", "ANALYSIS (delayed)", group.name, group.when_ist),
+                             mem.render_conclusion(text), data_hub.attribution(used)), html=True)
+    else:
+        _send_release_message(title, group, values, sources, snapshot, mem.render_conclusion(text), used)
+        _log_to_history(group.events, values, snapshot, text, group.id)
+    _send_chart(group)
+    record["post"] = True
+
+
+def _send_late_actuals(group):
+    """One short update for actuals that arrived after the main alert (no second full analysis)."""
+    still_pending, late = [], {}
+    for event_id in group.record["pending"]:
+        event = next((e for e in group.events if e["_id"] == event_id), None)
+        if event is None:
+            continue
+        value, _source = get_actual(event)
+        if value is None:
+            still_pending.append(event_id)
+        else:
+            late[event_id] = value
+    if late:
+        late_events = [event for event in group.events if event["_id"] in late]
+        telegram(fmt.compose(
+            fmt.header("🔔", "UPDATE", "late actuals", group.when_ist), _event_blocks(late_events, late),
+            "<i>The conclusion above did not include these. Check whether they change the view.</i>"), html=True)
+        _log_to_history(late_events, late, price_snapshot(group.when), "", group.id)
+    group.record["pending"] = still_pending
+
+
+def process(group, now):
+    """Advance one release group as far as the clock allows. Returns True if its saved progress changed."""
+    minutes_to_release = (group.when - now).total_seconds() / 60
+    minutes_since = -minutes_to_release
+    record, changed = group.record, False
+
+    if not record.get("pre") and PRE_WINDOW[0] <= minutes_to_release <= PRE_WINDOW[1]:
+        _send_pre_release(group)
+        changed = True
+    if not record.get("post") and POST_WINDOW[0] <= minutes_since <= POST_WINDOW[1]:
+        _post_release_step(group, minutes_since)
+        changed = True
+    if record.get("post") and record.get("pending") and minutes_since <= POST_WINDOW[1]:
+        _send_late_actuals(group)
+        changed = True
+    return changed
+
+
+# ---------------------------------------------------------------- entry point
 def main():
-    import bot_chart  # imported lazily: plotting libraries are only needed when an alert is sent
-
     state = load_state()
     now = now_utc()
+
+    events_by_minute = {}                             # ONE alert per release time
+    for event in load_events():
+        events_by_minute.setdefault(event["_when"].replace(second=0, microsecond=0), []).append(event)
+
     changed = False
-
-    # ONE alert per release time: every event scheduled for the same minute is analysed together
-    groups = {}
-    for ev in load_events():
-        groups.setdefault(ev["_when"].replace(second=0, microsecond=0), []).append(ev)
-
-    for when, evs in sorted(groups.items()):
-        evs = sorted(evs, key=lambda e: e.get("impact") != "High")  # red first, otherwise keep the calendar order
-        mins = (when - now).total_seconds() / 60
-        since = -mins
-        gid = "G|" + when.isoformat()
-        rec = state.setdefault(gid, {"t": when.isoformat()})
-        names = evs[0]["title"] if len(evs) == 1 else f"{len(evs)} releases"
-        header = f"{names} | {when.astimezone(IST):%d %b %H:%M} IST"
-
-        # ---- PRE
-        if not rec.get("pre") and PRE_WINDOW[0] <= mins <= PRE_WINDOW[1]:
-            snap = price_snapshot(when)
-            ctx, used, _ = data_hub.context()
-            hist = mem.history_block_multi([(e["title"], None, None) for e in evs])
-            text = gemini(pre_prompt(evs, snap, hist, ctx))
-            telegram(f"PRE-RELEASE | {header}\n{_lines(evs)}\n\n{fmt_prices(snap, False, only=mem.CORE)}\n\n{text}{data_hub.attribution(used)}")
-            rec["pre"] = True
-            changed = True
-
-        # ---- POST: wait for all actuals (up to GROUP_WAIT_MIN), then send one combined analysis
-        if not rec.get("post") and POST_WINDOW[0] <= since <= POST_WINDOW[1]:
-            actuals = rec.setdefault("actuals", {})
-            for e in evs:
-                if e["_id"] not in actuals:
-                    a, src = get_actual(e)
-                    if a is not None:
-                        actuals[e["_id"]] = {"v": a, "src": src}
-            changed = True
-            missing = [e for e in evs if e["_id"] not in actuals]
-            if not actuals or (missing and since < GROUP_WAIT_MIN):
-                print(f"{header}: waiting for actuals ({len(missing)} missing)")
-                continue
-            av = {k: v["v"] for k, v in actuals.items()}
-            srcs = {k: v["src"] for k, v in actuals.items()}
-            snap = price_snapshot(when)
-            ctx, used, _ = data_hub.context()
-            items = [(e["title"], mem.surprise(av[e["_id"]], e.get("forecast")), mem.vs_previous(av[e["_id"]], e.get("previous")))
-                     for e in evs if e["_id"] in av]
-            text = gemini(post_prompt(evs, av, snap, mem.history_block_multi(items), ctx))
-            note = "\n* actual found by web search, verify it" if any(v != "ForexFactory feed" for v in srcs.values()) else ""
-            telegram(f"RELEASED | {header}\n{_lines(evs, av, srcs)}{note}\n\n{fmt_prices(snap, True, only=mem.CORE)}\n\n"
-                     f"{mem.render_conclusion(text)}{data_hub.attribution(used)}")
-            try:
-                telegram_photo(bot_chart.make_chart(when), f"{names} | last 6h, dashed line = release")
-            except Exception as ex:
-                print("chart failed:", str(ex)[:80])
-            _log(evs, av, snap, text, gid)
-            rec["post"] = True
-            rec["pending"] = [e["_id"] for e in missing]
-
-        # ---- late actuals: one short update, no second full analysis
-        if rec.get("post") and rec.get("pending") and since <= POST_WINDOW[1]:
-            still, late, lines = [], {}, []
-            for eid in rec["pending"]:
-                e = next((x for x in evs if x["_id"] == eid), None)
-                if not e:
-                    continue
-                a, src = get_actual(e)
-                if a is None:
-                    still.append(eid)
-                else:
-                    late[eid] = a
-                    sp = mem.surprise(a, e.get("forecast"))
-                    lines.append(f"- {e['title']} ({e['country']}): ACTUAL {a} | forecast {e.get('forecast') or 'n/a'}" + (f" | {sp}" if sp else ""))
-            if late:
-                telegram(f"UPDATE | late actuals | {header}\n" + "\n".join(lines) +
-                         "\nThe conclusion above did not include these. Check whether they change the view.")
-                _log([e for e in evs if e["_id"] in late], late, price_snapshot(when), "", gid)
-            rec["pending"] = still
-            changed = True
+    for when in sorted(events_by_minute):
+        group = ReleaseGroup(when, events_by_minute[when], state)
+        changed = process(group, now) or changed
 
     if changed:
         save_state(state)
     else:
-        print("Nothing due.")
+        log.info("Nothing due.")
 
 
 if __name__ == "__main__":
-    try:
-        main()
-    except Exception as ex:
-        print("ERROR:", ex, file=sys.stderr)
-        raise
+    main()

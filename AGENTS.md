@@ -1,53 +1,53 @@
 # AGENTS.md
 
-Guidance for AI coding agents working on this repository. Humans: see `README.md`.
+Guidance for AI coding agents working on this repository. People: see `README.md`.
 
 ## Project
-Python bot run by GitHub Actions. It sends Telegram analysis of how news affects Gold, Nasdaq, Oil and the Dollar (DXY, US10Y).
-Public repo, zero-cost constraint: no paid services, no always-on server.
+A Python bot run by GitHub Actions. It sends Telegram analysis of how news affects Gold, Nasdaq, Oil and the Dollar (DXY, US10Y).
+The repository is public and must stay free to run: no paid services, no always-on server.
 
 ## Commands
 ```bash
 pip install -r requirements-news.txt
-python -W ignore -m unittest tests.test_providers_offline tests.test_grouping_offline tests.test_gemini_offline   # offline, mocked, no keys
-python -m providers.check        # REAL network check of every provider; needs the API keys in the environment
+python -m providers.check      # REAL network check of every data provider (needs the API keys in the environment)
+python -m py_compile *.py providers/*.py    # syntax check before committing
 ```
-Always run the offline tests before committing. They prove code paths, not that a real API works.
+Entry points are the workflows' `run:` lines: `news_analysis.py`, `news_monitor.py`, `weekly_preview.py`, `schedule_jobs.py`, `backfill_history.py`.
 
 ## Repo map
 | Path | Role |
 |---|---|
-| `news_analysis.py` | Scheduled events: groups same-time events, pre/post alerts, Telegram helpers, prices (`price_snapshot`), Gemini call, prompts |
-| `news_monitor.py` | Breaking news scoring, price shocks, Telegram commands, outcome grading hook |
-| `weekly_preview.py` | Sunday preview and digest; `week_text()` also feeds `/week` |
-| `schedule_jobs.py` | Creates one-off cron-job.org jobs (offsets -10, +2, +7, +15 min) |
-| `bot_memory.py` | History records, outcome grading, history prompt blocks, alert format parse/render |
-| `gemini_client.py` | All Gemini calls; discovers the current model at run time and survives retired models |
-| `bot_chart.py` | 6-hour price chart image |
-| `backfill_history.py` | One-time 3-year history from FRED + Yahoo (+ optional Gemini forecasts) |
-| `providers/` | One module per data source, `base.py` plumbing, `hub.py` context/validation/status |
-| `tests/` | Offline tests with mocked responses |
+| `news_analysis.py` | Scheduled events: groups same-time events, pre/post alerts, prices, prompts, Telegram sending |
+| `news_monitor.py` | Breaking news scoring, price shocks, Telegram commands |
+| `weekly_preview.py` | Weekly digest; optional week-ahead preview |
+| `schedule_jobs.py` | Creates the one-off cron-job.org timers; paced and idempotent |
+| `formatting.py` | Telegram HTML layout (headers, event blocks, price block, brief) |
+| `bot_memory.py` | History records, outcome grading, history prompt blocks, conclusion parse/render |
+| `gemini_client.py` | All Gemini calls: model discovery, quota-aware fallback |
+| `botlog.py` | Logging with timestamps and secret masking |
+| `bot_chart.py` | Six-hour price chart image |
+| `backfill_history.py` | One-time 3-year history from FRED and Yahoo (optional Gemini forecasts) |
+| `providers/` | One module per data source, `base.py` plumbing, `hub.py` context, validation and status |
 | `docs/index.html` | Static dashboard (reads JSON from raw.githubusercontent.com) |
-| `guides/` | Architecture, runbook, providers, alert format |
+| `guides/` | Architecture, alert format, providers, runbook |
 | `.claude/skills/` | Playbooks: add-data-provider, debug-workflow-run, tune-alerts, add-indicator |
 
 ## Hard rules
-1. **Never fabricate data.** If a provider fails, record the failure and return nothing. Do not substitute simulated or remembered numbers.
-2. **Never log or commit secrets.** Keys come from environment variables only. Use `providers.base.redact()` on any error text. Prefer headers over query strings for keys.
-3. **Public repo storage limits.** Only FRED, CFTC, EIA and GDELT trend data may be written to the repo (`data_snapshot.json`). Twelve Data, Finnhub and FMP data stays in memory for the run.
-4. **One writer per state file** (see `guides/ARCHITECTURE.md`). Do not make two workflows write the same file; pushes will collide.
-5. **Respect rate limits.** GDELT: one request per 5.5 s. Twelve Data free: few credits per minute. Keep alert-time calls to the minimum.
-6. **Alert format is a contract.** The 9-line answer in `bot_memory.BIAS_INSTR` must stay in sync with `parse_conclusion`, `CARDS`, `render_conclusion` and the tests.
-7. **Telegram messages are plain text**, chunked at 3900 characters. Times shown to users are IST.
-8. **One alert per release time.** Events at the same minute are analysed together (`news_analysis.main`). Only the first logged record of a group carries the AI view, so the track record counts it once.
-
-9. **Never hard-code a Gemini model name.** Google retires models (a retired name answers 404). Go through `gemini_client.generate()`; pin a model only with the `GEMINI_MODEL` / `GEMINI_SCORE_MODEL` environment variables.
+1. **Never fabricate data.** If a provider fails, record the failure and return nothing. No simulated or remembered numbers.
+2. **Never log or commit secrets.** Keys come from environment variables. Use `get_logger()` from `botlog` (it masks keys) and `providers.base.redact()` on error text. Send keys in headers, not URLs.
+3. **Public repo storage.** Only FRED, CFTC, EIA and GDELT trend data may be written to the repo. Twelve Data, Finnhub and FMP data stays in memory for the run.
+4. **One writer per state file** (table in `guides/ARCHITECTURE.md`). Two workflows writing one file makes pushes collide.
+5. **Respect rate limits.** GDELT: one request per 5.5 s. cron-job.org: 5 job creations per minute, 100 API requests per day. Twelve Data free: a few credits per minute. Keep alert-time calls minimal.
+6. **The alert format is a contract.** The nine-line answer in `bot_memory.BIAS_INSTR` must stay in sync with `parse_conclusion`, `CARDS` and `render_conclusion`. Grading depends on the bias labels.
+7. **Telegram messages use HTML via `formatting.py`.** Escape all dynamic text with `fmt.esc`. The sender falls back to plain text if Telegram rejects the layout. Messages are chunked at 3900 characters. Times shown to people are IST.
+8. **One alert per release time.** Events in the same minute are analysed together (`ReleaseGroup` in `news_analysis.py`). Only the first logged record of a group carries the AI view, so the track record counts it once.
+9. **Never hard-code a Gemini model name.** Models are retired (HTTP 404) and each has its own quota (HTTP 429). Call `gemini_client.generate()`; pin a model only through `GEMINI_MODEL` / `GEMINI_SCORE_MODEL`.
+10. **The AI is optional for delivery.** If Gemini fails, scheduled alerts still send the data (events, actuals, prices, typical past reactions) and retry the analysis for up to 90 minutes. An AI error must never stop an alert or the digest.
 
 ## Conventions
-- Python 3.12, `requests` and `yfinance`, no heavy frameworks. Keep modules small and testable.
-- New provider behaviour is covered by a mocked test in `tests/test_providers_offline.py`.
-- Status values: CONNECTED, DELAYED, FAILED, API KEY REQUIRED, UNAVAILABLE. A source is CONNECTED only after a real successful call.
-- Workflows that commit files use `git pull --rebase` before pushing and send a Telegram warning on failure.
+- Python 3.12 with `requests` and `yfinance`; no heavy frameworks. Small functions with docstrings; constants at the top of each module.
+- Status values: CONNECTED, DELAYED, FAILED, API KEY REQUIRED, UNAVAILABLE. A source counts as CONNECTED only after a real successful call.
+- Workflows that commit files run `git pull --rebase` before pushing and send a Telegram warning on failure.
 
-## Known unverified items (confirm with a real `providers.check` run)
-CFTC dataset IDs and field names, EIA series IDs, FMP `/stable` endpoints, Stooq backup symbols, FRED series `PPIFIS` and `PPICPE`, and plan limits of Twelve Data, Finnhub and FMP. A wrong item shows up as UNAVAILABLE with the reason; fix it from the log, never by guessing values.
+## Items to confirm with a real `providers.check` run
+CFTC dataset IDs and field names, EIA series IDs, FMP `/stable` endpoints, Stooq backup symbols, FRED series `PPIFIS` and `PPICPE`, and the plan limits of Twelve Data, Finnhub and FMP. A wrong item appears as UNAVAILABLE with the reason; fix it from the log, never by guessing values.

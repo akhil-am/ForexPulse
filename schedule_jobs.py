@@ -1,68 +1,151 @@
 """
-Creates one-off cron-job.org jobs that trigger news-impact.yml at the exact times
-needed for each upcoming red event: 10 min before, then +2, +7, +15 min after.
-Run once a day (see schedule-news-jobs.yml). Safe to run twice: existing jobs are skipped.
+Creates the one-off cron-job.org timers that trigger news-impact.yml at the exact moments each upcoming release needs:
+10 minutes before it, then 2, 7 and 15 minutes after it (the later ones catch slow actuals).
+
+cron-job.org limits job creation to 1 request per second and 5 per minute, and the free plan to 100 API requests per day.
+Creation is therefore paced, a 429 answer is waited out, and the script is safe to rerun: timers that already exist are
+skipped, so a rerun (or the next scheduled run) simply continues where the previous one stopped.
+
+Exit code: 0 when every needed timer exists, 1 when some could not be created (the workflow then sends a warning).
 """
 import os
+import sys
 import time
+from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
 
 import requests
 
-FEED = "https://nfs.faireconomy.media/ff_calendar_thisweek.json"
+from botlog import get_logger
+
+log = get_logger("schedule")
+
+FEEDS = (
+    "https://nfs.faireconomy.media/ff_calendar_thisweek.json",
+    "https://nfs.faireconomy.media/ff_calendar_nextweek.json",
+)
 CRON_API = "https://api.cron-job.org"
-CRON_KEY = os.environ["CRONJOB_API_KEY"]
-GH_TOKEN = os.environ["GH_DISPATCH_TOKEN"]       # PAT with Actions: write on the repo
-REPO = os.environ.get("GH_REPO", "akhil-am/ForexPulse")
-BRANCH = os.environ.get("GH_BRANCH", "main")
-WORKFLOW = os.environ.get("NEWS_WORKFLOW", "news-impact.yml")
-CURRENCIES = {c.strip().upper() for c in os.environ.get("CURRENCIES", "USD").split(",")}
-EXTRA_KEYWORDS = [k.strip().lower() for k in os.environ.get("EXTRA_KEYWORDS", "").split(",") if k.strip()]
 
-OFFSETS_MIN = [-10, 2, 7, 15]   # minutes relative to the event time
-HEAD = {"Authorization": f"Bearer {CRON_KEY}", "Content-Type": "application/json"}
+OFFSETS_MIN = (-10, 2, 7, 15)    # minutes around each release time
+HORIZON = timedelta(hours=24)    # how far ahead timers are created
+
+CREATE_GAP_SECONDS = 13          # 5 creations per minute are allowed: one every 12 s, plus a margin
+RATE_LIMIT_WAIT_SECONDS = 65     # a 429 means the per-minute window is full; it resets within a minute
+RATE_LIMIT_RETRIES = 2
+MAX_RETRY_AFTER_SECONDS = 120
 
 
-def upcoming_slots():
-    now = datetime.now(timezone.utc)
-    horizon = now + timedelta(hours=24)
-    r = requests.get(FEED, headers={"User-Agent": "Mozilla/5.0"}, timeout=30)
-    r.raise_for_status()
+class QuotaExceeded(RuntimeError):
+    """cron-job.org keeps answering 429: the per-minute or the daily limit is used up."""
+
+
+@dataclass(frozen=True)
+class Settings:
+    cron_key: str
+    github_token: str
+    repo: str
+    branch: str
+    workflow: str
+    currencies: frozenset
+    extra_keywords: tuple
+
+    @classmethod
+    def from_env(cls):
+        env = os.environ
+        return cls(
+            cron_key=env["CRONJOB_API_KEY"],
+            github_token=env["GH_DISPATCH_TOKEN"],
+            repo=env.get("GH_REPO", "akhil-am/ForexPulse"),
+            branch=env.get("GH_BRANCH", "main"),
+            workflow=env.get("NEWS_WORKFLOW", "news-impact.yml"),
+            currencies=frozenset(c.strip().upper() for c in env.get("CURRENCIES", "USD").split(",") if c.strip()),
+            extra_keywords=tuple(k.strip().lower() for k in env.get("EXTRA_KEYWORDS", "").split(",") if k.strip()),
+        )
+
+
+# ---------------------------------------------------------------- which timers are needed
+def _wanted(event, settings):
+    """Red events of the configured currencies, plus events whose title matches an extra keyword."""
+    if event.get("country", "").upper() not in settings.currencies:
+        return False
+    title = event.get("title", "").lower()
+    return event.get("impact") == "High" or any(keyword in title for keyword in settings.extra_keywords)
+
+
+def _fetch_events():
+    events, reachable = [], 0
+    for url in FEEDS:
+        try:
+            response = requests.get(url, headers={"User-Agent": "Mozilla/5.0"}, timeout=30)
+            response.raise_for_status()
+            events += response.json()
+            reachable += 1
+        except (requests.RequestException, ValueError) as error:
+            log.warning("calendar feed unavailable (%s): %s", url.rsplit("/", 1)[-1], error)
+    if not reachable:
+        raise RuntimeError("no calendar feed could be loaded")
+    return events
+
+
+def upcoming_slots(settings, now):
+    """Sorted UTC times at which a timer must fire, for every wanted release inside the horizon."""
     slots = set()
-    for e in r.json():
-        title = e.get("title", "")
-        if e.get("country", "").upper() not in CURRENCIES:
-            continue
-        if not (e.get("impact") == "High" or any(k in title.lower() for k in EXTRA_KEYWORDS)):
+    for event in _fetch_events():
+        if not _wanted(event, settings):
             continue
         try:
-            when = datetime.fromisoformat(e["date"]).astimezone(timezone.utc)
-        except Exception:
+            release = datetime.fromisoformat(event["date"]).astimezone(timezone.utc)
+        except (KeyError, ValueError):
             continue
-        for off in OFFSETS_MIN:
-            t = when + timedelta(minutes=off)
-            if now + timedelta(minutes=1) <= t <= horizon:
-                slots.add(t.replace(second=0, microsecond=0))
+        for offset in OFFSETS_MIN:
+            slot = release + timedelta(minutes=offset)
+            if now + timedelta(minutes=1) <= slot <= now + HORIZON:
+                slots.add(slot.replace(second=0, microsecond=0))
     return sorted(slots)
 
 
-def existing_titles():
-    r = requests.get(f"{CRON_API}/jobs", headers=HEAD, timeout=30)
-    r.raise_for_status()
-    return {j.get("title", "") for j in r.json().get("jobs", [])}
+def title_for(slot):
+    return f"NI|{slot:%Y%m%d%H%M}"
 
 
-def create_job(slot):
-    expires = (slot + timedelta(minutes=30)).strftime("%Y%m%d%H%M%S")
-    job = {
-        "title": f"NI|{slot:%Y%m%d%H%M}",
-        "url": f"https://api.github.com/repos/{REPO}/actions/workflows/{WORKFLOW}/dispatches",
+# ---------------------------------------------------------------- cron-job.org API
+def _retry_after(response):
+    """Seconds suggested by the Retry-After header, if present and sensible."""
+    try:
+        return min(int(response.headers.get("Retry-After", "")), MAX_RETRY_AFTER_SECONDS)
+    except ValueError:
+        return None
+
+
+def _call(settings, method, path, **kwargs):
+    """One API call. A 429 is waited out (up to RATE_LIMIT_RETRIES times) before QuotaExceeded is raised."""
+    headers = {"Authorization": f"Bearer {settings.cron_key}", "Content-Type": "application/json"}
+    for attempt in range(RATE_LIMIT_RETRIES + 1):
+        response = requests.request(method, CRON_API + path, headers=headers, timeout=30, **kwargs)
+        if response.status_code != 429:
+            response.raise_for_status()
+            return response.json()
+        if attempt < RATE_LIMIT_RETRIES:
+            wait = _retry_after(response) or RATE_LIMIT_WAIT_SECONDS
+            log.warning("cron-job.org rate limit reached; waiting %ds (retry %d of %d)", wait, attempt + 1, RATE_LIMIT_RETRIES)
+            time.sleep(wait)
+    raise QuotaExceeded("cron-job.org still answers 429 (limits: 5 creations per minute, 100 API requests per day)")
+
+
+def existing_titles(settings):
+    return {job.get("title", "") for job in _call(settings, "GET", "/jobs").get("jobs", [])}
+
+
+def _job_payload(settings, slot):
+    return {
+        "title": title_for(slot),
+        "url": f"https://api.github.com/repos/{settings.repo}/actions/workflows/{settings.workflow}/dispatches",
         "enabled": True,
         "saveResponses": False,
         "requestMethod": 1,  # POST
         "schedule": {
             "timezone": "UTC",
-            "expiresAt": int(expires),
+            "expiresAt": int((slot + timedelta(minutes=30)).strftime("%Y%m%d%H%M%S")),   # the timer removes itself
             "hours": [slot.hour],
             "minutes": [slot.minute],
             "mdays": [slot.day],
@@ -71,34 +154,54 @@ def create_job(slot):
         },
         "extendedData": {
             "headers": {
-                "Authorization": f"Bearer {GH_TOKEN}",
+                "Authorization": f"Bearer {settings.github_token}",
                 "Accept": "application/vnd.github+json",
                 "User-Agent": "news-impact-scheduler",
                 "Content-Type": "application/json",
             },
-            "body": f'{{"ref":"{BRANCH}"}}',
+            "body": f'{{"ref":"{settings.branch}"}}',
         },
     }
-    r = requests.put(f"{CRON_API}/jobs", headers=HEAD, json={"job": job}, timeout=30)
-    r.raise_for_status()
 
 
+def create_job(settings, slot):
+    _call(settings, "PUT", "/jobs", json={"job": _job_payload(settings, slot)})
+
+
+# ---------------------------------------------------------------- main
 def main():
-    slots = upcoming_slots()
+    settings = Settings.from_env()
+    slots = upcoming_slots(settings, datetime.now(timezone.utc))
     if not slots:
-        print("No red events in the next 24h.")
-        return
-    have = existing_titles()
-    made = 0
-    for s in slots:
-        title = f"NI|{s:%Y%m%d%H%M}"
-        if title in have:
+        log.info("No timers needed: no matching events in the next %d hours.", HORIZON.total_seconds() // 3600)
+        return 0
+
+    existing = existing_titles(settings)
+    todo = [slot for slot in slots if title_for(slot) not in existing]
+    log.info("%d timers needed, %d already exist, %d to create.", len(slots), len(slots) - len(todo), len(todo))
+
+    created = 0
+    for index, slot in enumerate(todo):
+        if index:
+            time.sleep(CREATE_GAP_SECONDS)
+        try:
+            create_job(settings, slot)
+        except QuotaExceeded as error:
+            log.error("%s. Stopping; the next scheduled run continues with the rest.", error)
+            break
+        except requests.RequestException as error:
+            log.error("Could not create %s: %s", title_for(slot), error)
             continue
-        create_job(s)
-        made += 1
-        time.sleep(1.5)  # stay under cron-job.org API rate limits
-    print(f"{len(slots)} slots needed, {made} jobs created.")
+        created += 1
+        log.info("Created %s (%d of %d).", title_for(slot), created, len(todo))
+
+    remaining = len(todo) - created
+    if remaining:
+        log.warning("%d timers still missing; they will be created on the next run.", remaining)
+        return 1
+    log.info("All needed timers exist.")
+    return 0
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())

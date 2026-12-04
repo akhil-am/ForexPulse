@@ -1,5 +1,6 @@
 # Alert format
 
+## What the AI returns
 Gemini must answer with exactly nine lines (see `bot_memory.BIAS_INSTR`):
 ```
 NASDAQ: <Bearish|Bullish|Neutral> bias - <reason>
@@ -12,22 +13,23 @@ CHANGED: <what differs from the last similar alert>
 CONFIDENCE: <Low|Medium|High> - <reason>
 WATCH: <what to watch next, what would flip the view>
 ```
-`parse_conclusion` splits it; `render_conclusion` turns it into the Telegram card layout (red = bearish, green = bullish, yellow = neutral) ending with "Macro interpretation, not financial advice." If Gemini ignores the format, the raw text is sent instead.
+`parse_conclusion` splits the answer. `render_conclusion` turns it into one card per asset (red = bearish, green = bullish, yellow = neutral) followed by the story, outlook, what changed, confidence and what to watch. If the AI ignores the format, its raw text is sent (escaped) so an alert is never blank. `parse_bias` derives `up`, `down` or `flat` per asset from the labels and stores it for grading; a qualifier before "bias" (for example "Geopolitical bullish bias") is allowed.
 
-`parse_bias` derives `up/down/flat` per asset from the labels and stores it for grading. A qualifier before "bias" (for example "Geopolitical bullish bias") is allowed.
+Pre-release briefs are free text with fixed headings (what the market expects, if hotter, if in line, if cooler, history, risk), formatted by `formatting.render_brief`.
 
-## Telegram message layout
-```
-RELEASED | <names> | <date time> IST
-- <event> (USD): ACTUAL x | forecast y | previous z | above forecast
-<core prices with moves since release>
+## Telegram layout (`formatting.py`)
+Messages use Telegram's HTML mode: a bold header with an icon and the release time in IST, one block per event, a markets block, the conclusion and a "Data" line naming the sources used.
 
-MY CONCLUSION RIGHT NOW
-<cards, story, outlook, changed, confidence, watch>
+| Message | Header |
+|---|---|
+| Pre-release brief | ⏰ PRE-RELEASE |
+| Post-release alert | 📊 RELEASED |
+| Delayed analysis (AI was down) | 🧠 ANALYSIS (delayed) |
+| Late actual | 🔔 UPDATE |
+| Breaking news | 🚨 BREAKING n/10 |
+| Price shock | ⚡ PRICE SHOCK |
 
-Data: <providers actually used, with as-of dates>
-```
-Actuals found by web search carry `*`. Pre-release briefs are free text (scenarios), not cards.
+Event blocks show forecast, previous and actual with ▲ above forecast, ▼ below forecast or ＝ in line. An actual found by web search carries `*`. Every piece of dynamic text goes through `fmt.esc`.
 
 ## Changing the format
-Edit `BIAS_INSTR`, `CONC_KEYS`, `CARDS`, `EXTRAS` and the renderer together, then update the tests in `tests/test_grouping_offline.py`. Never remove the bias labels: grading depends on them.
+Edit `BIAS_INSTR`, `CONC_KEYS`, `CARDS`, `EXTRAS` and `render_conclusion` together. Layout changes belong in `formatting.py`. Never remove the bias labels: grading depends on them.

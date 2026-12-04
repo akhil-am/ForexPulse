@@ -2,7 +2,7 @@
 
 ## Flows
 **Scheduled events** (`news-impact.yml` -> `news_analysis.py`)
-1. `schedule-news-jobs.yml` runs daily and creates cron-job.org jobs at -10, +2, +7 and +15 minutes around every upcoming event.
+1. `schedule-news-jobs.yml` runs at 8 AM, 2 PM and 8 PM IST and creates cron-job.org timers at -10, +2, +7 and +15 minutes around every release in the next 24 hours. cron-job.org allows 5 creations per minute, so `schedule_jobs.py` creates one timer every 13 seconds, waits out a 429, skips timers that already exist and exits non-zero if some are still missing (the workflow then sends a warning).
 2. Each job triggers `news-impact.yml`. The script loads the ForexFactory feed (red events plus `EXTRA_KEYWORDS`, for `CURRENCIES`), groups events by release minute and, per group:
    - **PRE** (5-20 min before): history + data block + live prices -> Gemini -> one brief.
    - **POST** (1-90 min after): gets every actual (feed, else Gemini web search marked with `*`), waits up to `GROUP_WAIT_MIN` for stragglers, then sends one combined analysis and a chart.
@@ -14,6 +14,8 @@
 2. `bot_memory.fill_outcomes()` grades older alerts.
 3. Fetch RSS and Google News, keep recent keyword matches not seen before, score them in ONE cheap Gemini call (threshold `ALERT_THRESHOLD`), alert on high scores with live search verification.
 4. Price-shock check: sharp 15-minute move with no scheduled event nearby -> "why is it moving" analysis.
+
+**Messages** are built with `formatting.py` (Telegram HTML; the sender falls back to plain text if Telegram rejects the layout). **Logs** use `botlog.py` (timestamps, levels, secret masking).
 
 **AI calls** go through `gemini_client.py`: it lists the models your key can use, picks the newest stable flash (analysis) and flash-lite (scoring), and switches to the next one if a model is retired. The key is sent in a header, never in the URL.
 

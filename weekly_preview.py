@@ -6,9 +6,13 @@ import os
 from datetime import timedelta
 
 import bot_memory as mem
+import formatting as fmt
+from botlog import get_logger
 from providers import hub as data_hub
 from news_analysis import (FEED, FEED_NEXT, IST, SYSTEM_RULES, fmt_prices, gemini, load_events, now_utc,
                            price_snapshot, telegram)
+
+log = get_logger("weekly")
 
 
 def week_events(days=7):
@@ -58,9 +62,9 @@ matter most this week and the likely bias into and through the week. In STORY na
 say what changed versus last week, and in OUTLOOK give the bias for the week.
 {mem.BIAS_INSTR}"""
         try:
-            telegram(mem.render_conclusion(gemini(prompt)) + data_hub.attribution(used))
+            telegram(fmt.compose("<b>WEEK AHEAD OUTLOOK</b>", mem.render_conclusion(gemini(prompt)), data_hub.attribution(used)), html=True)
         except Exception as ex:   # quota or model trouble must not stop the digest
-            print("AI step failed:", str(ex)[:300])
+            log.warning("AI step failed: %s", str(ex)[:300])
             telegram(f"Week-ahead outlook: AI analysis is unavailable right now ({str(ex)[:140]}). The event list above and the digest below still apply.")
 
 

@@ -18,6 +18,8 @@ from pathlib import Path
 
 import yfinance as yf
 
+from formatting import esc
+
 FILES = {"scheduled": Path("history_scheduled.json"), "breaking": Path("history_breaking.json")}
 OUTCOMES = Path("outcomes.json")
 HORIZONS = {"1h": 60, "4h": 240, "24h": 1440}
@@ -95,8 +97,8 @@ def _v(k, v):
 
 
 CONC_KEYS = ["NASDAQ", "GOLD", "OIL", "DOLLAR", "STORY", "OUTLOOK", "CHANGED", "CONFIDENCE", "WATCH"]
-CARDS = [("NASDAQ", "NASDAQ", "Nasdaq"), ("GOLD", "GOLD", "Gold"), ("OIL", "OIL", "Oil (WTI)"), ("DOLLAR", "DOLLAR (DXY)", "DXY")]
-EXTRAS = [("OUTLOOK", "Outlook (1-7 days): "), ("CHANGED", "Changed: "), ("CONFIDENCE", "Confidence: "), ("WATCH", "Watch: ")]
+CARDS = [("NASDAQ", "Nasdaq", "Nasdaq"), ("GOLD", "Gold", "Gold"), ("OIL", "Oil", "Oil (WTI)"), ("DOLLAR", "Dollar (DXY)", "DXY")]
+SECTIONS = [("STORY", "Story"), ("OUTLOOK", "Outlook (1-7 days)"), ("CHANGED", "What changed"), ("CONFIDENCE", "Confidence"), ("WATCH", "Watch")]
 
 
 def parse_conclusion(text):
@@ -133,26 +135,24 @@ def parse_bias(text):
 
 
 def render_conclusion(text):
-    """Telegram-ready 'My conclusion right now' block. Falls back to raw text if the format wasn't followed."""
+    """Telegram HTML block: one card per asset, then story, outlook, what changed, confidence and what to watch.
+    If the AI ignored the format, its raw text is sent (escaped) instead, so an alert is never blank."""
     c = parse_conclusion(text)
     if not any(k in c for k, _, _ in CARDS):
-        return (text or "").strip()
-    lines = ["MY CONCLUSION RIGHT NOW", ""]
+        return esc((text or "").strip())
+    lines = ["<b>CONCLUSION</b>", ""]
     for key, shown, _ in CARDS:
         if key not in c:
             continue
         label, reason = _split_label(c[key])
         low = label.lower()
         icon = "\U0001F7E2" if "bullish" in low else "\U0001F534" if "bearish" in low else "\U0001F7E1"
-        if "bias" not in low:
-            label += " bias"
-        lines += [f"{icon} {shown} \u2014 {label}", reason, ""]
-    if c.get("STORY"):
-        lines += [c["STORY"], ""]
-    for key, prefix in EXTRAS:
+        label = re.sub(r"\s*bias\s*$", "", label, flags=re.I)
+        lines += [f"{icon} <b>{esc(shown)}</b> \u2014 {esc(label)}", esc(reason), ""]
+    for key, title in SECTIONS:
         if c.get(key):
-            lines += [prefix + c[key], ""]
-    lines.append("Macro interpretation, not financial advice.")
+            lines += [f"<b>{esc(title)}</b>", esc(c[key]), ""]
+    lines.append("<i>Macro interpretation, not financial advice.</i>")
     return "\n".join(lines)
 
 

@@ -12,11 +12,18 @@ Actions tab > the workflow > latest run > the step log. The dashboard "Data sour
 | Provider UNAVAILABLE (plan) | Endpoint not in your plan | Ignore, or upgrade; the bot reports it and carries on |
 | Provider UNAVAILABLE (schema) | Dataset/series ID or field names are wrong or changed | Read the log line, fix the ID in the provider module, rerun Data Sources Check |
 | Provider FAILED (rate) | Quota hit | Lower call frequency; GDELT needs 5.5 s spacing |
+| Gemini error 429 "exceeded your current quota" | The model's free quota is used up or zero (each model has its own; newest models are often tiny) | Handled automatically: the client tries the next model, and alerts still go out with plain data plus a note. To save quota set the repo variable `GEMINI_GROUNDING=0`; to remove limits enable billing in Google AI Studio. Daily quotas reset at midnight Pacific |
 | Gemini error 404 "model not found" | Google retired the model name | Handled automatically: `gemini_client.py` picks the newest available model. If it still fails, the key may lack model access: check it in Google AI Studio |
 | "AI step failed 3 runs" Telegram warning | Gemini quota or key problem | Check the key and the free-tier quota; raise `ALERT_THRESHOLD` to reduce calls |
 | Duplicate or missing commits / push rejected | Two workflows writing one file | See state-file table in `guides/ARCHITECTURE.md`; keep one writer per file |
 | Commands never answered | Monitor not running, or chat not in the recipient list | Check the cron-job.org monitor job; add the chat ID to `TELEGRAM_CHAT_IDS` |
+| Ran the Breaking News Monitor and nothing arrived | Usually normal: only headlines scoring 7 or more of 10 alert, and quiet news sends nothing | Read the run log: `headlines: N fetched ... M new`, then `highest scores: [...] (alert threshold 7)`. If the log shows `scoring/analysis failed`, the line names the real error (Gemini key, quota or model) |
+| **Schedule News Jobs** fails with `429 Too Many Requests` | cron-job.org allows 5 job creations per minute and 100 API requests per day | Already handled: creation is paced (one every 13 s) and a 429 is waited out. If the log reports missing timers, wait a few minutes and run it again: it skips timers that exist, and the workflow also runs at 8 AM, 2 PM and 8 PM IST |
 | Too many or too few breaking alerts | Threshold | Use the `tune-alerts` skill |
+
+## Timing facts worth knowing
+- The pre-release brief only goes out 5 to 20 minutes before a release. If the first run of the day happens at 6:58 PM for a 7:00 PM release, there is no pre-brief; the post-release alert still arrives.
+- If you start **Schedule News Jobs** by hand at 6:58 PM, it creates only the +2, +7 and +15 minute timers. Run it earlier, or the morning run will already have made all four.
 
 ## Routine
 - Daily: nothing. The 8 AM IST run schedules the next 24 hours.

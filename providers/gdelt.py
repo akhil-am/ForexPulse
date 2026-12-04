@@ -2,7 +2,7 @@ import re
 import time
 from datetime import datetime, timedelta, timezone
 
-from .base import Provider, ProviderError, now
+from .base import Provider, ProviderError
 
 TOPICS = {
     "gold": '("gold price" OR bullion OR "gold futures" OR "safe haven")',

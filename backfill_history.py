@@ -15,10 +15,8 @@ Run it from the 'Backfill History' workflow. Safe to re-run: old backfilled rows
 """
 import json
 import os
-import re
 import time
 from datetime import date, datetime, timedelta, timezone
-from pathlib import Path
 from zoneinfo import ZoneInfo
 
 import requests
@@ -26,6 +24,9 @@ import yfinance as yf
 
 import bot_memory as mem
 import gemini_client
+from botlog import get_logger
+
+log = get_logger("backfill")
 
 FRED_KEY = os.environ["FRED_API_KEY"]
 GEMINI_KEY = os.environ.get("GEMINI_API_KEY")
@@ -157,7 +158,7 @@ def load_prices():
                                    interval="1d")["Close"].dropna()
         s.index = [x.date() for x in s.index]
         closes[name] = s
-        print(f"prices {name}: {len(s)} days")
+        log.info("prices %s: %d days", name, len(s))
     return closes
 
 
@@ -204,7 +205,7 @@ def attach_forecasts(ind, rows):
         try:
             data = gemini_json(prompt)
         except Exception as ex:
-            print(f"forecast lookup failed {ind['title']} {year}: {str(ex)[:80]}")
+            log.warning("forecast lookup failed %s %s: %s", ind['title'], year, str(ex)[:80])
             continue
         time.sleep(6)
         by_period = {str(d.get("period")): d for d in data if isinstance(d, dict)}
@@ -219,7 +220,7 @@ def attach_forecasts(ind, rows):
             if abs(g_act - r["actual"]) <= ind["tol"]:  # sanity check against official data
                 r["forecast"] = g_fc
                 kept += 1
-    print(f"forecasts kept for {ind['title']}: {kept}/{len(rows)}")
+    log.info("forecasts kept for %s: %d/%d", ind['title'], kept, len(rows))
 
 
 # ---------------------------------------------------------------- build records
@@ -242,7 +243,7 @@ def main():
         try:
             rows = release_rows(ind)
         except Exception as ex:
-            print(f"skipped {ind['title']}: {str(ex)[:100]}")
+            log.warning("skipped %s: %s", ind['title'], str(ex)[:100])
             continue
         attach_forecasts(ind, rows)
         for r in rows:
@@ -254,7 +255,7 @@ def main():
             extra = {"country": "USD", "actual": act, "previous": prv, "forecast": fc,
                      "surprise": mem.surprise(act, fc) if fc else None, "vs_previous": mem.vs_previous(act, prv)}
             scheduled.append(record("scheduled", ind["title"], to_utc(r["release"], 8, 30), extra, daily))
-        print(f"{ind['title']}: {len(rows)} releases")
+        log.info("%s: %d releases", ind['title'], len(rows))
 
     # FOMC: rate change from the Fed's target (upper bound), compared 1 day before vs 3 days after the decision
     try:
@@ -277,9 +278,9 @@ def main():
             extra = {"country": "USD", "actual": f"{after:.2f}%", "previous": f"{before:.2f}%", "forecast": None,
                      "surprise": None, "vs_previous": mem.vs_previous(f"{after:.2f}", f"{before:.2f}")}
             scheduled.append(record("scheduled", "Federal Funds Rate", to_utc(d, 14, 0), extra, daily))
-        print("FOMC done")
+        log.info("FOMC done")
     except Exception as ex:
-        print("FOMC skipped:", str(ex)[:100])
+        log.warning("FOMC skipped: %s", str(ex)[:100])
 
     for ds, title in SHOCKS:
         d = date.fromisoformat(ds)
@@ -293,7 +294,7 @@ def main():
     for path, new in ((mem.FILES["scheduled"], scheduled), (mem.FILES["breaking"], breaking)):
         existing = [r for r in mem._load(path, []) if not r.get("backfill")]
         mem._save(path, sorted(existing + new, key=lambda r: r["t"]))
-    print(f"saved {len(scheduled)} scheduled releases and {len(breaking)} shocks")
+    log.info("saved %d scheduled releases and %d shocks", len(scheduled), len(breaking))
 
 
 if __name__ == "__main__":

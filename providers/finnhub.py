@@ -1,7 +1,7 @@
 import math
 from datetime import datetime, timedelta, timezone
 
-from .base import Provider, ProviderError
+from .base import Provider
 
 MEGA = ["NVDA", "MSFT", "AAPL", "AMZN", "GOOGL", "META", "TSLA", "AVGO", "AMD", "NFLX", "COST", "ADBE", "QCOM", "CSCO", "INTC"]
 
