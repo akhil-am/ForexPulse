@@ -1,11 +1,11 @@
 {
- "taken_at": "2026-12-05T00:59:23.026781+00:00",
+ "taken_at": "2026-12-05T15:39:11.886847+00:00",
  "providers": [
   {
    "name": "Yahoo Finance",
    "status": "DELAYED",
    "mode": "delayed",
-   "last_success": "2026-12-05T00:56:40.939887+00:00",
+   "last_success": "2026-12-05T15:36:22.990196+00:00",
    "latest_data": "2026-12-04T21:55:00+00:00",
    "errors": [],
    "rate_limit": null,
@@ -22,25 +22,25 @@
     {
      "endpoint": "Gold",
      "latest": "2026-12-04T21:55:00+00:00",
-     "age_h": 3.1,
+     "age_h": 17.7,
      "max_age_h": 0.5
     },
     {
      "endpoint": "Nasdaq",
      "latest": "2026-12-04T21:55:00+00:00",
-     "age_h": 3.1,
+     "age_h": 17.7,
      "max_age_h": 0.5
     },
     {
      "endpoint": "DXY",
      "latest": "2026-12-04T21:55:00+00:00",
-     "age_h": 3.1,
+     "age_h": 17.7,
      "max_age_h": 2
     },
     {
      "endpoint": "Oil (WTI)",
      "latest": "2026-12-04T21:55:00+00:00",
-     "age_h": 3.1,
+     "age_h": 17.7,
      "max_age_h": 0.5
     }
    ],
@@ -50,8 +50,8 @@
    "name": "FRED",
    "status": "CONNECTED",
    "mode": "historical",
-   "last_success": "2026-12-05T00:56:47.173385+00:00",
-   "latest_data": "2026-12-04T00:00:00+00:00",
+   "last_success": "2026-12-05T15:36:30.057355+00:00",
+   "latest_data": "2026-12-05T00:00:00+00:00",
    "errors": [],
    "rate_limit": null,
    "key_env": "FRED_API_KEY",
@@ -81,7 +81,7 @@
    "name": "CFTC COT",
    "status": "CONNECTED",
    "mode": "historical",
-   "last_success": "2026-12-05T00:56:45.339396+00:00",
+   "last_success": "2026-12-05T15:36:26.124761+00:00",
    "latest_data": "2026-12-01T00:00:00+00:00",
    "errors": [],
    "rate_limit": null,
@@ -100,10 +100,10 @@
   },
   {
    "name": "GDELT",
-   "status": "FAILED",
-   "mode": "unknown",
-   "last_success": null,
-   "latest_data": null,
+   "status": "CONNECTED",
+   "mode": "delayed",
+   "last_success": "2026-12-05T15:37:50.460308+00:00",
+   "latest_data": "2026-12-05T12:30:00+00:00",
    "errors": [
     "tone:tech_nasdaq: GDELT: time budget reached, skipped",
     "tone:oil_energy: GDELT: time budget reached, skipped",
@@ -113,11 +113,11 @@
    "key_env": null,
    "key_present": true,
    "availability": {
-    "articles:gold": "rate",
-    "articles:monetary_policy": "empty",
-    "articles:tech_nasdaq": "empty",
-    "articles:oil_energy": "empty",
-    "articles:geopolitics": "empty",
+    "articles:gold": "empty",
+    "articles:monetary_policy": "rate",
+    "articles:tech_nasdaq": "ok",
+    "articles:oil_energy": "rate",
+    "articles:geopolitics": "rate",
     "tone:gold": "timeout",
     "tone:monetary_policy": "timeout",
     "tone:tech_nasdaq": "timeout",
@@ -230,7 +230,7 @@
    "series": "DFEDTARU",
    "value": 4.0,
    "prev": 4.0,
-   "date": "2026-12-04",
+   "date": "2026-12-05",
    "unit": "%"
   },
   "CPI YoY": {
@@ -591,5 +591,8 @@
     "pct_rank_52w": 76
    }
   }
+ },
+ "GDELT": {
+  "trend": {}
  }
 }
