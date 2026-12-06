@@ -212,12 +212,16 @@ def gemini(prompt, grounded=True):
 def get_actual(ev):
     if ev.get("actual"):
         return ev["actual"], "ForexFactory feed"
-    ans = gemini(
-        f"What was the officially released ACTUAL value of '{ev['title']}' ({ev['country']}) "
-        f"scheduled at {ev['_when'].isoformat()}? Today is {now_utc().date()}. "
-        "Reply with ONLY the number with its unit (e.g. 0.3% or 3.1%). "
-        "If it has not been released yet or you cannot confirm it from a reliable source, reply exactly UNKNOWN."
-    )
+    try:
+        ans = gemini(
+            f"What was the officially released ACTUAL value of '{ev['title']}' ({ev['country']}) "
+            f"scheduled at {ev['_when'].isoformat()}? Today is {now_utc().date()}. "
+            "Reply with ONLY the number with its unit (e.g. 0.3% or 3.1%). "
+            "If it has not been released yet or you cannot confirm it from a reliable source, reply exactly UNKNOWN."
+        )
+    except Exception as error:   # AI trouble must not stop the run: the actual is simply "not found yet"
+        log.warning("actual lookup failed for %s: %s", ev["title"], str(error)[:120])
+        return None, None
     if not ans or "UNKNOWN" in ans.upper() or len(ans) > 40:
         return None, None
     return ans, "web search (verify)"
@@ -418,6 +422,8 @@ def _post_release_step(group, minutes_since):
         missing = [event for event in group.events if event["_id"] not in actuals]
         if not actuals or (missing and minutes_since < GROUP_WAIT_MIN):
             log.info("%s: waiting for actuals (%d missing)", group.name, len(missing))
+            if not actuals and minutes_since >= GROUP_WAIT_MIN:
+                _send_waiting_notice(group)
             return
         record["pending"] = [event["_id"] for event in missing]
 
@@ -450,6 +456,18 @@ def _post_release_step(group, minutes_since):
         _log_to_history(group.events, values, snapshot, text, group.id)
     _send_chart(group)
     record["post"] = True
+
+
+def _send_waiting_notice(group):
+    """The release time has passed but no actual could be found: say so once, instead of staying silent."""
+    if group.record.get("waiting_notice"):
+        return
+    telegram(fmt.compose(
+        fmt.header("📊", "RELEASED", group.name, group.when_ist), _event_blocks(group.events, {}),
+        "<i>The numbers could not be found yet (the calendar feed has no actuals and the web lookup found none). "
+        "The bot keeps trying until 90 minutes after the release and will send the analysis as soon as they appear.</i>"),
+        html=True)
+    group.record["waiting_notice"] = True
 
 
 def _send_late_actuals(group):
