@@ -3,6 +3,9 @@
 ## Where to look
 Actions tab > the workflow > latest run > the step log. The dashboard "Data sources" panel and the Telegram command `/sources` show provider status.
 
+## First step for any problem
+Run **Health Check** from the Actions tab. It reports, in one Telegram message and in the log, whether the secrets are set, Telegram and Gemini work, the timers for the next 24 hours exist, the news monitor is really being triggered every 10 minutes, and recent alert runs failed. Most of the problems below show up there first.
+
 ## Symptoms
 | Symptom | Likely cause | Fix |
 |---|---|---|
