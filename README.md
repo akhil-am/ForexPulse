@@ -35,12 +35,13 @@ More detail: `guides/ARCHITECTURE.md`.
 | `schedule-news-jobs.yml` | GitHub cron 3 times a day | Creates one-off cron-job.org timers for the next 24 hours (paced to the service's rate limit) |
 | `data-refresh.yml` | Every 6 hours | Really calls every data provider; writes `source_status.json` and `data_snapshot.json` |
 | `weekly.yml` | Sunday | Weekly digest. The week-ahead preview is sent only if the repo variable `SEND_WEEK_AHEAD` is `1` |
+| `health-check.yml` | Manual, and daily at 7 AM IST | Checks secrets, Telegram, Gemini, the cron-job.org timers, the monitor's 10-minute cadence and recent runs. A manual run always reports to Telegram; the daily run messages you only when something is wrong |
 | `backfill.yml` | Manual | Builds the 3-year history (run once) |
 
 ## Setup
 1. Add all files to the repository, keeping the folders (including the hidden `.github` and `.claude`).
 2. Add the secrets below (Settings > Secrets and variables > Actions) and set Settings > Actions > General > Workflow permissions to **Read and write**.
-3. Run these once from the Actions tab, in order: **Data Sources Check**, **Backfill History**, **Schedule News Jobs**, **Breaking News Monitor**.
+3. Run these once from the Actions tab, in order: **Health Check** (confirms secrets, Telegram and Gemini), **Data Sources Check**, **Backfill History**, **Schedule News Jobs**, **Breaking News Monitor**.
 4. In cron-job.org add one job that POSTs `{"ref":"main"}` every 10 minutes to
    `https://api.github.com/repos/<owner>/<repo>/actions/workflows/news-monitor.yml/dispatches`
    with headers `Authorization: Bearer <token>`, `Accept: application/vnd.github+json`, `User-Agent: cronjob`, `Content-Type: application/json`.

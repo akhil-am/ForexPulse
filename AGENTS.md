@@ -12,7 +12,7 @@ pip install -r requirements-news.txt
 python -m providers.check      # REAL network check of every data provider (needs the API keys in the environment)
 python -m py_compile *.py providers/*.py    # syntax check before committing
 ```
-Entry points are the workflows' `run:` lines: `news_analysis.py`, `news_monitor.py`, `weekly_preview.py`, `schedule_jobs.py`, `backfill_history.py`.
+Entry points are the workflows' `run:` lines: `news_analysis.py`, `news_monitor.py`, `weekly_preview.py`, `schedule_jobs.py`, `backfill_history.py`, `healthcheck.py`.
 
 ## Repo map
 | Path | Role |
@@ -24,7 +24,8 @@ Entry points are the workflows' `run:` lines: `news_analysis.py`, `news_monitor.
 | `formatting.py` | Telegram HTML layout (headers, event blocks, price block, brief) |
 | `bot_memory.py` | History records, outcome grading, history prompt blocks, conclusion parse/render |
 | `gemini_client.py` | All Gemini calls: model discovery, quota-aware fallback |
-| `botlog.py` | Logging with timestamps and secret masking |
+| `botlog.py` | Logging with timestamps; `mask_secrets()` scrubs any text before it is logged or sent |
+| `healthcheck.py` | Verifies secrets, Telegram, Gemini, cron-job.org timers, monitor cadence, recent runs and provider status; reports to the log and Telegram |
 | `bot_chart.py` | Six-hour price chart image |
 | `backfill_history.py` | One-time 3-year history from FRED and Yahoo (optional Gemini forecasts) |
 | `providers/` | One module per data source, `base.py` plumbing, `hub.py` context, validation and status |

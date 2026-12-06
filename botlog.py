@@ -5,21 +5,26 @@ import sys
 
 _SECRET_VARIABLES = (
     "GEMINI_API_KEY", "FRED_API_KEY", "TWELVEDATA_API_KEY", "FINNHUB_API_KEY", "FMP_API_KEY", "EIA_API_KEY",
-    "CFTC_APP_TOKEN", "TELEGRAM_BOT_TOKEN", "CRONJOB_API_KEY", "GH_DISPATCH_TOKEN",
+    "CFTC_APP_TOKEN", "TELEGRAM_BOT_TOKEN", "CRONJOB_API_KEY", "GH_DISPATCH_TOKEN", "GITHUB_TOKEN",
 )
 _NOISY_LIBRARIES = ("urllib3", "yfinance", "peewee", "matplotlib", "PIL")
 
 
+def mask_secrets(text):
+    """Replace the value of every configured secret with ***."""
+    text = str(text)
+    for name in _SECRET_VARIABLES:
+        value = os.environ.get(name, "").strip()
+        if len(value) >= 6:
+            text = text.replace(value, "***")
+    return text
+
+
 class _MaskSecrets(logging.Filter):
-    """Replace the value of every configured secret with *** before a record is written."""
+    """Mask secrets in every log record before it is written."""
 
     def filter(self, record):
-        message = record.getMessage()
-        for name in _SECRET_VARIABLES:
-            value = os.environ.get(name, "").strip()
-            if len(value) >= 6:
-                message = message.replace(value, "***")
-        record.msg, record.args = message, ()
+        record.msg, record.args = mask_secrets(record.getMessage()), ()
         return True
 
 
