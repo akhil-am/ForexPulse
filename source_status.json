@@ -1,12 +1,12 @@
 {
- "generated_at": "2026-12-07T08:08:55.196720+00:00",
+ "generated_at": "2026-12-08T02:02:09.513645+00:00",
  "providers": [
   {
    "name": "Yahoo Finance",
-   "status": "DELAYED",
-   "mode": "live",
-   "last_success": "2026-12-07T08:06:01.295317+00:00",
-   "latest_data": "2026-12-07T07:55:00+00:00",
+   "status": "CONNECTED",
+   "mode": "delayed",
+   "last_success": "2026-12-08T01:58:50.764299+00:00",
+   "latest_data": "2026-12-08T01:45:00+00:00",
    "errors": [],
    "rate_limit": null,
    "key_env": null,
@@ -18,22 +18,15 @@
     "US10Y": "ok",
     "Oil (WTI)": "ok"
    },
-   "stale": [
-    {
-     "endpoint": "US10Y",
-     "latest": "2026-12-04T19:55:00+00:00",
-     "age_h": 60.2,
-     "max_age_h": 20
-    }
-   ],
+   "stale": [],
    "source": "https://finance.yahoo.com"
   },
   {
    "name": "FRED",
    "status": "CONNECTED",
    "mode": "historical",
-   "last_success": "2026-12-07T08:06:08.632315+00:00",
-   "latest_data": "2026-12-06T00:00:00+00:00",
+   "last_success": "2026-12-08T01:58:57.221440+00:00",
+   "latest_data": "2026-12-07T00:00:00+00:00",
    "errors": [],
    "rate_limit": null,
    "key_env": "FRED_API_KEY",
@@ -63,7 +56,7 @@
    "name": "CFTC COT",
    "status": "CONNECTED",
    "mode": "historical",
-   "last_success": "2026-12-07T08:06:04.966966+00:00",
+   "last_success": "2026-12-08T01:58:57.213061+00:00",
    "latest_data": "2026-12-01T00:00:00+00:00",
    "errors": [],
    "rate_limit": null,
@@ -95,11 +88,11 @@
    "key_env": null,
    "key_present": true,
    "availability": {
-    "articles:gold": "empty",
-    "articles:monetary_policy": "empty",
-    "articles:tech_nasdaq": "rate",
+    "articles:gold": "rate",
+    "articles:monetary_policy": "rate",
+    "articles:tech_nasdaq": "empty",
     "articles:oil_energy": "empty",
-    "articles:geopolitics": "timeout",
+    "articles:geopolitics": "rate",
     "tone:gold": "timeout",
     "tone:monetary_policy": "timeout",
     "tone:tech_nasdaq": "timeout",

@@ -1,12 +1,12 @@
 {
- "taken_at": "2026-12-07T08:08:55.196920+00:00",
+ "taken_at": "2026-12-08T02:02:09.513836+00:00",
  "providers": [
   {
    "name": "Yahoo Finance",
-   "status": "DELAYED",
-   "mode": "live",
-   "last_success": "2026-12-07T08:06:01.295317+00:00",
-   "latest_data": "2026-12-07T07:55:00+00:00",
+   "status": "CONNECTED",
+   "mode": "delayed",
+   "last_success": "2026-12-08T01:58:50.764299+00:00",
+   "latest_data": "2026-12-08T01:45:00+00:00",
    "errors": [],
    "rate_limit": null,
    "key_env": null,
@@ -18,22 +18,15 @@
     "US10Y": "ok",
     "Oil (WTI)": "ok"
    },
-   "stale": [
-    {
-     "endpoint": "US10Y",
-     "latest": "2026-12-04T19:55:00+00:00",
-     "age_h": 60.2,
-     "max_age_h": 20
-    }
-   ],
+   "stale": [],
    "source": "https://finance.yahoo.com"
   },
   {
    "name": "FRED",
    "status": "CONNECTED",
    "mode": "historical",
-   "last_success": "2026-12-07T08:06:08.632315+00:00",
-   "latest_data": "2026-12-06T00:00:00+00:00",
+   "last_success": "2026-12-08T01:58:57.221440+00:00",
+   "latest_data": "2026-12-07T00:00:00+00:00",
    "errors": [],
    "rate_limit": null,
    "key_env": "FRED_API_KEY",
@@ -63,7 +56,7 @@
    "name": "CFTC COT",
    "status": "CONNECTED",
    "mode": "historical",
-   "last_success": "2026-12-07T08:06:04.966966+00:00",
+   "last_success": "2026-12-08T01:58:57.213061+00:00",
    "latest_data": "2026-12-01T00:00:00+00:00",
    "errors": [],
    "rate_limit": null,
@@ -95,11 +88,11 @@
    "key_env": null,
    "key_present": true,
    "availability": {
-    "articles:gold": "empty",
-    "articles:monetary_policy": "empty",
-    "articles:tech_nasdaq": "rate",
+    "articles:gold": "rate",
+    "articles:monetary_policy": "rate",
+    "articles:tech_nasdaq": "empty",
     "articles:oil_energy": "empty",
-    "articles:geopolitics": "timeout",
+    "articles:geopolitics": "rate",
     "tone:gold": "timeout",
     "tone:monetary_policy": "timeout",
     "tone:tech_nasdaq": "timeout",
@@ -170,25 +163,25 @@
   "US 2Y Treasury yield": {
    "label": "US 2Y Treasury yield",
    "series": "DGS2",
-   "value": 4.86,
+   "value": 4.79,
    "prev": 4.86,
-   "date": "2026-12-03",
+   "date": "2026-12-04",
    "unit": "%"
   },
   "US 10Y Treasury yield": {
    "label": "US 10Y Treasury yield",
    "series": "DGS10",
-   "value": 5.08,
-   "prev": 5.07,
-   "date": "2026-12-03",
+   "value": 5.01,
+   "prev": 5.08,
+   "date": "2026-12-04",
    "unit": "%"
   },
   "10Y real yield (TIPS)": {
    "label": "10Y real yield (TIPS)",
    "series": "DFII10",
-   "value": 2.95,
-   "prev": 2.91,
-   "date": "2026-12-03",
+   "value": 2.9,
+   "prev": 2.95,
+   "date": "2026-12-04",
    "unit": "%"
   },
   "2s10s curve": {
@@ -196,7 +189,7 @@
    "series": "T10Y2Y",
    "value": 0.22,
    "prev": 0.22,
-   "date": "2026-12-04",
+   "date": "2026-12-07",
    "unit": "pp"
   },
   "Fed funds effective rate": {
@@ -204,7 +197,7 @@
    "series": "DFF",
    "value": 3.89,
    "prev": 3.89,
-   "date": "2026-12-03",
+   "date": "2026-12-04",
    "unit": "%"
   },
   "Fed funds target (upper)": {
@@ -212,7 +205,7 @@
    "series": "DFEDTARU",
    "value": 4.0,
    "prev": 4.0,
-   "date": "2026-12-06",
+   "date": "2026-12-07",
    "unit": "%"
   },
   "CPI YoY": {
