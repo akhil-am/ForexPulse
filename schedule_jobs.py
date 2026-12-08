@@ -8,6 +8,7 @@ skipped, so a rerun (or the next scheduled run) simply continues where the previ
 
 Exit code: 0 when every needed timer exists, 1 when some could not be created (the workflow then sends a warning).
 """
+import hashlib
 import os
 import sys
 import time
@@ -39,6 +40,19 @@ class QuotaExceeded(RuntimeError):
     """cron-job.org keeps answering 429: the per-minute or the daily limit is used up."""
 
 
+class ConfigError(RuntimeError):
+    """A required secret is missing or empty."""
+
+
+def _required(name):
+    """GitHub passes an empty string for a secret that does not exist, so an empty value counts as missing."""
+    value = os.environ.get(name, "").strip()
+    if not value:
+        raise ConfigError(f"{name} is not set (or is empty). Add it under Settings > Secrets and variables > Actions. "
+                          "Timers created without it would fire but could never start a workflow.")
+    return value
+
+
 @dataclass(frozen=True)
 class Settings:
     cron_key: str
@@ -53,8 +67,8 @@ class Settings:
     def from_env(cls):
         env = os.environ
         return cls(
-            cron_key=env["CRONJOB_API_KEY"],
-            github_token=env["GH_DISPATCH_TOKEN"],
+            cron_key=_required("CRONJOB_API_KEY"),
+            github_token=_required("GH_DISPATCH_TOKEN"),
             repo=env.get("GH_REPO", "akhil-am/ForexPulse"),
             branch=env.get("GH_BRANCH", "main"),
             workflow=env.get("NEWS_WORKFLOW", "news-impact.yml"),
@@ -104,8 +118,14 @@ def upcoming_slots(settings, now):
     return sorted(slots)
 
 
-def title_for(slot):
-    return f"NI|{slot:%Y%m%d%H%M}"
+def token_tag(settings):
+    """Short fingerprint of the GitHub token. It is part of every timer's title, so timers made with an old, empty or wrong
+    token are never mistaken for valid ones: after the token changes, fresh timers are created automatically."""
+    return hashlib.sha256(settings.github_token.encode()).hexdigest()[:6]
+
+
+def title_for(slot, settings):
+    return f"NI|{slot:%Y%m%d%H%M}|{token_tag(settings)}"
 
 
 # ---------------------------------------------------------------- cron-job.org API
@@ -138,7 +158,7 @@ def existing_titles(settings):
 
 def _job_payload(settings, slot):
     return {
-        "title": title_for(slot),
+        "title": title_for(slot, settings),
         "url": f"https://api.github.com/repos/{settings.repo}/actions/workflows/{settings.workflow}/dispatches",
         "enabled": True,
         "saveResponses": False,
@@ -170,14 +190,18 @@ def create_job(settings, slot):
 
 # ---------------------------------------------------------------- main
 def main():
-    settings = Settings.from_env()
+    try:
+        settings = Settings.from_env()
+    except ConfigError as error:
+        log.error("%s", error)
+        return 1
     slots = upcoming_slots(settings, datetime.now(timezone.utc))
     if not slots:
         log.info("No timers needed: no matching events in the next %d hours.", HORIZON.total_seconds() // 3600)
         return 0
 
     existing = existing_titles(settings)
-    todo = [slot for slot in slots if title_for(slot) not in existing]
+    todo = [slot for slot in slots if title_for(slot, settings) not in existing]
     log.info("%d timers needed, %d already exist, %d to create.", len(slots), len(slots) - len(todo), len(todo))
 
     created = 0
@@ -190,10 +214,10 @@ def main():
             log.error("%s. Stopping; the next scheduled run continues with the rest.", error)
             break
         except requests.RequestException as error:
-            log.error("Could not create %s: %s", title_for(slot), error)
+            log.error("Could not create %s: %s", title_for(slot, settings), error)
             continue
         created += 1
-        log.info("Created %s (%d of %d).", title_for(slot), created, len(todo))
+        log.info("Created %s (%d of %d).", title_for(slot, settings), created, len(todo))
 
     remaining = len(todo) - created
     if remaining:

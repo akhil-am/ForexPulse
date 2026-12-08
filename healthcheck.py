@@ -141,7 +141,7 @@ def check_timers():
     now = datetime.now(timezone.utc)
     needed = schedule_jobs.upcoming_slots(settings, now)
     existing = schedule_jobs.existing_titles(settings)
-    missing = [slot for slot in needed if schedule_jobs.title_for(slot) not in existing]
+    missing = [slot for slot in needed if schedule_jobs.title_for(slot, settings) not in existing]
     releases = _upcoming_releases(settings, now)
     if missing:
         return Check("Timers", WARN, f"{len(missing)} of {len(needed)} timers for the next 24 h are missing. Run 'Schedule News Jobs'. {releases}")
@@ -167,7 +167,8 @@ def check_monitor():
     age = datetime.now(timezone.utc) - _started(runs[0])
     minutes = int(age.total_seconds() // 60)
     if age > MONITOR_MAX_SILENCE:
-        return Check("News monitor", WARN, f"the last run was {minutes} min ago. The cron-job.org job that should trigger it every 10 minutes is not firing")
+        return Check("News monitor", WARN, f"the last run was {minutes} min ago, so the cron-job.org job that should start it every 10 minutes is not firing. "
+                                           "Open that job: it may be disabled (cron-job.org disables jobs after repeated failures); its History tab shows the HTTP status GitHub returned")
     return Check("News monitor", OK, f"last run {minutes} min ago (triggered by {runs[0].get('event', '?')})")
 
 
@@ -190,10 +191,13 @@ def check_data_sources():
         return Check("Data sources", WARN, "no status yet. Run 'Data Sources Check'")
     import json
     providers = json.loads(STATUS_FILE.read_text()).get("providers", [])
-    not_ok = [f"{p['name']} {p['status']}" for p in providers if p["status"] not in ("CONNECTED", "DELAYED")]
-    if not_ok:
-        return Check("Data sources", WARN, f"{len(providers) - len(not_ok)} of {len(providers)} connected; not working: " + "; ".join(not_ok))
-    return Check("Data sources", OK, f"all {len(providers)} providers connected or delayed")
+    working = [p for p in providers if p["status"] in ("CONNECTED", "DELAYED")]
+    no_key = [p["name"] for p in providers if p["status"] == "API KEY REQUIRED"]      # optional sources you chose not to configure
+    broken = [f"{p['name']} {p['status']}" for p in providers if p["status"] in ("FAILED", "UNAVAILABLE")]
+    note = ("; optional, no key set: " + ", ".join(no_key)) if no_key else ""
+    if broken:
+        return Check("Data sources", WARN, f"{len(working)} working; not working: " + "; ".join(broken) + note)
+    return Check("Data sources", OK, f"{len(working)} providers working" + note)
 
 
 CHECKS = (check_secrets, check_telegram, check_github_token, check_gemini, check_official_actuals, check_timers, check_monitor, check_alert_runs, check_data_sources)
