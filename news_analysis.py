@@ -15,6 +15,7 @@ from zoneinfo import ZoneInfo
 import requests
 import yfinance as yf
 
+import actuals
 import bot_memory as mem
 import formatting as fmt
 import gemini_client
@@ -42,6 +43,10 @@ EXTRA_KEYWORDS = [k.strip().lower() for k in os.environ.get("EXTRA_KEYWORDS", ""
 
 ASSETS = dict(mem.TRACKED)
 STOOQ = {"Gold": "xauusd", "Nasdaq": "ndx.f", "Oil (WTI)": "cl.f", "DXY": "dx.f", "US10Y": "10usy.b"}  # backup quotes
+
+FEED_SOURCE = "ForexFactory feed"
+OFFICIAL_SOURCE = "BLS (official data)"
+WEB_SEARCH_SOURCE = "web search (verify)"      # the only source that is marked with * in alerts
 
 PRE_WINDOW = (5, 20)      # minutes before event
 POST_WINDOW = (1, 90)     # minutes after event
@@ -211,7 +216,10 @@ def gemini(prompt, grounded=True):
 
 def get_actual(ev):
     if ev.get("actual"):
-        return ev["actual"], "ForexFactory feed"
+        return ev["actual"], FEED_SOURCE
+    official = actuals.official_actual(ev)       # U.S. Bureau of Labor Statistics, for jobs and inflation releases
+    if official:
+        return official, OFFICIAL_SOURCE
     try:
         ans = gemini(
             f"What was the officially released ACTUAL value of '{ev['title']}' ({ev['country']}) "
@@ -224,7 +232,7 @@ def get_actual(ev):
         return None, None
     if not ans or "UNKNOWN" in ans.upper() or len(ans) > 40:
         return None, None
-    return ans, "web search (verify)"
+    return ans, WEB_SEARCH_SOURCE
 
 
 SYSTEM_RULES = (
@@ -247,7 +255,7 @@ def _lines(evs, actuals=None, srcs=None):
             out.append(f"- {e['title']} ({e['country']}): forecast {e.get('forecast') or 'n/a'} | previous {e.get('previous') or 'n/a'}")
         elif a:
             sp = mem.surprise(a, e.get("forecast"))
-            star = "*" if (srcs or {}).get(e["_id"], "ForexFactory feed") != "ForexFactory feed" else ""
+            star = "*" if (srcs or {}).get(e["_id"]) == WEB_SEARCH_SOURCE else ""
             out.append(f"- {e['title']} ({e['country']}): ACTUAL {a}{star} | forecast {e.get('forecast') or 'n/a'} | "
                        f"previous {e.get('previous') or 'n/a'}" + (f" | {sp}" if sp else ""))
         else:
@@ -337,7 +345,7 @@ def _event_blocks(events, values=None, sources=None):
         if values is None:
             blocks.append(fmt.event_block(event["title"], event["country"], forecast, previous))
         elif actual:
-            from_web = (sources or {}).get(event["_id"], "ForexFactory feed") != "ForexFactory feed"
+            from_web = (sources or {}).get(event["_id"]) == WEB_SEARCH_SOURCE
             blocks.append(fmt.event_block(event["title"], event["country"], forecast, previous, actual,
                                           mem.surprise(actual, forecast), "*" if from_web else ""))
         else:
@@ -358,7 +366,7 @@ def _log_to_history(events, values, snapshot, text, group_id):
 
 
 def _send_release_message(title, group, values, sources, snapshot, body, used):
-    from_web = any(source != "ForexFactory feed" for source in sources.values())
+    from_web = any(source == WEB_SEARCH_SOURCE for source in sources.values())
     note = "<i>* actual found by web search, please verify it</i>" if from_web else ""
     telegram(fmt.compose(
         title, _event_blocks(group.events, values, sources), note,

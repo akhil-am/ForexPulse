@@ -25,6 +25,7 @@ Entry points are the workflows' `run:` lines: `news_analysis.py`, `news_monitor.
 | `bot_memory.py` | History records, outcome grading, history prompt blocks, conclusion parse/render |
 | `gemini_client.py` | All Gemini calls: model discovery, quota-aware fallback |
 | `botlog.py` | Logging with timestamps; `mask_secrets()` scrubs any text before it is logged or sent |
+| `actuals.py` | Official actuals (jobs, unemployment, wages, CPI) from the BLS public API; used when the calendar feed has none, before any web search |
 | `healthcheck.py` | Verifies secrets, Telegram, Gemini, cron-job.org timers, monitor cadence, recent runs and provider status; reports to the log and Telegram |
 | `bot_chart.py` | Six-hour price chart image |
 | `backfill_history.py` | One-time 3-year history from FRED and Yahoo (optional Gemini forecasts) |

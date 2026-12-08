@@ -3,7 +3,9 @@ Health check: verifies, in one run, everything an alert depends on, and reports 
 
   secrets     - are the required secrets set (names only, never values)
   Telegram    - does the bot token work and can the bot reach your chat
+  GitHub token- can the token that cron-job.org uses really start workflows
   Gemini      - does a tiny request succeed (and with which model)
+  BLS         - can the official statistics API (source of jobs and inflation actuals) be reached
   timers      - do the cron-job.org timers for the next 24 hours exist
   monitor     - is the news monitor really being triggered every 10 minutes
   runs        - recent runs of the alert workflows and whether they failed
@@ -21,6 +23,7 @@ from zoneinfo import ZoneInfo
 
 import requests
 
+import actuals
 import gemini_client
 import schedule_jobs
 from botlog import get_logger, mask_secrets
@@ -70,11 +73,47 @@ def check_telegram():
     return Check("Telegram", OK, f"bot @{username} can reach your chat")
 
 
+def check_github_token():
+    """The token cron-job.org uses to start workflows. A manual run really starts one (harmless) workflow to prove it."""
+    token = os.environ.get("GH_DISPATCH_TOKEN", "").strip()
+    if not token:
+        return Check("GitHub token", FAIL, "not set, so cron-job.org cannot start any workflow. Add the secret GH_DISPATCH_TOKEN")
+    repo = os.environ["GITHUB_REPOSITORY"]
+    headers = {"Authorization": f"Bearer {token}", "Accept": "application/vnd.github+json"}
+    url = f"{GITHUB_API}/repos/{repo}/actions/workflows/news-impact.yml"
+    manual = os.environ.get("HEALTH_ALWAYS_SEND") == "1"
+    if manual:
+        response = requests.post(f"{url}/dispatches", json={"ref": os.environ.get("GITHUB_REF_NAME", "main")}, headers=headers, timeout=30)
+        accepted = response.status_code == 204
+    else:
+        response = requests.get(url, headers=headers, timeout=30)
+        accepted = response.status_code == 200
+    if accepted:
+        return Check("GitHub token", OK, "it can start workflows" + (" (a harmless News Impact Analysis run was started)" if manual else ""))
+    reasons = {
+        401: "the token was rejected (wrong, expired or mistyped)",
+        403: "the token may read but not start workflows: it needs 'Actions: Read and write' on this repository",
+        404: "the token cannot see this repository or workflow: give it access to the repository",
+        422: "GitHub refused the request: check the branch name and that the workflow has a manual trigger",
+    }
+    return Check("GitHub token", FAIL, f"HTTP {response.status_code}: " + reasons.get(response.status_code, "unexpected answer from GitHub"))
+
+
 def check_gemini():
     answer = gemini_client.generate("Reply with the single word OK.", role="score", grounded=False, timeout=60)
     if not answer:
         return Check("Gemini", WARN, "the request worked but returned an empty answer")
     return Check("Gemini", OK, f"answered using model {gemini_client.choose('score')}")
+
+
+def check_official_actuals():
+    """Can the BLS public API be reached from here? It supplies the actuals for the jobs and inflation releases."""
+    now = datetime.now(timezone.utc)
+    data = actuals.fetch_series(["CES0000000001"], now.year).get("CES0000000001")
+    if not data:
+        return Check("Official actuals (BLS)", WARN, "BLS did not answer. Actuals will come from the calendar feed or the web search instead")
+    year, month = max(data)
+    return Check("Official actuals (BLS)", OK, f"reachable; latest jobs data is for {datetime(year, month, 1):%B %Y}")
 
 
 def _upcoming_releases(settings, now):
@@ -157,7 +196,7 @@ def check_data_sources():
     return Check("Data sources", OK, f"all {len(providers)} providers connected or delayed")
 
 
-CHECKS = (check_secrets, check_telegram, check_gemini, check_timers, check_monitor, check_alert_runs, check_data_sources)
+CHECKS = (check_secrets, check_telegram, check_github_token, check_gemini, check_official_actuals, check_timers, check_monitor, check_alert_runs, check_data_sources)
 
 
 def run_checks():
