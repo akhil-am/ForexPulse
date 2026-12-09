@@ -91,6 +91,9 @@ def _fetch_events():
     for url in FEEDS:
         try:
             response = requests.get(url, headers={"User-Agent": "Mozilla/5.0"}, timeout=30)
+            if response.status_code == 404 and url == FEEDS[-1]:
+                log.info("next week's calendar is not published yet (normal); using this week's")
+                continue
             response.raise_for_status()
             events += response.json()
             reachable += 1
