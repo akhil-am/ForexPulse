@@ -13,6 +13,9 @@ All providers subclass `providers.base.Provider` and are registered in `provider
 | Financial Modeling Prep | `FMP_API_KEY` | Earnings calendar, quote | Constituents and economic calendar plan-dependent |
 | EIA | `EIA_API_KEY` | Crude, Cushing, gasoline, distillate stocks, production, refinery use | 403 means a bad key |
 
+## Official actuals (not a provider)
+`actuals.py` reads the U.S. Bureau of Labor Statistics public API for Non-Farm Employment Change, Unemployment Rate, Average Hourly Earnings m/m and CPI / Core CPI (m/m and y/y). No key is needed; the optional `BLS_API_KEY` raises the daily limit. The order for an actual is: calendar feed, then BLS, then a Gemini web search (the only source marked with `*` in alerts). A number is used only when BLS already holds the release's reference month; implausible values are rejected.
+
 ## Behaviour contract
 - Missing key -> status API KEY REQUIRED, no calls made.
 - 401 or rejected key -> FAILED (auth). 402/403 on a plan-limited endpoint -> UNAVAILABLE (plan) for that endpoint only. 429 or timeout -> FAILED (rate/timeout).

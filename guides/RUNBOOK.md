@@ -9,6 +9,7 @@ Run **Health Check** from the Actions tab. It reports, in one Telegram message a
 ## Symptoms
 | Symptom | Likely cause | Fix |
 |---|---|---|
+| Timers exist but no run ever starts (no alert, no error) | The secret `GH_DISPATCH_TOKEN` is missing, empty or lacks 'Actions: Read and write'. cron-job.org fires, GitHub refuses, and nothing is visible | Create a fine-grained token (only this repository, Actions: Read and write), save it as the secret `GH_DISPATCH_TOKEN`, rerun **Schedule News Jobs** (timer titles carry a fingerprint of the token, so timers made with an old or empty token are replaced automatically; the old ones only return 401 and expire), then run **Health Check** (its GitHub token line proves the token works). The same token goes in the cron-job.org monitor job's `Authorization: Bearer` header |
 | No pre/post alert for a release | cron-job.org jobs missing (event added after 8 AM IST run, or Schedule News Jobs failed) | Run **Schedule News Jobs** manually; check jobs named `NI|<date time>` in cron-job.org |
 | Alert says "actual not available yet" | Calendar feed has no actual and web search failed | Wait for the UPDATE message; if missing, check Gemini quota |
 | Provider shows API KEY REQUIRED | Secret missing or misnamed | Add the secret with the exact name from `guides/PROVIDERS.md` |
