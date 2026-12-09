@@ -35,6 +35,7 @@ STATE_FILE = Path("news_seen.json")
 THRESHOLD = int(os.environ.get("ALERT_THRESHOLD", "7"))
 MAX_ALERTS = int(os.environ.get("MAX_ALERTS_PER_RUN", "2"))
 MAX_AGE_MIN = 45
+AI_BUDGET_PER_DAY = int(os.environ.get("MONITOR_AI_BUDGET", "") or 100)   # headline-scoring calls per day
 
 # Shock thresholds: % move over the last 15 minutes
 SHOCKS = {"Gold": ("GC=F", 0.6), "Nasdaq": ("NQ=F", 0.7), "Oil (WTI)": ("CL=F", 1.2), "DXY": ("DX-Y.NYB", 0.35)}
@@ -361,11 +362,24 @@ def _record_ai_failure(state, error):
             log.warning("could not send the failure warning")
 
 
+def _ai_budget_left(state):
+    """True while today's scoring budget lasts. Keeps the monitor from using up the Gemini quota that release-day analyses need."""
+    today = now_utc().strftime("%Y-%m-%d")
+    usage = state.setdefault("ai_calls", {"date": today, "n": 0})
+    if usage.get("date") != today:
+        usage["date"], usage["n"] = today, 0
+    return usage["n"] < AI_BUDGET_PER_DAY
+
+
 def scan_headlines(state):
     """Score new headlines and alert on the market-moving ones. Returns True if the saved state changed."""
+    if not _ai_budget_left(state):
+        log.info("today's AI budget for headline scoring (%d calls) is used up; resuming tomorrow", AI_BUDGET_PER_DAY)
+        return False
     items = fresh_headlines(state)
     if not items:
         return False
+    state["ai_calls"]["n"] += 1
     try:
         ranked = _rank_headlines(score(items, state), items)
         state["fails"] = 0

@@ -48,6 +48,11 @@ FEED_SOURCE = "ForexFactory feed"
 OFFICIAL_SOURCE = "BLS (official data)"
 WEB_SEARCH_SOURCE = "web search (verify)"      # the only source that is marked with * in alerts
 
+# Events that publish words, not a number: statements, speeches, press conferences, minutes, projections.
+QUALITATIVE_WORDS = ("statement", "press conference", "speaks", "speech", "testifies", "testimony", "minutes", "projections")
+QUALITATIVE_VALUE = "released"
+QUALITATIVE_SOURCE = "no number"
+
 PRE_WINDOW = (5, 20)      # minutes before event
 POST_WINDOW = (1, 90)     # minutes after event
 GROUP_WAIT_MIN = 6        # wait this long for every actual in a group before sending what is available
@@ -253,6 +258,9 @@ def _lines(evs, actuals=None, srcs=None):
         a = (actuals or {}).get(e["_id"])
         if actuals is None:
             out.append(f"- {e['title']} ({e['country']}): forecast {e.get('forecast') or 'n/a'} | previous {e.get('previous') or 'n/a'}")
+        elif a == QUALITATIVE_VALUE:
+            out.append(f"- {e['title']} ({e['country']}): RELEASED (statement, speech or press conference: there is no number; "
+                       "judge it from what was said, using live search)")
         elif a:
             sp = mem.surprise(a, e.get("forecast"))
             star = "*" if (srcs or {}).get(e["_id"]) == WEB_SEARCH_SOURCE else ""
@@ -310,7 +318,7 @@ Market now and reaction since release:
 
 Treat these releases as ONE combined picture: say which release is driving the reaction and whether they agree or conflict.
 Work through these points, then give ONLY the final answer in the format of item 5:
-1) Surprise: each actual vs forecast and vs previous, and what it signals (inflation, jobs, growth, etc).
+1) Surprise: each actual vs forecast and vs previous, and what it signals (inflation, jobs, growth, etc). For statements, speeches and press conferences there is no number: say what was said (search for it) and whether it was more hawkish or dovish than expected.
 2) Rate/Fed implications using the latest related data you can find (other recent releases, current rate expectations).
 3) View for Nasdaq, Gold, Oil and the Dollar (DXY, with the 10Y yield): direction bias, whether the observed move fits the data or looks like noise, key levels or catalysts to watch next.
 4) One line of risk: what would flip this view.
@@ -318,13 +326,22 @@ Work through these points, then give ONLY the final answer in the format of item
 
 
 # ---------------------------------------------------------------- message pieces
+def _explain_ai_error(error):
+    """A short, readable reason for the person reading Telegram (the full error goes to the log)."""
+    text = str(error)
+    if "quota" in text.lower():
+        return ("the Gemini API quota is used up for this key. A Google AI Pro subscription does not include API quota; "
+                "enable billing for the key's project in Google AI Studio")
+    return text[:140]
+
+
 def _try_ai(call):
     """(text, None) on success, (None, reason) on failure. A quota or model problem must never stop the data-only alert."""
     try:
         return call(), None
     except Exception as error:
-        log.warning("AI step failed: %s", str(error)[:300])
-        return None, str(error)[:160]
+        log.warning("AI step failed: %s", str(error)[:600])
+        return None, _explain_ai_error(error)
 
 
 def _history_lines(events):
@@ -344,6 +361,9 @@ def _event_blocks(events, values=None, sources=None):
         actual = (values or {}).get(event["_id"])
         if values is None:
             blocks.append(fmt.event_block(event["title"], event["country"], forecast, previous))
+        elif actual == QUALITATIVE_VALUE:
+            name = event["title"] if event["country"] == "USD" else f"{event['title']} ({event['country']})"
+            blocks.append(f"🗣 <b>{fmt.esc(name)}</b>\n   Released · words, not a number")
         elif actual:
             from_web = (sources or {}).get(event["_id"]) == WEB_SEARCH_SOURCE
             blocks.append(fmt.event_block(event["title"], event["country"], forecast, previous, actual,
@@ -362,7 +382,7 @@ def _log_to_history(events, values, snapshot, text, group_id):
         mem.log_alert("scheduled", mem.make_record(
             "scheduled", event["title"], now_utc(), snapshot, text if index == 0 else "",
             country=event["country"], forecast=event.get("forecast"), previous=event.get("previous"),
-            actual=values[event["_id"]], group=group_id))
+            actual=None if values[event["_id"]] == QUALITATIVE_VALUE else values[event["_id"]], group=group_id))
 
 
 def _send_release_message(title, group, values, sources, snapshot, body, used):
@@ -412,12 +432,21 @@ def _send_pre_release(group):
     group.record["pre"] = True
 
 
+def _is_qualitative(event):
+    title = event["title"].lower()
+    return any(word in title for word in QUALITATIVE_WORDS)
+
+
 def _collect_actuals(events, actuals):
     for event in events:
-        if event["_id"] not in actuals:
-            value, source = get_actual(event)
-            if value is not None:
-                actuals[event["_id"]] = {"v": value, "src": source}
+        if event["_id"] in actuals:
+            continue
+        if _is_qualitative(event):               # words, not a number: nothing to look up or wait for
+            actuals[event["_id"]] = {"v": QUALITATIVE_VALUE, "src": QUALITATIVE_SOURCE}
+            continue
+        value, source = get_actual(event)
+        if value is not None:
+            actuals[event["_id"]] = {"v": value, "src": source}
 
 
 def _post_release_step(group, minutes_since):

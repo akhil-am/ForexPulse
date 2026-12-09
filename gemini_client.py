@@ -174,7 +174,7 @@ def generate(prompt, role="analysis", grounded=True, timeout=120):
                 log.info("Gemini %s: rate limited, waiting %.0fs", model, retry_after)
                 time.sleep(retry_after + 1)
             else:
-                log.warning("Gemini %s: quota used up (%s); trying the next model", model, reason[:80])
+                log.warning("Gemini %s: quota used up (%s); trying the next model", model, reason[:300])
                 give_up_on(model, f"quota ({reason[:80]})")
         elif status in (500, 503):
             if (model, "retry") not in already_waited:
