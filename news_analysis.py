@@ -19,6 +19,7 @@ import actuals
 import bot_memory as mem
 import fed_statement
 import formatting as fmt
+import monthly_recap
 import gemini_client
 from botlog import get_logger
 from providers import hub as data_hub
@@ -516,6 +517,18 @@ def _post_release_step(group, minutes_since):
         _log_to_history(group.events, values, snapshot, text, group.id)
     _send_chart(group)
     record["post"] = True
+    _send_month_recap(group)
+
+
+def _send_month_recap(group):
+    """After the CPI analysis has gone out, one short recap of the month between this CPI and the last."""
+    if group.record.get("recap") or not monthly_recap.is_cpi_day(group.events):
+        return
+    group.record["recap"] = True
+    text = monthly_recap.message(ask=gemini)
+    if text:
+        telegram(text, html=True)
+        log.info("month-in-review sent")
 
 
 def _send_waiting_notice(group):
