@@ -247,7 +247,12 @@ SYSTEM_RULES = (
     "dollar and yields, geopolitics and supply news for oil. Facts about rates, macro data, CFTC positioning, EIA energy data, "
     "news and earnings come from a VERIFIED DATA BLOCK in the prompt: use those numbers exactly and name the source briefly. "
     "Use live search only for what the block lacks (for example CME FedWatch odds, gold ETF flows, the VIX). Never invent figures "
-    "for sources the block lists as unavailable. Mention only what is relevant to the view. Under 300 words. Plain text, no markdown symbols."
+    "for sources the block lists as unavailable. Mention only what is relevant to the view. Under 300 words. Plain text, no markdown symbols.\n"
+    "SOURCING RULES. (a) Name a source only if it supplied that exact figure in the VERIFIED DATA BLOCK. The forecast and previous values "
+    "come from the economic calendar, never from FRED. (b) A number that is not in the block (a dot-plot median, market odds, a quote from a "
+    "statement) must be tagged '(web, unverified)' or left out. For a release that has no number, say what was said only if you found it, "
+    "and tag it the same way. (c) Do not state the result of a Fed projection, statement or speech as fact when the block does not contain it. "
+    "(d) Check cause and effect before writing it: higher rates and a stronger dollar usually weigh on oil, gold and equities; say why."
 )
 
 
