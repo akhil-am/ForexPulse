@@ -251,7 +251,9 @@ SYSTEM_RULES = (
     "dollar and yields, geopolitics and supply news for oil. Facts about rates, macro data, CFTC positioning, EIA energy data, "
     "news and earnings come from a VERIFIED DATA BLOCK in the prompt: use those numbers exactly and name the source briefly. "
     "Use live search only for what the block lacks (for example CME FedWatch odds, gold ETF flows, the VIX). Never invent figures "
-    "for sources the block lists as unavailable. Mention only what is relevant to the view. Under 300 words. Plain text, no markdown symbols.\n"
+    "for sources the block lists as unavailable. Mention only what is relevant to the view. Plain text, no markdown symbols.\n"
+    "WRITE TIGHT. Under 180 words in total. Short sentences, plain words, no filler and no hedging phrases. Say the point once. "
+    "Every sentence must carry a fact or a view; if it carries neither, delete it.\n"
     "SOURCING RULES. (a) Name a source only if it supplied that exact figure in the VERIFIED DATA BLOCK. The forecast and previous values "
     "come from the economic calendar, never from FRED. (b) A number that is not in the block (a dot-plot median, market odds, a quote from a "
     "statement) must be tagged '(web, unverified)' or left out. For a release that has no number, say what was said only if you found it, "
@@ -296,11 +298,11 @@ Current market:
 
 {ctx}
 
-Write ONE brief covering all of these releases together. Plain text only, no markdown. Use exactly these headings, each on its own line, with 1-2 short lines under each:
+Write ONE brief covering all of these releases together. Plain text only, no markdown. Use exactly these headings, each on its own line, with ONE short line under each (30 words at most, no filler, no repeated figures):
 EXPECTATIONS
 (what the market expects and which release matters most right now)
 HOT
-(likely combined move in Gold, Nasdaq, Oil, the Dollar and the 10Y yield if the data comes in hotter or stronger than forecast, and why)
+(likely combined move in Gold, Nasdaq, Oil, the Dollar and the 10Y yield if the data comes in hotter or stronger than forecast)
 IN LINE
 (same, if the data is in line)
 COOL
@@ -308,7 +310,7 @@ COOL
 HISTORY
 (how these indicators moved these assets before, from the logged averages above)
 RISK
-(one line: what could invalidate these reactions)"""
+(what could invalidate these reactions)"""
 
 
 def post_prompt(evs, actuals, snap, hist, ctx=""):
