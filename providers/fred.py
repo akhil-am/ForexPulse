@@ -23,8 +23,32 @@ SPEC = [
 ]
 
 
-def transform(tf, v):
-    """v = values, newest first. Returns (value, previous value)."""
+def a_year_before(date):
+    """'2026-11-01' -> '2025-11-01'. FRED dates the monthly series to the first of the month."""
+    return f"{int(date[:4]) - 1}{date[4:]}"
+
+
+def year_on_year(obs):
+    """
+    Percent change against the observation twelve MONTHS earlier, found by its date.
+
+    Counting twelve rows back instead would be wrong whenever a month is missing from the series,
+    as happens when a release is delayed or suspended: the comparison then silently reaches
+    thirteen or fourteen months back and the result comes out too high.
+    """
+    by_date = dict(obs)
+    changes = []
+    for date, value in obs[:2]:
+        base = by_date.get(a_year_before(date))
+        changes.append(None if not base else (value / base - 1) * 100)
+    if changes[0] is None:
+        raise ProviderError("schema", f"FRED: no observation dated {a_year_before(obs[0][0])} to compare with")
+    return changes[0], (changes[1] if len(changes) > 1 else None)
+
+
+def transform(tf, obs):
+    """obs = (date, value) pairs, newest first. Returns (value, previous value)."""
+    v = [value for _, value in obs]
     if tf == "level":
         return v[0], (v[1] if len(v) > 1 else None)
     if tf == "k":
@@ -34,9 +58,9 @@ def transform(tf, v):
             raise ProviderError("schema", "FRED: not enough observations")
         return v[0] - v[1], (v[1] - v[2] if len(v) > 2 else None)
     if tf == "yoy":
-        if len(v) < 13:
+        if len(obs) < 13:
             raise ProviderError("schema", "FRED: not enough history for YoY")
-        return (v[0] / v[12] - 1) * 100, ((v[1] / v[13] - 1) * 100 if len(v) > 13 else None)
+        return year_on_year(obs)
     raise ProviderError("schema", f"FRED: unknown transform {tf}")
 
 
@@ -53,11 +77,11 @@ class Fred(Provider):
         for label, sid, tf, unit, max_days, (lo, hi) in SPEC:
             def fn(sid=sid, tf=tf, lo=lo, hi=hi, unit=unit, label=label):
                 j = self.json("/fred/series/observations", {"series_id": sid, "api_key": self.key, "file_type": "json",
-                                                              "sort_order": "desc", "limit": 15})
+                                                              "sort_order": "desc", "limit": 18})
                 obs = [(o["date"], float(o["value"])) for o in j.get("observations", []) if o.get("value") not in (".", "", None)]
                 if not obs:
                     return None, None, 0
-                val, prev = transform(tf, [x[1] for x in obs])
+                val, prev = transform(tf, obs)
                 if not lo <= val <= hi:
                     raise ProviderError("schema", f"FRED {sid}: value {val:.2f} outside expected range")
                 dt = datetime.strptime(obs[0][0], "%Y-%m-%d").replace(tzinfo=timezone.utc)
