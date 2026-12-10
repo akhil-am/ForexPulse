@@ -29,6 +29,8 @@ Messages use Telegram's HTML mode: a bold header with an icon and the release ti
 | Breaking news | 🚨 BREAKING n/10 |
 | Price shock | ⚡ PRICE SHOCK |
 
+For a Fed decision the released alert carries a **STATEMENT EDITS** block above the conclusion (`fed_statement.py`): the sentences the FOMC changed, added or dropped against the previous statement, with new wording in `[brackets]` and the replaced wording after `was:`. The same edits go into the prompt, so the conclusion can call them hawkish or dovish. The block is absent when there is no stored previous statement, nothing changed, or the Fed site could not be read.
+
 Event blocks show forecast, previous and actual with ▲ above forecast, ▼ below forecast or ＝ in line. An actual found by web search carries `*`. Every piece of dynamic text goes through `fmt.esc`.
 
 ## Changing the format

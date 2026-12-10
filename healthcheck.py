@@ -6,6 +6,7 @@ Health check: verifies, in one run, everything an alert depends on, and reports 
   GitHub token- can the token that cron-job.org uses really start workflows
   Gemini      - does a tiny request succeed (and with which model)
   BLS         - can the official statistics API (source of jobs and inflation actuals) be reached
+  Fed         - can federalreserve.gov be read, for the FOMC statement comparison
   timers      - do the cron-job.org timers for the next 24 hours exist
   monitor     - is the news monitor really being triggered every 10 minutes
   runs        - recent runs of the alert workflows and whether they failed
@@ -24,6 +25,7 @@ from zoneinfo import ZoneInfo
 import requests
 
 import actuals
+import fed_statement
 import gemini_client
 import schedule_jobs
 from botlog import get_logger, mask_secrets
@@ -116,6 +118,15 @@ def check_official_actuals():
     return Check("Official actuals (BLS)", OK, f"reachable; latest jobs data is for {datetime(year, month, 1):%B %Y}")
 
 
+def check_fed_statement():
+    """Can the Fed site be read? It supplies the FOMC statement, which is compared word by word with the previous one."""
+    reachable, message = fed_statement.feed_reachable()
+    if not reachable:
+        return Check("Fed statement", WARN, f"federalreserve.gov could not be read ({message}). "
+                                            "FOMC alerts will still go out, but without the statement comparison")
+    return Check("Fed statement", OK, message)
+
+
 def _upcoming_releases(settings, now):
     """Next few release times (IST) with the number of wanted events at each."""
     times, seen = {}, set()
@@ -200,7 +211,8 @@ def check_data_sources():
     return Check("Data sources", OK, f"{len(working)} providers working" + note)
 
 
-CHECKS = (check_secrets, check_telegram, check_github_token, check_gemini, check_official_actuals, check_timers, check_monitor, check_alert_runs, check_data_sources)
+CHECKS = (check_secrets, check_telegram, check_github_token, check_gemini, check_official_actuals, check_fed_statement,
+          check_timers, check_monitor, check_alert_runs, check_data_sources)
 
 
 def run_checks():

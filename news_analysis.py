@@ -17,6 +17,7 @@ import yfinance as yf
 
 import actuals
 import bot_memory as mem
+import fed_statement
 import formatting as fmt
 import gemini_client
 from botlog import get_logger
@@ -52,6 +53,9 @@ WEB_SEARCH_SOURCE = "web search (verify)"      # the only source that is marked 
 QUALITATIVE_WORDS = ("statement", "press conference", "speaks", "speech", "testifies", "testimony", "minutes", "projections")
 QUALITATIVE_VALUE = "released"
 QUALITATIVE_SOURCE = "no number"
+
+# A Fed decision: for these the published statement is compared word by word with the previous one.
+FED_DECISION_WORDS = ("fomc statement", "federal funds rate", "fomc press conference", "fomc economic projections")
 
 PRE_WINDOW = (5, 20)      # minutes before event
 POST_WINDOW = (1, 90)     # minutes after event
@@ -390,12 +394,12 @@ def _log_to_history(events, values, snapshot, text, group_id):
             actual=None if values[event["_id"]] == QUALITATIVE_VALUE else values[event["_id"]], group=group_id))
 
 
-def _send_release_message(title, group, values, sources, snapshot, body, used):
+def _send_release_message(title, group, values, sources, snapshot, body, used, statement=""):
     from_web = any(source == WEB_SEARCH_SOURCE for source in sources.values())
     note = "<i>* actual found by web search, please verify it</i>" if from_web else ""
     telegram(fmt.compose(
         title, _event_blocks(group.events, values, sources), note,
-        fmt.price_block(snapshot, mem.CORE, "MARKETS · move since release", "since_event_pct"), body,
+        fmt.price_block(snapshot, mem.CORE, "MARKETS · move since release", "since_event_pct"), statement, body,
         data_hub.attribution(used)), html=True)
 
 
@@ -437,6 +441,14 @@ def _send_pre_release(group):
     group.record["pre"] = True
 
 
+def _fed_statement_changes(group):
+    """For a Fed decision: what the new statement says differently from the last one. None otherwise."""
+    titles = " ".join(event["title"].lower() for event in group.events)
+    if not any(word in titles for word in FED_DECISION_WORDS):
+        return None
+    return fed_statement.changes_for(group.when)
+
+
 def _is_qualitative(event):
     title = event["title"].lower()
     return any(word in title for word in QUALITATIVE_WORDS)
@@ -473,6 +485,10 @@ def _post_release_step(group, minutes_since):
     sources = {key: item["src"] for key, item in actuals.items()}
     snapshot = price_snapshot(group.when)
     context, used, _ = data_hub.context()
+    statement = _fed_statement_changes(group)
+    if statement:
+        context = f"{context}\n\n{statement['prompt']}"
+    statement_block = statement["telegram"] if statement else ""
     history_items = [
         (event["title"], mem.surprise(values[event["_id"]], event.get("forecast")),
          mem.vs_previous(values[event["_id"]], event.get("previous")))
@@ -485,7 +501,7 @@ def _post_release_step(group, minutes_since):
     if text is None:                                  # AI unavailable: send the data now, retry the analysis on the next runs
         if not record.get("basic"):
             note = f"<i>AI conclusion unavailable right now ({fmt.esc(error)}). It will follow here if the AI recovers within 90 minutes.</i>"
-            _send_release_message(title, group, values, sources, snapshot, note, [])
+            _send_release_message(title, group, values, sources, snapshot, note, [], statement_block)
             _log_to_history(group.events, values, snapshot, "", group.id)
             record["basic"] = True
         return
@@ -494,7 +510,7 @@ def _post_release_step(group, minutes_since):
         telegram(fmt.compose(fmt.header("🧠", "ANALYSIS (delayed)", group.name, group.when_ist),
                              mem.render_conclusion(text), data_hub.attribution(used)), html=True)
     else:
-        _send_release_message(title, group, values, sources, snapshot, mem.render_conclusion(text), used)
+        _send_release_message(title, group, values, sources, snapshot, mem.render_conclusion(text), used, statement_block)
         _log_to_history(group.events, values, snapshot, text, group.id)
     _send_chart(group)
     record["post"] = True

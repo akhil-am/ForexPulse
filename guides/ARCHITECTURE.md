@@ -22,6 +22,7 @@
 **Data layer** (`providers/`)
 - `hub.context()` builds a VERIFIED DATA BLOCK for the AI: FRED/CFTC/EIA from `data_snapshot.json` when fresh (36 h), others live in parallel with a timeout. Failed sources are listed as unavailable.
 - `data-refresh.yml` runs `providers.check` every 6 h: real calls to every provider, writes `source_status.json` and the snapshot.
+- `fed_statement.changes_for()` runs only for a Fed decision: it fetches the new FOMC statement from federalreserve.gov, compares it sentence by sentence with the stored previous one, and adds the edits to both the prompt and the alert. Any failure is logged and skipped, never fatal.
 
 ## State files (one writer each)
 | File | Written by | Contains |
@@ -32,6 +33,7 @@
 | `outcomes.json` | news-monitor | 1h/4h/24h moves and hit/miss per alert |
 | `news_seen.json` | news-monitor | Headline hashes, recent topics, shock cooldowns, Telegram offset, failure counter |
 | `data_snapshot.json`, `source_status.json` | data-refresh | Public-domain data and provider status (no secrets) |
+| `fed_statements.json` | news-impact | The last 6 FOMC statements (public domain), so each new one can be compared with the previous |
 
 ## Memory and grading
 - A record holds: event, actual/forecast/previous, surprise, prices at alert (`ref`), reaction, the AI view and its direction per asset (`bias`).
