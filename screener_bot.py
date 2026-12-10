@@ -1,9 +1,7 @@
 """Screener.in -> Telegram bot.
 
-Opens your saved Screener screen, reads the result table and sends only the
-companies that are NEW since the last run (with 52-week high), followed by
-TradingView-style 30-day daily candle charts with volume. Every Sunday it
-sends the full list again.
+Opens your saved Screener screen, reads the result table and sends the list
+of companies to Telegram. Standard library only - nothing to install.
 
 Secrets needed:  TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID, SCREEN_URL
 Only for private screens:  SCREENER_EMAIL, SCREENER_PASSWORD
@@ -20,6 +18,8 @@ import time
 import urllib.error
 import urllib.parse
 import urllib.request
+import xml.etree.ElementTree as ET
+from email.utils import parsedate_to_datetime
 from datetime import datetime, timedelta
 from html.parser import HTMLParser
 from zoneinfo import ZoneInfo
@@ -46,6 +46,11 @@ NSE_DAYS = 30
 NSE_DATA = {}             # symbol -> list of daily candles from NSE bhavcopy
 REQ_GAP = float(os.environ.get("REQ_GAP", "3"))       # seconds between Screener requests
 SHOW_52W = os.environ.get("SHOW_52W", "1") == "1"     # add 52-week high to the list
+SHOW_NEWS = os.environ.get("SHOW_NEWS", "1") == "1"   # add recent exchange filings (news) to the list
+NEWS_DAYS = int(os.environ.get("NEWS_DAYS", "7"))     # how many days back counts as recent
+NEWS_MAX = int(os.environ.get("NEWS_MAX", "2"))       # filings shown per company
+SHOW_MEDIA = os.environ.get("SHOW_MEDIA", "1") == "1"  # media headlines from Google News (free, no key)
+MEDIA_MAX = int(os.environ.get("MEDIA_MAX", "2"))     # headlines shown per company
 ONLY_NEW = os.environ.get("ONLY_NEW", "1") == "1"     # after the first run, send only companies not seen last time
 SEND_EMPTY = os.environ.get("SEND_EMPTY", "1") == "1"  # send a short note when nothing is new
 REFRESH_DAY = os.environ.get("REFRESH_DAY", "sunday").strip().lower()  # weekday for the full list: sunday, monday... or off
@@ -315,6 +320,12 @@ def build_message(title, companies, today, total=None, is_new=False, refresh=Fal
             w = week52_text(c, short=True)
             if w:
                 bits.append(w)
+            if SHOW_NEWS:
+                kind, val = news_for(c, today)
+                if kind == "items":
+                    bits.append(f"📰 {val[0]['date'].day} {val[0]['date'].strftime('%b')}")
+            if SHOW_MEDIA and c.get("media"):
+                bits.append(f"🗞 {len(c['media'])}")
             if bits:
                 out.append(" · ".join(bits))
         else:
@@ -323,6 +334,10 @@ def build_message(title, companies, today, total=None, is_new=False, refresh=Fal
             w = week52_text(c)
             if w:
                 out.append(w)
+            if SHOW_MEDIA:
+                out.extend(media_lines(c))
+            if SHOW_NEWS:
+                out.extend(news_lines(c, today))
             out.append("")
     if compact:
         out.append("")
@@ -446,7 +461,7 @@ def yahoo_symbol(url):
 
 
 def fetch_candles(sym):
-    """Optional source: last ~30 days of daily candles + volume from Yahoo Finance."""
+    """Source 1: last ~30 days of daily candles + volume from Yahoo Finance."""
     path = urllib.parse.quote(sym, safe="-.")
     for host in ("query1", "query2"):
         try:
@@ -482,13 +497,147 @@ def parse_hl(page):
         return None
 
 
+MONTHS = {m: i for i, m in enumerate(["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"], 1)}
+ROUTINE = re.compile(r"loss of certificate|duplicate certificate|trading window|newspaper publication|"
+                     r"reg\.? ?(39|40|74|13|24a)\b|compliance certificate|certificate under|"
+                     r"shareholding pattern|investor complaints|secretarial compliance|"
+                     r"intimation of (book closure|record date)", re.I)
+
+
+def parse_announcements(page, today):
+    """Recent exchange filings from a Screener company page.
+    Returns None if the Announcements section is not found, else a list (newest first) of
+    {date, title, summary, url, routine}."""
+    i = page.find('id="documents"')
+    base = page[i:] if i >= 0 else page
+    j = base.find("Announcements")
+    if j < 0:
+        return None
+    seg = base[j:]
+    k = re.search(r"Annual reports|Credit ratings|Concall", seg)
+    if k:
+        seg = seg[:k.start()]
+    out = []
+    for m in re.finditer(r'<a\s[^>]*href="([^"]+)"[^>]*>(.*?)</a>', seg, re.S):
+        href, inner = m.group(1), m.group(2)
+        text = " ".join(html.unescape(re.sub(r"<[^>]+>", " ", inner)).split())
+        d = re.search(r"\b(\d{1,2}) (Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\b(?: (\d{4}))?", text)
+        if not d:
+            continue
+        day, mon, yr = int(d.group(1)), MONTHS[d.group(2)], d.group(3)
+        try:
+            when = datetime(int(yr), mon, day).date() if yr else datetime(today.year, mon, day).date()
+            if not yr and when > today + timedelta(days=2):      # "28 Dec" seen in January = last year
+                when = datetime(today.year - 1, mon, day).date()
+        except ValueError:
+            continue
+        title = text[:d.start()].strip(" -–:")
+        summary = text[d.end():].strip(" -–:")
+        out.append({"date": when, "title": title or summary, "summary": summary if title else "",
+                    "url": href, "routine": bool(ROUTINE.search(text))})
+    out.sort(key=lambda x: x["date"], reverse=True)
+    return out
+
+
+def news_for(c, today):
+    """Pick what to show for one company: ('items', [...]) / ('routine', n) / ('none', 0) / (None, 0)."""
+    news = c.get("news")
+    if news is None:
+        return None, 0
+    day0 = today.date() if isinstance(today, datetime) else today
+    cutoff = day0 - timedelta(days=NEWS_DAYS)
+    recent = [n for n in news if n["date"] >= cutoff]
+    real = [n for n in recent if not n["routine"]]
+    if real:
+        return "items", real[:NEWS_MAX]
+    if recent:
+        return "routine", len(recent)
+    return "none", 0
+
+
+def news_lines(c, today):
+    kind, val = news_for(c, today)
+    if kind is None:
+        return []
+    if kind == "none":
+        return [f"📰 No filings in the last {NEWS_DAYS} days"]
+    if kind == "routine":
+        return [f"📰 Routine filings only (last {NEWS_DAYS} days)"]
+    lines = []
+    for n in val:
+        title = n["title"][:70] + ("…" if len(n["title"]) > 70 else "")
+        extra = n["summary"][:90] + ("…" if len(n["summary"]) > 90 else "")
+        line = (f"📰 {n['date'].day} {n['date'].strftime('%b')} · "
+                f"<a href=\"{html.escape(n['url'])}\">{html.escape(title)}</a>")
+        if extra:
+            line += f" – {html.escape(extra)}"
+        lines.append(line)
+    return lines
+
+
+def media_news(name, today):
+    """Recent media headlines for a company from the Google News RSS feed.
+    Returns a list (newest first) of {date, title, source, url}, or None if the lookup failed."""
+    base = re.sub(r"\b(ltd|limited|pvt|private)\b\.?", "", name, flags=re.I).strip(" .,-")
+    q = f'"{base}" (share OR stock OR results OR order OR NSE OR BSE) when:{NEWS_DAYS}d'
+    url = ("https://news.google.com/rss/search?q=" + urllib.parse.quote(q) +
+           "&hl=en-IN&gl=IN&ceid=IN:en")
+    try:
+        req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
+        with urllib.request.urlopen(req, timeout=25) as r:
+            root = ET.fromstring(r.read())
+    except Exception as e:
+        print(f"Media news failed for {name}: {e}")
+        return None
+    day0 = today.date() if isinstance(today, datetime) else today
+    out, seen = [], set()
+    for it in root.iter("item"):
+        title = html.unescape((it.findtext("title") or "").strip())
+        link = (it.findtext("link") or "").strip()
+        src_el = it.find("source")
+        src = (src_el.text or "").strip() if src_el is not None else ""
+        if src and title.endswith(" - " + src):
+            title = title[: -len(src) - 3].strip()
+        elif not src and " - " in title:
+            title, src = title.rsplit(" - ", 1)
+        try:
+            when = parsedate_to_datetime(it.findtext("pubDate")).astimezone(IST).date()
+        except Exception:
+            continue
+        key = re.sub(r"\W+", "", title.lower())[:50]
+        if not title or not link or key in seen or when < day0 - timedelta(days=NEWS_DAYS):
+            continue
+        seen.add(key)
+        out.append({"date": when, "title": title, "source": src, "url": link})
+    out.sort(key=lambda x: x["date"], reverse=True)
+    return out
+
+
+def media_lines(c):
+    m = c.get("media")
+    if m is None:
+        return []
+    if not m:
+        return [f"🗞 No media news in the last {NEWS_DAYS} days"]
+    lines = []
+    for n in m[:MEDIA_MAX]:
+        t = n["title"][:90] + ("…" if len(n["title"]) > 90 else "")
+        line = (f"🗞 {n['date'].day} {n['date'].strftime('%b')} · "
+                f"<a href=\"{html.escape(n['url'])}\">{html.escape(t)}</a>")
+        if n["source"]:
+            line += f" ({html.escape(n['source'])})"
+        lines.append(line)
+    return lines
+
+
 def company_info(url):
     """Fetch a company page once: chart ids + 52-week high/low."""
     if url in INFO:
         return INFO[url]
-    info = {"ids": [], "high": None, "low": None}
+    info = {"ids": [], "high": None, "low": None, "news": None}
     try:
         page, _ = get(url)
+        info["news"] = parse_announcements(page, datetime.now(IST).date())
         info["ids"] = [m.group(1) for m in (re.search(r'data-warehouse-id="(\d+)"', page),
                                             re.search(r'data-company-id="(\d+)"', page)) if m]
         hl = parse_hl(page)
@@ -503,7 +652,10 @@ def company_info(url):
 def enrich_52w(companies):
     for c in companies[:MAX_SHOW]:
         info = company_info(c["url"])
-        c["high"], c["low"] = info["high"], info["low"]
+        c["high"], c["low"], c["news"] = info["high"], info["low"], info["news"]
+        if SHOW_MEDIA:
+            c["media"] = media_news(c["name"], datetime.now(IST))
+            time.sleep(1)
 
 
 def cmp_of(c):
@@ -517,7 +669,7 @@ def cmp_of(c):
 
 
 def fetch_screener_series(url):
-    """Daily close + volume from Screener's own chart data (works from GitHub)."""
+    """Source 2: daily close + volume from Screener's own chart data (works from GitHub)."""
     try:
         ids = company_info(url)["ids"]
         if not ids:
@@ -794,7 +946,7 @@ def main():
                  f"No new companies today · {len(companies)} still on the screen.")
         save_state(companies, new_baseline)
         return
-    if SHOW_52W:
+    if SHOW_52W or SHOW_NEWS or SHOW_MEDIA:
         try:
             enrich_52w(shown)
         except Exception as e:
