@@ -17,6 +17,7 @@ Exit code: 1 if any check failed (the workflow then shows red), otherwise 0.
 """
 import os
 import sys
+import time
 from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -62,13 +63,24 @@ def check_secrets():
     return Check("Secrets", OK, "all required secrets are set" + note)
 
 
+def telegram_api(path, **params):
+    """A Telegram call, retried on a dropped connection: a reset should not fail the whole health check."""
+    for attempt in range(1, 4):
+        try:
+            return requests.get(f"{TELEGRAM_API}/{path}", params=params or None, timeout=20).json()
+        except requests.RequestException:
+            if attempt == 3:
+                raise
+            time.sleep(2 * attempt)
+
+
 def check_telegram():
     token, chat = os.environ["TELEGRAM_BOT_TOKEN"], os.environ["TELEGRAM_CHAT_ID"]
-    bot = requests.get(f"{TELEGRAM_API}/bot{token}/getMe", timeout=20).json()
+    bot = telegram_api(f"bot{token}/getMe")
     if not bot.get("ok"):
         return Check("Telegram", FAIL, f"the bot token was rejected ({bot.get('description', 'no reason given')}). Check TELEGRAM_BOT_TOKEN")
     username = bot["result"].get("username", "?")
-    chat_info = requests.get(f"{TELEGRAM_API}/bot{token}/getChat", params={"chat_id": chat}, timeout=20).json()
+    chat_info = telegram_api(f"bot{token}/getChat", chat_id=chat)
     if not chat_info.get("ok"):
         return Check("Telegram", FAIL, f"bot @{username} works, but chat {chat} was rejected ({chat_info.get('description', 'no reason given')}). "
                                       "Open the bot in Telegram and press Start, or fix TELEGRAM_CHAT_ID")

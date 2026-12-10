@@ -8,6 +8,7 @@ State is kept in news_state.json so each stage is sent only once.
 """
 import json
 import os
+import time
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from zoneinfo import ZoneInfo
@@ -85,6 +86,24 @@ def _chunks(text, limit=3800):
     return out
 
 
+def post_to_telegram(path, tries=3, **kwargs):
+    """
+    One Telegram call, retried on a dropped connection.
+
+    Telegram occasionally resets a connection mid-request. Without a retry that loses the whole alert,
+    which is the one thing this bot must not do, so a network error is retried after a short pause.
+    An answer from Telegram, even a rejection, is returned as it is: only the connection is retried.
+    """
+    for attempt in range(1, tries + 1):
+        try:
+            return requests.post(f"https://api.telegram.org/bot{TG_TOKEN}/{path}", **kwargs)
+        except requests.RequestException as error:
+            if attempt == tries:
+                raise
+            log.info("telegram connection failed (%s); retrying", str(error)[:60])
+            time.sleep(2 * attempt)
+
+
 def telegram(text, chat_ids=None, html=False):
     """Send to every recipient. html=True uses Telegram HTML; if Telegram rejects the layout it is resent as plain text."""
     for chat in (chat_ids or RECIPIENTS):
@@ -93,11 +112,11 @@ def telegram(text, chat_ids=None, html=False):
                 payload = {"chat_id": chat, "text": part, "disable_web_page_preview": True}
                 if html:
                     payload["parse_mode"] = "HTML"
-                r = requests.post(f"https://api.telegram.org/bot{TG_TOKEN}/sendMessage", json=payload, timeout=30)
+                r = post_to_telegram("sendMessage", json=payload, timeout=30)
                 if html and r.status_code == 400:
                     payload.pop("parse_mode")
                     payload["text"] = fmt.to_plain(part)
-                    r = requests.post(f"https://api.telegram.org/bot{TG_TOKEN}/sendMessage", json=payload, timeout=30)
+                    r = post_to_telegram("sendMessage", json=payload, timeout=30)
                 r.raise_for_status()
         except Exception as ex:
             log.warning("telegram failed for one recipient: %s", str(ex)[:80])
@@ -109,8 +128,8 @@ def telegram_photo(path, caption="", chat_ids=None):
     for chat in (chat_ids or RECIPIENTS):
         try:
             with open(path, "rb") as f:
-                requests.post(f"https://api.telegram.org/bot{TG_TOKEN}/sendPhoto",
-                              data={"chat_id": chat, "caption": caption[:900]}, files={"photo": f}, timeout=60).raise_for_status()
+                post_to_telegram("sendPhoto", data={"chat_id": chat, "caption": caption[:900]},
+                                 files={"photo": f}, timeout=60).raise_for_status()
         except Exception as ex:
             log.warning("photo failed: %s", str(ex)[:80])
 

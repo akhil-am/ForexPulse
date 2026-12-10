@@ -58,7 +58,8 @@ def _url_date(url):
 
 def _newest_from_feed():
     """Newest statement link in the monetary policy feed, or None if the feed cannot be read."""
-    items = ElementTree.fromstring(_get(FEED)).iter("item")
+    # the Fed serves this file with a byte-order mark, which the XML parser rejects as a stray token
+    items = ElementTree.fromstring(_get(FEED).lstrip("﻿ \t\r\n")).iter("item")
     links = [(item.findtext("link") or "").strip() for item in items]
     dated = [(_url_date(link), link) for link in links if _url_date(link)]
     return max(dated)[1] if dated else None
