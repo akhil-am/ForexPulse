@@ -125,12 +125,12 @@ def message(ask=None):
     Never raises: a recap must not disturb the CPI alert that comes before it.
     """
     try:
-        records = [r for r in mem._records() if not r.get("backfill")]
-        window = _window(records)
+        records = mem._records()
+        window = _window(records)                    # backfilled CPI rows count here, so the first month works
         if not window:
             return None
         start, end = window
-        events = _events_in(records, start, end)
+        events = _events_in([r for r in records if not r.get("backfill")], start, end)
         facts = _facts(events)
         if len(facts) < 3:
             log.info("only %d releases logged this month; skipping the recap", len(facts))

@@ -24,6 +24,7 @@ import yfinance as yf
 import bot_memory as mem
 import formatting as fmt
 import gemini_client
+import playbook
 from botlog import get_logger
 from providers import hub as data_hub
 from news_analysis import (IST, RECIPIENTS, SYSTEM_RULES, TG_TOKEN, fmt_prices, gemini, load_events,
@@ -337,6 +338,9 @@ def _select_alerts(ranked):
 def _send_breaking_alert(state, info, headline):
     snapshot = price_snapshot(headline["pub"])
     context, used, _ = data_hub.context()
+    rules = playbook.for_events([{"title": headline["title"] + " " + str(info.get("topic", ""))}])
+    if rules:
+        context = f"{context}\n\n{rules}"
     history = mem.history_block("breaking", headline["title"] + " " + str(info.get("topic", "")))
     text = gemini(breaking_prompt(headline, snapshot, history, context))
     telegram(fmt.compose(

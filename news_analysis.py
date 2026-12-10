@@ -20,6 +20,7 @@ import bot_memory as mem
 import fed_statement
 import formatting as fmt
 import monthly_recap
+import playbook
 import gemini_client
 from botlog import get_logger
 from providers import hub as data_hub
@@ -427,9 +428,16 @@ class ReleaseGroup:
         self.name = self.events[0]["title"] if len(self.events) == 1 else f"{len(self.events)} releases"
 
 
+def _with_playbook(context, group):
+    """The standard reaction for this kind of release, so the AI starts from it rather than reasoning backwards."""
+    rules = playbook.for_events(group.events)
+    return f"{context}\n\n{rules}" if rules else context
+
+
 def _send_pre_release(group):
     snapshot = price_snapshot(group.when)
     context, used, _ = data_hub.context()
+    context = _with_playbook(context, group)
     history = mem.history_block_multi([(event["title"], None, None) for event in group.events])
     text, error = _try_ai(lambda: gemini(pre_prompt(group.events, snapshot, history, context)))
     if text:
@@ -488,6 +496,7 @@ def _post_release_step(group, minutes_since):
     sources = {key: item["src"] for key, item in actuals.items()}
     snapshot = price_snapshot(group.when)
     context, used, _ = data_hub.context()
+    context = _with_playbook(context, group)
     statement = _fed_statement_changes(group)
     if statement:
         context = f"{context}\n\n{statement['prompt']}"
@@ -584,6 +593,11 @@ def process(group, now):
 
 # ---------------------------------------------------------------- entry point
 def main():
+    if os.getenv("SEND_RECAP") == "1":                # manual run: send the month-in-review and nothing else
+        text = monthly_recap.message(ask=gemini)
+        telegram(text, html=True) if text else log.info("nothing to recap yet")
+        return
+
     state = load_state()
     now = now_utc()
 
