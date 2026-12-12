@@ -479,6 +479,12 @@ def _send_pre_release(group):
         fmt.header("⏰", "PRE-RELEASE", group.name, group.when_ist), _event_blocks(group.events),
         fmt.price_block(snapshot, mem.CORE, "MARKETS NOW · 24h move", "chg_24h_pct"), body,
         data_hub.attribution(used)), html=True)
+    mem.log_brief({
+        "id": group.id, "t": group.when.isoformat(), "title": group.name,
+        "events": [{"title": event["title"], "forecast": event.get("forecast"),
+                    "previous": event.get("previous")} for event in group.events],
+        "text": (text or "")[:1800],
+    })
     group.record["pre"] = True
 
 

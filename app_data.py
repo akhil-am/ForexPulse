@@ -20,7 +20,8 @@ from botlog import get_logger
 log = get_logger("appdata")
 
 OUT = Path("docs/data/app.json")
-RECENT_ALERTS = 40          # alerts the app can scroll back through
+RECENT_ALERTS = 60          # alerts the app can scroll back through and search
+BRIEFS_SHOWN = 25           # pre-release briefs kept in the feed
 UPCOMING = 12               # releases shown on the calendar screen
 RECORD_DAYS = 90            # window for the headline hit rate
 ROLLING = 10                # alerts per point on the accuracy trend
@@ -68,7 +69,7 @@ def alerts(records, outcomes):
 
 
 # ---------------------------------------------------------------- track record
-def _calls(records, outcomes, since):
+def _calls(records, outcomes, since, horizon="4h"):
     """
     Every graded call in the window, oldest first: one per asset per alert.
 
@@ -79,7 +80,7 @@ def _calls(records, outcomes, since):
     for record in sorted(records, key=lambda r: r["t"]):
         if record["t"] < since or record.get("backfill"):
             continue
-        graded = (outcomes.get(record["id"], {}) or {}).get("4h") or {}
+        graded = (outcomes.get(record["id"], {}) or {}).get(horizon) or {}
         confidence = record.get("confidence") or mem.confidence(record.get("view"))
         for asset, grade in (graded.get("grades") or {}).items():
             calls.append({"asset": asset, "title": record.get("title", ""), "grade": grade,
@@ -150,13 +151,22 @@ def _by_confidence(calls):
 
 
 def record(records, outcomes):
-    """Hit rate overall, per asset, per event and per stated confidence, plus the trend and a baseline."""
-    now = datetime.now(timezone.utc)
-    window = (now - timedelta(days=RECORD_DAYS)).isoformat()
-    calls = _calls(records, outcomes, window)
+    """
+    The track record at each horizon the bot grades.
+
+    A call can look right after an hour and wrong by the close, so all three are worked out and the
+    app lets you switch between them instead of picking one and hiding the rest.
+    """
+    window = (datetime.now(timezone.utc) - timedelta(days=RECORD_DAYS)).isoformat()
+    return {"days": RECORD_DAYS, "default": "4h",
+            "horizons": {h: _summary(_calls(records, outcomes, window, h)) for h in mem.HORIZONS}}
+
+
+def _summary(calls):
+    """One horizon's figures: accuracy, what it was worth against a baseline, and where it came from."""
     if not calls:
         return {"overall": _rate([]), "by_asset": [], "by_event": [], "by_confidence": [],
-                "rolling": [], "baseline": None, "neutral": None, "days": RECORD_DAYS}
+                "rolling": [], "baseline": None, "neutral": None}
 
     by_asset, by_event = {}, {}
     for call in calls:
@@ -168,7 +178,6 @@ def record(records, outcomes):
     flat = sum(1 for call in calls if call["bias"] == "flat")
 
     return {
-        "days": RECORD_DAYS,
         "overall": _rate(grades),
         "rolling": [p for p in rolling if p is not None],
         "baseline": _baseline(calls),
@@ -199,6 +208,13 @@ def upcoming():
 
 
 # ---------------------------------------------------------------- the screener bot
+def briefs():
+    """The pre-release briefs, newest first: what was expected before each release."""
+    rows = sorted(mem._load(mem.BRIEFS, []), key=lambda b: b["t"], reverse=True)[:BRIEFS_SHOWN]
+    return [{"id": b.get("id"), "t": b.get("t"), "title": b.get("title", ""),
+             "events": b.get("events") or [], "text": b.get("text") or ""} for b in rows if b.get("t")]
+
+
 def screener():
     """Whatever the screener bot last found, if it shares this repo. Absent is normal."""
     try:
@@ -209,10 +225,14 @@ def screener():
 
 # ---------------------------------------------------------------- sources
 def sources():
+    """Which providers are working, trimmed to what the app shows: name, state, last success."""
     try:
-        return json.loads(Path("source_status.json").read_text())
+        providers = json.loads(Path("source_status.json").read_text()).get("providers") or []
     except Exception:
-        return {}
+        return []
+    return [{"name": p.get("name", ""), "status": p.get("status", ""), "mode": p.get("mode", ""),
+             "last_success": p.get("last_success"),
+             "error": (p.get("errors") or [None])[-1]} for p in providers]
 
 
 def build():
@@ -225,6 +245,7 @@ def build():
         "assets": [{"key": name, "label": fmt.LABELS.get(name, name)} for name in mem.CORE],
         "prices": prices(),
         "alerts": alerts(records, outcomes),
+        "briefs": briefs(),
         "record": record(records, outcomes),
         "upcoming": upcoming(),
         "screener": screener(),

@@ -22,6 +22,8 @@ from formatting import esc
 
 FILES = {"scheduled": Path("history_scheduled.json"), "breaking": Path("history_breaking.json")}
 OUTCOMES = Path("outcomes.json")
+BRIEFS = Path("briefs.json")        # pre-release briefs, kept so the app can show them too
+KEEP_BRIEFS = 40
 HORIZONS = {"1h": 60, "4h": 240, "24h": 1440}
 FLAT_BAND = 0.15  # % move treated as "flat" when grading
 
@@ -196,6 +198,17 @@ def make_record(kind, title, t, snap, text, **extra):
         rec["surprise"] = surprise(rec.get("actual"), rec.get("forecast"))
         rec["vs_previous"] = vs_previous(rec.get("actual"), rec.get("previous"))
     return rec
+
+
+def log_brief(brief):
+    """
+    Keep the pre-release brief.
+
+    It is the most forward-looking thing the bot writes, and it used to live only in Telegram:
+    nothing stored it, so the app could never show what was expected before a release.
+    """
+    kept = [b for b in _load(BRIEFS, []) if b.get("id") != brief.get("id")]
+    _save(BRIEFS, sorted(kept + [brief], key=lambda b: b["t"])[-KEEP_BRIEFS:])
 
 
 def log_alert(kind, rec):
