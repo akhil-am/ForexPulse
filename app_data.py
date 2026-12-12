@@ -68,16 +68,24 @@ def alerts(records, outcomes):
 
 
 # ---------------------------------------------------------------- track record
-def _graded_pairs(records, outcomes, since):
-    """(asset, event title, hit or miss) for every graded call in the window, oldest first."""
-    pairs = []
+def _calls(records, outcomes, since):
+    """
+    Every graded call in the window, oldest first: one per asset per alert.
+
+    Each carries what the bot said, what happened, and how sure it claimed to be, which is what the
+    quality figures are worked out from.
+    """
+    calls = []
     for record in sorted(records, key=lambda r: r["t"]):
         if record["t"] < since or record.get("backfill"):
             continue
-        grades = ((outcomes.get(record["id"], {}).get("4h")) or {}).get("grades") or {}
-        for asset, grade in grades.items():
-            pairs.append((asset, record.get("title", ""), grade))
-    return pairs
+        graded = (outcomes.get(record["id"], {}) or {}).get("4h") or {}
+        confidence = record.get("confidence") or mem.confidence(record.get("view"))
+        for asset, grade in (graded.get("grades") or {}).items():
+            calls.append({"asset": asset, "title": record.get("title", ""), "grade": grade,
+                          "move": graded.get(asset), "bias": (record.get("bias") or {}).get(asset),
+                          "confidence": confidence})
+    return calls
 
 
 # short enough for the app's narrow label column, where "Dollar (DXY)" would wrap onto two lines
@@ -115,30 +123,62 @@ def _rate(grades):
             "pct": int(100 * hits / len(grades) + 0.5) if grades else None}
 
 
+def _baseline(calls):
+    """
+    What a bot with no opinion would have scored on exactly these releases.
+
+    The dull strategy is to call everything flat, and it wins whenever the move stays inside the same
+    band used for grading. Markets sit still most of the time, so that baseline scores higher than
+    people expect. A hit rate only means something held up against it.
+    """
+    scored = [call for call in calls if call["move"] is not None]
+    if not scored:
+        return None
+    hits = sum(1 for call in scored if abs(call["move"]) <= mem.FLAT_BAND)
+    return {"hits": hits, "total": len(scored), "pct": int(100 * hits / len(scored) + 0.5)}
+
+
+def _by_confidence(calls):
+    """Accuracy against the confidence the bot claimed. If High is no better than Low, it is guessing."""
+    buckets = {}
+    for call in calls:
+        if call["confidence"]:
+            buckets.setdefault(call["confidence"], []).append(call["grade"])
+    order = {"High": 0, "Medium": 1, "Low": 2}
+    return [{"name": name, **_rate(grades)} for name, grades in
+            sorted(buckets.items(), key=lambda row: order.get(row[0], 9)) if len(grades) >= 2]
+
+
 def record(records, outcomes):
-    """Hit rate overall, per asset and per event type, plus the rolling trend."""
+    """Hit rate overall, per asset, per event and per stated confidence, plus the trend and a baseline."""
     now = datetime.now(timezone.utc)
     window = (now - timedelta(days=RECORD_DAYS)).isoformat()
-    pairs = _graded_pairs(records, outcomes, window)
-    if not pairs:
-        return {"overall": _rate([]), "by_asset": [], "by_event": [], "rolling": [], "days": RECORD_DAYS}
+    calls = _calls(records, outcomes, window)
+    if not calls:
+        return {"overall": _rate([]), "by_asset": [], "by_event": [], "by_confidence": [],
+                "rolling": [], "baseline": None, "neutral": None, "days": RECORD_DAYS}
 
     by_asset, by_event = {}, {}
-    for asset, title, grade in pairs:
-        by_asset.setdefault(asset, []).append(grade)
-        by_event.setdefault(_family(title), []).append(grade)
+    for call in calls:
+        by_asset.setdefault(call["asset"], []).append(call["grade"])
+        by_event.setdefault(_family(call["title"]), []).append(call["grade"])
 
-    grades = [g for _, _, g in pairs]
+    grades = [call["grade"] for call in calls]
     rolling = [_rate(grades[i:i + ROLLING])["pct"] for i in range(0, max(1, len(grades) - ROLLING + 1))][-12:]
+    flat = sum(1 for call in calls if call["bias"] == "flat")
 
     return {
         "days": RECORD_DAYS,
         "overall": _rate(grades),
         "rolling": [p for p in rolling if p is not None],
+        "baseline": _baseline(calls),
+        # how often the bot declined to pick a side: a high share inflates the headline hit rate
+        "neutral": {"count": flat, "total": len(calls), "pct": int(100 * flat / len(calls) + 0.5)},
         "by_asset": sorted(({"name": SHORT.get(a, a), **_rate(g)} for a, g in by_asset.items()),
                            key=lambda row: row["pct"], reverse=True),
         "by_event": sorted(({"name": name, **_rate(g)} for name, g in by_event.items() if len(g) >= 3),
                            key=lambda row: row["total"], reverse=True)[:8],
+        "by_confidence": _by_confidence(calls),
     }
 
 

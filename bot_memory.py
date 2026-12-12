@@ -170,6 +170,15 @@ def _tok(s):
 
 
 # ---------------------------------------------------------------- logging
+_CONFIDENCE = re.compile(r"CONFIDENCE:\s*(High|Medium|Low)", re.I)
+
+
+def confidence(text):
+    """How sure the conclusion claimed to be, so the record can check whether that claim holds up."""
+    found = _CONFIDENCE.search(text or "")
+    return found.group(1).capitalize() if found else None
+
+
 def make_record(kind, title, t, snap, text, **extra):
     rec = {
         "id": f"{kind}|{t.isoformat()}|{title[:40]}",
@@ -179,6 +188,7 @@ def make_record(kind, title, t, snap, text, **extra):
         "ref": {n: snap[n]["now"] for n in TRACKED if n in snap and "now" in snap[n]},
         "reaction": {n: snap[n].get("since_event_pct") for n in TRACKED if n in snap and not snap[n].get("backup")},
         "bias": parse_bias(text),
+        "confidence": confidence(text),     # kept separately: the view below is clipped and may lose it
         "view": (text or "")[:500],
     }
     rec.update(extra)
