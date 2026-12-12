@@ -38,9 +38,11 @@ body{
 button{font:inherit;color:inherit;background:none;border:0;padding:0;text-align:left;cursor:pointer}
 a{color:inherit;text-decoration:none}
 h1,h2,h3,p{margin:0}
-/* clear the status bar by a margin: iOS blurs whatever sits directly beneath it */
+/* Clear the status bar by a wide margin. iOS blurs content near the top edge of a web app, and how
+   much room env(safe-area-inset-top) reports depends on the status bar style, so this takes whichever
+   is larger: a flat 44px, or the reported inset plus a gap. */
 .wrap{width:100%;max-width:520px;margin:0 auto;padding:0 16px;flex:1 0 auto;
-  padding-top:calc(env(safe-area-inset-top, 0px) + 20px);
+  padding-top:max(44px, calc(env(safe-area-inset-top, 0px) + 16px));
   padding-bottom:28px}
 
 .top{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:14px}
@@ -147,6 +149,9 @@ nav span{font-size:10px;font-weight:600}
 <script>
 "use strict";
 var DATA = null, FAILED = false;
+/* Shown in the footer so you can tell at a glance which build your phone is actually running.
+   Bump it whenever this file changes; if the footer still shows the old one, you are on a cache. */
+var BUILD = "b5";
 
 function esc(s){ return String(s == null ? "" : s).replace(/[&<>"]/g, function(c){
   return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]; }); }
@@ -241,7 +246,7 @@ function pollLive(){
 
 function freshnessText(){
   if (!DATA || !DATA.built) return "";
-  var link = ' · <a href="dashboard.html">full dashboard</a>';
+  var link = ' · <a href="dashboard.html">full dashboard</a> · ' + BUILD;
   if (isLive()) {
     var same = dayOf(DATA.built) === dayOf(new Date());
     return "Prices live · everything else as of " + esc(same ? timeOf(DATA.built) : dayOf(DATA.built)) + link;
