@@ -375,10 +375,36 @@ function screenRecord(){
       '<span class="ival">' + e.pct + '% <em>· ' + e.total + " calls</em></span></div>";
   }).join("");
 
+  /* A hit rate on its own flatters the bot. These three lines say whether it means anything:
+     what a no-opinion baseline scored, how much of the record is the bot declining to pick a side,
+     and whether its own confidence is worth reading. */
+  var quality = "";
+  if (r.baseline) {
+    var edge = o.pct - r.baseline.pct;
+    var edgeColour = edge > 5 ? "var(--upText)" : edge < -5 ? "var(--down)" : "var(--mute)";
+    quality += '<div class="item"><span class="ikey">Always-flat baseline</span>' +
+      '<span class="ival">' + r.baseline.pct + "%</span></div>" +
+      '<div class="item"><span class="ikey">Edge over it</span><span class="ival" style="color:' + edgeColour + '">' +
+      (edge > 0 ? "+" : "") + edge + " pts</span></div>";
+  }
+  if (r.neutral && r.neutral.total) {
+    quality += '<div class="item"><span class="ikey">Called neutral</span><span class="ival">' +
+      r.neutral.pct + '% <em>· ' + r.neutral.count + " of " + r.neutral.total + "</em></span></div>";
+  }
+
+  var confidence = (r.by_confidence || []).map(function(c){
+    return '<div class="item"><span class="ikey">' + esc(c.name) + '</span><span class="ival">' +
+      c.pct + '% <em>· ' + c.total + " calls</em></span></div>";
+  }).join("");
+
   return head +
     '<div class="card" style="padding:16px 18px"><div class="big">' + o.pct + "<small>%</small></div>" +
     '<div class="sub" style="margin-top:4px">' + o.hits + " of " + o.total + " calls correct, four hours after release</div>" +
     spark + "</div>" +
+    (quality ? '<div class="sec">IS THAT ANY GOOD?</div><div class="list">' + quality + "</div>" +
+      '<p class="foot" style="text-align:left;margin-top:8px">A bot that called everything flat would score the ' +
+      "baseline. Beating it by a few points is the real result.</p>" : "") +
+    (confidence ? '<div class="sec">BY STATED CONFIDENCE</div><div class="list">' + confidence + "</div>" : "") +
     (assets ? '<div class="sec">BY ASSET</div><div class="list">' + assets + "</div>" : "") +
     (events ? '<div class="sec">BY EVENT</div><div class="list">' + events + "</div>" : "") +
     freshness();
