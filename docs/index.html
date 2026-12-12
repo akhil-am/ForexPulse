@@ -162,7 +162,7 @@ nav span{font-size:10px;font-weight:600}
 var DATA = null, FAILED = false;
 /* Shown in the footer so you can tell at a glance which build your phone is actually running.
    Bump it whenever this file changes; if the footer still shows the old one, you are on a cache. */
-var BUILD = "b6";
+var BUILD = "b7";
 
 function esc(s){ return String(s == null ? "" : s).replace(/[&<>"]/g, function(c){
   return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]; }); }
@@ -509,7 +509,11 @@ function screenRecord(){
       c.pct + '% <em>· ' + c.total + " calls</em></span></div>";
   }).join("");
 
-  var srcs = (DATA.sources || []).map(function(s){
+  /* accept either shape: a plain list, or the raw status file with a providers key. The page and the
+     data file are deployed separately, so one can be a version ahead of the other. */
+  var srcList = Array.isArray(DATA.sources) ? DATA.sources
+    : (DATA.sources && Array.isArray(DATA.sources.providers)) ? DATA.sources.providers : [];
+  var srcs = srcList.map(function(s){
     var ok = /ok|live|working/i.test(s.status), off = /fail|error|down/i.test(s.status);
     return '<div class="item"><span class="ikey">' +
       '<span class="dot" style="background:' + (ok ? "var(--up)" : off ? "var(--down)" : "var(--flat)") +
