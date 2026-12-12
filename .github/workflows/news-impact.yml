@@ -32,6 +32,7 @@ jobs:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GEMINI_GROUNDING: ${{ vars.GEMINI_GROUNDING }}   # optional repo variable: set to 0 to save quota
           GEMINI_MODEL: ${{ vars.GEMINI_MODEL }}   # optional repo variable: pin a model
+          SEND_RECAP: ${{ vars.SEND_RECAP }}   # set this repo variable to 1 and run manually to send the month-in-review on demand
           FRED_API_KEY: ${{ secrets.FRED_API_KEY }}
           TWELVEDATA_API_KEY: ${{ secrets.TWELVEDATA_API_KEY }}
           FINNHUB_API_KEY: ${{ secrets.FINNHUB_API_KEY }}
@@ -47,7 +48,7 @@ jobs:
           git config user.name "github-actions"
           git config user.email "actions@github.com"
           branch="${GITHUB_REF_NAME:-main}"
-          for file in news_state.json fed_statements.json history_scheduled.json; do
+          for file in news_state.json fed_statements.json briefs.json history_scheduled.json; do
             if [ -f "$file" ]; then git add "$file"; fi
           done
           if git diff --cached --quiet; then

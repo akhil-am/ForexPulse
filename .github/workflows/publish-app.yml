@@ -63,7 +63,9 @@ jobs:
           git config user.name "github-actions"
           git config user.email "actions@github.com"
           branch="${GITHUB_REF_NAME:-main}"
-          if [ -f docs/data/app.json ]; then git add docs/data/app.json; fi
+          for file in docs/data/app.json briefs.json; do
+            if [ -f "$file" ]; then git add "$file"; fi
+          done
           if git diff --cached --quiet; then
             echo "Nothing changed."
             exit 0
