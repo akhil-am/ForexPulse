@@ -1,0 +1,516 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ForexPulse</title>
+<meta name="theme-color" content="#0b0d10">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="ForexPulse">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<style>
+:root{
+  --bg:#0b0d10; --card:#14181e; --card2:#171b22; --line:#1e242c; --line2:#262c36;
+  --text:#e8eaed; --dim:#aab2bd; --mute:#8b939e; --faint:#6e7681;
+  --up:#5fd08a; --upText:#6fd99a; --down:#ff8a8d; --flat:#e7b56a; --accent:#e7b56a;
+  --tab:72px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;background:var(--bg)}
+body{
+  font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;
+  color:var(--text); font-size:15px; line-height:1.4;
+  font-variant-numeric:tabular-nums;
+  -webkit-font-smoothing:antialiased;
+  overscroll-behavior-y:contain;
+}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;text-align:left;cursor:pointer}
+a{color:inherit;text-decoration:none}
+h1,h2,h3,p{margin:0}
+.wrap{max-width:520px;margin:0 auto;padding:0 16px;
+  padding-top:max(18px,env(safe-area-inset-top));
+  padding-bottom:calc(var(--tab) + env(safe-area-inset-bottom) + 24px)}
+
+.top{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:14px}
+.title{font-size:21px;font-weight:700;letter-spacing:-.02em}
+.sub{font-size:12px;color:var(--mute);font-weight:500}
+
+.card{background:var(--card);border-radius:12px;padding:13px 15px}
+.card+.card{margin-top:10px}
+.stack{display:flex;flex-direction:column;gap:10px}
+.sec{font-size:12px;font-weight:600;color:var(--mute);letter-spacing:.06em;margin:20px 0 9px;
+  display:flex;align-items:baseline;justify-content:space-between}
+.sec span{font-weight:500;letter-spacing:0;color:var(--faint)}
+
+.quotes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.quotes>:last-child:nth-child(odd){grid-column:1/-1}  /* an odd count: the last one spans, no empty cell */
+.quote{background:var(--card);border-radius:12px;padding:11px 13px}
+.qname{font-size:11px;font-weight:600;color:var(--mute);letter-spacing:.04em;text-transform:uppercase}
+.qnow{font-size:19px;font-weight:600;margin-top:3px}
+.qpct{font-size:12px;font-weight:600;margin-top:1px}
+.up{color:var(--upText)}.down{color:var(--down)}.flat{color:var(--mute)}
+
+.next{background:var(--card2);border:1px solid var(--line2);border-radius:12px;padding:13px 15px;
+  display:flex;align-items:center;justify-content:space-between;gap:12px}
+.kicker{font-size:11px;font-weight:600;color:var(--accent);letter-spacing:.05em}
+.clock{font-size:23px;font-weight:700;letter-spacing:-.02em}
+.ellip{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+.row{display:block;background:var(--card);border-radius:12px;padding:13px 15px}
+.rowtop{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+.rowtitle{font-size:15px;font-weight:600}
+.rowtime{font-size:12px;color:var(--mute);flex:0 0 auto}
+.rowtext{margin-top:5px;font-size:13px;line-height:1.45;color:var(--dim)}
+.chips{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}
+.chip{font-size:11px;font-weight:600;padding:3px 8px;border-radius:999px}
+.chip.u{background:#10301f;color:var(--upText)}
+.chip.d{background:#331a1c;color:var(--down)}
+.chip.f{background:#2e2516;color:var(--flat)}
+
+.bias{background:var(--card);border-left:3px solid var(--line2);border-radius:0 12px 12px 0;padding:11px 15px}
+.bias.u{border-left-color:var(--up)}
+.bias.d{border-left-color:var(--down)}
+.bias.f{border-left-color:var(--flat)}
+.biastop{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.biasname{font-size:15px;font-weight:700}
+.verdict{font-size:11px;font-weight:700;letter-spacing:.04em}
+.verdict.u{color:var(--upText)}.verdict.d{color:var(--down)}.verdict.f{color:var(--flat)}
+
+.list{background:var(--card);border-radius:12px;padding:3px 15px}
+.item{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
+.item:last-child{border-bottom:0}
+.ikey{font-size:13px;color:var(--dim)}
+.ival{font-size:14px;font-weight:600;flex:0 0 auto}
+.ival em{font-style:normal;color:var(--faint);font-weight:500}
+
+.big{font-size:40px;font-weight:700;letter-spacing:-.03em;line-height:1}
+.big small{font-size:22px;color:var(--mute);font-weight:700}
+.spark{display:flex;gap:3px;height:34px;align-items:flex-end;margin-top:16px}
+.spark i{flex:1;border-radius:2px;min-height:3px}
+.bar{flex:1;height:6px;background:var(--line);border-radius:3px;overflow:hidden}
+.bar i{display:block;height:100%}
+
+.day{font-size:12px;font-weight:600;color:var(--mute);letter-spacing:.06em;margin:16px 0 7px}
+.ev{background:var(--card);border-radius:12px;padding:12px 15px;display:flex;gap:13px;align-items:flex-start}
+.ev+.ev{margin-top:7px}
+.evtime{font-size:13px;font-weight:600;color:var(--mute);width:72px;flex:0 0 auto;padding-top:1px}
+.legend{display:flex;gap:14px;margin-top:14px;font-size:11px;color:var(--faint)}
+.legend span{display:flex;align-items:center;gap:6px}
+.dot{width:6px;height:6px;border-radius:50%;flex:0 0 auto;display:inline-block}
+.dot.high{background:var(--down)}.dot.med{background:var(--flat)}
+.evname{font-size:14px;font-weight:600}
+.evmeta{margin-top:3px;font-size:12px;color:var(--mute)}
+
+.back{display:flex;align-items:center;gap:8px;height:40px;margin:0 0 6px -6px;color:var(--dim);font-size:13px;font-weight:500}
+.badge{display:inline-block;font-size:10px;font-weight:700;letter-spacing:.08em;border-radius:4px;padding:3px 7px}
+.badge.rel{color:var(--upText);background:#10301f}
+.badge.brk{color:var(--flat);background:#2e2516}
+.h1{font-size:24px;font-weight:700;letter-spacing:-.025em;line-height:1.15;margin:8px 0 0}
+
+.empty{background:var(--card);border-radius:12px;padding:26px 20px;text-align:center;color:var(--mute);font-size:13px;line-height:1.55}
+.foot{margin-top:18px;font-size:11px;color:var(--faint);text-align:center}
+.foot a{color:var(--faint);text-decoration:underline}
+
+nav{position:fixed;left:0;right:0;bottom:0;background:rgba(15,18,22,.92);
+  -webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);
+  border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));
+  padding-bottom:env(safe-area-inset-bottom);z-index:5}
+nav a{height:var(--tab);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:var(--mute)}
+nav a.on{color:var(--accent)}
+nav span{font-size:10px;font-weight:600}
+@media (min-width:560px){nav{max-width:520px;margin:0 auto;border-radius:16px 16px 0 0;border:1px solid var(--line)}}
+</style>
+</head>
+<body>
+
+<div class="wrap"><main id="view" aria-live="polite"></main></div>
+
+<nav id="tabs">
+  <a href="#today" data-tab="today"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l5-6 4 4 5-7 4 5"/></svg><span>Today</span></a>
+  <a href="#stocks" data-tab="stocks"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>Stocks</span></a>
+  <a href="#record" data-tab="record"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg><span>Record</span></a>
+  <a href="#calendar" data-tab="calendar"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 11h18"/></svg><span>Calendar</span></a>
+</nav>
+
+<script>
+"use strict";
+var DATA = null, FAILED = false;
+
+function esc(s){ return String(s == null ? "" : s).replace(/[&<>"]/g, function(c){
+  return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]; }); }
+function el(id){ return document.getElementById(id); }
+
+var IST = "Asia/Kolkata";
+function d(t){ return new Date(t); }
+function timeOf(t){ return d(t).toLocaleTimeString("en-IN",{hour:"numeric",minute:"2-digit",hour12:true,timeZone:IST}); }
+function dayOf(t){ return d(t).toLocaleDateString("en-IN",{weekday:"short",day:"numeric",month:"short",timeZone:IST}); }
+function dayKey(t){ return d(t).toLocaleDateString("en-CA",{timeZone:IST}); }
+function todayKey(){ return new Date().toLocaleDateString("en-CA",{timeZone:IST}); }
+
+function sign(v){ return v > 0 ? "up" : v < 0 ? "down" : "flat"; }
+function arrow(v){ return v > 0 ? "▲" : v < 0 ? "▼" : "▬"; }
+function num(v, dp){ return Number(v).toLocaleString("en-IN",{minimumFractionDigits:dp,maximumFractionDigits:dp}); }
+function level(key, v){
+  if (key === "US10Y") return num(v,3) + "%";
+  return (key === "Gold" || key === "Nasdaq") ? num(v,0) : num(v,2);
+}
+function pct(key, v){
+  if (v == null) return "";
+  return (v > 0 ? "+" : "") + num(v, key === "US10Y" ? 1 : 2) + (key === "US10Y" ? "bp" : "%");
+}
+var BIAS = { up:"u", down:"d", flat:"f" };
+var WORD = { u:"BULLISH", d:"BEARISH", f:"NEUTRAL" };
+var ALIAS = { "Gold":"GOLD", "Nasdaq":"NASDAQ", "Oil (WTI)":"OIL", "DXY":"DOLLAR", "US10Y":"10Y" };
+var SHORT = { "Gold":"Gold", "Nasdaq":"Nasdaq", "Oil (WTI)":"Oil", "DXY":"Dollar", "US10Y":"10Y" };
+
+/* The stored view is the nine-line conclusion: pull one sentence per asset out of it. */
+function viewLines(text){
+  var out = {};
+  String(text || "").split("\n").forEach(function(line){
+    var m = line.match(/^\s*([A-Za-z()\s]+?)\s*:\s*(bullish|bearish|neutral)[^-—]*[-—]\s*(.+)$/i);
+    if (m) out[m[1].trim().toUpperCase()] = { word: m[2].toUpperCase(), text: m[3].trim() };
+  });
+  return out;
+}
+
+function countdown(to){
+  var ms = d(to) - new Date();
+  if (ms <= 0) return "now";
+  var m = Math.floor(ms / 60000), h = Math.floor(m / 60);
+  if (h >= 24) return Math.floor(h / 24) + "d " + (h % 24) + "h";
+  return String(h).padStart(2,"0") + ":" + String(m % 60).padStart(2,"0");
+}
+
+/* ---------- near-live prices ----------
+   The committed data file is only as fresh as the last bot run, so when a quote Worker is configured
+   the app polls it every few seconds and paints those numbers over the committed ones. An asset the
+   Worker cannot price keeps its committed figure rather than going blank, and if the Worker is
+   unreachable the app simply carries on with what it has. */
+var LIVE = null, LIVE_AT = 0;
+var POLL_SECONDS = 10, LIVE_STALE_SECONDS = 45;
+
+function isLive(){ return LIVE && (Date.now() - LIVE_AT) < LIVE_STALE_SECONDS * 1000; }
+
+function quoteFor(key){
+  return (isLive() && LIVE[key]) || (DATA.prices || {})[key] || null;
+}
+
+function paintQuotes(){
+  if (!DATA) return;
+  [].forEach.call(document.querySelectorAll("[data-q]"), function(node){
+    var key = node.getAttribute("data-q"), q = quoteFor(key);
+    if (!q) return;
+    node.querySelector(".qnow").textContent = level(key, q.now);
+    var move = node.querySelector(".qpct");
+    move.className = "qpct " + sign(q.pct);
+    move.textContent = q.pct == null ? "" : arrow(q.pct) + " " + pct(key, q.pct);
+  });
+  var stamp = el("stamp");
+  if (stamp) {
+    stamp.innerHTML = isLive()
+      ? '<span style="color:var(--up)">●</span> live · ' + esc(dayOf(new Date()))
+      : esc(dayOf(new Date()));
+  }
+  var foot = el("foot");
+  if (foot) foot.innerHTML = freshnessText();
+}
+
+function pollLive(){
+  if (!DATA || !DATA.live || document.hidden) return;
+  fetch(DATA.live, { cache: "no-store" })
+    .then(function(r){ if (!r.ok) throw new Error(r.status); return r.json(); })
+    .then(function(json){
+      if (json && json.prices && Object.keys(json.prices).length) {
+        LIVE = json.prices; LIVE_AT = Date.now(); paintQuotes();
+      }
+    })
+    .catch(function(){ /* keep the committed prices; paintQuotes drops the live flag once stale */ });
+}
+
+function freshnessText(){
+  if (!DATA || !DATA.built) return "";
+  var link = ' · <a href="dashboard.html">full dashboard</a>';
+  if (isLive()) {
+    var same = dayOf(DATA.built) === dayOf(new Date());
+    return "Prices live · everything else as of " + esc(same ? timeOf(DATA.built) : dayOf(DATA.built)) + link;
+  }
+  var mins = Math.round((new Date() - d(DATA.built)) / 60000);
+  var when = mins < 2 ? "just now" : mins < 60 ? mins + " min ago"
+    : mins < 1440 ? Math.round(mins / 60) + "h ago" : dayOf(DATA.built);
+  return "Prices and data as of " + when + link;
+}
+
+function freshness(){
+  var text = freshnessText();
+  return text ? '<p class="foot" id="foot">' + text + "</p>" : "";
+}
+
+/* ---------- screens ---------- */
+function screenToday(){
+  var p = DATA.prices || {}, keys = Object.keys(p);
+  /* the cards are drawn empty and filled by paintQuotes, so a live tick can refresh the numbers
+     without redrawing the screen and throwing away the scroll position */
+  var quotes = keys.length ? '<div class="quotes">' + keys.map(function(k){
+      return '<div class="quote" data-q="' + esc(k) + '"><div class="qname">' + esc(p[k].label) + "</div>" +
+             '<div class="qnow"></div><div class="qpct"></div></div>';
+    }).join("") + "</div>"
+    : '<div class="empty">No prices in the last run.</div>';
+
+  var next = (DATA.upcoming || [])[0];
+  var nextCard = next ? '<div class="next" style="margin-top:12px">' +
+      '<div style="min-width:0"><div class="kicker">NEXT RELEASE</div>' +
+      '<div class="rowtitle ellip" style="margin-top:3px">' + esc(next.title) + '</div>' +
+      '<div class="sub" style="margin-top:2px">' + dayOf(next.t) + " · " + timeOf(next.t) + "</div></div>" +
+      '<div style="text-align:right;flex:0 0 auto"><div class="clock" data-count="' + esc(next.t) + '">' +
+      countdown(next.t) + '</div><div class="sub">to go</div></div></div>' : "";
+
+  var all = DATA.alerts || [];
+  var today = all.filter(function(a){ return dayKey(a.t) === todayKey(); });
+  var shown = today.length ? today : all.slice(0, 6);
+  var feed = shown.length ? '<div class="stack">' + shown.map(alertRow).join("") + "</div>"
+    : '<div class="empty">No alerts yet.<br>They appear here as the bot sends them.</div>';
+
+  return '<div class="top"><h1 class="title">ForexPulse</h1><span class="sub" id="stamp">' + dayOf(new Date()) + "</span></div>" +
+    quotes + nextCard +
+    '<div class="sec">' + (today.length ? "TODAY" : "RECENT") +
+      "<span>" + shown.length + (shown.length === 1 ? " alert" : " alerts") + "</span></div>" + feed +
+    freshness();
+}
+
+function alertRow(a){
+  var chips = Object.keys(a.bias || {}).map(function(k){
+    var c = BIAS[a.bias[k]] || "f";
+    return '<span class="chip ' + c + '">' + esc(SHORT[k] || k) + " " +
+      (c === "u" ? "▲" : c === "d" ? "▼" : "▬") + "</span>";
+  }).join("");
+  var lines = viewLines(a.view), first = Object.keys(lines)[0];
+  var blurb = first ? lines[first].text : String(a.view || "").split("\n")[0];
+  return '<a class="row" href="#alert/' + encodeURIComponent(a.id) + '">' +
+    '<div class="rowtop"><span class="rowtitle">' + esc(a.title) + "</span>" +
+    '<span class="rowtime">' + timeOf(a.t) + "</span></div>" +
+    (blurb ? '<p class="rowtext">' + esc(blurb) + "</p>" : "") +
+    (chips ? '<div class="chips">' + chips + "</div>" : "") + "</a>";
+}
+
+function screenAlert(id){
+  var match = (DATA.alerts || []).filter(function(x){ return x.id === id; });
+  var back = '<a class="back" href="#today"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>Today</a>';
+  if (!match.length) return back + '<div class="empty">That alert is no longer in the feed.</div>';
+  var a = match[0];
+
+  var rows = [["Actual", a.actual], ["Forecast", a.forecast], ["Previous", a.previous], ["Surprise", a.surprise]]
+    .filter(function(r){ return r[1] != null && r[1] !== ""; })
+    .map(function(r){ return '<div class="item"><span class="ikey">' + r[0] +
+      '</span><span class="ival">' + esc(r[1]) + "</span></div>"; }).join("");
+
+  var lines = viewLines(a.view);
+  var cards = Object.keys(a.bias || {}).map(function(k){
+    var c = BIAS[a.bias[k]] || "f", hit = lines[ALIAS[k]];
+    return '<div class="bias ' + c + '"><div class="biastop"><span class="biasname">' + esc(SHORT[k] || k) +
+      '</span><span class="verdict ' + c + '">' + WORD[c] + "</span></div>" +
+      (hit ? '<p class="rowtext" style="margin-top:4px">' + esc(hit.text) + "</p>" : "") + "</div>";
+  }).join("");
+
+  var react = Object.keys(a.reaction || {}).map(function(k){
+    var v = a.reaction[k];
+    return '<div class="item"><span class="ikey">' + esc(SHORT[k] || k) + '</span><span class="ival ' + sign(v) + '">' +
+      arrow(v) + " " + pct(k, v) + "</span></div>";
+  }).join("");
+
+  var out = Object.keys(a.outcome || {}).map(function(h){
+    var g = (a.outcome[h] || {}).grades || {}, names = Object.keys(g);
+    if (!names.length) return "";
+    var hits = names.filter(function(n){ return g[n] === "hit"; }).length;
+    return '<div class="item"><span class="ikey">' + h + " after</span><span class=\"ival\">" +
+      hits + " of " + names.length + " correct</span></div>";
+  }).join("");
+
+  return back +
+    '<span class="badge ' + (a.kind === "scheduled" ? "rel" : "brk") + '">' +
+      (a.kind === "scheduled" ? "RELEASED" : "BREAKING") + "</span>" +
+    '<h1 class="h1">' + esc(a.title) + "</h1>" +
+    '<p class="sub" style="margin-top:4px">' + dayOf(a.t) + " · " + timeOf(a.t) + "</p>" +
+    (rows ? '<div class="list" style="margin-top:13px">' + rows + "</div>" : "") +
+    (cards ? '<div class="stack" style="margin-top:13px">' + cards + "</div>"
+           : '<div class="empty" style="margin-top:13px">No view was recorded for this alert.</div>') +
+    (react ? '<div class="sec">MARKETS AT THE TIME</div><div class="list">' + react + "</div>" : "") +
+    (out ? '<div class="sec">HOW IT TURNED OUT</div><div class="list">' + out + "</div>" : "");
+}
+
+function screenRecord(){
+  var r = DATA.record || {}, o = r.overall || {};
+  var head = '<div class="top"><h1 class="title">Track record</h1><span class="sub">last ' + (r.days || 90) + " days</span></div>";
+  if (!o.total) return head + '<div class="empty">Nothing graded yet.<br>Calls are scored four hours after each release.</div>';
+
+  var spark = (r.rolling || []).length > 1
+    ? '<div class="spark">' + r.rolling.map(function(p){
+        /* stretch 35-100% across the full bar height: raw percentages all sit near the top and look flat */
+        var h = Math.max(8, Math.min(100, (p - 35) / 0.65));
+        return '<i style="height:' + h + "%;background:" +
+          (p >= 60 ? "#5fd08a" : p >= 45 ? "#39694f" : "#2b4a39") + '"></i>';
+      }).join("") + '</div><div class="sub" style="margin-top:7px">Rolling 10-call accuracy</div>'
+    : "";
+
+  var assets = (r.by_asset || []).map(function(a){
+    var col = a.pct >= 60 ? "var(--up)" : a.pct >= 50 ? "var(--flat)" : "var(--down)";
+    return '<div class="item"><span class="ikey" style="width:70px;flex:0 0 auto">' + esc(a.name) + "</span>" +
+      '<div class="bar"><i style="width:' + a.pct + "%;background:" + col + '"></i></div>' +
+      '<span class="ival" style="width:36px;text-align:right">' + a.pct + "%</span></div>";
+  }).join("");
+
+  var events = (r.by_event || []).map(function(e){
+    return '<div class="item"><span class="ikey">' + esc(e.name) + "</span>" +
+      '<span class="ival">' + e.pct + '% <em>· ' + e.total + " calls</em></span></div>";
+  }).join("");
+
+  return head +
+    '<div class="card" style="padding:16px 18px"><div class="big">' + o.pct + "<small>%</small></div>" +
+    '<div class="sub" style="margin-top:4px">' + o.hits + " of " + o.total + " calls correct, four hours after release</div>" +
+    spark + "</div>" +
+    (assets ? '<div class="sec">BY ASSET</div><div class="list">' + assets + "</div>" : "") +
+    (events ? '<div class="sec">BY EVENT</div><div class="list">' + events + "</div>" : "") +
+    freshness();
+}
+
+function screenCalendar(){
+  var up = DATA.upcoming || [];
+  var head = '<div class="top"><h1 class="title">Week ahead</h1><span class="sub">all times IST</span></div>';
+  if (!up.length) return head + '<div class="empty">Nothing scheduled ahead right now.<br>' +
+    "This week's releases are done and next week's calendar is usually published over the weekend.</div>";
+
+  var html = "", last = "", first = true;
+  up.forEach(function(e){
+    var k = dayKey(e.t);
+    if (k !== last) {
+      html += '<div class="day"' + (first ? ' style="margin-top:0"' : "") + ">" + dayOf(e.t).toUpperCase() + "</div>";
+      last = k; first = false;
+    }
+    var high = String(e.impact || "").toLowerCase() === "high";
+    html += '<div class="ev"><span class="evtime">' + timeOf(e.t) + "</span>" +
+      '<div style="min-width:0;flex:1"><div style="display:flex;align-items:center;gap:7px">' +
+      '<span class="dot ' + (high ? "high" : "med") + '"></span><span class="evname">' + esc(e.title) + "</span></div>" +
+      (e.forecast || e.previous
+        ? '<p class="evmeta">' + (e.forecast ? "Forecast " + esc(e.forecast) : "") +
+          (e.forecast && e.previous ? " · " : "") + (e.previous ? "prev " + esc(e.previous) : "") + "</p>"
+        : "") + "</div></div>";
+  });
+
+  return head + html +
+    '<div class="legend"><span><i class="dot high"></i>High impact</span>' +
+    '<span><i class="dot med"></i>Medium</span></div>' + freshness();
+}
+
+function screenStocks(){
+  var s = DATA.screener, head = '<div class="top"><h1 class="title">Screener</h1>' +
+    (s && s.date ? '<span class="sub">' + esc(s.date) + "</span>" : "") + "</div>";
+  if (!s || !(s.new || []).length) {
+    return head + '<div class="empty">' + (s ? "Nothing new in the screen today."
+      : "The screener bot is not publishing to this app yet.") + "</div>";
+  }
+  var cards = s.new.map(function(c){
+    var ch = c.change_pct, news = c.news;
+    return '<div class="card"><div class="rowtop"><span class="rowtitle">' + esc(c.ticker || c.name) + "</span>" +
+      '<span class="ival">' + (c.price != null ? "₹" + num(c.price, 2) + " " : "") +
+      (ch != null ? '<span class="' + sign(ch) + '">' + arrow(ch) + " " + num(Math.abs(ch),1) + "%</span>" : "") +
+      "</span></div>" +
+      '<div class="rowtop" style="margin-top:2px"><span class="sub ellip">' + esc(c.name || "") + "</span>" +
+      (c.volume_x != null ? '<span class="sub" style="color:var(--flat);font-weight:600">' + num(c.volume_x,1) + "× volume</span>" : "") +
+      "</div><div style=\"margin-top:9px;padding-top:9px;border-top:1px solid var(--line)\">" +
+      (news ? '<p style="margin:0;font-size:12px;line-height:1.4;color:var(--dim)">' + esc(news.headline || news) + "</p>" +
+              (news.source ? '<p style="margin:3px 0 0;font-size:11px;color:var(--faint)">' + esc(news.source) +
+                (news.ago ? " · " + esc(news.ago) : "") + "</p>" : "")
+            : '<p style="margin:0;font-size:12px;color:var(--mute);font-style:italic">No news found to explain the volume</p>') +
+      "</div></div>";
+  }).join("");
+
+  return head +
+    '<div class="next"><div style="min-width:0"><div class="rowtitle">' + s.new.length + " new in your screen</div>" +
+    '<div class="sub" style="margin-top:2px">' + esc(s.screen || "High volume") +
+      (s.total ? " · " + s.total + " total" : "") + "</div></div>" +
+    '<span class="chip f" style="flex:0 0 auto">Resets Sun</span></div>' +
+    '<div class="sec">NEW SINCE YESTERDAY</div>' + cards + freshness();
+}
+
+/* ---------- routing ----------
+   The screen is held in a variable and links are handled by hand, rather than letting the URL hash
+   drive it. A hash is not reliable everywhere the app runs: inside a sandboxed frame the change can
+   be swallowed, and the tabs then do nothing. The hash is still read on load, so a notification can
+   deep-link to one alert, and still watched, in case one changes while the app is open. */
+var SCREENS = { today:screenToday, stocks:screenStocks, record:screenRecord, calendar:screenCalendar };
+var TAB = "today", ALERT_ID = null;
+
+function go(target){
+  target = String(target || "today").replace(/^#/, "");
+  if (target.indexOf("alert/") === 0) {
+    ALERT_ID = decodeURIComponent(target.slice(6));
+  } else {
+    ALERT_ID = null;
+    TAB = SCREENS[target] ? target : "today";
+  }
+  try { history.replaceState(null, "", "#" + target); } catch (err) { /* sandboxed: the view still changes */ }
+  render();
+}
+
+function render(){
+  [].forEach.call(document.querySelectorAll("#tabs a"), function(a){
+    var on = a.getAttribute("data-tab") === TAB;
+    a.className = on ? "on" : "";
+    if (on) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
+  });
+
+  if (!DATA) {
+    el("view").innerHTML = FAILED
+      ? '<div class="empty">Could not load the data file.<br>If the bot has not published yet, ' +
+        "this fills in after its next run.</div>"
+      : '<div class="empty">Loading…</div>';
+    return;
+  }
+  try {
+    el("view").innerHTML = ALERT_ID ? screenAlert(ALERT_ID) : SCREENS[TAB]();
+  } catch (err) {
+    el("view").innerHTML = '<div class="empty">Something went wrong drawing this screen.<br>' + esc(err.message) + "</div>";
+  }
+  window.scrollTo(0, 0);
+  paintQuotes();
+  tick();
+}
+
+document.addEventListener("click", function(event){
+  var node = event.target;
+  while (node && node !== document && !(node.tagName === "A" && node.getAttribute("href"))) node = node.parentNode;
+  if (!node || node === document) return;
+  var href = node.getAttribute("href");
+  if (href.charAt(0) !== "#") return;              // real links, such as the dashboard, behave normally
+  event.preventDefault();
+  go(href);
+});
+
+function tick(){
+  [].forEach.call(document.querySelectorAll("[data-count]"), function(node){
+    node.textContent = countdown(node.getAttribute("data-count"));
+  });
+}
+
+function load(){
+  return fetch("data/app.json?t=" + Date.now(), { cache: "no-store" })
+    .then(function(r){ if (!r.ok) throw new Error(r.status); return r.json(); })
+    .then(function(json){ DATA = json; FAILED = false; render(); pollLive(); })
+    .catch(function(){ FAILED = true; if (!DATA) render(); });   // keep the last good data if we have it
+}
+
+window.addEventListener("hashchange", function(){ go(location.hash || "today"); });
+document.addEventListener("visibilitychange", function(){ if (!document.hidden) { load(); pollLive(); } });
+setInterval(tick, 1000);
+setInterval(load, 300000);
+setInterval(pollLive, POLL_SECONDS * 1000);
+go(location.hash || "today");      // a notification can open the app straight at one alert
+load();
+</script>
+</body>
+</html>
