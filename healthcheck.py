@@ -28,6 +28,7 @@ import requests
 import actuals
 import fed_statement
 import gemini_client
+import push
 import schedule_jobs
 from botlog import get_logger, mask_secrets
 
@@ -130,6 +131,15 @@ def check_official_actuals():
     return Check("Official actuals (BLS)", OK, f"reachable; latest jobs data is for {datetime(year, month, 1):%B %Y}")
 
 
+def check_push():
+    """Is the phone notification channel set up and reachable? Optional: Telegram works without it."""
+    reachable, message = push.reachable()
+    if not reachable:
+        return Check("Phone push (ntfy)", WARN, f"NTFY_TOPIC is set but the server could not be reached ({message}). "
+                                                "Alerts still go to Telegram")
+    return Check("Phone push (ntfy)", OK, message)
+
+
 def check_fed_statement():
     """Can the Fed site be read? It supplies the FOMC statement, which is compared word by word with the previous one."""
     reachable, message = fed_statement.feed_reachable()
@@ -223,8 +233,8 @@ def check_data_sources():
     return Check("Data sources", OK, f"{len(working)} providers working" + note)
 
 
-CHECKS = (check_secrets, check_telegram, check_github_token, check_gemini, check_official_actuals, check_fed_statement,
-          check_timers, check_monitor, check_alert_runs, check_data_sources)
+CHECKS = (check_secrets, check_telegram, check_push, check_github_token, check_gemini, check_official_actuals,
+          check_fed_statement, check_timers, check_monitor, check_alert_runs, check_data_sources)
 
 
 def run_checks():

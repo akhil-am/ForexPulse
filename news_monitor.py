@@ -5,7 +5,7 @@ Every run (cron-job.org every ~10 min):
   1. Answer Telegram commands (/today, /week, /prices, /gold ... /history CPI, /digest)
   2. Grade past alerts (1h / 4h / 24h outcomes)
   3. Pull free RSS headlines, keep recent keyword matches that are new, score them in ONE cheap Gemini call
-  4. High scores -> live prices + grounded AI analysis + chart -> Telegram
+  4. High scores -> live prices + grounded AI analysis -> Telegram
   5. Price-shock check: sharp move with no scheduled event nearby -> "why is it moving" analysis
 Reuses helpers from news_analysis.py (same secrets).
 """
@@ -25,6 +25,7 @@ import bot_memory as mem
 import formatting as fmt
 import gemini_client
 import playbook
+import push
 from botlog import get_logger
 from providers import hub as data_hub
 from news_analysis import (IST, RECIPIENTS, SYSTEM_RULES, TG_TOKEN, fmt_prices, gemini, load_events,
@@ -311,6 +312,9 @@ def near_scheduled_event():
 
 
 def send_chart(mark, caption):
+    """Off by default. Set the repo variable SEND_CHART to 1 to get the price chart after an alert again."""
+    if os.getenv("SEND_CHART") != "1":
+        return
     try:
         import bot_chart
         telegram_photo(bot_chart.make_chart(mark), caption)
@@ -349,8 +353,10 @@ def _send_breaking_alert(state, info, headline):
         fmt.price_block(snapshot, mem.CORE, "MARKETS · move since headline", "since_event_pct"),
         mem.render_conclusion(text), data_hub.attribution(used)), html=True)
     send_chart(headline["pub"], "Last 6h, dashed line = headline time")
-    mem.log_alert("breaking", mem.make_record("breaking", headline["title"], now_utc(), snapshot, text,
-                                               source=headline["source"], score=info["score"]))
+    record = mem.make_record("breaking", headline["title"], now_utc(), snapshot, text,
+                             source=headline["source"], score=info["score"])
+    mem.log_alert("breaking", record)
+    push.send(headline["title"], bias=record.get("bias"), kind="breaking", alert_id=record["id"])
     state["topics"].append({"topic": info.get("topic", headline["title"][:40]), "t": now_utc().isoformat()})
 
 

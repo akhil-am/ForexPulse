@@ -3,7 +3,7 @@ News Impact Analysis - Gold, Nasdaq, Oil and the Dollar around high-impact Forex
 
 Triggered by cron-job.org jobs created by schedule_jobs.py (exact event times). For each event:
   1. PRE   : 5-20 min before  -> scenario brief using ~3 years of history
-  2. POST  : 1-90 min after   -> actual number + "my conclusion right now" cards + chart
+  2. POST  : 1-90 min after   -> actual number + "my conclusion right now" cards
 State is kept in news_state.json so each stage is sent only once.
 """
 import json
@@ -22,6 +22,7 @@ import fed_statement
 import formatting as fmt
 import monthly_recap
 import playbook
+import push
 import gemini_client
 from botlog import get_logger
 from providers import hub as data_hub
@@ -408,13 +409,20 @@ def _event_blocks(events, values=None, sources=None):
 
 
 def _log_to_history(events, values, snapshot, text, group_id):
-    """One history record per released event. Only the first carries the AI view, so the track record counts it once."""
+    """
+    One history record per released event. Only the first carries the AI view, so the track record counts it once.
+    Returns that first record's id, which the phone notification uses to deep-link into the app.
+    """
     released = [event for event in events if event["_id"] in values]
+    first_id = None
     for index, event in enumerate(released):
-        mem.log_alert("scheduled", mem.make_record(
+        record = mem.make_record(
             "scheduled", event["title"], now_utc(), snapshot, text if index == 0 else "",
             country=event["country"], forecast=event.get("forecast"), previous=event.get("previous"),
-            actual=None if values[event["_id"]] == QUALITATIVE_VALUE else values[event["_id"]], group=group_id))
+            actual=None if values[event["_id"]] == QUALITATIVE_VALUE else values[event["_id"]], group=group_id)
+        mem.log_alert("scheduled", record)
+        first_id = first_id or record["id"]
+    return first_id
 
 
 def _send_release_message(title, group, values, sources, snapshot, body, used, statement=""):
@@ -427,6 +435,9 @@ def _send_release_message(title, group, values, sources, snapshot, body, used, s
 
 
 def _send_chart(group):
+    """Off by default. Set the repo variable SEND_CHART to 1 to get the price chart after an alert again."""
+    if os.getenv("SEND_CHART") != "1":
+        return
     try:
         import bot_chart  # imported here so a plotting problem can never stop an alert
         telegram_photo(bot_chart.make_chart(group.when), f"{group.name} | last 6h, dashed line = release")
@@ -533,7 +544,8 @@ def _post_release_step(group, minutes_since):
         if not record.get("basic"):
             note = f"<i>AI conclusion unavailable right now ({fmt.esc(error)}). It will follow here if the AI recovers within 90 minutes.</i>"
             _send_release_message(title, group, values, sources, snapshot, note, [], statement_block)
-            _log_to_history(group.events, values, snapshot, "", group.id)
+            alert_id = _log_to_history(group.events, values, snapshot, "", group.id)
+            push.send(group.name, note="numbers are out, analysis to follow", alert_id=alert_id)
             record["basic"] = True
         return
 
@@ -542,7 +554,8 @@ def _post_release_step(group, minutes_since):
                              mem.render_conclusion(text), data_hub.attribution(used)), html=True)
     else:
         _send_release_message(title, group, values, sources, snapshot, mem.render_conclusion(text), used, statement_block)
-        _log_to_history(group.events, values, snapshot, text, group.id)
+        alert_id = _log_to_history(group.events, values, snapshot, text, group.id)
+        push.send(group.name, bias=mem.parse_bias(text), alert_id=alert_id)
     _send_chart(group)
     record["post"] = True
     _send_month_recap(group)
