@@ -121,6 +121,16 @@ h1,h2,h3,p{margin:0}
 .badge.brk{color:var(--flat);background:#2e2516}
 .h1{font-size:24px;font-weight:700;letter-spacing:-.025em;line-height:1.15;margin:8px 0 0}
 
+.search{width:100%;background:var(--card);border:1px solid var(--line);border-radius:10px;color:var(--text);
+  font:inherit;font-size:15px;padding:11px 13px;margin-bottom:12px;-webkit-appearance:none}
+.search::placeholder{color:var(--faint)}
+.search:focus{outline:none;border-color:var(--line2)}
+.segs{display:flex;gap:6px;margin-bottom:14px}
+.seg{min-height:44px;flex:1;font-size:12px;font-weight:600;border-radius:9px;background:var(--card);color:var(--mute);
+  display:flex;align-items:center;justify-content:center}
+.seg[aria-pressed="true"]{background:var(--line2);color:var(--text)}
+.pull{position:fixed;left:0;right:0;top:0;height:0;overflow:hidden;display:flex;align-items:flex-end;
+  justify-content:center;color:var(--mute);font-size:12px;font-weight:600;z-index:6;transition:height .15s}
 .empty{background:var(--card);border-radius:12px;padding:26px 20px;text-align:center;color:var(--mute);font-size:13px;line-height:1.55}
 .foot{margin-top:18px;font-size:11px;color:var(--faint);text-align:center}
 .foot a{color:var(--faint);text-decoration:underline}
@@ -137,6 +147,7 @@ nav span{font-size:10px;font-weight:600}
 </head>
 <body>
 
+<div class="pull" id="pull" aria-hidden="true"><span style="padding-bottom:8px">Release to refresh</span></div>
 <div class="wrap"><main id="view" aria-live="polite"></main></div>
 
 <nav id="tabs">
@@ -151,7 +162,7 @@ nav span{font-size:10px;font-weight:600}
 var DATA = null, FAILED = false;
 /* Shown in the footer so you can tell at a glance which build your phone is actually running.
    Bump it whenever this file changes; if the footer still shows the old one, you are on a cache. */
-var BUILD = "b5";
+var BUILD = "b6";
 
 function esc(s){ return String(s == null ? "" : s).replace(/[&<>"]/g, function(c){
   return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]; }); }
@@ -290,7 +301,7 @@ function screenToday(){
   return '<div class="top"><h1 class="title">ForexPulse</h1><span class="sub" id="stamp">' + dayOf(new Date()) + "</span></div>" +
     quotes + nextCard +
     '<div class="sec">' + (today.length ? "TODAY" : "RECENT") +
-      "<span>" + shown.length + (shown.length === 1 ? " alert" : " alerts") + "</span></div>" + feed +
+      '<a href="#history" style="color:var(--accent);font-weight:600">See all ›</a></div>' + feed +
     freshness();
 }
 
@@ -307,6 +318,88 @@ function alertRow(a){
     '<span class="rowtime">' + timeOf(a.t) + "</span></div>" +
     (blurb ? '<p class="rowtext">' + esc(blurb) + "</p>" : "") +
     (chips ? '<div class="chips">' + chips + "</div>" : "") + "</a>";
+}
+
+/* ---------- history ---------- */
+var QUERY = "", ASSET = "";
+
+function briefRow(b){
+  var first = String(b.text || "").split("\n").filter(function(l){ return l.trim() && !/^[A-Z ]+$/.test(l.trim()); })[0] || "";
+  return '<a class="row" href="#brief/' + encodeURIComponent(b.id) + '" style="border-left:3px solid var(--flat)">' +
+    '<div class="rowtop"><span class="rowtitle">' + esc(b.title) + "</span>" +
+    '<span class="rowtime">' + timeOf(b.t) + "</span></div>" +
+    '<p class="rowtext">' + esc(first.slice(0, 120)) + (first.length > 120 ? "…" : "") + "</p>" +
+    '<div class="chips"><span class="chip f">Brief · before release</span></div></a>';
+}
+
+function screenHistory(){
+  var alerts = (DATA.alerts || []).map(function(a){ return { t:a.t, kind:"alert", item:a }; });
+  var briefs = (DATA.briefs || []).map(function(b){ return { t:b.t, kind:"brief", item:b }; });
+  var all = alerts.concat(briefs).sort(function(x, y){ return x.t < y.t ? 1 : -1; });
+
+  var q = QUERY.toLowerCase();
+  var shown = all.filter(function(row){
+    var it = row.item;
+    if (q && (it.title || "").toLowerCase().indexOf(q) < 0 && String(it.view || it.text || "").toLowerCase().indexOf(q) < 0) return false;
+    if (ASSET && row.kind === "alert" && !(it.bias || {})[ASSET]) return false;
+    if (ASSET && row.kind === "brief") return false;      // briefs carry no per-asset view yet
+    return true;
+  });
+
+  var chips = '<div class="chips" style="margin:0 0 12px">' +
+    ['', 'Gold', 'Nasdaq', 'Oil (WTI)', 'DXY'].map(function(a){
+      return '<button type="button" class="chip ' + (ASSET === a ? "f" : "") + '" data-asset="' + esc(a) + '"' +
+        (ASSET === a ? "" : ' style="background:var(--card);color:var(--mute)"') + ">" +
+        esc(a ? (SHORT[a] || a) : "All") + "</button>";
+    }).join("") + "</div>";
+
+  var body = shown.length
+    ? '<div class="stack">' + shown.map(function(row){
+        return row.kind === "brief" ? briefRow(row.item) : alertRow(row.item);
+      }).join("") + "</div>"
+    : '<div class="empty">Nothing matches.</div>';
+
+  return '<div class="top"><h1 class="title">History</h1><span class="sub">' + shown.length + " of " + all.length + "</span></div>" +
+    '<input id="q" class="search" type="search" placeholder="Search alerts and briefs" value="' + esc(QUERY) + '">' +
+    chips + body + freshness();
+}
+
+function screenBrief(id){
+  var match = (DATA.briefs || []).filter(function(b){ return b.id === id; });
+  var back = '<a class="back" href="#history"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>History</a>';
+  if (!match.length) return back + '<div class="empty">That brief is no longer in the feed.</div>';
+  var b = match[0];
+
+  var events = (b.events || []).map(function(e){
+    var bits = [e.forecast ? "forecast " + e.forecast : "", e.previous ? "prev " + e.previous : ""].filter(Boolean).join(" · ");
+    return '<div class="item"><span class="ikey">' + esc(e.title) + "</span>" +
+      '<span class="ival" style="font-weight:500">' + esc(bits) + "</span></div>";
+  }).join("");
+
+  /* the brief comes back as headings in capitals with a line under each */
+  var HEADS = { "EXPECTATIONS":"What the market expects", "HOT":"If it comes in hotter",
+                "IN LINE":"If it comes in line", "COOL":"If it comes in cooler",
+                "HISTORY":"What happened last time", "RISK":"What would break this" };
+  var blocks = "", open = false;
+  String(b.text || "").split("\n").forEach(function(line){
+    line = line.trim();
+    if (!line) return;
+    if (/^[A-Z][A-Z ]{2,}$/.test(line)) {
+      blocks += (open ? "</div>" : "") + '<div class="sec">' + esc(HEADS[line] || line) + '</div><div class="card">';
+      open = true;
+    } else {
+      blocks += (open ? "" : '<div class="card">') + '<p class="rowtext" style="margin-top:0">' + esc(line) + "</p>";
+      open = true;
+    }
+  });
+  if (open) blocks += "</div>";
+
+  return back +
+    '<span class="badge brk">BRIEF · BEFORE RELEASE</span>' +
+    '<h1 class="h1">' + esc(b.title) + "</h1>" +
+    '<p class="sub" style="margin-top:4px">' + dayOf(b.t) + " · " + timeOf(b.t) + "</p>" +
+    (events ? '<div class="list" style="margin-top:13px">' + events + "</div>" : "") +
+    (blocks || '<div class="empty" style="margin-top:13px">No text was recorded for this brief.</div>');
 }
 
 function screenAlert(id){
@@ -354,10 +447,24 @@ function screenAlert(id){
     (out ? '<div class="sec">HOW IT TURNED OUT</div><div class="list">' + out + "</div>" : "");
 }
 
+var HORIZON = null;      // which grading horizon the Record screen is showing
+
 function screenRecord(){
-  var r = DATA.record || {}, o = r.overall || {};
-  var head = '<div class="top"><h1 class="title">Track record</h1><span class="sub">last ' + (r.days || 90) + " days</span></div>";
-  if (!o.total) return head + '<div class="empty">Nothing graded yet.<br>Calls are scored four hours after each release.</div>';
+  var all = DATA.record || {}, hs = all.horizons || {};
+  /* older feeds carried a single 4h record; treat that as the only horizon rather than breaking */
+  if (!all.horizons && all.overall) hs = { "4h": all };
+  var names = ["1h", "4h", "24h"].filter(function(h){ return hs[h]; });
+  if (!HORIZON || !hs[HORIZON]) HORIZON = (all.default && hs[all.default]) ? all.default : (names[0] || "4h");
+  var r = hs[HORIZON] || {}, o = r.overall || {};
+
+  var head = '<div class="top"><h1 class="title">Track record</h1><span class="sub">last ' + (all.days || 90) + " days</span></div>";
+  var picker = names.length > 1 ? '<div class="segs">' + names.map(function(h){
+      return '<button type="button" class="seg" data-horizon="' + h + '" aria-pressed="' +
+        (h === HORIZON) + '">' + h + " after</button>";
+    }).join("") + "</div>" : "";
+
+  if (!o.total) return head + picker +
+    '<div class="empty">Nothing graded at ' + esc(HORIZON) + " yet.<br>Calls are scored once that long has passed since the release.</div>";
 
   var spark = (r.rolling || []).length > 1
     ? '<div class="spark">' + r.rolling.map(function(p){
@@ -402,9 +509,18 @@ function screenRecord(){
       c.pct + '% <em>· ' + c.total + " calls</em></span></div>";
   }).join("");
 
-  return head +
+  var srcs = (DATA.sources || []).map(function(s){
+    var ok = /ok|live|working/i.test(s.status), off = /fail|error|down/i.test(s.status);
+    return '<div class="item"><span class="ikey">' +
+      '<span class="dot" style="background:' + (ok ? "var(--up)" : off ? "var(--down)" : "var(--flat)") +
+      ';margin-right:8px"></span>' + esc(s.name) + "</span>" +
+      '<span class="ival" style="font-weight:500;color:var(--mute)">' + esc(s.status || "") + "</span></div>";
+  }).join("");
+
+  return head + picker +
     '<div class="card" style="padding:16px 18px"><div class="big">' + o.pct + "<small>%</small></div>" +
-    '<div class="sub" style="margin-top:4px">' + o.hits + " of " + o.total + " calls correct, four hours after release</div>" +
+    '<div class="sub" style="margin-top:4px">' + o.hits + " of " + o.total + " calls correct, " +
+      esc(HORIZON) + " after release</div>" +
     spark + "</div>" +
     (quality ? '<div class="sec">IS THAT ANY GOOD?</div><div class="list">' + quality + "</div>" +
       '<p class="foot" style="text-align:left;margin-top:8px">A bot that called everything flat would score the ' +
@@ -412,6 +528,7 @@ function screenRecord(){
     (confidence ? '<div class="sec">BY STATED CONFIDENCE</div><div class="list">' + confidence + "</div>" : "") +
     (assets ? '<div class="sec">BY ASSET</div><div class="list">' + assets + "</div>" : "") +
     (events ? '<div class="sec">BY EVENT</div><div class="list">' + events + "</div>" : "") +
+    (srcs ? '<div class="sec">DATA SOURCES</div><div class="list">' + srcs + "</div>" : "") +
     freshness();
 }
 
@@ -479,16 +596,21 @@ function screenStocks(){
    drive it. A hash is not reliable everywhere the app runs: inside a sandboxed frame the change can
    be swallowed, and the tabs then do nothing. The hash is still read on load, so a notification can
    deep-link to one alert, and still watched, in case one changes while the app is open. */
-var SCREENS = { today:screenToday, stocks:screenStocks, record:screenRecord, calendar:screenCalendar };
-var TAB = "today", ALERT_ID = null;
+var SCREENS = { today:screenToday, stocks:screenStocks, record:screenRecord,
+                calendar:screenCalendar, history:screenHistory };
+var TABS = { today:1, stocks:1, record:1, calendar:1 };     // history has no tab of its own
+var TAB = "today", VIEW = "today", ALERT_ID = null, BRIEF_ID = null;
 
 function go(target){
   target = String(target || "today").replace(/^#/, "");
+  ALERT_ID = BRIEF_ID = null;
   if (target.indexOf("alert/") === 0) {
     ALERT_ID = decodeURIComponent(target.slice(6));
+  } else if (target.indexOf("brief/") === 0) {
+    BRIEF_ID = decodeURIComponent(target.slice(6));
   } else {
-    ALERT_ID = null;
-    TAB = SCREENS[target] ? target : "today";
+    VIEW = SCREENS[target] ? target : "today";
+    if (TABS[VIEW]) TAB = VIEW;
   }
   try { history.replaceState(null, "", "#" + target); } catch (err) { /* sandboxed: the view still changes */ }
   render();
@@ -509,7 +631,9 @@ function render(){
     return;
   }
   try {
-    el("view").innerHTML = ALERT_ID ? screenAlert(ALERT_ID) : SCREENS[TAB]();
+    el("view").innerHTML = ALERT_ID ? screenAlert(ALERT_ID)
+      : BRIEF_ID ? screenBrief(BRIEF_ID)
+      : (SCREENS[VIEW] || SCREENS.today)();
   } catch (err) {
     el("view").innerHTML = '<div class="empty">Something went wrong drawing this screen.<br>' + esc(err.message) + "</div>";
   }
@@ -518,14 +642,37 @@ function render(){
   tick();
 }
 
+function closestWith(node, attr){
+  while (node && node !== document) {
+    if (node.getAttribute && node.getAttribute(attr) !== null) return node;
+    node = node.parentNode;
+  }
+  return null;
+}
+
 document.addEventListener("click", function(event){
-  var node = event.target;
-  while (node && node !== document && !(node.tagName === "A" && node.getAttribute("href"))) node = node.parentNode;
-  if (!node || node === document) return;
-  var href = node.getAttribute("href");
+  var horizon = closestWith(event.target, "data-horizon");
+  if (horizon) { HORIZON = horizon.getAttribute("data-horizon"); render(); return; }
+
+  var asset = closestWith(event.target, "data-asset");
+  if (asset) { ASSET = asset.getAttribute("data-asset"); render(); return; }
+
+  var link = closestWith(event.target, "href");
+  if (!link || link.tagName !== "A") return;
+  var href = link.getAttribute("href");
   if (href.charAt(0) !== "#") return;              // real links, such as the dashboard, behave normally
   event.preventDefault();
   go(href);
+});
+
+/* the search box is redrawn on every render, so keep the text and the caret where they were */
+document.addEventListener("input", function(event){
+  if (event.target.id !== "q") return;
+  QUERY = event.target.value;
+  var at = event.target.selectionStart;
+  render();
+  var box = el("q");
+  if (box) { box.focus(); try { box.setSelectionRange(at, at); } catch (err) {} }
 });
 
 function tick(){
@@ -539,6 +686,41 @@ function load(){
     .then(function(r){ if (!r.ok) throw new Error(r.status); return r.json(); })
     .then(function(json){ DATA = json; FAILED = false; render(); pollLive(); })
     .catch(function(){ FAILED = true; if (!DATA) render(); });   // keep the last good data if we have it
+}
+
+/* ---------- pull to refresh ----------
+   Only when already at the top, so it never fights an ordinary scroll. */
+(function(){
+  var startY = 0, pulling = false, TRIGGER = 70;
+  var bar = el("pull");
+  function height(px){ bar.style.height = Math.min(px, TRIGGER + 20) + "px"; }
+
+  document.addEventListener("touchstart", function(e){
+    pulling = window.scrollY <= 0 && e.touches.length === 1;
+    startY = pulling ? e.touches[0].clientY : 0;
+  }, { passive: true });
+
+  document.addEventListener("touchmove", function(e){
+    if (!pulling) return;
+    var dy = e.touches[0].clientY - startY;
+    if (dy > 0 && window.scrollY <= 0) height(dy / 2);
+    else { pulling = false; height(0); }
+  }, { passive: true });
+
+  document.addEventListener("touchend", function(){
+    if (!pulling) return;
+    var far = parseFloat(bar.style.height || "0") >= TRIGGER / 2;
+    pulling = false;
+    height(0);
+    if (far) load();
+  }, { passive: true });
+})();
+
+/* the service worker makes the app open instantly and still show the last data with no signal */
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", function(){
+    navigator.serviceWorker.register("sw.js").catch(function(){ /* fine without it */ });
+  });
 }
 
 window.addEventListener("hashchange", function(){ go(location.hash || "today"); });
