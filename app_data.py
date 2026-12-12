@@ -9,6 +9,7 @@ Run it at the end of any workflow that changed the state, and commit docs/data/a
 Safe to run at any time: it only reads state and writes this one file.
 """
 import json
+import os
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
@@ -179,6 +180,8 @@ def build():
     outcomes = mem._load(mem.OUTCOMES, {})
     data = {
         "built": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+        # the quote Worker, if one is deployed: the app polls it for near-live prices
+        "live": (os.getenv("LIVE_QUOTES_URL") or "").strip() or None,
         "assets": [{"key": name, "label": fmt.LABELS.get(name, name)} for name in mem.CORE],
         "prices": prices(),
         "alerts": alerts(records, outcomes),
