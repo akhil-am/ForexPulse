@@ -15,6 +15,8 @@ on:
   schedule:
     # every 30 min, 13:00-22:30 UTC on weekdays: 6:30 PM to 4:00 AM IST, which covers the US session
     - cron: "*/30 13-22 * * 1-5"
+    # and every 6 hours at the weekend, to pick up next week's calendar as soon as it is published
+    - cron: "0 */6 * * 0,6"
 
 concurrency:
   group: publish-app
@@ -51,6 +53,7 @@ jobs:
           FMP_API_KEY: ${{ secrets.FMP_API_KEY }}
           EIA_API_KEY: ${{ secrets.EIA_API_KEY }}
           CFTC_APP_TOKEN: ${{ secrets.CFTC_APP_TOKEN }}
+          LIVE_QUOTES_URL: ${{ vars.LIVE_QUOTES_URL }}   # the quote Worker, for near-live prices in the app
           CURRENCIES: ${{ vars.CURRENCIES }}
           EXTRA_KEYWORDS: ${{ vars.EXTRA_KEYWORDS }}
         run: python app_data.py
