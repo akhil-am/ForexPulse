@@ -140,7 +140,7 @@ nav span{font-size:10px;font-weight:600}
 
 <script>
 "use strict";
-var DATA = null;
+var DATA = null, FAILED = false;
 
 function esc(s){ return String(s == null ? "" : s).replace(/[&<>"]/g, function(c){
   return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]; }); }
@@ -380,29 +380,58 @@ function screenStocks(){
     '<div class="sec">NEW SINCE YESTERDAY</div>' + cards + freshness();
 }
 
-/* ---------- routing ---------- */
+/* ---------- routing ----------
+   The screen is held in a variable and links are handled by hand, rather than letting the URL hash
+   drive it. A hash is not reliable everywhere the app runs: inside a sandboxed frame the change can
+   be swallowed, and the tabs then do nothing. The hash is still read on load, so a notification can
+   deep-link to one alert, and still watched, in case one changes while the app is open. */
 var SCREENS = { today:screenToday, stocks:screenStocks, record:screenRecord, calendar:screenCalendar };
+var TAB = "today", ALERT_ID = null;
 
-function route(){
-  var hash = (location.hash || "#today").slice(1);
-  var alertId = hash.indexOf("alert/") === 0 ? decodeURIComponent(hash.slice(6)) : null;
-  var tab = alertId ? "today" : (SCREENS[hash] ? hash : "today");
+function go(target){
+  target = String(target || "today").replace(/^#/, "");
+  if (target.indexOf("alert/") === 0) {
+    ALERT_ID = decodeURIComponent(target.slice(6));
+  } else {
+    ALERT_ID = null;
+    TAB = SCREENS[target] ? target : "today";
+  }
+  try { history.replaceState(null, "", "#" + target); } catch (err) { /* sandboxed: the view still changes */ }
+  render();
+}
 
+function render(){
   [].forEach.call(document.querySelectorAll("#tabs a"), function(a){
-    var on = a.getAttribute("data-tab") === tab;
+    var on = a.getAttribute("data-tab") === TAB;
     a.className = on ? "on" : "";
     if (on) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
   });
 
-  if (!DATA) { el("view").innerHTML = '<div class="empty">Loading…</div>'; return; }
+  if (!DATA) {
+    el("view").innerHTML = FAILED
+      ? '<div class="empty">Could not load the data file.<br>If the bot has not published yet, ' +
+        "this fills in after its next run.</div>"
+      : '<div class="empty">Loading…</div>';
+    return;
+  }
   try {
-    el("view").innerHTML = alertId ? screenAlert(alertId) : SCREENS[tab]();
+    el("view").innerHTML = ALERT_ID ? screenAlert(ALERT_ID) : SCREENS[TAB]();
   } catch (err) {
     el("view").innerHTML = '<div class="empty">Something went wrong drawing this screen.<br>' + esc(err.message) + "</div>";
   }
   window.scrollTo(0, 0);
   tick();
 }
+
+document.addEventListener("click", function(event){
+  var node = event.target;
+  while (node && node !== document && !(node.tagName === "A" && node.getAttribute("href"))) node = node.parentNode;
+  if (!node || node === document) return;
+  var href = node.getAttribute("href");
+  if (href.charAt(0) !== "#") return;              // real links, such as the dashboard, behave normally
+  event.preventDefault();
+  go(href);
+});
 
 function tick(){
   [].forEach.call(document.querySelectorAll("[data-count]"), function(node){
@@ -413,17 +442,15 @@ function tick(){
 function load(){
   return fetch("data/app.json?t=" + Date.now(), { cache: "no-store" })
     .then(function(r){ if (!r.ok) throw new Error(r.status); return r.json(); })
-    .then(function(json){ DATA = json; route(); })
-    .catch(function(){
-      if (!DATA) el("view").innerHTML = '<div class="empty">Could not load the data file.<br>' +
-        "If the bot has not published yet, this fills in after its next run.</div>";
-    });
+    .then(function(json){ DATA = json; FAILED = false; render(); })
+    .catch(function(){ FAILED = true; if (!DATA) render(); });   // keep the last good data if we have it
 }
 
-window.addEventListener("hashchange", route);
+window.addEventListener("hashchange", function(){ go(location.hash || "today"); });
 document.addEventListener("visibilitychange", function(){ if (!document.hidden) load(); });
 setInterval(tick, 1000);
 setInterval(load, 300000);
+go(location.hash || "today");      // a notification can open the app straight at one alert
 load();
 </script>
 </body>
