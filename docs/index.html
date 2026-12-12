@@ -187,22 +187,78 @@ function countdown(to){
   return String(h).padStart(2,"0") + ":" + String(m % 60).padStart(2,"0");
 }
 
-function freshness(){
+/* ---------- near-live prices ----------
+   The committed data file is only as fresh as the last bot run, so when a quote Worker is configured
+   the app polls it every few seconds and paints those numbers over the committed ones. An asset the
+   Worker cannot price keeps its committed figure rather than going blank, and if the Worker is
+   unreachable the app simply carries on with what it has. */
+var LIVE = null, LIVE_AT = 0;
+var POLL_SECONDS = 10, LIVE_STALE_SECONDS = 45;
+
+function isLive(){ return LIVE && (Date.now() - LIVE_AT) < LIVE_STALE_SECONDS * 1000; }
+
+function quoteFor(key){
+  return (isLive() && LIVE[key]) || (DATA.prices || {})[key] || null;
+}
+
+function paintQuotes(){
+  if (!DATA) return;
+  [].forEach.call(document.querySelectorAll("[data-q]"), function(node){
+    var key = node.getAttribute("data-q"), q = quoteFor(key);
+    if (!q) return;
+    node.querySelector(".qnow").textContent = level(key, q.now);
+    var move = node.querySelector(".qpct");
+    move.className = "qpct " + sign(q.pct);
+    move.textContent = q.pct == null ? "" : arrow(q.pct) + " " + pct(key, q.pct);
+  });
+  var stamp = el("stamp");
+  if (stamp) {
+    stamp.innerHTML = isLive()
+      ? '<span style="color:var(--up)">●</span> live · ' + esc(dayOf(new Date()))
+      : esc(dayOf(new Date()));
+  }
+  var foot = el("foot");
+  if (foot) foot.innerHTML = freshnessText();
+}
+
+function pollLive(){
+  if (!DATA || !DATA.live || document.hidden) return;
+  fetch(DATA.live, { cache: "no-store" })
+    .then(function(r){ if (!r.ok) throw new Error(r.status); return r.json(); })
+    .then(function(json){
+      if (json && json.prices && Object.keys(json.prices).length) {
+        LIVE = json.prices; LIVE_AT = Date.now(); paintQuotes();
+      }
+    })
+    .catch(function(){ /* keep the committed prices; paintQuotes drops the live flag once stale */ });
+}
+
+function freshnessText(){
   if (!DATA || !DATA.built) return "";
+  var link = ' · <a href="dashboard.html">full dashboard</a>';
+  if (isLive()) {
+    var same = dayOf(DATA.built) === dayOf(new Date());
+    return "Prices live · everything else as of " + esc(same ? timeOf(DATA.built) : dayOf(DATA.built)) + link;
+  }
   var mins = Math.round((new Date() - d(DATA.built)) / 60000);
   var when = mins < 2 ? "just now" : mins < 60 ? mins + " min ago"
-    : mins < 1440 ? Math.round(mins/60) + "h ago" : dayOf(DATA.built);
-  return '<p class="foot">Prices and data as of ' + when + ' · <a href="dashboard.html">full dashboard</a></p>';
+    : mins < 1440 ? Math.round(mins / 60) + "h ago" : dayOf(DATA.built);
+  return "Prices and data as of " + when + link;
+}
+
+function freshness(){
+  var text = freshnessText();
+  return text ? '<p class="foot" id="foot">' + text + "</p>" : "";
 }
 
 /* ---------- screens ---------- */
 function screenToday(){
   var p = DATA.prices || {}, keys = Object.keys(p);
+  /* the cards are drawn empty and filled by paintQuotes, so a live tick can refresh the numbers
+     without redrawing the screen and throwing away the scroll position */
   var quotes = keys.length ? '<div class="quotes">' + keys.map(function(k){
-      var q = p[k], s = sign(q.pct);
-      return '<div class="quote"><div class="qname">' + esc(q.label) + '</div>' +
-             '<div class="qnow">' + level(k, q.now) + '</div>' +
-             '<div class="qpct ' + s + '">' + arrow(q.pct) + " " + pct(k, q.pct) + "</div></div>";
+      return '<div class="quote" data-q="' + esc(k) + '"><div class="qname">' + esc(p[k].label) + "</div>" +
+             '<div class="qnow"></div><div class="qpct"></div></div>';
     }).join("") + "</div>"
     : '<div class="empty">No prices in the last run.</div>';
 
@@ -220,7 +276,7 @@ function screenToday(){
   var feed = shown.length ? '<div class="stack">' + shown.map(alertRow).join("") + "</div>"
     : '<div class="empty">No alerts yet.<br>They appear here as the bot sends them.</div>';
 
-  return '<div class="top"><h1 class="title">ForexPulse</h1><span class="sub">' + dayOf(new Date()) + "</span></div>" +
+  return '<div class="top"><h1 class="title">ForexPulse</h1><span class="sub" id="stamp">' + dayOf(new Date()) + "</span></div>" +
     quotes + nextCard +
     '<div class="sec">' + (today.length ? "TODAY" : "RECENT") +
       "<span>" + shown.length + (shown.length === 1 ? " alert" : " alerts") + "</span></div>" + feed +
@@ -325,7 +381,8 @@ function screenRecord(){
 function screenCalendar(){
   var up = DATA.upcoming || [];
   var head = '<div class="top"><h1 class="title">Week ahead</h1><span class="sub">all times IST</span></div>';
-  if (!up.length) return head + '<div class="empty">No scheduled releases found.<br>The calendar feed may be between weeks.</div>';
+  if (!up.length) return head + '<div class="empty">Nothing scheduled ahead right now.<br>' +
+    "This week's releases are done and next week's calendar is usually published over the weekend.</div>";
 
   var html = "", last = "", first = true;
   up.forEach(function(e){
@@ -420,6 +477,7 @@ function render(){
     el("view").innerHTML = '<div class="empty">Something went wrong drawing this screen.<br>' + esc(err.message) + "</div>";
   }
   window.scrollTo(0, 0);
+  paintQuotes();
   tick();
 }
 
@@ -442,14 +500,15 @@ function tick(){
 function load(){
   return fetch("data/app.json?t=" + Date.now(), { cache: "no-store" })
     .then(function(r){ if (!r.ok) throw new Error(r.status); return r.json(); })
-    .then(function(json){ DATA = json; FAILED = false; render(); })
+    .then(function(json){ DATA = json; FAILED = false; render(); pollLive(); })
     .catch(function(){ FAILED = true; if (!DATA) render(); });   // keep the last good data if we have it
 }
 
 window.addEventListener("hashchange", function(){ go(location.hash || "today"); });
-document.addEventListener("visibilitychange", function(){ if (!document.hidden) load(); });
+document.addEventListener("visibilitychange", function(){ if (!document.hidden) { load(); pollLive(); } });
 setInterval(tick, 1000);
 setInterval(load, 300000);
+setInterval(pollLive, POLL_SECONDS * 1000);
 go(location.hash || "today");      // a notification can open the app straight at one alert
 load();
 </script>
