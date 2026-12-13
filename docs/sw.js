@@ -10,7 +10,7 @@
  *
  * Bump VERSION whenever the page changes, so old caches are thrown away on the next visit.
  */
-const VERSION = "fp-24";
+const VERSION = "fp-25";
 const SHELL = `shell-${VERSION}`;
 const DATA = `data-${VERSION}`;
 const PRECACHE = ["./", "./index.html", "./manifest.webmanifest", "./icon.svg", "./icon-192.png"];
@@ -76,4 +76,47 @@ self.addEventListener("fetch", (event) => {
   const live = request.mode === "navigate" ||
     url.pathname.endsWith("app.json") || url.pathname.endsWith(".html") || url.pathname === "/";
   event.respondWith(live ? fresh(request) : cachedShell(request));
+});
+
+/* A notification from the bot. push.py sends {title, body, url, tag}. Every push must show
+   something: iPhone withdraws the permission from an app that receives pushes silently. */
+self.addEventListener("push", (event) => {
+  let note = {};
+  try {
+    note = event.data ? event.data.json() : {};
+  } catch (error) {
+    note = { body: event.data ? event.data.text() : "" };
+  }
+  event.waitUntil(self.registration.showNotification(note.title || "ForexPulse", {
+    body: note.body || "",
+    icon: "icon-192.png",
+    badge: "icon-192.png",
+    tag: note.tag || "forexpulse",     // the late analysis replaces the first notice instead of stacking
+    renotify: true,
+    data: { url: note.url || "" },
+  }));
+});
+
+/* Tapping one opens the app at that alert. If the app is already open it is brought forward and
+   told which screen to show; reloading it would throw away where you were. Only this site's
+   addresses are opened, whatever the payload says. */
+self.addEventListener("notificationclick", (event) => {
+  event.notification.close();
+  const home = new URL("./", self.registration.scope);
+  let target = home;
+  try {
+    const asked = new URL((event.notification.data || {}).url || "./", self.registration.scope);
+    if (asked.origin === home.origin) target = asked;
+  } catch (error) { /* keep home */ }
+
+  event.waitUntil((async () => {
+    const open = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
+    const app = open.find((client) => new URL(client.url).origin === home.origin);
+    if (app) {
+      try { await app.focus(); } catch (error) { /* focus is not always allowed; the message still lands */ }
+      app.postMessage({ go: target.hash.replace(/^#/, "") || "today" });
+      return;
+    }
+    await self.clients.openWindow(target.href);
+  })());
 });

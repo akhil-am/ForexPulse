@@ -227,6 +227,39 @@ nav a{height:var(--tab);display:flex;flex-direction:column;align-items:center;ju
 nav a.on{color:var(--accent)}
 nav span{font-size:10px;font-weight:600}
 @media (min-width:560px){nav{max-width:520px;margin:0 auto;width:100%;border-radius:16px 16px 0 0;border:1px solid var(--line)}}
+
+/* the notification bell and its sheet. The bell's colour is the state at a glance: teal when this
+   phone will get alerts, amber when one step is left (or its address changed), grey when off. */
+.right{display:flex;align-items:center;gap:10px}
+.bell{position:relative;width:36px;height:36px;display:inline-flex;align-items:center;justify-content:center;
+  border-radius:11px;color:var(--mute);background:var(--card);border:1px solid var(--line);align-self:center}
+.bell.on{color:var(--accent);border-color:rgba(45,212,191,.35)}
+.bell.warn{color:var(--warn);border-color:rgba(251,191,36,.35)}
+.bell.warn::after{content:"";position:absolute;top:6px;right:7px;width:7px;height:7px;border-radius:50%;
+  background:var(--warn);box-shadow:0 0 0 2px var(--card)}
+.sheet{position:fixed;inset:0;z-index:50;display:flex;align-items:flex-end;justify-content:center;
+  background:rgba(0,0,0,.6)}
+.sheet[hidden]{display:none}
+.panel{width:100%;max-width:520px;background:var(--card);border:1px solid var(--line2);border-bottom:0;
+  border-radius:18px 18px 0 0;padding:20px 18px calc(20px + env(safe-area-inset-bottom, 0px));
+  max-height:88vh;overflow:auto}
+.panel h2{font-size:19px;font-weight:700;letter-spacing:-.01em}
+.panel p{color:var(--dim);font-size:15px;margin-top:8px}
+.panel .state{font-size:11.5px;font-weight:700;letter-spacing:.05em;color:var(--mute);margin-bottom:6px}
+.panel .state.on{color:var(--accent)}.panel .state.warn{color:var(--warn)}
+.steps{margin:12px 0 0;padding-left:21px;color:var(--dim);font-size:14.5px}
+.steps li{margin:5px 0}
+.steps b{color:var(--text);font-weight:600}
+.steps a b{color:var(--accent)}
+.subjson{display:block;width:100%;height:96px;margin-top:12px;background:var(--bg);color:var(--dim);
+  border:1px solid var(--line2);border-radius:10px;padding:10px;resize:none;
+  font:12px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace;word-break:break-all}
+.cta{display:block;width:100%;text-align:center;margin-top:16px;padding:14px;border-radius:12px;
+  background:var(--accent);color:#03201b;font-weight:700;font-size:16px}
+.cta.done{background:var(--card2);color:var(--accent);border:1px solid rgba(45,212,191,.35)}
+.ghost{display:block;width:100%;text-align:center;margin-top:6px;padding:12px;border-radius:12px;
+  color:var(--mute);font-weight:600;font-size:15px}
+.oops{color:var(--down);font-size:14px;margin-top:10px}
 </style>
 </head>
 <body>
@@ -241,12 +274,14 @@ nav span{font-size:10px;font-weight:600}
   <a href="#calendar" data-tab="calendar"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 11h18"/></svg><span>Calendar</span></a>
 </nav>
 
+<div class="sheet" id="sheet" hidden role="dialog" aria-modal="true" aria-labelledby="sheettitle"></div>
+
 <script>
 "use strict";
 var DATA = null, FAILED = false;
 /* Shown in the footer so you can tell at a glance which build your phone is actually running.
    Bump it whenever this file changes; if the footer still shows the old one, you are on a cache. */
-var BUILD = "b24";
+var BUILD = "b25";
 
 function esc(s){ return String(s == null ? "" : s).replace(/[&<>"]/g, function(c){
   return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]; }); }
@@ -705,7 +740,8 @@ function screenToday(){
   var feed = shown.length ? '<div class="stack">' + shown.map(alertRow).join("") + "</div>"
     : '<div class="empty">No alerts yet.<br>They appear here as the bot sends them.</div>';
 
-  return '<div class="top"><h1 class="title">ForexPulse</h1><span class="sub" id="stamp">' + dayOf(new Date()) + "</span></div>" +
+  return '<div class="top"><h1 class="title">ForexPulse</h1><span class="right"><span class="sub" id="stamp">' +
+    dayOf(new Date()) + "</span>" + bellButton() + "</span></div>" +
     (TILE && p[TILE] ? tileAsset(TILE) : tileMarket()) +
     '<div style="margin-top:12px">' + strip + tenYear +
     '<p class="instruments">Front-month futures · gold COMEX, Nasdaq 100, WTI. ' +
@@ -1180,6 +1216,10 @@ function closestWith(node, attr){
 }
 
 document.addEventListener("click", function(event){
+  var push = closestWith(event.target, "data-push");
+  if (push) { pushAction(push.getAttribute("data-push")); return; }
+  if (event.target.id === "sheet") { closeSheet(); return; }      // a tap on the dimmed backdrop
+
   var horizon = closestWith(event.target, "data-horizon");
   if (horizon) { HORIZON = horizon.getAttribute("data-horizon"); render(); return; }
 
@@ -1284,6 +1324,182 @@ function load(){
   }, { passive: true });
 })();
 
+/* ------------------------------------------------------------------ notifications
+   Web push straight to this app. The phone makes a private address for itself when you turn
+   notifications on; the bot needs that address to reach it, and the only place the bot keeps
+   secrets is GitHub. So turning on is two steps: allow on the phone, then paste the address into
+   the WEB_PUSH_SUBSCRIPTION secret. The bell remembers which address you last copied, and turns
+   amber if the phone's address is ever different - the one way a working setup quietly stops. */
+var VAPID_PUBLIC = "BCLxoJYtw_UMKEHEMYJFX9t_0eDOgxNvGfRPHzrsogHx2wJcguqKDxur8XsePDzdTa77HuZu6M_UFBc85eSzZX4";   // the bot's VAPID_PRIVATE_KEY secret is the other half
+var COPIED = "fp.push.copied";
+var PUSH = { state: "checking", sub: null, error: "" };
+var SWREG = null;
+
+function remember(key, value){
+  try { if (value == null) localStorage.removeItem(key); else localStorage.setItem(key, value); } catch (err) {}
+}
+function recalled(key){ try { return localStorage.getItem(key); } catch (err) { return null; } }
+function onHomeScreen(){
+  return navigator.standalone === true ||
+    (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches);
+}
+function onIPhone(){
+  return /iPhone|iPad|iPod/.test(navigator.userAgent) ||
+    (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+}
+function keyBytes(text){
+  var raw = atob(text.replace(/-/g, "+").replace(/_/g, "/") + "===".slice((text.length + 3) % 4));
+  var out = new Uint8Array(raw.length);
+  for (var i = 0; i < raw.length; i++) out[i] = raw.charCodeAt(i);
+  return out;
+}
+
+/** Works out where this phone stands, then repaints the bell. */
+function pushCheck(){
+  var able = "serviceWorker" in navigator && "PushManager" in window && "Notification" in window;
+  if (!able) {
+    // iPhone Safari only offers push to an app opened from the Home Screen
+    PUSH.state = onIPhone() && !onHomeScreen() ? "install" : "unsupported";
+    return paintBell();
+  }
+  if (Notification.permission === "denied") { PUSH.state = "blocked"; return paintBell(); }
+  if (!SWREG) { PUSH.state = "checking"; return paintBell(); }
+  SWREG.pushManager.getSubscription().then(function(sub){
+    PUSH.sub = sub;
+    PUSH.state = !sub ? "off" : recalled(COPIED) === sub.endpoint ? "on" : "copy";
+    paintBell();
+  }).catch(function(){ PUSH.state = "unsupported"; paintBell(); });
+}
+
+var BELL = '<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>';
+var BELL_LABEL = { on: "Notifications on", copy: "Notifications: one step left", off: "Turn on notifications",
+  install: "Notifications need the Home Screen app", blocked: "Notifications are blocked",
+  unsupported: "Notifications are not available here", checking: "Notifications" };
+
+function bellButton(){
+  var look = PUSH.state === "on" ? " on" : PUSH.state === "copy" ? " warn" : "";
+  var slash = PUSH.state === "on" || PUSH.state === "copy" || PUSH.state === "checking" ? "" : '<path d="M3 3l18 18"/>';
+  return '<button class="bell' + look + '" id="bell" type="button" data-push="open" aria-label="' +
+    BELL_LABEL[PUSH.state] + '"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" ' +
+    'stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + BELL + slash + "</svg></button>";
+}
+
+function paintBell(){
+  var bell = el("bell");
+  if (bell) bell.outerHTML = bellButton();
+  if (!el("sheet").hidden) openSheet();       // the sheet follows the state while it is open
+}
+
+function sheetBody(){
+  var repo = "https://github.com/akhil-am/ForexPulse/settings/secrets/actions";
+  var oops = PUSH.error ? '<p class="oops">' + esc(PUSH.error) + "</p>" : "";
+  var close = '<button class="ghost" type="button" data-push="close">Close</button>';
+  switch (PUSH.state) {
+    case "install":
+      return '<div class="state">OFF</div><h2 id="sheettitle">Add ForexPulse to your Home Screen</h2>' +
+        "<p>iPhone only delivers notifications to apps on the Home Screen, not to a Safari tab.</p>" +
+        '<ol class="steps"><li>Tap <b>Share</b> in Safari</li><li><b>Add to Home Screen</b></li>' +
+        "<li>Open ForexPulse from the Home Screen and tap the bell again</li></ol>" + close;
+    case "blocked":
+      return '<div class="state">BLOCKED</div><h2 id="sheettitle">Notifications are blocked</h2>' +
+        "<p>The phone was told not to allow them. To change that:</p>" +
+        '<ol class="steps"><li><b>Settings</b> › <b>Notifications</b> › <b>ForexPulse</b></li>' +
+        "<li>Turn on <b>Allow Notifications</b>, then come back here</li></ol>" + close;
+    case "unsupported":
+      return '<div class="state">UNAVAILABLE</div><h2 id="sheettitle">Notifications are not available here</h2>' +
+        "<p>This browser cannot receive web push. On iPhone it needs iOS 16.4 or later, with ForexPulse " +
+        "opened from the Home Screen.</p>" + close;
+    case "checking":
+      return '<div class="state">CHECKING</div><h2 id="sheettitle">One moment</h2>' +
+        "<p>The app is still starting up. Try the bell again in a second.</p>" + close;
+    case "off":
+      return '<div class="state">OFF</div><h2 id="sheettitle">Get alerts on this phone</h2>' +
+        "<p>A notification as each release is analysed, opening straight to the alert. Loud for FOMC, " +
+        "CPI and jobs; quiet for the weekly oil and claims numbers.</p>" + oops +
+        '<button class="cta" type="button" data-push="on">Turn on notifications</button>' + close;
+    case "copy":
+      var changed = recalled(COPIED) && PUSH.sub && recalled(COPIED) !== PUSH.sub.endpoint;
+      return '<div class="state warn">' + (changed ? "ADDRESS CHANGED" : "ONE STEP LEFT") + "</div>" +
+        '<h2 id="sheettitle">' + (changed ? "Update the bot with this phone’s new address"
+          : "Give the bot this phone’s address") + "</h2>" +
+        "<p>" + (changed ? "The phone replaced its notification address, so alerts sent to the old one go nowhere."
+          : "The phone has said yes. The bot still needs to know where to send them.") + "</p>" +
+        '<textarea class="subjson" id="subjson" readonly aria-label="This phone’s notification address">' +
+        esc(JSON.stringify(PUSH.sub)) + "</textarea>" +
+        '<button class="cta" type="button" data-push="copy" id="copybtn">Copy address</button>' +
+        '<ol class="steps"><li>Open <a href="' + repo + '" target="_blank" rel="noopener"><b>GitHub › Secrets</b></a></li>' +
+        "<li>" + (changed ? "Edit" : "New repository secret") + " <b>WEB_PUSH_SUBSCRIPTION</b>, paste, save</li>" +
+        "<li><b>Actions</b> › <b>Test Phone Notification</b> › <b>Run workflow</b></li></ol>" + oops + close;
+    default:   // on
+      return '<div class="state on">ON</div><h2 id="sheettitle">Alerts come to this phone</h2>' +
+        "<p>Loud for FOMC, CPI and jobs, normal for the rest, quiet for the weekly oil and claims numbers. " +
+        "Tapping one opens that alert here.</p>" +
+        '<ol class="steps"><li>To check it works: <b>Actions</b> › <b>Test Phone Notification</b> › <b>Run workflow</b></li></ol>' +
+        oops + '<button class="ghost" type="button" data-push="show">Show this phone’s address again</button>' +
+        '<button class="ghost" type="button" data-push="off" style="color:var(--down)">Turn off on this phone</button>' + close;
+  }
+}
+
+function openSheet(){ var sheet = el("sheet"); sheet.innerHTML = '<div class="panel">' + sheetBody() + "</div>"; sheet.hidden = false; }
+function closeSheet(){ el("sheet").hidden = true; PUSH.error = ""; }
+
+function pushAction(what){
+  PUSH.error = "";
+  if (what === "open") { pushCheck(); return openSheet(); }
+  if (what === "close") return closeSheet();
+  if (what === "on") return turnOn();
+  if (what === "copy") return copyAddress();
+  if (what === "show") { PUSH.state = "copy"; remember(COPIED, null); return paintBell(); }
+  if (what === "off") {
+    if (!PUSH.sub) return;
+    PUSH.sub.unsubscribe().catch(function(){}).then(function(){
+      remember(COPIED, null); PUSH.sub = null; PUSH.state = "off"; paintBell();
+    });
+  }
+}
+
+/* The permission prompt has to come straight from the tap - iPhone ignores one that does not - so
+   the worker registration is already in hand rather than awaited here. */
+function turnOn(){
+  if (!SWREG) { PUSH.state = "checking"; return openSheet(); }
+  var asked = Notification.permission === "granted" ? Promise.resolve("granted")
+    : Promise.resolve(Notification.requestPermission());
+  asked.then(function(answer){
+    if (answer !== "granted") {
+      PUSH.state = answer === "denied" ? "blocked" : "off";
+      if (answer !== "denied") PUSH.error = "No answer from the phone. Tap the button again to see its question.";
+      throw null;
+    }
+    return SWREG.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: keyBytes(VAPID_PUBLIC) });
+  }).then(function(sub){
+    PUSH.sub = sub; PUSH.state = "copy"; paintBell();
+  }).catch(function(error){
+    if (error) PUSH.error = "The phone would not subscribe: " + (error.message || error) + ". Try again in a moment.";
+    paintBell();
+  });
+}
+
+function copyAddress(){
+  var text = JSON.stringify(PUSH.sub), done = function(){
+    remember(COPIED, PUSH.sub.endpoint);
+    var button = el("copybtn");
+    if (button) { button.textContent = "Copied — now paste it into GitHub"; button.className = "cta done"; }
+    var label = document.querySelector(".panel .state");
+    if (label) { label.textContent = "COPIED"; label.className = "state on"; }
+    var bell = el("bell");
+    if (bell) bell.outerHTML = (PUSH.state = "on", bellButton());
+  };
+  var fallback = function(){
+    var box = el("subjson");
+    box.focus(); box.select(); box.setSelectionRange(0, text.length);
+    try { if (document.execCommand("copy")) return done(); } catch (err) {}
+    PUSH.error = "Could not copy by itself: press and hold the text above, Select All, Copy.";
+    openSheet();
+  };
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, fallback);
+  else fallback();
+}
+
 /* The service worker keeps the app working with no signal. Getting a NEW build in front of you is
    the other half of the job, and the harder one on a phone: an installed app is reopened, not
    reloaded, so without this it can sit on an old build for as long as it stays open. So: ask
@@ -1292,13 +1508,19 @@ function load(){
    tab, and reloading in a loop is worse than being a build behind. */
 if ("serviceWorker" in navigator) {
   var SWAPPED = false;
+  // a tapped notification, with the app already open: the worker hands over the screen to show
+  navigator.serviceWorker.addEventListener("message", function(event){
+    if (event.data && typeof event.data.go === "string") { closeSheet(); go(event.data.go || "today"); }
+  });
   navigator.serviceWorker.addEventListener("controllerchange", function(){
     if (SWAPPED) return;
     SWAPPED = true;
     window.location.reload();
   });
   window.addEventListener("load", function(){
-    navigator.serviceWorker.register("sw.js").then(function(reg){
+    navigator.serviceWorker.register("sw.js").then(function(){ return navigator.serviceWorker.ready; }).then(function(reg){
+      SWREG = reg;
+      pushCheck();
       var look = function(){ if (!document.hidden) reg.update().catch(function(){}); };
       document.addEventListener("visibilitychange", look);
       window.addEventListener("focus", look);
@@ -1308,10 +1530,12 @@ if ("serviceWorker" in navigator) {
 }
 
 window.addEventListener("hashchange", function(){ go(location.hash || "today"); });
-document.addEventListener("visibilitychange", function(){ if (!document.hidden) { load(); pollLive(); } });
+document.addEventListener("visibilitychange", function(){ if (!document.hidden) { load(); pollLive(); pushCheck(); } });
+document.addEventListener("keydown", function(event){ if (event.key === "Escape") closeSheet(); });
 setInterval(tick, 1000);
 setInterval(load, 300000);
 setInterval(pollLive, POLL_SECONDS * 1000);
+pushCheck();
 go(location.hash || "today");      // a notification can open the app straight at one alert
 load();
 </script>
