@@ -25,6 +25,9 @@ BRIEFS_SHOWN = 25           # pre-release briefs kept in the feed
 UPCOMING = 12               # releases shown on the calendar screen
 RECORD_DAYS = 90            # window for the headline hit rate
 ROLLING = 10                # alerts per point on the accuracy trend
+FEW_CALLS = 10              # below this an asset's hit rate is shown, but greyed out as too few to judge
+CALLS_LISTED = 400          # newest calls per horizon kept for the tap-through list
+KINDS = {"scheduled": "Releases", "breaking": "Breaking"}   # anything else (price shocks) counts as breaking
 SCREENER = Path("screener_state.json")   # written by the screener bot, if it is in this repo
 
 
@@ -72,12 +75,12 @@ def alerts(records, outcomes):
 
 
 # ---------------------------------------------------------------- track record
-def _calls(records, outcomes, since, horizon="4h"):
+def _calls(records, outcomes, since, horizon="4h", bands=None):
     """
     Every graded call in the window, oldest first: one per asset per alert.
 
-    Each carries what the bot said, what happened, and how sure it claimed to be, which is what the
-    quality figures are worked out from.
+    Each carries what the bot said, what happened, how sure it claimed to be and the flat band it
+    was judged against, which is what the quality figures are worked out from.
     """
     calls = []
     for record in sorted(records, key=lambda r: r["t"]):
@@ -85,10 +88,13 @@ def _calls(records, outcomes, since, horizon="4h"):
             continue
         graded = (outcomes.get(record["id"], {}) or {}).get(horizon) or {}
         confidence = record.get("confidence") or mem.confidence(record.get("view"))
+        kind = "scheduled" if record.get("kind", "scheduled") == "scheduled" else "breaking"
         for asset, grade in (graded.get("grades") or {}).items():
-            calls.append({"asset": asset, "title": record.get("title", ""), "grade": grade,
-                          "move": graded.get(asset), "bias": (record.get("bias") or {}).get(asset),
-                          "confidence": confidence})
+            calls.append({"id": record["id"], "t": record["t"], "kind": kind, "asset": asset,
+                          "title": record.get("title", ""), "grade": grade, "move": graded.get(asset),
+                          "bias": (record.get("bias") or {}).get(asset),
+                          "strength": (record.get("strength") or {}).get(asset) or "normal",
+                          "band": (bands or {}).get(asset, mem.FLAT_BAND), "confidence": confidence})
     return calls
 
 
@@ -131,15 +137,41 @@ def _baseline(calls):
     """
     What a bot with no opinion would have scored on exactly these releases.
 
-    The dull strategy is to call everything flat, and it wins whenever the move stays inside the same
-    band used for grading. Markets sit still most of the time, so that baseline scores higher than
-    people expect. A hit rate only means something held up against it.
+    The dull strategy is to call everything flat, and it wins whenever the move stays inside the
+    asset's flat band. With each asset's band set to its quietest third of moves, this sits near a
+    third - and a hit rate only means something held up against it.
     """
     scored = [call for call in calls if call["move"] is not None]
     if not scored:
         return None
-    hits = sum(1 for call in scored if abs(call["move"]) <= mem.FLAT_BAND)
+    hits = sum(1 for call in scored if abs(call["move"]) <= call["band"])
     return {"hits": hits, "total": len(scored), "pct": int(100 * hits / len(scored) + 0.5)}
+
+
+def _captured(calls):
+    """
+    What following the directional calls would have earned, on average, per call, in % of price.
+
+    A hit rate treats being right on a 0.16% move the same as being right on a 2% one; this does
+    not. Neutral calls are left out: they take no position, so they capture nothing either way.
+    """
+    taken = [call["move"] if call["bias"] == "up" else -call["move"]
+             for call in calls if call["bias"] in ("up", "down") and call["move"] is not None]
+    if not taken:
+        return None
+    return {"avg": round(sum(taken) / len(taken), 2), "calls": len(taken)}
+
+
+def _by_strength(calls):
+    """Directional calls by how strongly they were put. If "Strongly" is no better than "Slightly", the
+    wording carries no information."""
+    order = (("strong", "Strongly"), ("normal", "Plainly"), ("slight", "Slightly"))
+    rows = []
+    for key, name in order:
+        grades = [call["grade"] for call in calls if call["bias"] in ("up", "down") and call["strength"] == key]
+        if len(grades) >= 2:
+            rows.append({"name": name, **_rate(grades)})
+    return rows
 
 
 def _by_confidence(calls):
@@ -153,32 +185,72 @@ def _by_confidence(calls):
             sorted(buckets.items(), key=lambda row: order.get(row[0], 9)) if len(grades) >= 2]
 
 
-def record(records, outcomes):
+def record(records, outcomes, bands=None):
     """
-    The track record at each horizon the bot grades.
+    The track record at each horizon the bot grades, for all alerts and for each kind on its own.
 
-    A call can look right after an hour and wrong by the close, so all three are worked out and the
-    app lets you switch between them instead of picking one and hiding the rest.
+    A call can look right after an hour and wrong by the close, so all three horizons are worked out
+    and the app lets you switch between them instead of picking one and hiding the rest. Releases
+    and breaking news are split because they are different problems: a CPI print has a forecast to
+    beat, a headline about a tanker does not.
     """
+    bands = bands or {}
     window = (datetime.now(timezone.utc) - timedelta(days=RECORD_DAYS)).isoformat()
-    return {"days": RECORD_DAYS, "default": "4h",
-            "horizons": {h: _summary(_calls(records, outcomes, window, h)) for h in mem.HORIZONS}}
+    calls = {h: _calls(records, outcomes, window, h, bands.get(h)) for h in mem.HORIZONS}
+    views = {"all": {h: _summary(c) for h, c in calls.items()}}
+    for kind in KINDS:
+        views[kind] = {h: _summary([call for call in c if call["kind"] == kind]) for h, c in calls.items()}
+    return {
+        "days": RECORD_DAYS, "default": "4h", "kinds": KINDS, "few": FEW_CALLS,
+        "bands": {h: {SHORT.get(a, a): v for a, v in b.items()} for h, b in bands.items()},
+        "views": views,
+        "horizons": views["all"],          # what a page from before the split reads
+        **_listed(calls),
+    }
+
+
+def _listed(calls):
+    """
+    The individual calls, for tapping into an asset, newest first and filtered on the phone.
+
+    Each alert is written once under "called", and each call is a short row pointing at it:
+    [alert index, asset, move %, "hit" or "miss"]. Writing the alert out again for every asset and
+    horizon made this the largest part of the data file.
+    """
+    called, index, rows = [], {}, {}
+    for h, c in calls.items():
+        rows[h] = []
+        for call in reversed(c):
+            if call["id"] not in index:
+                index[call["id"]] = len(called)
+                called.append({"id": call["id"], "t": call["t"], "kind": call["kind"], "title": call["title"][:90],
+                               "bias": {}, "strength": {}})
+            alert = called[index[call["id"]]]
+            name = SHORT.get(call["asset"], call["asset"])
+            alert["bias"][name], alert["strength"][name] = call["bias"], call["strength"]
+            rows[h].append([index[call["id"]], name, call["move"], call["grade"]])
+        rows[h] = rows[h][:CALLS_LISTED]
+    return {"called": called, "calls": rows}
 
 
 def _summary(calls):
     """One horizon's figures: accuracy, what it was worth against a baseline, and where it came from."""
     if not calls:
-        return {"overall": _rate([]), "by_asset": [], "by_event": [], "by_confidence": [],
+        return {"overall": _rate([]), "by_asset": [], "by_event": [], "by_confidence": [], "by_strength": [],
                 "rolling": [], "baseline": None, "neutral": None}
 
     by_asset, by_event = {}, {}
     for call in calls:
-        by_asset.setdefault(call["asset"], []).append(call["grade"])
+        by_asset.setdefault(call["asset"], []).append(call)
         by_event.setdefault(_family(call["title"]), []).append(call["grade"])
 
     grades = [call["grade"] for call in calls]
     rolling = [_rate(grades[i:i + ROLLING])["pct"] for i in range(0, max(1, len(grades) - ROLLING + 1))][-12:]
     flat = sum(1 for call in calls if call["bias"] == "flat")
+    assets = [{"name": SHORT.get(a, a), **_rate([call["grade"] for call in c]), "captured": _captured(c)}
+              for a, c in by_asset.items()]
+    # the ones with enough calls to judge first, best first; the thin ones after them
+    assets.sort(key=lambda row: (row["total"] < FEW_CALLS, -(row["pct"] or 0)))
 
     return {
         "overall": _rate(grades),
@@ -186,11 +258,11 @@ def _summary(calls):
         "baseline": _baseline(calls),
         # how often the bot declined to pick a side: a high share inflates the headline hit rate
         "neutral": {"count": flat, "total": len(calls), "pct": int(100 * flat / len(calls) + 0.5)},
-        "by_asset": sorted(({"name": SHORT.get(a, a), **_rate(g)} for a, g in by_asset.items()),
-                           key=lambda row: row["pct"], reverse=True),
+        "by_asset": assets,
         "by_event": sorted(({"name": name, **_rate(g)} for name, g in by_event.items() if len(g) >= 3),
                            key=lambda row: row["total"], reverse=True)[:8],
         "by_confidence": _by_confidence(calls),
+        "by_strength": _by_strength(calls),
     }
 
 
@@ -341,7 +413,8 @@ def sources():
 
 def build():
     records = mem._records()
-    outcomes = mem._load(mem.OUTCOMES, {})
+    # every call graded against each asset's own flat band, the same way the prompts see them
+    outcomes, bands = mem.regraded(records, mem._load(mem.OUTCOMES, {}))
     data = {
         "built": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         # the quote Worker, if one is deployed: the app polls it for near-live prices
@@ -352,7 +425,7 @@ def build():
         "briefs": briefs(),
         "recap": recap(),                     # kept for a page build that predates the bias block
         "bias": bias_slides(records),
-        "record": record(records, outcomes),
+        "record": record(records, outcomes, bands),
         "upcoming": upcoming(),
         "screener": screener(),
         "sources": sources(),

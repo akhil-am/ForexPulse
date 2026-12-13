@@ -25,7 +25,10 @@ OUTCOMES = Path("outcomes.json")
 BRIEFS = Path("briefs.json")        # pre-release briefs, kept so the app can show them too
 KEEP_BRIEFS = 40
 HORIZONS = {"1h": 60, "4h": 240, "24h": 1440}
-FLAT_BAND = 0.15  # % move treated as "flat" when grading
+FLAT_BAND = 0.15  # % move treated as "flat" when grading, until an asset has enough history for its own
+FLAT_SHARE = 1 / 3   # "flat" = a move smaller than two thirds of the asset's post-release moves
+FLAT_FLOOR = 0.03    # never narrower than this, so a dead-quiet spell cannot make "flat" unreachable
+BAND_SAMPLES = 12    # moves needed before an asset gets its own band
 
 CORE = ["Gold", "Nasdaq", "Oil (WTI)", "DXY", "US10Y"]  # shown in alerts and graded; US10Y moves are in basis points
 TRACKED = {
@@ -277,21 +280,77 @@ def attach_view(record_id, text):
 
 
 # ---------------------------------------------------------------- outcome tracking
-def _grade(bias, res):
+def _grade(bias, res, bands=None):
+    """Hit or miss per asset. `bands` holds each asset's flat band at this horizon; FLAT_BAND otherwise."""
     g = {}
     for asset, b in bias.items():
         pct = res.get(asset)
         if pct is None:
             continue
-        ok = (b == "up" and pct > FLAT_BAND) or (b == "down" and pct < -FLAT_BAND) or (b == "flat" and abs(pct) <= FLAT_BAND)
+        band = (bands or {}).get(asset, FLAT_BAND)
+        ok = (b == "up" and pct > band) or (b == "down" and pct < -band) or (b == "flat" and abs(pct) <= band)
         g[asset] = "hit" if ok else "miss"
     return g
+
+
+def flat_bands(outs):
+    """
+    How small a move counts as "flat", per horizon and asset: {"1h": {"Gold": 0.21, ...}, ...}.
+
+    One band for every asset was unfair. Oil routinely moves three times as far as the dollar, so a
+    flat call on oil almost never came true while one on the dollar almost always did. Each asset
+    now gets the size of its own quietest third of post-release moves at that horizon, which makes
+    up, down and flat roughly equally likely for every asset - so a hit rate means the same thing
+    on each, and guessing at random scores about a third everywhere. Assets with too little
+    history keep the old fixed band.
+    """
+    bands = {}
+    for h in HORIZONS:
+        for asset in CORE:
+            if asset == "US10Y":           # in basis points and never graded
+                continue
+            moves = sorted(abs(o[h][asset]) for o in outs.values()
+                           if isinstance(o.get(h), dict) and isinstance(o[h].get(asset), (int, float)))
+            band = FLAT_BAND
+            if len(moves) >= BAND_SAMPLES:
+                band = max(FLAT_FLOOR, round(moves[int(len(moves) * FLAT_SHARE)], 2))
+            bands.setdefault(h, {})[asset] = band
+    return bands
+
+
+def regraded(records, outs):
+    """
+    The outcomes with every call graded against today's flat bands, and the bands themselves.
+
+    Grades are worked out again from the stored moves on every read rather than trusted from disk,
+    so every screen and every prompt scores a call the same way, however long ago it was saved.
+    A late analysis stays measured but ungraded.
+    """
+    bands = flat_bands(outs)
+    by_id = {r["id"]: r for r in records}
+    fresh = {}
+    for rid, o in outs.items():
+        record = by_id.get(rid)
+        kept = {}
+        for h, res in o.items():
+            if isinstance(res, dict) and not res.get("na") and record is not None and h in bands:
+                res = dict(res)
+                res["grades"] = {} if record.get("late") else _grade(record.get("bias") or {}, res, bands[h])
+            kept[h] = res
+        fresh[rid] = kept
+    return fresh, bands
+
+
+def graded_outcomes():
+    """Outcomes as every reader should see them: graded against the current bands."""
+    return regraded(_records(), _load(OUTCOMES, {}))[0]
 
 
 def fill_outcomes():
     """Record what the assets did 1h/4h/24h after each alert. Returns True if anything was saved."""
     now = datetime.now(timezone.utc)
     outs = _load(OUTCOMES, {})
+    bands = flat_bands(outs)
     cutoff = (now - timedelta(days=7)).isoformat()
     recs = [r for r in _records() if r["t"] >= cutoff and not r.get("backfill")]
     cache = {}
@@ -330,7 +389,7 @@ def fill_outcomes():
                     res[name] = round((p - ref) * 100, 1) if name == "US10Y" else round((p / ref - 1) * 100, 2)
             if res:
                 # a late view saw part of the move before it was written, so it is measured but not graded
-                res["grades"] = {} if r.get("late") else _grade(r.get("bias") or {}, res)
+                res["grades"] = {} if r.get("late") else _grade(r.get("bias") or {}, res, bands.get(h))
                 o[h] = res
                 changed = True
             elif now > due + timedelta(days=2):
@@ -374,7 +433,7 @@ def _fmt(r, outs):
 
 
 def track_record():
-    outs = _load(OUTCOMES, {})
+    outs = graded_outcomes()
     stats = {}
     for h in ("1h", "4h"):
         for o in outs.values():
@@ -436,7 +495,7 @@ def scenario_stats(match, surprise=None, vs_prev=None):
 
 def history_block(kind, key, n=5, surprise=None, vs_prev=None):
     """Prompt section: similar past events, average reactions by surprise bucket, and the bot's track record."""
-    outs = _load(OUTCOMES, {})
+    outs = graded_outcomes()
     stats = []
     if kind == "scheduled":
         match = _scheduled_match(key)
@@ -467,7 +526,7 @@ def _hist_wrap(body):
 
 def history_block_multi(items, per=4):
     """One history section for several releases at the same time. items: [(title, surprise, vs_prev)]."""
-    outs = _load(OUTCOMES, {})
+    outs = graded_outcomes()
     parts = []
     for title, sp, vp in items[:per]:
         match = _scheduled_match(title)
@@ -503,7 +562,7 @@ def latest_view(asset):
 def weekly_digest(days=7):
     now = datetime.now(timezone.utc)
     cutoff = (now - timedelta(days=days)).isoformat()
-    outs = _load(OUTCOMES, {})
+    outs = graded_outcomes()
     recs = [r for r in _records() if r["t"] >= cutoff and not r.get("backfill")]
     if not recs:
         return "WEEKLY DIGEST\nNo alerts were sent in the last 7 days."
@@ -518,5 +577,6 @@ def weekly_digest(days=7):
     if wk:
         lines.append("This week, 4h hit rate: " + ", ".join(f"{a} {h}/{t}" for a, (h, t) in sorted(wk.items())))
     lines.append(track_record())
-    lines.append("Hit = the price moved in the direction of the bias by more than 0.15% four hours later. Small samples.")
+    lines.append("Hit = the price moved the way the bias said, by more than that asset's flat band, four hours later. "
+                 "Each asset's band is the size of its quietest third of post-release moves. Small samples.")
     return "\n".join(lines)
