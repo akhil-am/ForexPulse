@@ -214,6 +214,9 @@ def make_record(kind, title, t, snap, text, **extra):
         "bias": parse_bias(text),
         "strength": parse_strength(text),   # slight / normal / strong, for reading; grading stays three-way
         "confidence": confidence(text),     # kept separately: the view below is clipped and may lose it
+        # the model's own synthesis across all four assets, kept whole for the same reason - it is
+        # the last section of the answer and the first thing the clip below would eat
+        "story": (parse_conclusion(text).get("STORY") or "")[:300] or None,
         "view": (text or "")[:500],
     }
     rec.update(extra)

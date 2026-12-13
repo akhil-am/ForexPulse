@@ -246,7 +246,7 @@ nav span{font-size:10px;font-weight:600}
 var DATA = null, FAILED = false;
 /* Shown in the footer so you can tell at a glance which build your phone is actually running.
    Bump it whenever this file changes; if the footer still shows the old one, you are on a cache. */
-var BUILD = "b18";
+var BUILD = "b19";
 
 function esc(s){ return String(s == null ? "" : s).replace(/[&<>"]/g, function(c){
   return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]; }); }
@@ -420,7 +420,7 @@ function paintQuotes(){
   var box = document.querySelector("[data-spark]");
   if (box) {
     var want = box.getAttribute("data-spark");
-    var line = want ? (quoteFor(want) || {}).line : marketLine();
+    var line = (quoteFor(want) || {}).line;
     if (line && line.length >= 4) box.innerHTML = sessionPath(line, box.getAttribute("data-colour"));
   }
 
@@ -512,53 +512,43 @@ function sessionPath(line, colour){
     '" r="3.6" fill="' + colour + '"/></svg>';
 }
 
-/** The market as a whole: the four sessions averaged, since they share a scale once in percent. */
-function marketLine(){
-  var lines = Object.keys(DATA.prices || {}).map(function(k){
-    var q = quoteFor(k);
-    return q && q.line && q.line.length >= 4 ? q.line : null;
-  }).filter(Boolean);
-  if (!lines.length) return null;
-  var n = Math.min.apply(null, lines.map(function(l){ return l.length; }));
-  var out = [];
-  for (var i = 0; i < n; i++) {
-    var sum = 0;
-    for (var j = 0; j < lines.length; j++) sum += lines[j][i];
-    out.push(sum / lines.length);
-  }
-  return out;
-}
+/* The gold session is the market tile's chart. Not an average of the four: gold is the asset this
+   is really watched for, and the others reach it through the story rather than through arithmetic
+   on a blended line that belongs to nothing. */
+var HERO = "Gold";
 
 function tileMarket(){
-  var bias = DATA.bias || {}, p = bias.pulse, day = bias.day;
-  var mood = p ? (p.mood === "on" ? "u" : p.mood === "off" ? "d" : "f") : "f";
-  var colour = mood === "u" ? "#4ade80" : mood === "d" ? "#fb7185" : "#2dd4bf";
-  /* "Risk-off tilt" colours its verdict and leaves the rest plain. Split on the LAST space: the
-     verdict itself contains a hyphen, so splitting on that ate half the word. */
-  var words = String((p && p.headline) || "No view yet").split(" ");
-  var tail = words.length > 1 ? " " + words.pop() : "";
-  var lean = words.join(" ");
+  var day = (DATA.bias || {}).day, what = day && day.driver;
+  var q = quoteFor(HERO);
+  var mood = q && q.pct != null ? sign(q.pct) : "flat";
+  var cls = mood === "up" ? "u" : mood === "down" ? "d" : "f";
+  var colour = cls === "u" ? "#4ade80" : cls === "d" ? "#fb7185" : "#2dd4bf";
 
-  /* the subline names the assets doing the leaning, so the headline is never an unexplained verdict */
-  var strong = [];
-  Object.keys((day && day.views) || {}).forEach(function(k){
-    var v = day.views[k];
-    if (v.bias !== "flat") strong.push(SHORT[k] || k);
-  });
+  /* the four verdicts as chips: the spread at a glance, with no claim about what it adds up to */
+  var chips = Object.keys((day && day.views) || {}).map(function(k){
+    var v = day.views[k], c = BIAS[v.bias] || "f";
+    return '<span class="chip ' + c + '">' + esc(SHORT[k] || k) + " " +
+      (c === "u" ? (v.strength === "strong" ? "▲▲" : v.strength === "slight" ? "△" : "▲")
+       : c === "d" ? (v.strength === "strong" ? "▼▼" : v.strength === "slight" ? "▽" : "▼") : "▬") + "</span>";
+  }).join("");
 
-  return '<div class="tile ' + mood + '"><div class="tileglow"></div>' +
-    '<div class="tiletop"><span class="tilename"><span class="dot ' + mood + '"></span>Market · today</span>' +
+  return '<div class="tile ' + cls + '"><div class="tileglow"></div>' +
+    '<div class="tiletop"><span class="tilename"><span class="dot ' + cls + '"></span>Market · today</span>' +
     '<span class="datechip">' + esc(dayOf(new Date())) + "</span></div>" +
-    '<h1 class="tilehead"><span class="' + (mood === "u" ? "up" : mood === "d" ? "down" : "") + '">' +
-    esc(lean) + "</span>" + esc(tail) + "</h1>" +
-    '<p class="tilesub">' + (day
-        ? esc(strong.length ? strong.join(", ") + " carrying a view today." : "All four views neutral today.")
-        : "Nothing has been released today, so no view has been set.") + "</p>" +
-    '<div class="sparkbox" data-spark="" data-colour="' + colour + '">' +
-    sessionPath(marketLine(), colour) + "</div>" +
-    '<div class="tilefoot"><span>' + (day && day.set_by
-        ? "Set " + esc(timeOf(day.t)) + " by " + esc(day.set_by) : "Waiting on the next release") +
-    "</span></div></div>";
+    (what
+      ? '<h1 class="tilehead" style="font-size:22px;margin-top:10px">' + esc(what.title) + "</h1>" +
+        (what.surprise ? '<p style="margin:6px 0 0"><span class="verdict ' +
+          (/below|under|miss/i.test(what.surprise) ? "d" : /above|beat|over/i.test(what.surprise) ? "u" : "f") +
+          '">' + esc(what.surprise) + "</span></p>" : "") +
+        (what.story ? '<p class="tilesub">' + esc(what.story) + "</p>" : "")
+      : '<h1 class="tilehead" style="font-size:22px;margin-top:10px">No release today</h1>' +
+        '<p class="tilesub">Nothing has come out, so today’s view is whatever the last one left.</p>') +
+    (chips ? '<div style="margin-top:10px;display:flex;flex-wrap:wrap;gap:6px">' + chips + "</div>" : "") +
+    '<div class="sparkbox" data-spark="' + HERO + '" data-colour="' + colour + '">' +
+    sessionPath(q && q.line, colour) + "</div>" +
+    '<div class="tilefoot"><span>Gold’s session' +
+    (q && q.pct != null ? ' · <span class="' + mood + '">' + arrow(q.pct) + " " + pct(HERO, q.pct) + "</span>" : "") +
+    "</span>" + (what ? "<span>" + esc(timeOf(what.t)) + "</span>" : "") + "</div></div>";
 }
 
 function tileAsset(key){

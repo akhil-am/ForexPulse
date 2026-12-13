@@ -229,8 +229,6 @@ def recap(path="monthly_recap.json"):
 # Where the bias block's slides come from. Day is assembled here out of the day's own alerts;
 # week and month are written by their recap jobs and only read here.
 DAY_HOURS = 20          # how far back "today" reaches, so an overnight release still counts
-RISK_ON = {"Nasdaq": 1, "Gold": -1, "DXY": -1}      # the sign each asset carries for risk appetite
-WEIGHT = {"slight": 0.5, "normal": 1.0, "strong": 1.5}
 
 
 def day_view(records, now=None):
@@ -263,38 +261,36 @@ def day_view(records, now=None):
     if not views:
         return None
     return {"window": "today", "set_by": (newest or {}).get("title"), "t": (newest or {}).get("t"),
-            "views": views}
+            "views": views, "driver": driver(newest)}
 
 
-def pulse(day):
+def driver(record):
     """
-    One line on the day as a whole: which way the four views lean, together.
+    What moved the day, for the big tile: the release itself and the model's reading of it.
 
-    Scored for risk appetite rather than by counting green cards, because the assets do not point
-    the same way - Nasdaq up is risk being taken, gold up and the dollar up are risk being avoided.
-    Oil is deliberately left out: a rise can be demand (risk on) or a supply shock (risk off), and
-    a number that can mean either way is worse than no number. Each view counts for more when it
-    was worded strongly, which is the whole point of having graded verdicts.
+    This replaced a score that summed the four verdicts into one "risk" number. That number was
+    double-counting: gold is priced in dollars, so a bullish-gold view and a bearish-dollar view
+    are usually one observation written twice, and Nasdaq sits on a different axis again. Adding
+    correlated labels together produced something that looked measured and measured nothing.
+
+    The model already does this job properly in its STORY line - it read all four assets and the
+    data behind them before writing it - so the tile shows that instead of arithmetic.
     """
-    if not day:
+    if not record:
         return None
-    score = 0.0
-    for asset, sign in RISK_ON.items():
-        view = (day.get("views") or {}).get(asset)
-        if not view or view["bias"] == "flat":
-            continue
-        way = 1 if view["bias"] == "up" else -1
-        score += sign * way * WEIGHT.get(view.get("strength"), 1.0)
-    mood = "on" if score >= 1 else "off" if score <= -1 else "mixed"
-    return {"score": round(score, 2), "mood": mood,
-            "headline": {"on": "Risk-on tilt", "off": "Risk-off tilt", "mixed": "Mixed signals"}[mood]}
+    return {
+        "title": record.get("title", ""),
+        "kind": record.get("kind"),
+        "surprise": record.get("surprise") or record.get("vs_previous"),
+        "story": record.get("story") or mem.parse_conclusion(record.get("view") or "").get("STORY") or "",
+        "t": record.get("t"),
+    }
 
 
 def bias_slides(records):
     """The three slides: today assembled from its alerts, the week and month read from their recaps."""
-    today = day_view(records)
-    return {"day": today, "week": recap("weekly_recap.json"), "month": recap("monthly_recap.json"),
-            "pulse": pulse(today)}
+    return {"day": day_view(records), "week": recap("weekly_recap.json"),
+            "month": recap("monthly_recap.json")}
 
 
 def screener():
