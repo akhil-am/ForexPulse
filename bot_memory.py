@@ -459,116 +459,6 @@ def live_calls(records, days=90):
     return kept
 
 
-# ---------------------------------------------------------------- what the bot's own calls teach it
-LESSON_DAYS = 90
-LESSON_MIN = 3        # alerts needed before a pattern is stated at all
-ANCHOR_RUN = 4        # this many same-way calls in a row on one asset is worth a warning
-LESSON_ASSETS = ["Gold", "Nasdaq", "Oil (WTI)", "DXY"]
-_NAMES = {"Oil (WTI)": "Oil", "DXY": "Dollar"}
-
-
-def _name(asset):
-    return _NAMES.get(asset, asset)
-
-
-def lessons(families=()):
-    """
-    What the bot's own live calls show, measured, for the analysis prompt.
-
-    The old line ("Gold 4h 1/7") said how often the bot was right and nothing about why, so it
-    changed nothing. These lines give the model the patterns behind the misses: which horizon its
-    calls actually work at, whether the first hours tend to run against the next day, whether it
-    has been making the same call over and over, and how it did on this kind of release before.
-    Counts are always shown, because a pattern on four alerts is a hint, not a rule.
-    """
-    outs, bands = regraded(_records(), _load(OUTCOMES, {}))
-    calls = live_calls(_records(), LESSON_DAYS)
-    graded = [(r, outs.get(r["id"]) or {}) for r in calls]
-    graded = [(r, o) for r, o in graded if any((o.get(h) or {}).get("grades") for h in HORIZONS)]
-    if len(graded) < LESSON_MIN:
-        return (f"YOUR OWN LIVE CALLS: only {len(graded)} graded so far - too few to learn from yet. "
-                "Lean on the logged history above.\n")
-
-    lines = [f"YOUR OWN LIVE CALLS, MEASURED (last {LESSON_DAYS} days, {len(graded)} alerts, repeats of one "
-             f"story counted once; small samples, so treat these as hints):"]
-
-    # 1. how often right at each horizon, against calling everything flat
-    by_h = []
-    for h in HORIZONS:
-        hit = tot = flat = 0
-        for r, o in graded:
-            res = o.get(h) or {}
-            for asset, g in (res.get("grades") or {}).items():
-                tot += 1
-                hit += g == "hit"
-                flat += abs(res.get(asset) or 0) <= (bands.get(h) or {}).get(asset, FLAT_BAND)
-        if tot:
-            by_h.append(f"{h} {hit}/{tot} (calling flat would have scored {round(100 * flat / tot)}%)")
-    lines.append("- Right by horizon: " + " · ".join(by_h) + ".")
-
-    # 2. per asset, every horizon on one line
-    for asset in LESSON_ASSETS:
-        parts = []
-        for h in HORIZONS:
-            gs = [(o.get(h) or {}).get("grades", {}).get(asset) for r, o in graded]
-            gs = [g for g in gs if g]
-            if gs:
-                parts.append(f"{sum(g == 'hit' for g in gs)}/{len(gs)} at {h}")
-        if parts:
-            lines.append(f"- {_name(asset)}: " + ", ".join(parts) + ".")
-
-    # 3. does the first session run against the next day? A market fact, not a grade
-    for asset in LESSON_ASSETS:
-        pairs = []
-        for r, o in graded:
-            early, late = (o.get("4h") or {}).get(asset), (o.get("24h") or {}).get(asset)
-            band = (bands.get("24h") or {}).get(asset, FLAT_BAND)
-            if isinstance(early, (int, float)) and isinstance(late, (int, float)) and abs(early) > band and abs(late) > band:
-                pairs.append((early > 0) != (late > 0))
-        if len(pairs) >= LESSON_MIN and sum(pairs) * 2 >= len(pairs):
-            lines.append(f"- {_name(asset)}'s move in the first 4 hours ran the opposite way to its 24h move after "
-                         f"{sum(pairs)} of {len(pairs)} alerts: the first reaction has often reversed.")
-
-    # 4. the same call again and again is a sign of anchoring on one story
-    for asset in LESSON_ASSETS:
-        run = []
-        for r, o in reversed(graded):
-            way = (r.get("bias") or {}).get(asset)
-            if way is None:
-                continue
-            if run and way != run[0][0]:
-                break
-            run.append((way, o))
-        if len(run) >= ANCHOR_RUN and run[0][0] != "flat":
-            right = {h: sum((o.get(h) or {}).get("grades", {}).get(asset) == "hit" for _, o in run) for h in ("4h", "24h")}
-            seen = {h: sum(bool((o.get(h) or {}).get("grades", {}).get(asset)) for _, o in run) for h in ("4h", "24h")}
-            lines.append(f"- Your last {len(run)} {_name(asset)} calls were all \"{run[0][0]}\" "
-                         f"(right {right['4h']}/{seen['4h']} at 4h, {right['24h']}/{seen['24h']} at 24h). "
-                         "Check you are reading this release on its own terms, not repeating the last story.")
-
-    # 5. this kind of release before: each past live call and what followed
-    for name in dict.fromkeys(f for f in families if f and f != "Other"):
-        past = [(r, o) for r, o in graded if r.get("kind") == "scheduled" and family(r.get("title")) == name][-3:]
-        for r, o in past:
-            moves = []
-            for asset in LESSON_ASSETS:
-                way = (r.get("bias") or {}).get(asset)
-                if way is None:
-                    continue
-                after = [f"{(o.get(h) or {}).get(asset):+.2f}% {h}" for h in ("4h", "24h")
-                         if isinstance((o.get(h) or {}).get(asset), (int, float))]
-                if after:
-                    moves.append(f"{_name(asset)} called {way}, then " + ", ".join(after))
-            if moves:
-                surprise_note = f" ({r['surprise']})" if r.get("surprise") else ""
-                lines.append(f"- Last {name}, {r['t'][:10]} {r.get('title', '')}{surprise_note}: " + "; ".join(moves) + ".")
-
-    lines.append("Use this: if your calls have been right a day later but wrong in the first hours, say which horizon "
-                 "your view is for and what would make the first reaction run the other way. Where a past call on this "
-                 "kind of release missed, say what is different this time - or change the call.")
-    return "\n".join(lines) + "\n"
-
-
 # ---------------------------------------------------------------- context for prompts
 def _core(d):
     return {k: v for k, v in (d or {}).items() if k in CORE and v is not None}
@@ -661,53 +551,258 @@ def scenario_stats(match, surprise=None, vs_prev=None):
     return stats
 
 
-def history_block(kind, key, n=5, surprise=None, vs_prev=None):
-    """Prompt section: similar past events, average reactions by surprise bucket, and the bot's track record."""
-    outs = graded_outcomes()
-    stats = []
-    if kind == "scheduled":
-        match = _scheduled_match(key)
-        if match:
-            stats = scenario_stats(match, surprise, vs_prev)
-    else:
-        toks = _tok(key)
-        match = sorted([r for r in _records() if r["kind"] == "breaking" and toks & _tok(r["title"] + " " + r.get("view", "")[:80])],
-                       key=lambda r: r["t"], reverse=True)
-        st = _bucket_stats(match)
-        if st:
-            stats.append(f"Event-day moves across {len(match)} similar past events: {st}")
-    recent = "\n".join("- " + _fmt(r, outs) for r in match[:n]) or "No similar logged events yet."
-    return _hist_wrap(("\n".join(stats) + "\n" if stats else "") + f"Most recent similar events:\n{recent}\n"
-                      + lessons([family(key)] if kind == "scheduled" else []))
+# ---------------------------------------------------------------- memory for the AI prompt
+# The model is called fresh every time and remembers nothing, so this block is its whole memory. It is
+# written to be read in seconds: a fixed order, one fact per line, a count on every pattern, no number
+# it cannot use, nothing said twice, and a size budget that drops the least useful lines first.
+#
+#   A. How this release (or this kind of headline) has moved markets - averages from about three years
+#      of daily closes, split by the surprise that matters. The most reliable evidence here.
+#   B. The bot's own past calls on this kind of release, and what followed.
+#   C. The bot's overall record, and the patterns behind its misses.
+#   Then one short instruction on how to use it, consistent with the output format.
+MEMORY_BUDGET = 2200        # characters, about 550 tokens; past this the lowest-priority lines go
+MIN_CASES = 3               # fewer past cases than this and a pattern is not stated
+MATCH_WORDS = 2             # a past headline must share this many words with the new one to count as similar
+RECORD_DAYS = 90
+ANCHOR_RUN = 4              # this many same-way calls in a row on one asset earns a warning
+CALL_ASSETS = ["Gold", "Nasdaq", "Oil (WTI)", "DXY"]
+_SHORT = {"Oil (WTI)": "Oil", "DXY": "Dollar", "US10Y": "10Y"}
+_BUCKETS = (("above forecast", "ABOVE forecast"), ("in line", "IN LINE"), ("below forecast", "BELOW forecast"))
+_VS_PREV = {"higher": "HIGHER than previous", "lower": "LOWER than previous", "unchanged": "UNCHANGED from previous"}
 
 
-_HIST_HEAD = ("LOGGED HISTORY (this bot's own records: ~3 years of backfilled daily-close reactions plus live alerts; "
-              "small samples, evidence not certainty. Event-day move = close vs previous close.)\n")
-_HIST_TAIL = ("Compare the current situation with this history (including DXY and US 10Y yield behaviour) and say whether the "
-              "reaction fits or breaks the pattern. If the history is thin or empty, use live search to find how Gold, Nasdaq "
-              "and Oil reacted to the last 3 releases of the same indicator or to similar past events, and say which you are "
-              "relying on. Where past views missed, adjust and say why.")
+def _short(asset):
+    return _SHORT.get(asset, asset)
 
 
-def _hist_wrap(body):
-    return _HIST_HEAD + body + _HIST_TAIL
+def _move(asset, value):
+    return f"{value:+.0f}bp" if asset == "US10Y" else f"{value:+.1f}%"
 
 
-def history_block_multi(items, per=4):
-    """One history section for several releases at the same time. items: [(title, surprise, vs_prev)]."""
-    outs = graded_outcomes()
+def _lean(recs, key):
+    """'Gold -0.4% (down 10/14) · Nasdaq ...' - average daily-close move and how often it went that way."""
+    rows = [(r.get("daily") or {}).get(key) for r in recs]
+    rows = [row for row in rows if row]
     parts = []
-    for title, sp, vp in items[:per]:
-        match = _scheduled_match(title)
-        if not match:
-            parts.append(f"{title}: no logged history yet")
+    for asset in CORE:
+        values = [row[asset] for row in rows if isinstance(row.get(asset), (int, float))]
+        if len(values) < MIN_CASES:
             continue
-        stats = scenario_stats(match, sp, vp)
-        recent = "\n".join("  - " + _fmt(r, outs) for r in match[:2])
-        parts.append(f"{title}:\n" + ("\n".join("  " + x for x in stats) + "\n" if stats else "") + recent)
+        average, ups = sum(values) / len(values), sum(v > 0 for v in values)
+        if abs(average) < (0.5 if asset == "US10Y" else 0.05):
+            parts.append(f"{_short(asset)} flat (up {ups}/{len(values)})")
+            continue
+        way, count = ("up", ups) if average > 0 else ("down", len(values) - ups)
+        parts.append(f"{_short(asset)} {_move(asset, average)} ({way} {count}/{len(values)})")
+    return " · ".join(parts)
+
+
+def _release_lines(title, surprise=None, vs_prev=None):
+    """Section A for one scheduled release: what followed each kind of result, or the one that just happened."""
+    past = [r for r in _scheduled_match(title) if (r.get("daily") or {}).get("day0")]
+    if len(past) < MIN_CASES:
+        return [(1, f"{title}: under {MIN_CASES} logged releases - search how the last 3 moved Gold, Nasdaq and Oil.")]
+    lines = []
+    if surprise is None and vs_prev is None:                 # before the release: every outcome, so the brief can map each
+        for key, label in _BUCKETS:
+            group = [r for r in past if r.get("surprise") == key]
+            if len(group) >= MIN_CASES:
+                lines.append((1, f"{title} {label} (n={len(group)}), move on the day: {_lean(group, 'day0')}"))
+        if not lines:
+            for key, label in _VS_PREV.items():
+                group = [r for r in past if r.get("vs_previous") == key]
+                if len(group) >= MIN_CASES:
+                    lines.append((1, f"{title} {label} (n={len(group)}), move on the day: {_lean(group, 'day0')}"))
+        return lines or [(1, f"{title} (n={len(past)}), move on the day: {_lean(past, 'day0')}")]
+
+    group, label = [r for r in past if surprise and r.get("surprise") == surprise], dict(_BUCKETS).get(surprise)
+    if len(group) < MIN_CASES and vs_prev:
+        group, label = [r for r in past if r.get("vs_previous") == vs_prev], _VS_PREV.get(vs_prev)
+    if len(group) < MIN_CASES:
+        group, label = past, "any result"
+    lines.append((1, f"{title}, past releases {label} (n={len(group)}), move on the day: {_lean(group, 'day0')}"))
+    five = _lean(group, "d5")
+    if five:
+        lines.append((3, f"  ...and 5 trading days later: {five}"))   # what the OUTLOOK line is about
+    return lines
+
+
+def _similar_headlines(text):
+    """Past breaking events that share at least MATCH_WORDS words with this one - not just "Iran" or "Fed"."""
+    words = {w.rstrip("s") for w in _tok(text)}
+    need = min(MATCH_WORDS, len(words)) or 1
+    scored = []
+    for r in _records():
+        if r["kind"] != "breaking":
+            continue
+        shared = len(words & {w.rstrip("s") for w in _tok(r["title"])})
+        if shared >= need:
+            scored.append((shared, r["t"], r))
+    return [r for _, _, r in sorted(scored, key=lambda x: (x[0], x[1]), reverse=True)]
+
+
+def _headline_lines(text):
+    """Section A for a headline: how similar past events moved markets on the day."""
+    similar = [r for r in _similar_headlines(text) if (r.get("daily") or {}).get("day0")]
+    if len(similar) < MIN_CASES:
+        return [(1, "Similar past headlines: under 3 logged - search how markets reacted to the last comparable events.")]
+    examples = "; ".join(dict.fromkeys(r["title"][:50] for r in similar[:3]))
+    return [(1, f"Similar past headlines (n={len(similar)}, e.g. {examples}), move on the day: {_lean(similar, 'day0')}")]
+
+
+def _graded_calls():
+    """The bot's live calls in the record window, repeats of one story dropped, each with its regraded outcome."""
+    outs, bands = regraded(_records(), _load(OUTCOMES, {}))
+    calls = [(r, outs.get(r["id"]) or {}) for r in live_calls(_records(), RECORD_DAYS)]
+    return [(r, o) for r, o in calls if any((o.get(h) or {}).get("grades") for h in HORIZONS)], bands
+
+
+def _call_line(record, outcome):
+    """'10 Dec Core CPI m/m (in line): Gold up -> -2.0% 4h, -1.9% 24h ✗ · ...' - one past call and what followed."""
+    bits = []
+    for asset in CALL_ASSETS:
+        way = (record.get("bias") or {}).get(asset)
+        if way is None:
+            continue
+        moves = [f"{_move(asset, (outcome.get(h) or {})[asset])} {h}" for h in ("4h", "24h")
+                 if isinstance((outcome.get(h) or {}).get(asset), (int, float))]
+        mark = {"hit": " ✓", "miss": " ✗"}.get((outcome.get("4h") or {}).get("grades", {}).get(asset), "")
+        if moves:
+            bits.append(f"{_short(asset)} {way} → " + ", ".join(moves) + mark)
+    when = datetime.fromisoformat(record["t"]).strftime("%d %b")
+    note = f" ({record['surprise']})" if record.get("surprise") else ""
+    return f"{when} {record.get('title', '')[:45]}{note}: " + " · ".join(bits)
+
+
+def _calls_lines(graded, families=(), headline=None):
+    """Section B: the bot's own past calls on this kind of release, or on similar headlines."""
+    if headline is not None:
+        ids = {r["id"] for r in _similar_headlines(headline)}
+        past = [(r, o) for r, o in graded if r["id"] in ids]
+    else:
+        wanted = {f for f in families if f and f != "Other"}
+        past = [(r, o) for r, o in graded if r.get("kind") == "scheduled" and family(r.get("title")) in wanted]
+    return [(2, _call_line(r, o)) for r, o in past[-2:][::-1]]
+
+
+def _record_lines(graded, bands):
+    """Section C: how often right at each horizon, and the patterns behind the misses. Returns (lines, early_miss)."""
+    if len(graded) < MIN_CASES:
+        return [(2, f"Your live record: {len(graded)} graded alert(s) so far - too few to judge.")], False
+    lines, rate = [], {}
+    flat = {}
+    for h in HORIZONS:
+        hits = total = still = 0
+        for r, o in graded:
+            res = o.get(h) or {}
+            for asset, grade in (res.get("grades") or {}).items():
+                total += 1
+                hits += grade == "hit"
+                still += abs(res.get(asset) or 0) <= (bands.get(h) or {}).get(asset, FLAT_BAND)
+        if total:
+            rate[h], flat[h] = (hits, total), round(100 * still / total)
+    per_asset = []
+    for asset in CALL_ASSETS:
+        cells = []
+        for h in HORIZONS:
+            grades = [g for g in ((o.get(h) or {}).get("grades", {}).get(asset) for _, o in graded) if g]
+            cells.append(f"{sum(g == 'hit' for g in grades)}/{len(grades)}" if grades else "-")
+        per_asset.append(f"{_short(asset)} " + " ".join(cells))
+    lines.append((1, f"Your record, last {RECORD_DAYS} days ({len(graded)} alerts), right at 1h 4h 24h: " + " · ".join(per_asset)
+                  + " (calling flat would score " + "/".join(f"{flat[h]}%" for h in HORIZONS if h in flat) + ")"))
+
+    reversed_assets = []
+    for asset in CALL_ASSETS:
+        pairs = []
+        for _, o in graded:
+            early, late = (o.get("4h") or {}).get(asset), (o.get("24h") or {}).get(asset)
+            band = (bands.get("24h") or {}).get(asset, FLAT_BAND)
+            if isinstance(early, (int, float)) and isinstance(late, (int, float)) and min(abs(early), abs(late)) > band:
+                pairs.append((early > 0) != (late > 0))
+        if len(pairs) >= MIN_CASES and sum(pairs) * 2 > len(pairs):
+            reversed_assets.append(f"{_short(asset)} {sum(pairs)}/{len(pairs)}")
+    if reversed_assets:
+        lines.append((2, "The first 4 hours ran opposite to the 24h move: " + ", ".join(reversed_assets) + "."))
+
+    for asset in CALL_ASSETS:
+        run = []
+        for r, _ in reversed(graded):
+            way = (r.get("bias") or {}).get(asset)
+            if way is None:
+                continue
+            if run and way != run[0]:
+                break
+            run.append(way)
+        if len(run) >= ANCHOR_RUN and run[0] != "flat":
+            lines.append((2, f"Your last {len(run)} {_short(asset)} calls were all {run[0]} - read this one on its own terms."))
+
+    four, day = rate.get("4h"), rate.get("24h")
+    early_miss = bool(four and day and day[1] >= 8 and day[0] / day[1] - four[0] / four[1] >= 0.15)
+    return lines, early_miss
+
+
+def _memory(sections_a, families=(), headline=None, before=False):
+    """`before` is the pre-release brief, which has its own headings rather than the bias format."""
+    graded, bands = _graded_calls()
+    record, early_miss = _record_lines(graded, bands)
+    calls = _calls_lines(graded, families, headline)
+    head = (0, "MEMORY - this bot's own logged records. Evidence, not rules; n = number of cases. "
+               "Moves are daily closes unless a horizon is shown; % for prices, bp for the 10Y.")
+    sections = [("A. How this has moved markets before:", sections_a),
+                ("B. Your past calls on this, and what followed (✓/✗ = right/wrong at 4h):", calls),
+                ("C. Your track record:", record)]
+    lines = [head]
+    for title, body in sections:
+        if body:
+            lines += [(0, title)] + [(rank, text) for rank, text in body]
+
+    # over budget: drop the least useful lines first (highest number), keeping the order of what remains.
+    # The instruction is written afterwards, from what survived, so it never points at a dropped line.
+    room = MEMORY_BUDGET - 420
+    while sum(len(text) + 1 for _, text in lines) > room and any(rank for rank, _ in lines):
+        worst = max(rank for rank, _ in lines)
+        lines.pop(max(i for i, (rank, _) in enumerate(lines) if rank == worst))
+    titles = {title for title, _ in sections}
+    lines = [line for i, line in enumerate(lines)          # a heading whose lines all went goes too
+             if line[1] not in titles or (i + 1 < len(lines) and lines[i + 1][1] not in titles)]
+    kept_calls = any(text in dict(calls).values() for _, text in lines) if calls else False
+
+    if before:
+        use = ("USE IT: base HOT, IN LINE and COOL on the matching lines in section A, and HISTORY on section A as a whole. "
+               "Where the data is thin, say so rather than guess.")
+        if kept_calls:
+            use += " If a call in B was wrong, name the trap under RISK."
+        if early_miss:
+            use += " The first hours have often reversed by the next day: say so under RISK if it applies."
+    else:
+        use = ("USE IT: your bias is for the next few hours (graded at 1h and 4h); OUTLOOK is the 1-7 day lean. "
+               "Say in one clause whether today fits section A or breaks it.")
+        if early_miss:
+            use += (" Your calls have been right a day later more often than in the first hours: weigh the likely first "
+                    "reaction in the bias, and put the trend in OUTLOOK.")
+        if kept_calls:
+            use += " If a call in B was wrong, say in CHANGED what is different now - or make a different call."
+    return "\n".join(text for _, text in lines) + "\n" + use + "\n"
+
+
+def history_block(kind, key, n=5, surprise=None, vs_prev=None):
+    """The memory block for one release or one headline. (n is kept for older callers; the budget decides now.)"""
+    if kind == "scheduled":
+        return _memory(_release_lines(key, surprise, vs_prev), families=[family(key)])
+    return _memory(_headline_lines(key), headline=key)
+
+
+def history_block_multi(items, per=3):
+    """The memory block for several releases at the same time. items: [(title, surprise, vs_prev)]."""
+    section = []
+    for i, (title, sp, vp) in enumerate(items[:per]):
+        # the lead release keeps its lines longest; the others give way to the bot's own calls first
+        section += [(rank if i == 0 else max(rank, 2), text) for rank, text in _release_lines(title, sp, vp)]
     if len(items) > per:
-        parts.append(f"(history for {len(items) - per} more releases not shown)")
-    return _hist_wrap("\n".join(parts) + "\n" + lessons([family(title) for title, _, _ in items]))
+        section.append((1, f"({len(items) - per} more releases at the same time not shown)"))
+    before = all(sp is None and vp is None for _, sp, vp in items)
+    return _memory(section, families=[family(title) for title, _, _ in items], before=before)
 
 
 def typical_reaction(title):
