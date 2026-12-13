@@ -164,7 +164,7 @@ nav span{font-size:10px;font-weight:600}
 var DATA = null, FAILED = false;
 /* Shown in the footer so you can tell at a glance which build your phone is actually running.
    Bump it whenever this file changes; if the footer still shows the old one, you are on a cache. */
-var BUILD = "b9";
+var BUILD = "b10";
 
 function esc(s){ return String(s == null ? "" : s).replace(/[&<>"]/g, function(c){
   return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]; }); }
@@ -434,12 +434,14 @@ function screenRecap(){
   var back = '<a class="back" href="#today"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>Today</a>';
   if (!r) return back + '<div class="empty">No month in review yet.<br>It is written after each CPI release.</div>';
 
+  /* "Jobs: payrolls -6K ..." splits into a label and a body on the FIRST colon or em dash only -
+     the numbers themselves are full of minus signs, so a blanket split mangles them. */
   var data = (r.data || []).map(function(line){
-    var bits = String(line).split(/[:—-]\s*/);
-    var head = bits.length > 1 ? bits.shift() : "";
+    var split = String(line).match(/^([^:—]{1,22})[:—]\s*(.+)$/);
+    var head = split ? split[1].trim() : "", body = split ? split[2] : line;
     return '<div class="item" style="align-items:flex-start">' +
       (head ? '<span class="ikey" style="width:88px;flex:0 0 auto;color:var(--mute);font-weight:600">' + esc(head) + "</span>" : "") +
-      '<span class="ival" style="font-weight:400;text-align:left;flex:1">' + esc(bits.join(" - ") || line) + "</span></div>";
+      '<span class="ival" style="font-weight:400;text-align:left;flex:1">' + esc(body) + "</span></div>";
   }).join("");
 
   var views = r.views || {};
