@@ -54,7 +54,7 @@ jobs:
           git config user.name "github-actions"
           git config user.email "actions@github.com"
           branch="${GITHUB_REF_NAME:-main}"
-          for file in news_seen.json history_breaking.json outcomes.json; do
+          for file in news_seen.json history_breaking.json outcomes.json news_log.json; do
             if [ -f "$file" ]; then git add "$file"; fi
           done
           if git diff --cached --quiet; then
