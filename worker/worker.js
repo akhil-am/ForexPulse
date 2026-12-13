@@ -1,0 +1,240 @@
+/**
+ * Near-live quotes for the ForexPulse app.
+ *
+ * A browser cannot call Yahoo directly: the response carries no cross-origin headers, so the request
+ * is refused. This Worker sits in between. It asks Yahoo for the five tracked assets, returns one
+ * small JSON object, and adds the header the browser needs.
+ *
+ * It holds no keys, because Yahoo's chart endpoint needs none, and it answers from a five second
+ * cache so a phone polling every ten seconds never produces more than a trickle of traffic upstream.
+ *
+ * Deploy: one file, a free Cloudflare account, nothing to configure.
+ *   npx wrangler deploy
+ * or paste it into the Workers editor at dash.cloudflare.com.
+ */
+
+// Bumped whenever this file changes, and returned in every response, so "is the new code actually
+// deployed?" is answered by opening the URL rather than by reading the numbers and guessing.
+const VERSION = "w6";
+
+// The same symbols the bot grades, so the app's live numbers and its alerts always agree.
+const SYMBOLS = {
+  "Gold": "GC=F",
+  "Nasdaq": "NQ=F",
+  "Oil (WTI)": "CL=F",
+  "DXY": "DX-Y.NYB",
+  "US10Y": "^TNX",
+};
+
+const CACHE_SECONDS = 5;
+const YAHOO = "https://query1.finance.yahoo.com/v8/finance/chart/";
+
+const CORS = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Methods": "GET, OPTIONS",
+  "Cache-Control": `public, max-age=${CACHE_SECONDS}`,
+};
+
+const STUFFED_GAP = 0.0005;        // 0.05%: how far the final bar must jump to be disbelieved
+const SESSION_OVER_MS = 5 * 60000; // a series that stopped this long ago is a finished session
+
+/**
+ * The most recent real print in the series, and the moment it traded.
+ *
+ * Two traps here, both from meta.regularMarketPrice, which for a future is the last price of the
+ * *regular* session - 13:30 in New York for gold, while Globex trades on until 17:00.
+ *
+ * The first is reading that field directly, hours out of date every evening and all weekend.
+ *
+ * The second is subtler: once a session ends, Yahoo writes that same stale price over the FINAL
+ * bar of the minute series, so simply taking the last bar walks back into it. Friday's gold ran
+ * 3752-3755 through the closing minutes and the 21:59 bar reads 3743.70 - exactly
+ * regularMarketPrice, a price that never traded in that minute.
+ *
+ * So the final bar is dropped only when all three hold: the series has stopped, meaning the
+ * session is over; the bar equals regularMarketPrice to the decimal; and it jumps away from the
+ * minute before it. During live trading the first condition is false, so a real closing spike -
+ * exactly what this bot exists to measure - is never thrown away.
+ */
+function lastPrint(result, meta) {
+  const stamps = result.timestamp || [];
+  const closes = ((result.indicators || {}).quote || [{}])[0]?.close || [];
+  const real = [];
+  for (let i = 0; i < closes.length; i++) {
+    if (typeof closes[i] === "number") {
+      real.push({ price: closes[i], at: typeof stamps[i] === "number" ? stamps[i] * 1000 : null });
+    }
+  }
+  if (!real.length) return null;
+
+  const last = real[real.length - 1];
+  const before = real[real.length - 2];
+  const stopped = last.at && (Date.now() - last.at) > SESSION_OVER_MS;
+  const stale = typeof meta.regularMarketPrice === "number" && last.price === meta.regularMarketPrice;
+  const jumped = before && before.price && Math.abs(last.price / before.price - 1) > STUFFED_GAP;
+  return (stopped && stale && jumped) ? before : last;
+}
+
+/** One asset: the last traded level, when it traded, and the move against the previous close. */
+async function quote(symbol) {
+  const url = `${YAHOO}${encodeURIComponent(symbol)}?interval=1m&range=1d&includePrePost=true`;
+  const response = await fetch(url, {
+    headers: { "User-Agent": "Mozilla/5.0", "Accept": "application/json" },
+    cf: { cacheTtl: CACHE_SECONDS, cacheEverything: true },
+  });
+  if (!response.ok) throw new Error(`${symbol}: HTTP ${response.status}`);
+
+  const result = (((await response.json()).chart || {}).result || [{}])[0];
+  const meta = result?.meta;
+  if (!meta) throw new Error(`${symbol}: no data`);
+
+  // the series first; the regular-session field only as a fallback, when the series came back empty
+  const last = lastPrint(result, meta);
+  const now = last ? last.price : meta.regularMarketPrice;
+  const at = (last && last.at) ? last.at
+    : (typeof meta.regularMarketTime === "number" ? meta.regularMarketTime * 1000 : null);
+  const before = meta.chartPreviousClose ?? meta.previousClose;
+  if (typeof now !== "number") throw new Error(`${symbol}: no price`);
+
+  // the ten year is quoted as a yield, so its move is in basis points rather than percent
+  const isYield = symbol === "^TNX";
+  const change = typeof before === "number" && before
+    ? (isYield ? (now - before) * 100 : (now / before - 1) * 100)
+    : null;
+
+  // `at` is what lets the app say how old a number is instead of calling a Friday close "live"
+  return { now, at, pct: change === null ? null : Number(change.toFixed(isYield ? 1 : 2)) };
+}
+
+/**
+ * ?probe=1 - every plausible symbol for the five assets, side by side.
+ *
+ * Yahoo's "=F" symbols follow a continuous front month, and which contract that is near an expiry
+ * is not something the response tells you. When the app's number disagrees with a chart elsewhere,
+ * this says which symbol the other number belongs to instead of leaving it to be guessed at.
+ * Diagnostic only - the app never calls it.
+ */
+const PROBE = [
+  // gold, widely: the continuous, every nearby month, the micro, the ETF, and three spellings of
+  // spot. One of these should be the number the charts show; the months either side of February
+  // matter most, because a price between Feb and Apr is what an intermediate month looks like.
+  "GC=F", "GCZ26.CMX", "GCG27.CMX", "GCH27.CMX", "GCJ27.CMX", "MGC=F", "GLD",
+  "XAUUSD=X", "XAU=X", "GCUSD=X",
+  "NQ=F", "NQZ26.CME", "NQH27.CME", "^NDX", "^IXIC",     // nasdaq: continuous, Dec, Mar, cash, composite
+  "CL=F", "CLF27.NYM", "CLG27.NYM", "BZ=F",              // oil: continuous, Jan, Feb, Brent
+  "DX-Y.NYB", "^TNX",                                    // these two have no contract to roll
+];
+
+/**
+ * The closing minutes of the last session.
+ *
+ * Gold's Globex close is 17:00 in New York and our last bar is 16:59, so if the price was running
+ * into the close we may simply be missing the final print. These bars say whether it was.
+ */
+async function tail(symbol, bars = 8) {
+  const url = `${YAHOO}${encodeURIComponent(symbol)}?interval=1m&range=1d&includePrePost=true`;
+  const response = await fetch(url, {
+    headers: { "User-Agent": "Mozilla/5.0", "Accept": "application/json" },
+    cf: { cacheTtl: CACHE_SECONDS, cacheEverything: true },
+  });
+  if (!response.ok) throw new Error(`${symbol}: HTTP ${response.status}`);
+  const result = (((await response.json()).chart || {}).result || [{}])[0];
+  const stamps = result.timestamp || [];
+  const closes = ((result.indicators || {}).quote || [{}])[0]?.close || [];
+  const out = [];
+  for (let i = closes.length - 1; i >= 0 && out.length < bars; i--) {
+    if (typeof closes[i] === "number") {
+      out.unshift(new Date(stamps[i] * 1000).toISOString().slice(11, 16) + " " + closes[i].toFixed(2));
+    }
+  }
+  return out;
+}
+
+/**
+ * The last two daily bars, which for a future often carry the exchange settlement rather than the
+ * final Globex trade. Gold settles at 13:30 in New York and then trades on for three and a half
+ * hours, so the two can differ by a few dollars - and a chart showing one while we show the other
+ * looks exactly like a wrong price.
+ */
+async function dailyCloses(symbol) {
+  const url = `${YAHOO}${encodeURIComponent(symbol)}?interval=1d&range=7d`;
+  const response = await fetch(url, {
+    headers: { "User-Agent": "Mozilla/5.0", "Accept": "application/json" },
+    cf: { cacheTtl: CACHE_SECONDS, cacheEverything: true },
+  });
+  if (!response.ok) throw new Error(`${symbol}: HTTP ${response.status}`);
+  const result = (((await response.json()).chart || {}).result || [{}])[0];
+  const stamps = result.timestamp || [];
+  const closes = ((result.indicators || {}).quote || [{}])[0]?.close || [];
+  const days = [];
+  for (let i = closes.length - 1; i >= 0 && days.length < 2; i--) {
+    if (typeof closes[i] === "number") {
+      const high = ((result.indicators.quote[0].high || [])[i]);
+      const low = ((result.indicators.quote[0].low || [])[i]);
+      days.push({ day: new Date(stamps[i] * 1000).toISOString().slice(0, 10),
+                  close: Number(closes[i].toFixed(2)),
+                  // if the figure we are hunting falls inside the day's range, it was traded
+                  high: typeof high === "number" ? Number(high.toFixed(2)) : null,
+                  low: typeof low === "number" ? Number(low.toFixed(2)) : null });
+    }
+  }
+  return days;
+}
+
+async function probe() {
+  const found = await Promise.allSettled(PROBE.map((symbol) => quote(symbol)));
+  const out = {};
+  found.forEach((result, index) => {
+    out[PROBE[index]] = result.status === "fulfilled"
+      ? { now: Number(result.value.now.toFixed(4)), pct: result.value.pct,
+          at: result.value.at ? new Date(result.value.at).toISOString() : null }
+      : { error: String(result.reason).slice(0, 80) };
+  });
+  // the same three assets again from the daily bar, to compare settlement against last trade
+  const settles = ["GC=F", "NQ=F", "CL=F"];
+  const daily = await Promise.allSettled(settles.map(dailyCloses));
+  out._daily = {};
+  daily.forEach((result, index) => {
+    out._daily[settles[index]] = result.status === "fulfilled"
+      ? result.value : { error: String(result.reason).slice(0, 80) };
+  });
+
+  // and the closing minutes, to see whether the last print is simply missing
+  const tails = ["GC=F", "NQ=F"];
+  const ends = await Promise.allSettled(tails.map((symbol) => tail(symbol)));
+  out._tail = {};
+  ends.forEach((result, index) => {
+    out._tail[tails[index]] = result.status === "fulfilled"
+      ? result.value : [String(result.reason).slice(0, 80)];
+  });
+  return out;
+}
+
+export default {
+  async fetch(request) {
+    if (request.method === "OPTIONS") {
+      return new Response(null, { headers: { ...CORS, "Access-Control-Allow-Headers": "*" } });
+    }
+
+    if (new URL(request.url).searchParams.get("probe")) {
+      return new Response(JSON.stringify({ v: VERSION, probe: await probe() }, null, 1),
+        { headers: { ...CORS, "Content-Type": "application/json" } });
+    }
+
+    const names = Object.keys(SYMBOLS);
+    const results = await Promise.allSettled(names.map((name) => quote(SYMBOLS[name])));
+
+    const prices = {};
+    const missing = [];
+    results.forEach((result, index) => {
+      if (result.status === "fulfilled") prices[names[index]] = result.value;
+      else missing.push(names[index]);
+    });
+
+    // An asset Yahoo did not answer for is left out rather than guessed: the app keeps showing
+    // the last committed figure for it, which is honest about what is current and what is not.
+    const body = JSON.stringify({ v: VERSION, at: new Date().toISOString(), prices, missing });
+    const status = Object.keys(prices).length ? 200 : 502;
+    return new Response(body, { status, headers: { ...CORS, "Content-Type": "application/json" } });
+  },
+};
