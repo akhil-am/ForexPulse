@@ -53,6 +53,7 @@ h1,h2,h3,p{margin:0}
 .card+.card{margin-top:10px}
 /* the 30-day price chart on a stock card: the SVG is stretched to the card's width, and the high,
    the low and the length sit on top of it so the chart itself needs no axes */
+.instruments{margin:7px 2px 0;font-size:11px;line-height:1.45;color:var(--faint)}
 .chart{position:relative;margin-top:10px;height:76px}
 .chart svg{display:block;width:100%;height:100%}
 /* the labels sit over the drawing, so each carries the card's own background: a candle reaching
@@ -173,7 +174,7 @@ nav span{font-size:10px;font-weight:600}
 var DATA = null, FAILED = false;
 /* Shown in the footer so you can tell at a glance which build your phone is actually running.
    Bump it whenever this file changes; if the footer still shows the old one, you are on a cache. */
-var BUILD = "b11";
+var BUILD = "b14";
 
 function esc(s){ return String(s == null ? "" : s).replace(/[&<>"]/g, function(c){
   return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]; }); }
@@ -196,6 +197,15 @@ function stamp(t){
   return d(t).toLocaleDateString("en-IN", { day:"numeric", month:"short", timeZone:IST }) + " · " + timeOf(t);
 }
 
+/* "2026-12-11" as "11 Dec". The string is a plain calendar date with no time, so it is split by
+   hand rather than passed to Date, which would read it as UTC midnight and show the day before. */
+function shortDay(iso){
+  var bits = String(iso).split("-");
+  if (bits.length !== 3) return String(iso);
+  var months = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+  return Number(bits[2]) + " " + (months[Number(bits[1]) - 1] || bits[1]);
+}
+
 function sign(v){ return v > 0 ? "up" : v < 0 ? "down" : "flat"; }
 function arrow(v){ return v > 0 ? "▲" : v < 0 ? "▼" : "▬"; }
 
@@ -203,7 +213,7 @@ function arrow(v){ return v > 0 ? "▲" : v < 0 ? "▼" : "▬"; }
    picture: an SVG stays sharp at any size, costs no extra request, and puts no image files in the
    repo. Candles when the source gave open/high/low/close, a line when it only gave closes - the
    same two shapes the Telegram chart uses. */
-function priceChart(chart){
+function priceChart(chart, asOf){
   if (!chart) return "";
   var isLine = chart.kind === "line" || !chart.bars;
   var rows = isLine ? (chart.closes || []) : chart.bars;
@@ -241,7 +251,8 @@ function priceChart(chart){
     "</svg>" +
     '<span class="chartmark" style="top:2px">' + num(top, 2) + "</span>" +
     '<span class="chartmark" style="bottom:2px">' + num(bot, 2) + "</span>" +
-    '<span class="chartdays">' + rows.length + "d" + (isLine ? " · close" : "") + "</span></div>";
+    '<span class="chartdays">' + rows.length + "d" + (isLine ? " close" : "") +
+      (asOf ? " to " + esc(shortDay(asOf)) : "") + "</span></div>";
 }
 function num(v, dp){ return Number(v).toLocaleString("en-IN",{minimumFractionDigits:dp,maximumFractionDigits:dp}); }
 function level(key, v){
@@ -280,10 +291,18 @@ function countdown(to){
    the app polls it every few seconds and paints those numbers over the committed ones. An asset the
    Worker cannot price keeps its committed figure rather than going blank, and if the Worker is
    unreachable the app simply carries on with what it has. */
-var LIVE = null, LIVE_AT = 0;
-var POLL_SECONDS = 10, LIVE_STALE_SECONDS = 45;
+var LIVE = null, LIVE_AT = 0, LIVE_PRINT = 0;
+var POLL_SECONDS = 10, LIVE_STALE_SECONDS = 45, TRADING_SECONDS = 300;
 
-function isLive(){ return LIVE && (Date.now() - LIVE_AT) < LIVE_STALE_SECONDS * 1000; }
+/* Two different ages, and treating them as one was a bug. isLive() is whether the Worker answered
+   recently; isTrading() is whether the price it gave was actually struck recently. Out of hours the
+   Worker answers perfectly well with Friday's close, and calling that "live" is what made the
+   numbers look wrong against a chart. A Worker too old to report print times leaves LIVE_PRINT at
+   0, and then we fall back to trusting the fetch, as before. */
+function isLive(){ return !!LIVE && (Date.now() - LIVE_AT) < LIVE_STALE_SECONDS * 1000; }
+function isTrading(){
+  return isLive() && (!LIVE_PRINT || (Date.now() - LIVE_PRINT) < TRADING_SECONDS * 1000);
+}
 
 function quoteFor(key){
   return (isLive() && LIVE[key]) || (DATA.prices || {})[key] || null;
@@ -299,10 +318,10 @@ function paintQuotes(){
     move.className = "qpct " + sign(q.pct);
     move.textContent = q.pct == null ? "" : arrow(q.pct) + " " + pct(key, q.pct);
   });
-  var stamp = el("stamp");
-  if (stamp) {
-    stamp.innerHTML = isLive()
-      ? '<span style="color:var(--up)">●</span> live · ' + esc(dayOf(new Date()))
+  var head = el("stamp");
+  if (head) {
+    head.innerHTML = isTrading() ? '<span style="color:var(--up)">●</span> live · ' + esc(dayOf(new Date()))
+      : LIVE_PRINT ? "closed · " + esc(stamp(LIVE_PRINT))
       : esc(dayOf(new Date()));
   }
   var foot = el("foot");
@@ -315,7 +334,14 @@ function pollLive(){
     .then(function(r){ if (!r.ok) throw new Error(r.status); return r.json(); })
     .then(function(json){
       if (json && json.prices && Object.keys(json.prices).length) {
-        LIVE = json.prices; LIVE_AT = Date.now(); paintQuotes();
+        LIVE = json.prices;
+        LIVE_AT = Date.now();
+        // the newest print across the five: one asset can be shut while another still trades
+        LIVE_PRINT = Object.keys(LIVE).reduce(function(newest, key){
+          var at = LIVE[key] && LIVE[key].at;
+          return typeof at === "number" && at > newest ? at : newest;
+        }, 0);
+        paintQuotes();
       }
     })
     .catch(function(){ /* keep the committed prices; paintQuotes drops the live flag once stale */ });
@@ -326,7 +352,9 @@ function freshnessText(){
   var link = ' · <a href="dashboard.html">full dashboard</a> · ' + BUILD;
   if (isLive()) {
     var same = dayOf(DATA.built) === dayOf(new Date());
-    return "Prices live · everything else as of " + esc(same ? timeOf(DATA.built) : dayOf(DATA.built)) + link;
+    var rest = " · everything else as of " + esc(same ? timeOf(DATA.built) : dayOf(DATA.built)) + link;
+    if (isTrading()) return "Prices live" + rest;
+    return "Prices at the last trade, " + esc(stamp(LIVE_PRINT)) + rest;
   }
   var mins = Math.round((new Date() - d(DATA.built)) / 60000);
   var when = mins < 2 ? "just now" : mins < 60 ? mins + " min ago"
@@ -347,7 +375,11 @@ function screenToday(){
   var quotes = keys.length ? '<div class="quotes">' + keys.map(function(k){
       return '<div class="quote" data-q="' + esc(k) + '"><div class="qname">' + esc(p[k].label) + "</div>" +
              '<div class="qnow"></div><div class="qpct"></div></div>';
-    }).join("") + "</div>"
+    }).join("") + "</div>" +
+      /* these are the contracts the bot grades its calls on, and gold especially trades a little
+         above the spot price most charts open by default - worth saying once, quietly */
+      '<p class="instruments">Front-month futures · gold COMEX, Nasdaq 100, WTI. ' +
+      'Spot gold prints a few dollars lower.</p>'
     : '<div class="empty">No prices in the last run.</div>';
 
   var next = (DATA.upcoming || [])[0];
@@ -677,36 +709,69 @@ function screenCalendar(){
     '<span><i class="dot med"></i>Medium</span></div>' + freshness();
 }
 
-function screenStocks(){
-  var s = DATA.screener, head = '<div class="top"><h1 class="title">Screener</h1>' +
-    (s && s.date ? '<span class="sub">' + esc(s.date) + "</span>" : "") + "</div>";
-  if (!s || !(s.new || []).length) {
-    return head + '<div class="empty">' + (s ? "Nothing new in the screen today."
-      : "The screener bot is not publishing to this app yet.") + "</div>";
-  }
-  var cards = s.new.map(function(c){
+/* "2026-12-11" as a section heading: named while it is still in living memory, dated after that. */
+function sessionLabel(iso){
+  var key = String(iso || "").slice(0, 10);
+  if (!key) return "LATEST";
+  if (key === todayKey()) return "TODAY";
+  if (key === new Date(Date.now() - 864e5).toLocaleDateString("en-CA", { timeZone:IST })) return "YESTERDAY";
+  var bits = key.split("-");
+  if (bits.length !== 3) return key.toUpperCase();
+  return new Date(Number(bits[0]), Number(bits[1]) - 1, Number(bits[2]))
+    .toLocaleDateString("en-IN", { weekday:"short", day:"numeric", month:"short" }).toUpperCase();
+}
+
+function stockCard(c){
     var ch = c.change_pct, news = c.news;
     return '<div class="card"><div class="rowtop"><span class="rowtitle">' + esc(c.ticker || c.name) + "</span>" +
       '<span class="ival">' + (c.price != null ? "₹" + num(c.price, 2) + " " : "") +
       (ch != null ? '<span class="' + sign(ch) + '">' + arrow(ch) + " " + num(Math.abs(ch),1) + "%</span>" : "") +
       "</span></div>" +
       '<div class="rowtop" style="margin-top:2px"><span class="sub ellip">' + esc(c.name || "") + "</span>" +
-      (c.volume_x != null ? '<span class="sub" style="color:var(--flat);font-weight:600">' + num(c.volume_x,1) + "× volume</span>" : "") +
-      "</div>" + priceChart(c.chart) +
+      (c.volume_x != null ? '<span class="sub" style="color:var(--flat);font-weight:600;flex:0 0 auto;white-space:nowrap">' +
+        num(c.volume_x,1) + "× " + (c.volume_days ? c.volume_days + "d avg" : "volume") + "</span>" : "") +
+      "</div>" + priceChart(c.chart, c.as_of) +
       "<div style=\"margin-top:9px;padding-top:9px;border-top:1px solid var(--line)\">" +
       (news ? '<p style="margin:0;font-size:12px;line-height:1.4;color:var(--dim)">' + esc(news.headline || news) + "</p>" +
               (news.source ? '<p style="margin:3px 0 0;font-size:11px;color:var(--faint)">' + esc(news.source) +
                 (news.ago ? " · " + esc(news.ago) : "") + "</p>" : "")
             : '<p style="margin:0;font-size:12px;color:var(--mute);font-style:italic">No news found to explain the volume</p>') +
       "</div></div>";
+}
+
+function screenStocks(){
+  var s = DATA.screener, head = '<div class="top"><h1 class="title">Screener</h1>' +
+    (s && s.date ? '<span class="sub">' + esc(s.date) + "</span>" : "") + "</div>";
+  if (!s) return head + '<div class="empty">The screener bot is not publishing to this app yet.</div>';
+
+  /* A run that finds nothing writes an empty list, so without the history a quiet day wiped the
+     tab. `days` carries the last week; a feed written before that existed has today's list only. */
+  var days = (s.days && s.days.length) ? s.days : [{ date:null, new:s.new || [] }];
+  var today = s.new || (days[0] || {}).new || [];
+  if (!days.some(function(day){ return (day.new || []).length; })) {
+    return head + '<div class="empty">Nothing new in the screen today,<br>and nothing in the last week.</div>';
+  }
+
+  var sections = days.map(function(day, i){
+    var rows = day.new || [];
+    if (!rows.length && i) return "";                    // a quiet past day is not worth a heading
+    return '<div class="sec">' + esc(day.date ? sessionLabel(day.date) : "NEW SINCE YESTERDAY") +
+      (rows.length > 1 ? '<span style="color:var(--faint);font-weight:600">' + rows.length + "</span>" : "") +
+      "</div>" +
+      (rows.length ? rows.map(stockCard).join("")
+        : '<div class="empty">Nothing new in the screen.</div>');
   }).join("");
 
   return head +
-    '<div class="next"><div style="min-width:0"><div class="rowtitle">' + s.new.length + " new in your screen</div>" +
+    '<div class="next"><div style="min-width:0"><div class="rowtitle">' + today.length + " new in your screen</div>" +
     '<div class="sub" style="margin-top:2px">' + esc(s.screen || "High volume") +
       (s.total ? " · " + s.total + " total" : "") + "</div></div>" +
     '<span class="chip f" style="flex:0 0 auto">Resets Sun</span></div>' +
-    '<div class="sec">NEW SINCE YESTERDAY</div>' + cards + freshness();
+    /* the screen runs before the market opens, so every figure below is the last completed
+       session - said once here rather than hedged on each card */
+    '<p class="instruments">Last completed session: the move is close to close, the multiple is ' +
+    'that day\'s volume against the days before it. Price is Screener\'s CMP at scrape time.</p>' +
+    sections + freshness();
 }
 
 /* ---------- routing ----------
