@@ -53,6 +53,12 @@ h1,h2,h3,p{margin:0}
 .card+.card{margin-top:10px}
 /* the 30-day price chart on a stock card: the SVG is stretched to the card's width, and the high,
    the low and the length sit on top of it so the chart itself needs no axes */
+/* the call against the measured move, on the same card */
+.after{display:flex;align-items:center;gap:8px;margin-top:8px;padding-top:7px;border-top:1px solid var(--line);font-size:12px;color:var(--faint)}
+.after>span:nth-child(2){font-weight:700}
+.mark{margin-left:auto;font-size:10px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;padding:2px 7px;border-radius:999px}
+.mark.hit{color:var(--up);background:rgba(95,208,138,.13)}
+.mark.miss{color:var(--down);background:rgba(255,138,141,.13)}
 .instruments{margin:7px 2px 0;font-size:11px;line-height:1.45;color:var(--faint)}
 .chart{position:relative;margin-top:10px;height:76px}
 .chart svg{display:block;width:100%;height:100%}
@@ -174,7 +180,7 @@ nav span{font-size:10px;font-weight:600}
 var DATA = null, FAILED = false;
 /* Shown in the footer so you can tell at a glance which build your phone is actually running.
    Bump it whenever this file changes; if the footer still shows the old one, you are on a cache. */
-var BUILD = "b15";
+var BUILD = "b16";
 
 function esc(s){ return String(s == null ? "" : s).replace(/[&<>"]/g, function(c){
   return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]; }); }
@@ -265,6 +271,14 @@ function pct(key, v){
 }
 var BIAS = { up:"u", down:"d", flat:"f" };
 var WORD = { u:"BULLISH", d:"BEARISH", f:"NEUTRAL" };
+var GRADE = { slight:"SLIGHTLY ", strong:"STRONGLY " };
+
+/* "SLIGHTLY BULLISH" rather than a flat "BULLISH". The direction is what gets graded; the strength
+   is what makes a call readable, and a neutral view has no strength to report. */
+function verdict(way, force){
+  var c = BIAS[way] || "f";
+  return (c === "f" ? "" : (GRADE[force] || "")) + WORD[c];
+}
 var ALIAS = { "Gold":"GOLD", "Nasdaq":"NASDAQ", "Oil (WTI)":"OIL", "DXY":"DOLLAR", "US10Y":"10Y" };
 var SHORT = { "Gold":"Gold", "Nasdaq":"Nasdaq", "Oil (WTI)":"Oil", "DXY":"Dollar", "US10Y":"10Y" };
 
@@ -423,10 +437,13 @@ function screenToday(){
 }
 
 function alertRow(a){
+  /* a double arrow for a strong call, a hollow one for a slight one: the row stays scannable and
+     still says how hard each view was pressed */
+  var MARKS = { u:{ slight:"△", normal:"▲", strong:"▲▲" }, d:{ slight:"▽", normal:"▼", strong:"▼▼" }, f:{} };
   var chips = Object.keys(a.bias || {}).map(function(k){
     var c = BIAS[a.bias[k]] || "f";
     return '<span class="chip ' + c + '">' + esc(SHORT[k] || k) + " " +
-      (c === "u" ? "▲" : c === "d" ? "▼" : "▬") + "</span>";
+      (MARKS[c][(a.strength || {})[k] || "normal"] || "▬") + "</span>";
   }).join("");
   var lines = viewLines(a.view), first = Object.keys(lines)[0];
   var blurb = first ? lines[first].text : String(a.view || "").split("\n")[0];
@@ -566,12 +583,24 @@ function screenAlert(id){
     .map(function(r){ return '<div class="item"><span class="ikey">' + r[0] +
       '</span><span class="ival">' + esc(r[1]) + "</span></div>"; }).join("");
 
+  /* Each card carries the call AND what the asset then did, because the two together are the only
+     honest way to read a view afterwards. The horizon shown is whichever has been measured and
+     graded - 4h where there is one, else the longest there is. */
   var lines = viewLines(a.view);
+  var horizons = Object.keys(a.outcome || {});
+  var shown = horizons.indexOf("4h") >= 0 ? "4h" : horizons[horizons.length - 1];
+  var graded = shown ? (a.outcome[shown] || {}) : {};
   var cards = Object.keys(a.bias || {}).map(function(k){
     var c = BIAS[a.bias[k]] || "f", hit = lines[ALIAS[k]];
+    var moved = graded[k], mark = (graded.grades || {})[k];
+    var after = typeof moved === "number"
+      ? '<div class="after"><span>then ' + esc(shown) + '</span>' +
+        '<span class="' + sign(moved) + '">' + arrow(moved) + " " + pct(k, moved) + "</span>" +
+        (mark ? '<span class="mark ' + mark + '">' + (mark === "hit" ? "called it" : "missed") + "</span>" : "") +
+        "</div>" : "";
     return '<div class="bias ' + c + '"><div class="biastop"><span class="biasname">' + esc(SHORT[k] || k) +
-      '</span><span class="verdict ' + c + '">' + WORD[c] + "</span></div>" +
-      (hit ? '<p class="rowtext" style="margin-top:4px">' + esc(hit.text) + "</p>" : "") + "</div>";
+      '</span><span class="verdict ' + c + '">' + verdict(a.bias[k], (a.strength || {})[k]) + "</span></div>" +
+      (hit ? '<p class="rowtext" style="margin-top:4px">' + esc(hit.text) + "</p>" : "") + after + "</div>";
   }).join("");
 
   var react = Object.keys(a.reaction || {}).map(function(k){

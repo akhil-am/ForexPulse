@@ -38,10 +38,11 @@ ASSET_ORDER = CORE
 
 BIAS_INSTR = (
     "OUTPUT FORMAT. Reply with ONLY these nine lines, plain text, no markdown, nothing before or after:\n"
-    "NASDAQ: <Bearish|Bullish|Neutral> bias - <one sentence, 20 words at most: the single driver>\n"
-    "GOLD: <Bearish|Bullish|Neutral> bias - <one sentence, 20 words at most>\n"
-    "OIL: <Bearish|Bullish|Neutral> bias - <one sentence, 20 words at most>\n"
-    "DOLLAR: <Bearish|Bullish|Neutral> bias - <one sentence, 20 words at most, on the US dollar index (DXY)>\n"
+    "NASDAQ: <Slightly bearish|Bearish|Strongly bearish|Neutral|Slightly bullish|Bullish|Strongly bullish> bias "
+    "- <one sentence, 20 words at most: the single driver>\n"
+    "GOLD: <one of the same seven> bias - <one sentence, 20 words at most>\n"
+    "OIL: <one of the same seven> bias - <one sentence, 20 words at most>\n"
+    "DOLLAR: <one of the same seven> bias - <one sentence, 20 words at most, on the US dollar index (DXY)>\n"
     "STORY: <2 short sentences: what happened, and why it matters now>\n"
     "OUTLOOK: <one sentence: the 1-7 day lean>\n"
     "CHANGED: <one short sentence against the last similar alert, or 'First alert on this topic'>\n"
@@ -50,7 +51,8 @@ BIAS_INSTR = (
     "WRITE TIGHT. Short sentences, plain words, one idea per line. Do not repeat prices or figures already shown in the "
     "alert above, do not restate the same point in two lines, and cut every phrase that adds no information "
     "(no 'it is worth noting', 'market participants', 'amid ongoing'). "
-    "A short qualifier may go before the word bias (e.g. 'Geopolitical bullish bias'). "
+    "Pick the strength honestly: 'strongly' only when the data points one way with little to argue against it, "
+    "'slightly' when it leans but the case is mixed. Neutral means genuinely two-sided, not undecided. "
     "Be decisive but honest about uncertainty. Bias = your expected direction over the next few hours."
 )
 
@@ -175,6 +177,26 @@ def _tok(s):
 _CONFIDENCE = re.compile(r"CONFIDENCE:\s*(High|Medium|Low)", re.I)
 
 
+def parse_strength(text):
+    """
+    How hard each bias was pressed: slight, normal or strong.
+
+    Kept apart from the direction on purpose. Grading stays a three-way question - did it go up,
+    down or nowhere - so the track record built on the old three labels remains comparable. The
+    strength is for reading: "slightly bullish, and gold did nothing" is a fair call, while
+    "strongly bullish, and gold did nothing" is not, and only the wording tells them apart.
+    """
+    out = {}
+    for key, _, name in CARDS:
+        label = _split_label(parse_conclusion(text).get(key, ""))[0].lower()
+        if not label or ("bullish" not in label and "bearish" not in label):
+            continue
+        out[name] = ("slight" if re.search(r"\b(slight|slightly|mild|mildly|modest|modestly)\b", label)
+                     else "strong" if re.search(r"\b(strong|strongly|sharp|sharply|heavy|heavily)\b", label)
+                     else "normal")
+    return out
+
+
 def confidence(text):
     """How sure the conclusion claimed to be, so the record can check whether that claim holds up."""
     found = _CONFIDENCE.search(text or "")
@@ -190,6 +212,7 @@ def make_record(kind, title, t, snap, text, **extra):
         "ref": {n: snap[n]["now"] for n in TRACKED if n in snap and "now" in snap[n]},
         "reaction": {n: snap[n].get("since_event_pct") for n in TRACKED if n in snap and not snap[n].get("backup")},
         "bias": parse_bias(text),
+        "strength": parse_strength(text),   # slight / normal / strong, for reading; grading stays three-way
         "confidence": confidence(text),     # kept separately: the view below is clipped and may lose it
         "view": (text or "")[:500],
     }
