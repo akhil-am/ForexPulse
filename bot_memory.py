@@ -28,7 +28,8 @@ HORIZONS = {"1h": 60, "4h": 240, "24h": 1440}
 FLAT_BAND = 0.15  # % move treated as "flat" when grading, until an asset has enough history for its own
 FLAT_SHARE = 1 / 3   # "flat" = a move smaller than two thirds of the asset's post-release moves
 FLAT_FLOOR = 0.03    # never narrower than this, so a dead-quiet spell cannot make "flat" unreachable
-BAND_SAMPLES = 12    # moves needed before an asset gets its own band
+BAND_SAMPLES = 40    # moves needed before an asset gets its own band. 12 was far too few: a single
+                     # volatile Fed week set gold's 4h band at 1.1% and every correct call missed
 
 CORE = ["Gold", "Nasdaq", "Oil (WTI)", "DXY", "US10Y"]  # shown in alerts and graded; US10Y moves are in basis points
 TRACKED = {
