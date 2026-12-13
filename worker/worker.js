@@ -15,7 +15,7 @@
 
 // Bumped whenever this file changes, and returned in every response, so "is the new code actually
 // deployed?" is answered by opening the URL rather than by reading the numbers and guessing.
-const VERSION = "w9";
+const VERSION = "w10";
 
 // The same symbols the bot grades, so the app's live numbers and its alerts always agree.
 const SYMBOLS = {
@@ -90,18 +90,28 @@ function prints(result) {
 
 function lastPrint(real, meta) {
   if (!real.length) return null;
-
   const last = real[real.length - 1];
-  const before = real[real.length - 2];
-  /* Not `===`. The minute series comes back as 32-bit floats and the meta field as a 64-bit one,
-     so the identical price reads 3743.699951171875 in one and 3743.7 in the other and an exact
-     comparison never matches - which is precisely how this guard sat there doing nothing. A
-     millionth is far tighter than any real price move and far looser than that artefact. */
-  const stopped = last.at && (Date.now() - last.at) > SESSION_OVER_MS;
+
+  /* Not `===`. The series comes back as 32-bit floats and the meta field as a 64-bit one, so the
+     identical price reads 3743.699951171875 in one and 3743.7 in the other and an exact
+     comparison never matches - which is how this guard once sat here doing nothing. A millionth
+     is far tighter than any real price move and far looser than that artefact. */
   const quoted = meta.regularMarketPrice;
-  const stale = typeof quoted === "number" && quoted !== 0 && Math.abs(last.price / quoted - 1) < 1e-6;
-  const jumped = before && before.price && Math.abs(last.price / before.price - 1) > STUFFED_GAP;
-  return (stopped && stale && jumped) ? before : last;
+  const quotedAgain = (bar) =>
+    typeof quoted === "number" && quoted !== 0 && Math.abs(bar.price / quoted - 1) < 1e-6;
+
+  // live, or the last bar is a price of its own: nothing to second-guess
+  if (!last.at || (Date.now() - last.at) <= SESSION_OVER_MS || !quotedAgain(last)) return last;
+
+  /* Walk back past EVERY trailing copy of it, not just one. Yahoo appends the stale quote to a
+     finished session more than once - at 5-minute bars Friday ended
+     "21:50 3752.20, 21:55 3743.70, 21:59 3743.70", the last of those not even on a bar boundary.
+     Comparing only the final two found no jump between two copies of the same wrong number. */
+  let i = real.length - 1;
+  while (i >= 0 && quotedAgain(real[i])) i--;
+  const traded = real[i];
+  if (!traded || !traded.price) return last;
+  return Math.abs(last.price / traded.price - 1) > STUFFED_GAP ? traded : last;
 }
 
 const SESSION_MS = 26 * 3600 * 1000;    // a Globex session, with room either side

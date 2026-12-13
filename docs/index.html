@@ -22,7 +22,7 @@
 :root{
   --bg:#07090a; --card:#13171a; --card2:#171c20; --line:#232a2e; --line2:#2e3740;
   --text:#edf1f2; --dim:#c2cacd; --mute:#99a3a7; --faint:#808b90;
-  --up:#4ade80; --upText:#4ade80; --down:#fb7185; --flat:#aab4b8; --accent:#2dd4bf;
+  --up:#4ade80; --upText:#4ade80; --down:#fb7185; --flat:#e7b56a; --accent:#2dd4bf;
   --warn:#fbbf24;
   --tab:72px;
 }
@@ -35,7 +35,7 @@ body{background-image:radial-gradient(110% 30% at 50% 0%, #0d1a1c 0%, var(--bg) 
 body{min-height:100vh;min-height:100svh;display:flex;flex-direction:column}
 body{
   font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;
-  color:var(--text); font-size:15px; line-height:1.4;
+  color:var(--text); font-size:16px; line-height:1.45;
   font-variant-numeric:tabular-nums;
   -webkit-font-smoothing:antialiased;
   overscroll-behavior-y:contain;
@@ -52,7 +52,7 @@ h1,h2,h3,p{margin:0}
 
 .top{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:14px}
 .title{font-size:21px;font-weight:700;letter-spacing:-.02em}
-.sub{font-size:12px;color:var(--mute);font-weight:500}
+.sub{font-size:13px;color:var(--mute);font-weight:500}
 
 .card{background:var(--card);border-radius:12px;padding:13px 15px}
 .card+.card{margin-top:10px}
@@ -75,7 +75,7 @@ h1,h2,h3,p{margin:0}
   border-radius:999px;padding:5px 11px;white-space:nowrap}
 .tileback{display:flex;align-items:center;color:var(--dim);background:none;border:0;padding:0;cursor:pointer}
 .tilehead{margin:12px 0 0;font-size:28px;line-height:1.12;font-weight:800;letter-spacing:-.025em}
-.tilesub{margin:5px 0 0;font-size:13px;line-height:1.42;color:var(--dim)}
+.tilesub{margin:6px 0 0;font-size:14px;line-height:1.5;color:var(--dim)}
 .tileprice{margin-top:11px;display:flex;align-items:baseline;gap:10px}
 .tileprice b{font-size:29px;font-weight:800;letter-spacing:-.03em}
 .tilefoot{margin-top:9px;font-size:11px;color:var(--faint);display:flex;align-items:center;
@@ -87,10 +87,10 @@ h1,h2,h3,p{margin:0}
 .tick{border-radius:13px;padding:10px 8px;background:var(--card);border:1px solid var(--line);
   text-align:left;color:inherit;font:inherit;cursor:pointer}
 .tick[aria-current="true"]{background:rgba(45,212,191,.08);border-color:rgba(45,212,191,.45)}
-.tickname{font-size:9.5px;font-weight:700;letter-spacing:.06em;color:var(--faint)}
+.tickname{font-size:10px;font-weight:700;letter-spacing:.06em;color:var(--faint)}
 .tick[aria-current="true"] .tickname{color:var(--accent)}
-.ticknow{margin-top:4px;font-size:14px;font-weight:700;letter-spacing:-.02em}
-.tickpct{margin-top:2px;font-size:10.5px;font-weight:600}
+.ticknow{margin-top:4px;font-size:15px;font-weight:700;letter-spacing:-.02em}
+.tickpct{margin-top:2px;font-size:11px;font-weight:600}
 .aside{margin-top:8px;display:flex;align-items:center;justify-content:space-between;gap:8px;
   border-radius:13px;padding:9px 12px;background:rgba(255,255,255,.028);border:1px solid rgba(255,255,255,.04)}
 
@@ -110,11 +110,11 @@ h1,h2,h3,p{margin:0}
 /* ── today's events ── */
 .evt{display:flex;align-items:center;gap:11px;padding:10px 0;border-bottom:1px solid var(--line)}
 .evt:last-child{border-bottom:0;padding-bottom:2px}
-.imp{flex:0 0 auto;font-size:9.5px;font-weight:800;letter-spacing:.04em;border-radius:7px;padding:5px 9px}
+.imp{flex:0 0 auto;font-size:10px;font-weight:800;letter-spacing:.04em;border-radius:7px;padding:5px 9px}
 .imp.high{color:var(--down);background:rgba(251,113,133,.13)}
 .imp.med{color:var(--warn);background:rgba(251,191,36,.13)}
 .imp.low{color:var(--faint);background:rgba(255,255,255,.055)}
-.till{flex:0 0 auto;font-size:11px;font-weight:700;border-radius:999px;padding:5px 10px;
+.till{flex:0 0 auto;font-size:11.5px;font-weight:700;border-radius:999px;padding:5px 10px;
   color:var(--accent);background:rgba(45,212,191,.11)}
 .till.done{color:var(--up);background:rgba(74,222,128,.11)}
 .till.now{color:var(--mute);background:rgba(255,255,255,.055)}
@@ -125,7 +125,7 @@ h1,h2,h3,p{margin:0}
 .mark{margin-left:auto;font-size:10px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;padding:2px 7px;border-radius:999px}
 .mark.hit{color:var(--up);background:rgba(95,208,138,.13)}
 .mark.miss{color:var(--down);background:rgba(255,138,141,.13)}
-.instruments{margin:7px 2px 0;font-size:11px;line-height:1.45;color:var(--faint)}
+.instruments{margin:8px 2px 0;font-size:12px;line-height:1.5;color:var(--faint)}
 .chart{position:relative;margin-top:10px;height:76px}
 .chart svg{display:block;width:100%;height:100%}
 /* the labels sit over the drawing, so each carries the card's own background: a candle reaching
@@ -148,15 +148,15 @@ h1,h2,h3,p{margin:0}
 
 .next{background:var(--card2);border:1px solid var(--line2);border-radius:12px;padding:13px 15px;
   display:flex;align-items:center;justify-content:space-between;gap:12px}
-.kicker{font-size:11px;font-weight:600;color:var(--accent);letter-spacing:.05em}
+.kicker{font-size:11.5px;font-weight:600;color:var(--accent);letter-spacing:.05em}
 .clock{font-size:23px;font-weight:700;letter-spacing:-.02em}
 .ellip{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
 .row{display:block;background:var(--card);border-radius:12px;padding:13px 15px}
 .rowtop{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
-.rowtitle{font-size:15px;font-weight:600}
+.rowtitle{font-size:16px;font-weight:600}
 .rowtime{font-size:12px;color:var(--mute);flex:0 0 auto}
-.rowtext{margin-top:5px;font-size:13px;line-height:1.45;color:var(--dim)}
+.rowtext{margin-top:5px;font-size:14px;line-height:1.5;color:var(--dim)}
 /* a teaser must stay a teaser: two lines however long the summary runs */
 .clamp2{display:-webkit-box;-webkit-line-clamp:2;line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .chips{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}
@@ -170,8 +170,8 @@ h1,h2,h3,p{margin:0}
 .bias.d{border-left-color:var(--down)}
 .bias.f{border-left-color:var(--flat)}
 .biastop{display:flex;align-items:center;justify-content:space-between;gap:10px}
-.biasname{font-size:15px;font-weight:700}
-.verdict{font-size:11px;font-weight:700;letter-spacing:.04em}
+.biasname{font-size:16px;font-weight:700}
+.verdict{font-size:11.5px;font-weight:700;letter-spacing:.04em}
 .verdict.u{color:var(--upText)}.verdict.d{color:var(--down)}.verdict.f{color:var(--flat)}
 
 .list{background:var(--card);border-radius:12px;padding:3px 15px}
@@ -215,7 +215,7 @@ h1,h2,h3,p{margin:0}
 .seg[aria-pressed="true"]{background:var(--line2);color:var(--text)}
 .pull{position:fixed;left:0;right:0;top:0;height:0;overflow:hidden;display:flex;align-items:flex-end;
   justify-content:center;color:var(--mute);font-size:12px;font-weight:600;z-index:6;transition:height .15s}
-.empty{background:var(--card);border-radius:12px;padding:26px 20px;text-align:center;color:var(--mute);font-size:13px;line-height:1.55}
+.empty{background:var(--card);border-radius:12px;padding:26px 20px;text-align:center;color:var(--mute);font-size:14px;line-height:1.55}
 .foot{margin-top:18px;font-size:11px;color:var(--faint);text-align:center}
 .foot a{color:var(--faint);text-decoration:underline}
 
@@ -246,7 +246,7 @@ nav span{font-size:10px;font-weight:600}
 var DATA = null, FAILED = false;
 /* Shown in the footer so you can tell at a glance which build your phone is actually running.
    Bump it whenever this file changes; if the footer still shows the old one, you are on a cache. */
-var BUILD = "b19";
+var BUILD = "b20";
 
 function esc(s){ return String(s == null ? "" : s).replace(/[&<>"]/g, function(c){
   return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]; }); }
@@ -585,11 +585,11 @@ function tileAsset(key){
 function biasCard(name, way, force, text){
   var c = BIAS[way] || "f";
   var edge = c === "u" ? "var(--up)" : c === "d" ? "var(--down)" : "var(--flat)";
-  var tint = c === "u" ? "rgba(74,222,128,.07)" : c === "d" ? "rgba(251,113,133,.07)" : "rgba(170,180,184,.06)";
+  var tint = c === "u" ? "rgba(74,222,128,.07)" : c === "d" ? "rgba(251,113,133,.07)" : "rgba(231,181,106,.07)";
   return '<div style="border-left:3px solid ' + edge + ';border-radius:0 11px 11px 0;background:' + tint +
     ';padding:9px 12px"><div class="biastop"><span class="biasname">' + esc(name) + "</span>" +
     '<span class="verdict ' + c + '">' + esc(verdict(way, force)) + "</span></div>" +
-    (text ? '<p class="rowtext" style="margin-top:3px;font-size:12px">' + esc(text) + "</p>" : "") + "</div>";
+    (text ? '<p class="rowtext" style="margin-top:3px;font-size:13px">' + esc(text) + "</p>" : "") + "</div>";
 }
 
 /** One slide from a recap file (week or month), whose views are keyed GOLD/NASDAQ/OIL. */
@@ -649,7 +649,7 @@ function eventsBlock(){
       : "";
     return '<a class="evt" href="#alert/' + esc(a.id) + '">' +
       '<span class="imp high">HIGH</span><div style="flex:1;min-width:0">' +
-      '<div class="rowtitle ellip" style="font-size:13.5px">' + esc(a.title) + "</div>" +
+      '<div class="rowtitle ellip" style="font-size:14.5px">' + esc(a.title) + "</div>" +
       '<div class="sub" style="margin-top:2px">' + esc(timeOf(a.t)) + figures + "</div></div>" +
       '<span class="till done">done</span></a>';
   }).join("");
@@ -659,7 +659,7 @@ function eventsBlock(){
              : (e.impact || "").toLowerCase() === "medium" ? "med" : "low";
     var word = rank === "high" ? "HIGH" : rank === "med" ? "MED" : "LOW";
     return '<div class="evt"><span class="imp ' + rank + '">' + word + "</span>" +
-      '<div style="flex:1;min-width:0"><div class="rowtitle ellip" style="font-size:13.5px">' +
+      '<div style="flex:1;min-width:0"><div class="rowtitle ellip" style="font-size:14.5px">' +
       esc(e.title) + "</div>" +
       '<div class="sub" style="margin-top:2px">' + esc(e.currency || "USD") + " · " + esc(timeOf(e.t)) + "</div></div>" +
       '<span class="till" data-wait="' + esc(e.t) + '">' + waitFor(e.t) + "</span></div>";
@@ -682,7 +682,7 @@ function screenToday(){
   var strip = core.length ? '<div class="strip">' + core.map(function(k){
       return '<button class="tick" type="button" data-tile="' + esc(k) + '" data-q="' + esc(k) + '"' +
         (TILE === k ? ' aria-current="true"' : "") +
-        '><div class="tickname">' + esc((p[k].label || k).toUpperCase()) + "</div>" +
+        '><div class="tickname">' + esc((SHORT[k] || p[k].label || k).toUpperCase()) + "</div>" +
         '<div class="ticknow qnow"></div><div class="tickpct qpct"></div></button>';
     }).join("") + "</div>" : '<div class="empty">No prices in the last run.</div>';
 
