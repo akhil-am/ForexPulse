@@ -44,8 +44,22 @@ jobs:
         run: |
           git config user.name "github-actions"
           git config user.email "actions@github.com"
-          git add source_status.json data_snapshot.json
-          git diff --cached --quiet || (git commit -m "Update data source status" && git pull --rebase && git push)
+          branch="${GITHUB_REF_NAME:-main}"
+          for file in source_status.json data_snapshot.json gold_basis.json; do
+            if [ -f "$file" ]; then git add "$file"; fi
+          done
+          if git diff --cached --quiet; then
+            echo "No state changes to save."
+            exit 0
+          fi
+          git commit -m "Update data source status"
+          for attempt in 1 2 3; do
+            if git pull --rebase origin "$branch" && git push origin "HEAD:$branch"; then exit 0; fi
+            echo "Push attempt $attempt failed; retrying"
+            sleep 5
+          done
+          echo "Could not push the state files after 3 attempts"
+          exit 1
 
       - name: Notify on failure
         if: failure()

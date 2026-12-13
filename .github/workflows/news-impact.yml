@@ -48,7 +48,7 @@ jobs:
           git config user.name "github-actions"
           git config user.email "actions@github.com"
           branch="${GITHUB_REF_NAME:-main}"
-          for file in news_state.json fed_statements.json briefs.json monthly_recap.json history_scheduled.json; do
+          for file in news_state.json fed_statements.json briefs.json monthly_recap.json gold_basis.json history_scheduled.json; do
             if [ -f "$file" ]; then git add "$file"; fi
           done
           if git diff --cached --quiet; then
