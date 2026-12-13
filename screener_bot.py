@@ -56,6 +56,7 @@ SEND_EMPTY = os.environ.get("SEND_EMPTY", "1") == "1"  # send a short note when 
 REFRESH_DAY = os.environ.get("REFRESH_DAY", "sunday").strip().lower()  # weekday for the full list: sunday, monday... or off
 WEEKDAYS = ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"]
 STATE_FILE = os.environ.get("STATE_FILE", "screener_seen.json")
+APP_FILE = os.environ.get("APP_FILE", "screener_state.json")   # read by the ForexPulse app's Stocks tab
 INFO = {}                 # cache of per-company page data (ids, 52w high/low)
 ERRS = {}                 # first error seen per data source (shown if charts fail)
 STATE = {"yahoo_fails": 0, "last_req": 0.0}
@@ -831,11 +832,13 @@ def send_charts(companies):
         NSE_DATA.update(load_nse(picked))
         print(f"NSE data found for {len(NSE_DATA)} symbols")
     data, missing = [], []
+    stats = {}                       # url -> day's move and volume multiple, for the app's Stocks tab
     for c in picked:
         cd, kind = get_series(c)
         print(f"{c['name']}: {kind or 'no data'}")
         if cd:
             data.append((c["name"], cd, kind))
+            stats[c["url"]] = series_stats(cd, kind)
         else:
             missing.append(c)
     if missing:                      # one more try for the ones that failed, after a pause
@@ -848,6 +851,7 @@ def send_charts(companies):
             print(f"{c['name']} (retry): {kind or 'no data'}")
             if cd:
                 data.append((c["name"], cd, kind))
+                stats[c["url"]] = series_stats(cd, kind)
             else:
                 still.append(c)
         missing = still
@@ -882,6 +886,75 @@ def send_charts(companies):
             notes.append("Why: " + "; ".join(f"{k} - {html.escape(v)}" for k, v in ERRS.items()))
     if notes:
         send("<i>" + "\n".join(notes) + "</i>")
+    return stats
+
+
+def series_stats(cd, kind):
+    """The last day's move, and how that day's volume compares with the period average."""
+    closes = [x[4] for x in cd] if kind == "candle" else [x[1] for x in cd]
+    vols = [x[5] for x in cd] if kind == "candle" else [x[2] for x in cd]
+    out = {}
+    if len(closes) >= 2 and closes[-2]:
+        out["change_pct"] = round((closes[-1] / closes[-2] - 1) * 100, 2)
+    avg = (sum(vols) / len(vols)) if vols else 0
+    if avg > 0:
+        out["volume_x"] = round(vols[-1] / avg, 1)
+    return out
+
+
+def ago(day, today):
+    gap = (today - day).days
+    return "today" if gap <= 0 else "yesterday" if gap == 1 else f"{gap}d ago"
+
+
+def headline_for(c, today):
+    """The one piece of news that might explain the move: a media story first, else a real filing."""
+    media = (c.get("media") or [None])[0]
+    if media:
+        return {"headline": media["title"], "source": media.get("source") or "News",
+                "ago": ago(media["date"], today), "url": media.get("url")}
+    kind, val = news_for(c, today)
+    if kind == "items":
+        n = val[0]
+        return {"headline": n["title"], "source": "Exchange filing",
+                "ago": ago(n["date"], today), "url": n.get("url")}
+    return None
+
+
+def write_app_state(title, shown, total, today, extras=None):
+    """
+    Write screener_state.json, which the ForexPulse app reads for its Stocks tab.
+
+    The same companies as the Telegram message, in the same order, with the figures the app shows:
+    price, the day's move, how heavy the volume was, and the news that might explain it. A company
+    with nothing written about it is saved without news, so the app can say so plainly instead of
+    leaving a gap. Never fatal: a failure here must not cost you the alert itself.
+    """
+    extras = extras or {}
+    rows = []
+    for c in shown[:MAX_SHOW]:
+        extra = extras.get(c["url"], {})
+        rows.append({
+            "ticker": symbol_of(c["url"]) or c["name"][:12],
+            "name": c["name"],
+            "url": c["url"],
+            "price": cmp_of(c),
+            "change_pct": extra.get("change_pct"),
+            "volume_x": extra.get("volume_x"),
+            "high_52w": c.get("high"),
+            "news": headline_for(c, today),
+        })
+    payload = {"updated": datetime.now(IST).isoformat(timespec="seconds"),
+               "date": today.strftime("%d %b %Y"),
+               "screen": title or "Screener",
+               "total": total,
+               "new": rows}
+    try:
+        with open(APP_FILE, "w", encoding="utf-8") as f:
+            json.dump(payload, f, indent=1, ensure_ascii=False)
+        print(f"Wrote {APP_FILE}: {len(rows)} companies")
+    except Exception as e:
+        print(f"Could not write {APP_FILE}: {e}")
 
 
 def refresh_due(today, baseline):
@@ -944,6 +1017,7 @@ def main():
         if SEND_EMPTY:
             send(f"📊 <b>{html.escape(title or 'Screener')}</b>\n"
                  f"No new companies today · {len(companies)} still on the screen.")
+        write_app_state(title, [], len(companies), today)   # the app should say "nothing new today"
         save_state(companies, new_baseline)
         return
     if SHOW_52W or SHOW_NEWS or SHOW_MEDIA:
@@ -957,9 +1031,14 @@ def main():
         save_state(companies, new_baseline)
     else:
         print("Telegram delivery failed - list not saved, so these companies are retried next run")
+
+    # written now so the app has the list even if the chart step fails, then again with the
+    # price move and volume multiple that building the charts works out along the way
+    write_app_state(title, shown, len(companies), today)
     if CHARTS:
         try:
-            send_charts(shown)
+            stats = send_charts(shown)
+            write_app_state(title, shown, len(companies), today, stats)
         except Exception as e:
             send(f"⚠️ Charts skipped: {html.escape(str(e))}")
 
