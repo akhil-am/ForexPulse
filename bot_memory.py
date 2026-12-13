@@ -556,12 +556,23 @@ def scenario_stats(match, surprise=None, vs_prev=None):
 # written to be read in seconds: a fixed order, one fact per line, a count on every pattern, no number
 # it cannot use, nothing said twice, and a size budget that drops the least useful lines first.
 #
-#   A. How this release (or this kind of headline) has moved markets - averages from about three years
-#      of daily closes, split by the surprise that matters. The most reliable evidence here.
-#   B. The bot's own past calls on this kind of release, and what followed.
-#   C. The bot's overall record, and the patterns behind its misses.
+#   THE STORY SO FAR - where the economy and markets stand: the month and week in review, every
+#      release of the last three weeks against its forecast, and the story lines of the latest alerts.
+#      Without it each analysis starts from scratch and can tell a different story every time.
+#   HOW THIS HAS MOVED MARKETS - averages from about three years of daily closes, split by the
+#      surprise that matters. The most reliable evidence here.
+#   YOUR PAST CALLS ON THIS - the bot's own calls on this kind of release, and what followed.
+#   YOUR TRACK RECORD - how often right, and the patterns behind the misses.
 #   Then one short instruction on how to use it, consistent with the output format.
-MEMORY_BUDGET = 2200        # characters, about 550 tokens; past this the lowest-priority lines go
+MEMORY_BUDGET = 3000        # characters, about 750 tokens; past this the lowest-priority lines go
+STORY_FILES = {"month": Path("monthly_recap.json"), "week": Path("weekly_recap.json")}
+MONTH_FRESH = timedelta(days=35)    # a month in review older than this no longer describes "now"
+WEEK_FRESH = timedelta(days=8)
+LEDGER_DAYS = 21            # releases listed with their actual against forecast
+LEDGER_MAX = 10
+STORIES = 4                 # latest alert story lines carried forward
+STORY_DAYS = 7
+STORY_CHARS = 170
 MIN_CASES = 3               # fewer past cases than this and a pattern is not stated
 MATCH_WORDS = 2             # a past headline must share this many words with the new one to count as similar
 RECORD_DAYS = 90
@@ -649,6 +660,87 @@ def _headline_lines(text):
         return [(1, "Similar past headlines: under 3 logged - search how markets reacted to the last comparable events.")]
     examples = "; ".join(dict.fromkeys(r["title"][:50] for r in similar[:3]))
     return [(1, f"Similar past headlines (n={len(similar)}, e.g. {examples}), move on the day: {_lean(similar, 'day0')}")]
+
+
+def _clip(text, limit):
+    text = " ".join((text or "").split())
+    return text if len(text) <= limit else text[:limit].rsplit(" ", 1)[0] + "…"
+
+
+def _whole_sentences(text):
+    """
+    A story taken from an older alert's stored view, which was clipped at 500 characters and can end
+    mid-word. Keep the complete sentences; nothing at all if not one survived.
+    """
+    text = " ".join((text or "").split())
+    if not text or text.endswith((".", "!", "?")):
+        return text
+    end = max(text.rfind(". "), text.rfind("! "), text.rfind("? "))
+    return text[:end + 1] if end > 0 else ""
+
+
+def _recap(which, now):
+    """The stored month or week in review, if it is recent enough to describe the present."""
+    try:
+        data = json.loads(STORY_FILES[which].read_text())
+        built = datetime.fromisoformat(data["built"])
+    except Exception:
+        return None
+    return data if now - built <= (MONTH_FRESH if which == "month" else WEEK_FRESH) else None
+
+
+def _story_lines(now=None):
+    """
+    THE STORY SO FAR: the big picture first, then what each recent release and alert added to it.
+    Every line is dated, so the model can tell a settled theme from yesterday's headline.
+    """
+    now = now or datetime.now(timezone.utc)
+    lines, newest = [], None
+    month, week = _recap("month", now), _recap("week", now)
+    if month:
+        lines.append((1, f"Month in review ({month.get('window', '')}): " + " | ".join(month.get("data") or [])))
+        newest = month["built"]
+    if week and (not month or week["built"] > month["built"]):
+        force = {"slight": "slightly ", "strong": "strongly "}
+        verdicts = ", ".join(f"{asset.title()} {force.get((week.get('strength') or {}).get(asset), '')}{way}"
+                             for asset, way in (week.get("bias") or {}).items())
+        lines.append((2, f"Week in review ({week.get('window', '')}): " + " | ".join(week.get("data") or [])
+                      + (f" Verdict: {verdicts}." if verdicts else "")))
+        newest = week["built"]
+
+    since = (now - timedelta(days=LEDGER_DAYS)).isoformat()
+    released = sorted((r for r in _records() if r["kind"] == "scheduled" and not r.get("backfill") and r["t"] >= since),
+                      key=lambda r: r["t"], reverse=True)[:LEDGER_MAX]
+    if released:
+        def result(r):
+            # the country matters: UK GDP read as US growth would turn the whole story
+            name = r["title"] + (f" ({r['country']})" if r.get("country") and r["country"] != "USD" else "")
+            if r.get("actual") is None:
+                return f"{name} (no number)"
+            forecast = f" vs {r['forecast']} f" if r.get("forecast") else ""
+            return f"{name} {r['actual']}{forecast}"
+        days = {}
+        for r in reversed(released):
+            days.setdefault(datetime.fromisoformat(r["t"]).strftime("%d %b"), []).append(result(r))
+        lines.append((2, f"Releases, last {LEDGER_DAYS} days: " + " · ".join(f"{day}: " + ", ".join(items)
+                                                                          for day, items in days.items())))
+
+    since = (now - timedelta(days=STORY_DAYS)).isoformat()
+    told = []
+    for r in sorted(live_calls(_records(), STORY_DAYS + 1), key=lambda r: r["t"], reverse=True):
+        story = r.get("story") or _whole_sentences(parse_conclusion(r.get("view") or "").get("STORY"))
+        if r["t"] < since or not story:
+            continue
+        kind = "news" if r.get("kind") != "scheduled" else "release"
+        # news stories give way before the bot's own calls on this release do
+        told.append((3, f"{datetime.fromisoformat(r['t']):%d %b} ({kind}) {_clip(r.get('title'), 50)}: {_clip(story, STORY_CHARS)}"))
+        newest = max(newest or "", r["t"])
+        if len(told) == STORIES:
+            break
+    if told:
+        lines.append((3, "Latest alerts, newest first:"))
+        lines += told
+    return lines, (datetime.fromisoformat(newest).strftime("%d %b") if newest else None)
 
 
 def _graded_calls():
@@ -749,9 +841,11 @@ def _memory(sections_a, families=(), headline=None, before=False):
     calls = _calls_lines(graded, families, headline)
     head = (0, "MEMORY - this bot's own logged records. Evidence, not rules; n = number of cases. "
                "Moves are daily closes unless a horizon is shown; % for prices, bp for the 10Y.")
-    sections = [("A. How this has moved markets before:", sections_a),
-                ("B. Your past calls on this, and what followed (✓/✗ = right/wrong at 4h):", calls),
-                ("C. Your track record:", record)]
+    story, as_of = _story_lines()
+    sections = [("THE STORY SO FAR:", story),
+                ("HOW THIS HAS MOVED MARKETS BEFORE:", sections_a),
+                ("YOUR PAST CALLS ON THIS, AND WHAT FOLLOWED (✓/✗ = right/wrong at 4h):", calls),
+                ("YOUR TRACK RECORD:", record)]
     lines = [head]
     for title, body in sections:
         if body:
@@ -759,30 +853,39 @@ def _memory(sections_a, families=(), headline=None, before=False):
 
     # over budget: drop the least useful lines first (highest number), keeping the order of what remains.
     # The instruction is written afterwards, from what survived, so it never points at a dropped line.
-    room = MEMORY_BUDGET - 420
+    room = MEMORY_BUDGET - 560
     while sum(len(text) + 1 for _, text in lines) > room and any(rank for rank, _ in lines):
         worst = max(rank for rank, _ in lines)
         lines.pop(max(i for i, (rank, _) in enumerate(lines) if rank == worst))
     titles = {title for title, _ in sections}
+    stories = {text for _, text in story} - {"Latest alerts, newest first:"}
+    lines = [line for i, line in enumerate(lines)         # the stories' own heading goes if every story did
+             if line[1] != "Latest alerts, newest first:" or (i + 1 < len(lines) and lines[i + 1][1] in stories)]
     lines = [line for i, line in enumerate(lines)          # a heading whose lines all went goes too
              if line[1] not in titles or (i + 1 < len(lines) and lines[i + 1][1] not in titles)]
-    kept_calls = any(text in dict(calls).values() for _, text in lines) if calls else False
+    kept_calls = bool({text for _, text in calls} & {text for _, text in lines})
+    kept_story = bool({text for _, text in story} & {text for _, text in lines})
+    continuity = (f" THE STORY SO FAR is the picture as of {as_of}: say whether today confirms it or changes it, "
+                  "and keep the parts it does not touch." if kept_story and as_of else "")
 
     if before:
-        use = ("USE IT: base HOT, IN LINE and COOL on the matching lines in section A, and HISTORY on section A as a whole. "
-               "Where the data is thin, say so rather than guess.")
+        use = ("USE IT: frame EXPECTATIONS with THE STORY SO FAR; base HOT, IN LINE and COOL on the matching lines of "
+               "HOW THIS HAS MOVED MARKETS, and HISTORY on that section as a whole. Where the data is thin, say so rather "
+               "than guess.")
         if kept_calls:
-            use += " If a call in B was wrong, name the trap under RISK."
+            use += " If one of your past calls was wrong, name the trap under RISK."
         if early_miss:
             use += " The first hours have often reversed by the next day: say so under RISK if it applies."
+        use += continuity
     else:
-        use = ("USE IT: your bias is for the next few hours (graded at 1h and 4h); OUTLOOK is the 1-7 day lean. "
-               "Say in one clause whether today fits section A or breaks it.")
+        use = ("USE IT: your bias is for the next few hours (graded at 1h and 4h); OUTLOOK is the 1-7 day lean."
+               + continuity.replace(" say whether", " in STORY, say whether") +
+               " Say in one clause whether the market reaction fits HOW THIS HAS MOVED MARKETS or breaks it.")
         if early_miss:
             use += (" Your calls have been right a day later more often than in the first hours: weigh the likely first "
                     "reaction in the bias, and put the trend in OUTLOOK.")
         if kept_calls:
-            use += " If a call in B was wrong, say in CHANGED what is different now - or make a different call."
+            use += " If one of your past calls here was wrong, say in CHANGED what is different now - or make a different call."
     return "\n".join(text for _, text in lines) + "\n" + use + "\n"
 
 
