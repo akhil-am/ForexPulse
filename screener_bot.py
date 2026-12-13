@@ -57,6 +57,7 @@ REFRESH_DAY = os.environ.get("REFRESH_DAY", "sunday").strip().lower()  # weekday
 WEEKDAYS = ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"]
 STATE_FILE = os.environ.get("STATE_FILE", "screener_seen.json")
 APP_FILE = os.environ.get("APP_FILE", "screener_state.json")   # read by the ForexPulse app's Stocks tab
+APP_BARS = int(os.environ.get("APP_BARS", "30"))      # days of price kept in APP_FILE for the app's chart
 INFO = {}                 # cache of per-company page data (ids, 52w high/low)
 ERRS = {}                 # first error seen per data source (shown if charts fail)
 STATE = {"yahoo_fails": 0, "last_req": 0.0}
@@ -890,16 +891,33 @@ def send_charts(companies):
 
 
 def series_stats(cd, kind):
-    """The last day's move, and how that day's volume compares with the period average."""
+    """The last day's move, how heavy the volume was, and the series itself for the app's chart."""
     closes = [x[4] for x in cd] if kind == "candle" else [x[1] for x in cd]
     vols = [x[5] for x in cd] if kind == "candle" else [x[2] for x in cd]
-    out = {}
+    out = {"chart": chart_series(cd, kind)}
     if len(closes) >= 2 and closes[-2]:
         out["change_pct"] = round((closes[-1] / closes[-2] - 1) * 100, 2)
     avg = (sum(vols) / len(vols)) if vols else 0
     if avg > 0:
         out["volume_x"] = round(vols[-1] / avg, 1)
     return out
+
+
+def chart_series(cd, kind):
+    """
+    The last APP_BARS days as numbers, for the app to draw the same chart the Telegram picture shows.
+
+    Numbers, not a picture: an SVG drawn in the app stays sharp, costs no bandwidth and needs no
+    image files committed to the repo. Candles keep open/high/low/close; a close-only source keeps
+    just the closes, and the app draws a line for those, exactly as the Telegram chart does.
+    """
+    rows = cd[-APP_BARS:]
+    if len(rows) < 5:
+        return None
+    if kind == "candle":
+        return {"kind": "candle",
+                "bars": [[round(r[1], 2), round(r[2], 2), round(r[3], 2), round(r[4], 2)] for r in rows]}
+    return {"kind": "line", "closes": [round(r[1], 2) for r in rows]}
 
 
 def ago(day, today):
@@ -926,9 +944,11 @@ def write_app_state(title, shown, total, today, extras=None):
     Write screener_state.json, which the ForexPulse app reads for its Stocks tab.
 
     The same companies as the Telegram message, in the same order, with the figures the app shows:
-    price, the day's move, how heavy the volume was, and the news that might explain it. A company
-    with nothing written about it is saved without news, so the app can say so plainly instead of
-    leaving a gap. Never fatal: a failure here must not cost you the alert itself.
+    price, the day's move, how heavy the volume was, the last 30 days of price for its chart, and
+    the news that might explain it. A company with nothing written about it is saved without news,
+    so the app can say so plainly instead of leaving a gap. The chart is only there for companies
+    the charting step reached, so the app must cope with it missing.
+    Never fatal: a failure here must not cost you the alert itself.
     """
     extras = extras or {}
     rows = []
@@ -942,6 +962,7 @@ def write_app_state(title, shown, total, today, extras=None):
             "change_pct": extra.get("change_pct"),
             "volume_x": extra.get("volume_x"),
             "high_52w": c.get("high"),
+            "chart": extra.get("chart"),
             "news": headline_for(c, today),
         })
     payload = {"updated": datetime.now(IST).isoformat(timespec="seconds"),
