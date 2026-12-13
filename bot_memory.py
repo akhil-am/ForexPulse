@@ -403,6 +403,172 @@ def fill_outcomes():
     return changed
 
 
+# ---------------------------------------------------------------- grouping
+FAMILIES = [
+    ("CPI", ("cpi", "consumer price")),
+    ("PPI", ("ppi", "producer price")),
+    ("PCE", ("pce",)),
+    ("Payrolls", ("payroll", "employment change", "average hourly")),
+    ("Jobless claims", ("claims",)),
+    ("Unemployment rate", ("unemployment rate",)),
+    ("FOMC", ("fomc", "federal funds", "rate statement", "press conference", "powell")),
+    ("GDP", ("gdp",)),
+    ("Retail sales", ("retail sales",)),
+    ("ISM / PMI", ("ism", "pmi")),
+    ("Oil inventories", ("crude", "oil invent")),
+    ("Consumer sentiment", ("sentiment", "confidence")),
+]
+SAME_STORY = timedelta(minutes=30)   # a second headline this soon, with the same call, is the same story
+
+
+def family(title):
+    """The kind of release, so CPI m/m and Core CPI y/y are read together. "Other" if none fits."""
+    low = (title or "").lower()
+    for name, words in FAMILIES:
+        if any(word in low for word in words):
+            return name
+    return "Other"
+
+
+def same_story(record, earlier):
+    """
+    Is this breaking alert a repeat of the one just before it?
+
+    One event often arrives as two headlines a minute apart - "Fed raises rates" and "Trump hits out
+    at the Fed after rate rise" - and the bot gives both the same call. Counting both would score
+    the same market move twice.
+    """
+    if earlier is None or record.get("kind") == "scheduled":
+        return False
+    gap = datetime.fromisoformat(record["t"]) - datetime.fromisoformat(earlier["t"])
+    return gap <= SAME_STORY and (record.get("bias") or {}) == (earlier.get("bias") or {})
+
+
+def live_calls(records, days=90):
+    """Live alerts with a view, oldest first, with repeats of one story dropped."""
+    since = (datetime.now(timezone.utc) - timedelta(days=days)).isoformat()
+    kept, last = [], None
+    for record in sorted(records, key=lambda r: r["t"]):
+        if record["t"] < since or record.get("backfill") or not record.get("bias") or record.get("late"):
+            continue
+        if same_story(record, last):
+            continue
+        if record.get("kind") != "scheduled":
+            last = record
+        kept.append(record)
+    return kept
+
+
+# ---------------------------------------------------------------- what the bot's own calls teach it
+LESSON_DAYS = 90
+LESSON_MIN = 3        # alerts needed before a pattern is stated at all
+ANCHOR_RUN = 4        # this many same-way calls in a row on one asset is worth a warning
+LESSON_ASSETS = ["Gold", "Nasdaq", "Oil (WTI)", "DXY"]
+_NAMES = {"Oil (WTI)": "Oil", "DXY": "Dollar"}
+
+
+def _name(asset):
+    return _NAMES.get(asset, asset)
+
+
+def lessons(families=()):
+    """
+    What the bot's own live calls show, measured, for the analysis prompt.
+
+    The old line ("Gold 4h 1/7") said how often the bot was right and nothing about why, so it
+    changed nothing. These lines give the model the patterns behind the misses: which horizon its
+    calls actually work at, whether the first hours tend to run against the next day, whether it
+    has been making the same call over and over, and how it did on this kind of release before.
+    Counts are always shown, because a pattern on four alerts is a hint, not a rule.
+    """
+    outs, bands = regraded(_records(), _load(OUTCOMES, {}))
+    calls = live_calls(_records(), LESSON_DAYS)
+    graded = [(r, outs.get(r["id"]) or {}) for r in calls]
+    graded = [(r, o) for r, o in graded if any((o.get(h) or {}).get("grades") for h in HORIZONS)]
+    if len(graded) < LESSON_MIN:
+        return (f"YOUR OWN LIVE CALLS: only {len(graded)} graded so far - too few to learn from yet. "
+                "Lean on the logged history above.\n")
+
+    lines = [f"YOUR OWN LIVE CALLS, MEASURED (last {LESSON_DAYS} days, {len(graded)} alerts, repeats of one "
+             f"story counted once; small samples, so treat these as hints):"]
+
+    # 1. how often right at each horizon, against calling everything flat
+    by_h = []
+    for h in HORIZONS:
+        hit = tot = flat = 0
+        for r, o in graded:
+            res = o.get(h) or {}
+            for asset, g in (res.get("grades") or {}).items():
+                tot += 1
+                hit += g == "hit"
+                flat += abs(res.get(asset) or 0) <= (bands.get(h) or {}).get(asset, FLAT_BAND)
+        if tot:
+            by_h.append(f"{h} {hit}/{tot} (calling flat would have scored {round(100 * flat / tot)}%)")
+    lines.append("- Right by horizon: " + " · ".join(by_h) + ".")
+
+    # 2. per asset, every horizon on one line
+    for asset in LESSON_ASSETS:
+        parts = []
+        for h in HORIZONS:
+            gs = [(o.get(h) or {}).get("grades", {}).get(asset) for r, o in graded]
+            gs = [g for g in gs if g]
+            if gs:
+                parts.append(f"{sum(g == 'hit' for g in gs)}/{len(gs)} at {h}")
+        if parts:
+            lines.append(f"- {_name(asset)}: " + ", ".join(parts) + ".")
+
+    # 3. does the first session run against the next day? A market fact, not a grade
+    for asset in LESSON_ASSETS:
+        pairs = []
+        for r, o in graded:
+            early, late = (o.get("4h") or {}).get(asset), (o.get("24h") or {}).get(asset)
+            band = (bands.get("24h") or {}).get(asset, FLAT_BAND)
+            if isinstance(early, (int, float)) and isinstance(late, (int, float)) and abs(early) > band and abs(late) > band:
+                pairs.append((early > 0) != (late > 0))
+        if len(pairs) >= LESSON_MIN and sum(pairs) * 2 >= len(pairs):
+            lines.append(f"- {_name(asset)}'s move in the first 4 hours ran the opposite way to its 24h move after "
+                         f"{sum(pairs)} of {len(pairs)} alerts: the first reaction has often reversed.")
+
+    # 4. the same call again and again is a sign of anchoring on one story
+    for asset in LESSON_ASSETS:
+        run = []
+        for r, o in reversed(graded):
+            way = (r.get("bias") or {}).get(asset)
+            if way is None:
+                continue
+            if run and way != run[0][0]:
+                break
+            run.append((way, o))
+        if len(run) >= ANCHOR_RUN and run[0][0] != "flat":
+            right = {h: sum((o.get(h) or {}).get("grades", {}).get(asset) == "hit" for _, o in run) for h in ("4h", "24h")}
+            seen = {h: sum(bool((o.get(h) or {}).get("grades", {}).get(asset)) for _, o in run) for h in ("4h", "24h")}
+            lines.append(f"- Your last {len(run)} {_name(asset)} calls were all \"{run[0][0]}\" "
+                         f"(right {right['4h']}/{seen['4h']} at 4h, {right['24h']}/{seen['24h']} at 24h). "
+                         "Check you are reading this release on its own terms, not repeating the last story.")
+
+    # 5. this kind of release before: each past live call and what followed
+    for name in dict.fromkeys(f for f in families if f and f != "Other"):
+        past = [(r, o) for r, o in graded if r.get("kind") == "scheduled" and family(r.get("title")) == name][-3:]
+        for r, o in past:
+            moves = []
+            for asset in LESSON_ASSETS:
+                way = (r.get("bias") or {}).get(asset)
+                if way is None:
+                    continue
+                after = [f"{(o.get(h) or {}).get(asset):+.2f}% {h}" for h in ("4h", "24h")
+                         if isinstance((o.get(h) or {}).get(asset), (int, float))]
+                if after:
+                    moves.append(f"{_name(asset)} called {way}, then " + ", ".join(after))
+            if moves:
+                surprise_note = f" ({r['surprise']})" if r.get("surprise") else ""
+                lines.append(f"- Last {name}, {r['t'][:10]} {r.get('title', '')}{surprise_note}: " + "; ".join(moves) + ".")
+
+    lines.append("Use this: if your calls have been right a day later but wrong in the first hours, say which horizon "
+                 "your view is for and what would make the first reaction run the other way. Where a past call on this "
+                 "kind of release missed, say what is different this time - or change the call.")
+    return "\n".join(lines) + "\n"
+
+
 # ---------------------------------------------------------------- context for prompts
 def _core(d):
     return {k: v for k, v in (d or {}).items() if k in CORE and v is not None}
@@ -427,9 +593,10 @@ def _fmt(r, outs):
             parts.append(f"after {h}: " + ", ".join(_v(k, v) for k, v in _core(d).items()))
     if r.get("bias"):
         parts.append("view given: " + ", ".join(f"{k} {v}" for k, v in r["bias"].items()))
-        g = (o.get("4h") or {}).get("grades")
-        if g:
-            parts.append("4h result: " + ", ".join(f"{k} {v}" for k, v in g.items()))
+        for h in ("4h", "24h"):
+            g = (o.get(h) or {}).get("grades")
+            if g:
+                parts.append(f"{h} result: " + ", ".join(f"{k} {v}" for k, v in g.items()))
     return " | ".join(parts)
 
 
@@ -510,7 +677,8 @@ def history_block(kind, key, n=5, surprise=None, vs_prev=None):
         if st:
             stats.append(f"Event-day moves across {len(match)} similar past events: {st}")
     recent = "\n".join("- " + _fmt(r, outs) for r in match[:n]) or "No similar logged events yet."
-    return _hist_wrap(("\n".join(stats) + "\n" if stats else "") + f"Most recent similar events:\n{recent}\n{track_record()}\n")
+    return _hist_wrap(("\n".join(stats) + "\n" if stats else "") + f"Most recent similar events:\n{recent}\n"
+                      + lessons([family(key)] if kind == "scheduled" else []))
 
 
 _HIST_HEAD = ("LOGGED HISTORY (this bot's own records: ~3 years of backfilled daily-close reactions plus live alerts; "
@@ -539,7 +707,7 @@ def history_block_multi(items, per=4):
         parts.append(f"{title}:\n" + ("\n".join("  " + x for x in stats) + "\n" if stats else "") + recent)
     if len(items) > per:
         parts.append(f"(history for {len(items) - per} more releases not shown)")
-    return _hist_wrap("\n".join(parts) + f"\n{track_record()}\n")
+    return _hist_wrap("\n".join(parts) + "\n" + lessons([family(title) for title, _, _ in items]))
 
 
 def typical_reaction(title):

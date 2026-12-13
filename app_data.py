@@ -24,7 +24,6 @@ RECENT_ALERTS = 60          # alerts the app can scroll back through and search
 BRIEFS_SHOWN = 25           # pre-release briefs kept in the feed
 UPCOMING = 12               # releases shown on the calendar screen
 RECORD_DAYS = 90            # window for the headline hit rate
-SAME_STORY = timedelta(minutes=30)   # a second headline this soon, with the same call, is the same story
 ROLLING = 10                # alerts per point on the accuracy trend
 FEW_CALLS = 10              # below this an asset's hit rate is shown, but greyed out as too few to judge
 CALLS_LISTED = 400          # newest calls per horizon kept for the tap-through list
@@ -104,45 +103,15 @@ def _calls(records, outcomes, since, horizon="4h", bands=None):
 
 
 def _same_story(record, earlier):
-    """
-    Is this breaking alert a repeat of the one just before it?
-
-    One event often arrives as two headlines a minute apart - "Fed raises rates" and "Trump hits out
-    at the Fed after rate rise" - and the bot gives both the same call. Scoring both counted the
-    same market move twice, so a single right or wrong read moved the record twice as far.
-    """
-    if earlier is None or record.get("kind") == "scheduled":
-        return False
-    gap = datetime.fromisoformat(record["t"]) - datetime.fromisoformat(earlier["t"])
-    return gap <= SAME_STORY and (record.get("bias") or {}) == (earlier.get("bias") or {})
+    return mem.same_story(record, earlier)
 
 
 # short enough for the app's narrow label column, where "Dollar (DXY)" would wrap onto two lines
 SHORT = {"Gold": "Gold", "Nasdaq": "Nasdaq", "Oil (WTI)": "Oil", "DXY": "Dollar", "US10Y": "10Y"}
 
-FAMILIES = [
-    ("CPI", ("cpi", "consumer price")),
-    ("PPI", ("ppi", "producer price")),
-    ("PCE", ("pce",)),
-    ("Payrolls", ("payroll", "employment change", "average hourly")),
-    ("Jobless claims", ("claims",)),
-    ("Unemployment rate", ("unemployment rate",)),
-    ("FOMC", ("fomc", "federal funds", "rate statement", "press conference", "powell")),
-    ("GDP", ("gdp",)),
-    ("Retail sales", ("retail sales",)),
-    ("ISM / PMI", ("ism", "pmi")),
-    ("Oil inventories", ("crude", "oil invent")),
-    ("Consumer sentiment", ("sentiment", "confidence")),
-]
-
-
 def _family(title):
     """Group similar releases so the record screen reads by event type, not by exact wording."""
-    low = (title or "").lower()
-    for name, words in FAMILIES:
-        if any(word in low for word in words):
-            return name
-    return "Other"
+    return mem.family(title)
 
 
 def _rate(grades):
