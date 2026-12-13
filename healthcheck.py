@@ -236,8 +236,30 @@ def check_data_sources():
     return Check("Data sources", OK, f"{len(working)} providers working" + note)
 
 
+def check_contracts():
+    """
+    Can the bot read the individual futures contracts it uses to recognise a contract switch?
+
+    Gold, Nasdaq and oil are measured through Yahoo's front month, which jumps when it moves to the
+    next contract. The bot reads that switch from the two contracts' own prices; this checks, ahead
+    of each roll window, that Yahoo returns prices for every contract it will need.
+    """
+    import rolls
+    today = datetime.now(timezone.utc).date()
+    results = rolls.probe(today)
+    if not results:
+        return Check("Futures contracts", WARN, "no roll window found ahead - check rolls.py")
+    missing = [code for code, ok in results.items() if not ok]
+    windows = "; ".join(f"{symbol} {old}->{new} from {start:%d %b}" for symbol, (old, new, (start, _))
+                        in rolls.next_contracts(today).items())
+    if missing:
+        return Check("Futures contracts", WARN, f"no prices for {', '.join(missing)}: switches on those would be "
+                                                 f"estimated from the price gap instead. Next rolls: {windows}")
+    return Check("Futures contracts", OK, f"all {len(results)} contracts readable. Next rolls: {windows}")
+
+
 CHECKS = (check_secrets, check_telegram, check_push, check_github_token, check_gemini, check_official_actuals,
-          check_fed_statement, check_timers, check_monitor, check_alert_runs, check_data_sources)
+          check_fed_statement, check_timers, check_monitor, check_alert_runs, check_data_sources, check_contracts)
 
 
 def run_checks():

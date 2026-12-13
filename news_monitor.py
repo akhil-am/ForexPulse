@@ -293,11 +293,11 @@ def detect_shocks(state):
             ref = close[close.index <= last_ts - timedelta(minutes=15)]
             if ref.empty:
                 continue
-            if sym in rolls.ROLLING and rolls.in_window(sym, now) and rolls.spans_break(close, ref.index[-1], last_ts):
-                # across the daily break in a roll window the jump may be the new contract, not news
-                log.info("%s: 15-minute window spans the daily break in its contract-roll window - skipped", name)
-                continue
-            move = (float(close.iloc[-1]) / float(ref.iloc[-1]) - 1) * 100
+            switch = 1.0
+            if sym in rolls.ROLLING and rolls.in_window(sym, now):
+                # in a roll window, part of the move may be the switch to the next contract, not news
+                switch = rolls.factor(sym, close, ref.index[-1], last_ts)
+            move = (float(close.iloc[-1]) / switch / float(ref.iloc[-1]) - 1) * 100
             if abs(move) >= thr:
                 hits.append((name, move))
         except Exception as ex:
