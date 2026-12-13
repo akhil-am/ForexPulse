@@ -132,12 +132,15 @@ def check_official_actuals():
 
 
 def check_push():
-    """Is the phone notification channel set up and reachable? Optional: Telegram works without it."""
+    """
+    Are phone notifications set up, and can the bot reach them? Optional: alerts reach the app
+    without them. This only sees the channels whose secrets this workflow passes in; the "Test Phone
+    Notification" workflow is the end-to-end proof, because it actually delivers one.
+    """
     reachable, message = push.reachable()
     if not reachable:
-        return Check("Phone push (ntfy)", WARN, f"NTFY_TOPIC is set but the server could not be reached ({message}). "
-                                                "Alerts still go to Telegram")
-    return Check("Phone push (ntfy)", OK, message)
+        return Check("Phone notifications", WARN, f"{message}. Alerts still reach the app")
+    return Check("Phone notifications", OK, message)
 
 
 def check_fed_statement():
