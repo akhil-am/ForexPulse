@@ -653,6 +653,23 @@ def process(group, now):
     return changed
 
 
+def _weekly_due(now):
+    """
+    True on a Friday evening when the week has not been written yet today.
+
+    No flag, deliberately. An environment variable that makes main() return early is a switch that
+    silently stops the bot if anyone forgets to turn it off, and nothing would say so - the runs
+    would stay green while no release was ever analysed again. A day and a clock cannot be left on.
+    21:00 UTC is after the US cash close, so the week is finished by then.
+    """
+    if now.weekday() != 4 or now.hour < 21:
+        return False
+    try:
+        return json.loads(weekly_recap.STORE.read_text())["built"][:10] != now.date().isoformat()
+    except Exception:
+        return True                                   # never written, or unreadable: write it
+
+
 # ---------------------------------------------------------------- entry point
 def main():
     if os.getenv("SEND_RECAP") == "1":                # manual run: send the month-in-review and nothing else
@@ -661,8 +678,9 @@ def main():
         return
 
     if os.getenv("SEND_WEEK_RECAP") == "1":
-        # The Friday run. The week lives in the app, so this writes weekly_recap.json and sends
-        # nothing: a Telegram copy of a screen you can open is one notification too many.
+        # A one-off, for writing the first week by hand. Leaving this variable set would stop the
+        # bot analysing anything, because it returns here on every run - the weekly write-up is
+        # otherwise automatic, below, and needs no flag at all.
         log.info("week in review written" if weekly_recap.message(ask=gemini) else "too thin a week to recap")
         return
 
@@ -677,6 +695,9 @@ def main():
     for when in sorted(events_by_minute):
         group = ReleaseGroup(when, events_by_minute[when], state)
         changed = process(group, now) or changed
+
+    if _weekly_due(now):
+        log.info("week in review written" if weekly_recap.message(ask=gemini) else "too thin a week to recap")
 
     if changed:
         save_state(state)
