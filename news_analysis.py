@@ -566,6 +566,7 @@ def _post_release_step(group, minutes_since):
     _send_chart(group)
     record["post"] = True
     _send_month_recap(group)
+    _refresh_week(group)
 
 
 def _send_month_recap(group):
@@ -577,6 +578,28 @@ def _send_month_recap(group):
     if text:
         telegram(text, html=True)
         log.info("month-in-review sent")
+
+
+def _refresh_week(group):
+    """
+    Rewrite the week's view after a release big enough to reshape it, without alerting again.
+
+    A frozen weekly view goes wrong quickly: a Fed decision on Wednesday would leave the app
+    showing last Friday's reading of the week until this Friday. Only inflation, jobs and the
+    central bank qualify - the bot alerts on eight to ten releases a week, and rewriting on all of
+    them would make the week slide a slower copy of the day slide.
+
+    The file is updated; no Telegram message. The Friday job is still what sends the write-up, so
+    this costs one extra AI call on the handful of days that genuinely change the picture.
+    """
+    if group.record.get("week_refreshed") or not playbook.is_major(group.events):
+        return
+    group.record["week_refreshed"] = True
+    try:
+        if weekly_recap.message(ask=gemini):
+            log.info("week-in-review rebuilt after %s", (group.events[0] or {}).get("title", "a release"))
+    except Exception as error:
+        log.info("could not rebuild the week: %s", str(error)[:120])
 
 
 def _send_waiting_notice(group):

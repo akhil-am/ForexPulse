@@ -246,7 +246,7 @@ nav span{font-size:10px;font-weight:600}
 var DATA = null, FAILED = false;
 /* Shown in the footer so you can tell at a glance which build your phone is actually running.
    Bump it whenever this file changes; if the footer still shows the old one, you are on a cache. */
-var BUILD = "b20";
+var BUILD = "b22";
 
 function esc(s){ return String(s == null ? "" : s).replace(/[&<>"]/g, function(c){
   return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]; }); }
@@ -596,8 +596,11 @@ function biasCard(name, way, force, text){
 function recapSlide(r){
   if (!r || !r.views) return "";
   var bias = r.bias || {}, force = r.strength || {};
+  /* a frozen view says what has landed since it was written, so it never passes for current */
+  var since = r.since ? '<span style="color:var(--warn)"> · ' + r.since +
+    (r.since === 1 ? " release since" : " releases since") + "</span>" : "";
   return '<p class="sub" style="margin:0 0 7px">' + esc(r.window || "") +
-    (r.releases ? " · " + r.releases + " releases" : "") + "</p>" +
+    (r.releases ? " · " + r.releases + " releases" : "") + since + "</p>" +
     ["GOLD", "NASDAQ", "OIL", "DOLLAR"].filter(function(k){ return r.views[k]; }).map(function(k){
       return biasCard(k.charAt(0) + k.slice(1).toLowerCase(), bias[k], force[k], r.views[k]);
     }).join("");
@@ -1225,10 +1228,26 @@ function load(){
   }, { passive: true });
 })();
 
-/* the service worker makes the app open instantly and still show the last data with no signal */
+/* The service worker keeps the app working with no signal. Getting a NEW build in front of you is
+   the other half of the job, and the harder one on a phone: an installed app is reopened, not
+   reloaded, so without this it can sit on an old build for as long as it stays open. So: ask
+   whether a newer worker exists every time the app comes back to the foreground, and reload once
+   when one takes over. The guard matters - a worker claiming its clients fires this on every open
+   tab, and reloading in a loop is worse than being a build behind. */
 if ("serviceWorker" in navigator) {
+  var SWAPPED = false;
+  navigator.serviceWorker.addEventListener("controllerchange", function(){
+    if (SWAPPED) return;
+    SWAPPED = true;
+    window.location.reload();
+  });
   window.addEventListener("load", function(){
-    navigator.serviceWorker.register("sw.js").catch(function(){ /* fine without it */ });
+    navigator.serviceWorker.register("sw.js").then(function(reg){
+      var look = function(){ if (!document.hidden) reg.update().catch(function(){}); };
+      document.addEventListener("visibilitychange", look);
+      window.addEventListener("focus", look);
+      setInterval(look, 10 * 60 * 1000);
+    }).catch(function(){ /* fine without it */ });
   });
 }
 

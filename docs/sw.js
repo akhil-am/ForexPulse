@@ -1,24 +1,29 @@
 /**
  * Makes the app open instantly and keep working without a signal.
  *
- * Two rules, because the page and its data want opposite things:
- *   - the shell (page, icons, manifest) barely changes, so serve it from the cache and refresh it
- *     in the background: the app is on screen before the network is even asked;
- *   - the data must be current, so try the network first and fall back to the last copy only when
- *     the network fails. An old alert shown offline is useful; an old alert shown online is not.
+ * Three rules, because the parts want different things:
+ *   - the page itself and its data must be current, so try the network first and fall back to the
+ *     last copy only when the network fails. Cache-first on the page looked instant and then
+ *     served yesterday's build for hours, which is a poor trade for the 50ms it saved;
+ *   - the icons and the manifest never change, so they come straight from the cache;
+ *   - offline, everything falls back to the last copy, which is the point of being here at all.
  *
  * Bump VERSION whenever the page changes, so old caches are thrown away on the next visit.
  */
-const VERSION = "fp-20";
+const VERSION = "fp-22";
 const SHELL = `shell-${VERSION}`;
 const DATA = `data-${VERSION}`;
 const PRECACHE = ["./", "./index.html", "./manifest.webmanifest", "./icon.svg", "./icon-192.png"];
 
 self.addEventListener("install", (event) => {
-  // addAll fails the whole install if any one file 404s, so each is cached on its own
+  /* addAll fails the whole install if any one file 404s, so each is cached on its own. `reload`
+     matters more than it looks: without it the browser may satisfy these from its own HTTP cache
+     and a brand new worker installs with the OLD page inside it, which is how a fresh deploy kept
+     showing the previous build. */
   event.waitUntil(
     caches.open(SHELL)
-      .then((cache) => Promise.all(PRECACHE.map((url) => cache.add(url).catch(() => null))))
+      .then((cache) => Promise.all(PRECACHE.map(
+        (url) => cache.add(new Request(url, { cache: "reload" })).catch(() => null))))
       .then(() => self.skipWaiting())
   );
 });
@@ -31,10 +36,10 @@ self.addEventListener("activate", (event) => {
   );
 });
 
-/** The data file: network first, cache as the safety net. */
-async function freshData(request) {
+/** The page and the data file: network first, cache as the safety net. */
+async function fresh(request) {
   try {
-    const response = await fetch(request);
+    const response = await fetch(request, { cache: "no-store" });
     if (response && response.ok) {
       const cache = await caches.open(DATA);
       cache.put(request, response.clone());
@@ -47,7 +52,7 @@ async function freshData(request) {
   }
 }
 
-/** The shell: cache first, with a quiet refresh for next time. */
+/** Icons and the manifest: cache first, with a quiet refresh for next time. */
 async function cachedShell(request) {
   const cached = await caches.match(request, { ignoreSearch: true });
   const network = fetch(request)
@@ -67,6 +72,8 @@ self.addEventListener("fetch", (event) => {
   // the quote Worker and anything else off this site is left alone: it must always be live
   if (url.origin !== self.location.origin) return;
 
-  if (url.pathname.endsWith("app.json")) event.respondWith(freshData(request));
-  else event.respondWith(cachedShell(request));
+  // the page and the data go to the network first; only the unchanging files come from the cache
+  const live = request.mode === "navigate" ||
+    url.pathname.endsWith("app.json") || url.pathname.endsWith(".html") || url.pathname === "/";
+  event.respondWith(live ? fresh(request) : cachedShell(request));
 });

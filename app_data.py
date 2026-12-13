@@ -287,10 +287,35 @@ def driver(record):
     }
 
 
+def since_written(view, records):
+    """
+    How many releases have landed since a stored view was written.
+
+    A recap is frozen at the moment it was made, which is right - it records a period, it is not a
+    live reading. What is not right is letting it pass for current. The month's view is written on
+    CPI day and a Fed decision three weeks later does not touch it, so the slide says how much has
+    happened that it does not account for and the reader can weigh it accordingly.
+    """
+    built = view.get("built") if isinstance(view, dict) else None
+    if not built:
+        return view
+    try:
+        when = datetime.fromisoformat(built)
+    except ValueError:
+        return view
+    view["since"] = sum(
+        1 for r in records
+        if not r.get("backfill") and r.get("kind") == "scheduled"
+        and datetime.fromisoformat(r["t"]) > when)
+    return view
+
+
 def bias_slides(records):
     """The three slides: today assembled from its alerts, the week and month read from their recaps."""
-    return {"day": day_view(records), "week": recap("weekly_recap.json"),
-            "month": recap("monthly_recap.json")}
+    week, month = recap("weekly_recap.json"), recap("monthly_recap.json")
+    return {"day": day_view(records),
+            "week": since_written(week, records) if week else None,
+            "month": since_written(month, records) if month else None}
 
 
 def screener():

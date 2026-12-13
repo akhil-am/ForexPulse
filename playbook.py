@@ -88,3 +88,14 @@ def for_events(events):
     titles = " ".join(event.get("title", "") for event in events)
     matched = [text for pattern, text in PLAYBOOKS if pattern.search(titles)]
     return "\n\n".join(matched)
+
+
+# Inflation, jobs and the central bank: the three that reshape a week on their own. Taken from the
+# patterns above rather than written out a second time, so the two lists cannot drift apart.
+RESHAPES_THE_WEEK = [PLAYBOOKS[0][0], PLAYBOOKS[1][0], PLAYBOOKS[2][0]]
+
+
+def is_major(events):
+    """True when a release group is big enough that the week's view should be written again."""
+    titles = " ".join(event.get("title", "") for event in events)
+    return any(pattern.search(titles) for pattern in RESHAPES_THE_WEEK)
