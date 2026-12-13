@@ -258,8 +258,26 @@ def check_contracts():
     return Check("Futures contracts", OK, f"all {len(results)} contracts readable. Next rolls: {windows}")
 
 
+def check_rates():
+    """
+    Can the trial rates recording read its symbols? Fed funds futures for the next six months, the
+    2-year note future, Brent and WTI. Recorded for the January review, not yet used in the analysis.
+    """
+    import rates
+    results = rates.probe(datetime.now(timezone.utc))
+    missing = [code for code, ok in results.items() if not ok]
+    path = [code for code in results if code.endswith(".CBT")]
+    if len(missing) == len(results):
+        return Check("Rates recording (trial)", WARN, "Yahoo returned no prices for any rates symbol")
+    if missing:
+        note = (" - the Fed path falls back to the front month (ZQ=F)" if set(path) <= set(missing) else "")
+        return Check("Rates recording (trial)", WARN, f"no prices for {', '.join(missing)}{note}")
+    return Check("Rates recording (trial)", OK, f"all {len(results)} symbols readable")
+
+
 CHECKS = (check_secrets, check_telegram, check_push, check_github_token, check_gemini, check_official_actuals,
-          check_fed_statement, check_timers, check_monitor, check_alert_runs, check_data_sources, check_contracts)
+          check_fed_statement, check_timers, check_monitor, check_alert_runs, check_data_sources, check_contracts,
+          check_rates)
 
 
 def run_checks():

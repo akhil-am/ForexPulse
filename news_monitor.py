@@ -25,6 +25,7 @@ import bot_memory as mem
 import formatting as fmt
 import gemini_client
 import playbook
+import rates
 import rolls
 import push
 from botlog import get_logger
@@ -460,6 +461,10 @@ def main():
         mem.fill_outcomes()  # grade past alerts that have reached 1h / 4h / 24h
     except Exception as error:
         log.warning("outcome tracking failed: %s", str(error)[:100])
+    try:
+        rates.record_all(mem._records())   # trial: the rates reaction is recorded, not yet shown to the AI
+    except Exception as error:
+        log.warning("rates reaction recording failed: %s", str(error)[:100])
 
     changed = scan_headlines(state) or changed
     changed = scan_price_shocks(state) or changed
