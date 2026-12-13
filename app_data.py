@@ -217,12 +217,84 @@ def briefs():
              "events": b.get("events") or [], "text": b.get("text") or ""} for b in rows if b.get("t")]
 
 
-def recap():
-    """The last CPI-to-CPI month in review, if one has been written."""
+def recap(path="monthly_recap.json"):
+    """A stored recap, if one has been written. Absent is normal until the first run."""
     try:
-        return json.loads(Path("monthly_recap.json").read_text())
+        return json.loads(Path(path).read_text())
     except Exception:
         return None
+
+
+# ---------------------------------------------------------------- the three views
+# Where the bias block's slides come from. Day is assembled here out of the day's own alerts;
+# week and month are written by their recap jobs and only read here.
+DAY_HOURS = 20          # how far back "today" reaches, so an overnight release still counts
+RISK_ON = {"Nasdaq": 1, "Gold": -1, "DXY": -1}      # the sign each asset carries for risk appetite
+WEIGHT = {"slight": 0.5, "normal": 1.0, "strong": 1.5}
+
+
+def day_view(records, now=None):
+    """
+    Today's view per asset: the most recent thing the bot said about it, and what set that.
+
+    Not an average of the day's alerts. A view is a reading of everything known so far, so the
+    newest one already answers the older ones - averaging a morning call against the afternoon's
+    revision of it would bury exactly the change the reader wants to see. Each asset keeps its own
+    latest, because one release can speak to gold and say nothing about oil.
+    """
+    since = (now or datetime.now(timezone.utc)) - timedelta(hours=DAY_HOURS)
+    views, newest = {}, None
+    for record in sorted(records, key=lambda r: r["t"]):
+        if record.get("backfill") or datetime.fromisoformat(record["t"]) < since:
+            continue
+        said = mem.parse_conclusion(record.get("view") or "")
+        bias = record.get("bias") or {}
+        for key, _, asset in mem.CARDS:
+            if asset not in bias:
+                continue
+            views[asset] = {
+                "bias": bias[asset],
+                "strength": (record.get("strength") or {}).get(asset, "normal"),
+                "text": mem._split_label(said.get(key, ""))[1],
+                "from": record.get("title", ""),
+                "t": record["t"],
+            }
+            newest = record
+    if not views:
+        return None
+    return {"window": "today", "set_by": (newest or {}).get("title"), "t": (newest or {}).get("t"),
+            "views": views}
+
+
+def pulse(day):
+    """
+    One line on the day as a whole: which way the four views lean, together.
+
+    Scored for risk appetite rather than by counting green cards, because the assets do not point
+    the same way - Nasdaq up is risk being taken, gold up and the dollar up are risk being avoided.
+    Oil is deliberately left out: a rise can be demand (risk on) or a supply shock (risk off), and
+    a number that can mean either way is worse than no number. Each view counts for more when it
+    was worded strongly, which is the whole point of having graded verdicts.
+    """
+    if not day:
+        return None
+    score = 0.0
+    for asset, sign in RISK_ON.items():
+        view = (day.get("views") or {}).get(asset)
+        if not view or view["bias"] == "flat":
+            continue
+        way = 1 if view["bias"] == "up" else -1
+        score += sign * way * WEIGHT.get(view.get("strength"), 1.0)
+    mood = "on" if score >= 1 else "off" if score <= -1 else "mixed"
+    return {"score": round(score, 2), "mood": mood,
+            "headline": {"on": "Risk-on tilt", "off": "Risk-off tilt", "mixed": "Mixed signals"}[mood]}
+
+
+def bias_slides(records):
+    """The three slides: today assembled from its alerts, the week and month read from their recaps."""
+    today = day_view(records)
+    return {"day": today, "week": recap("weekly_recap.json"), "month": recap("monthly_recap.json"),
+            "pulse": pulse(today)}
 
 
 def screener():
@@ -256,7 +328,8 @@ def build():
         "prices": prices(),
         "alerts": alerts(records, outcomes),
         "briefs": briefs(),
-        "recap": recap(),
+        "recap": recap(),                     # kept for a page build that predates the bias block
+        "bias": bias_slides(records),
         "record": record(records, outcomes),
         "upcoming": upcoming(),
         "screener": screener(),

@@ -89,10 +89,10 @@ def _prompt(start, end, facts):
             "<3 or 4 lines, one per theme in this order where there is data: jobs, inflation, the Fed, energy. "
             "Each line names the theme, its key numbers, and what it says, in 15 words at most. "
             "Format each as 'Jobs: NFP -6K, claims rising - labour market cooling'.>\n"
-            "GOLD: <BULLISH, BEARISH or NEUTRAL> - <one sentence, 20 words at most: what this month's "
-            "data together means for gold>\n"
-            "NASDAQ: <BULLISH, BEARISH or NEUTRAL> - <one sentence, 20 words at most>\n"
-            "OIL: <BULLISH, BEARISH or NEUTRAL> - <one sentence, 20 words at most>\n"
+            "GOLD: <Slightly bullish|Bullish|Strongly bullish|Neutral|Slightly bearish|Bearish|Strongly bearish> "
+            "- <one sentence, 20 words at most: what this month's data together means for gold>\n"
+            "NASDAQ: <one of the same seven> - <one sentence, 20 words at most>\n"
+            "OIL: <one of the same seven> - <one sentence, 20 words at most>\n"
             "The verdict word describes what the month's data adds up to for that asset, not a price forecast. "
             "Use NEUTRAL only when the data really does pull both ways; say which way it leans otherwise.\n"
             "Use only the releases above; invent nothing. No filler, no hedging, no preamble. Under 110 words in total.")
@@ -102,18 +102,27 @@ VERDICTS = {"bullish": "up", "bearish": "down", "neutral": "flat", "mixed": "fla
 ARROWS = {"up": "▲", "down": "▼", "flat": "▬"}
 
 
+QUALIFIERS = {"slightly": "slight", "slight": "slight", "mildly": "slight", "mild": "slight",
+              "modestly": "slight", "modest": "slight",
+              "strongly": "strong", "strong": "strong", "sharply": "strong", "heavily": "strong"}
+VERDICT_LINE = re.compile(
+    r"^(?:(" + "|".join(QUALIFIERS) + r")\s+)?(bullish|bearish|neutral|mixed|flat)\b[\s:\-–—]*(.*)$", re.I)
+
+
 def _verdict(rest):
     """
-    Split 'BULLISH - dips keep being bought' into a direction and the sentence.
+    Split 'Slightly bullish - dips keep being bought' into direction, strength and the sentence.
 
-    The same three-way reading the release alerts use, so a month gets coloured the way a day does.
-    A model that ignores the format leaves the sentence untouched and the month reads as flat,
-    which is honest: no verdict was given.
+    The same seven-way reading the release alerts use, so a month is coloured the way a day is and
+    one change to the vocabulary lands in both. A model that ignores the format leaves the sentence
+    untouched and the period reads flat, which is honest: no verdict was given.
     """
-    found = re.match(r"^(bullish|bearish|neutral|mixed|flat)\b[\s:\-–—]*(.*)$", rest, re.I)
+    found = VERDICT_LINE.match(rest)
     if not found:
-        return "flat", rest
-    return VERDICTS[found.group(1).lower()], found.group(2).strip() or rest
+        return "flat", "normal", rest
+    way = VERDICTS[found.group(2).lower()]
+    force = "normal" if way == "flat" else QUALIFIERS.get((found.group(1) or "").lower(), "normal")
+    return way, force, (found.group(3).strip() or rest)
 
 
 def _render(text):
@@ -135,8 +144,9 @@ def _render(text):
             continue
         if label == "GOLD":
             rows.append("")                              # a blank line between the data and the views
-        way, sentence = _verdict(rest)
-        rows.append(f"<b>{label}</b> {ARROWS[way]} — {fmt.esc(sentence)}")
+        way, force, sentence = _verdict(rest)
+        mark = ARROWS[way] * (2 if force == "strong" else 1)
+        rows.append(f"<b>{label}</b> {mark} — {fmt.esc(sentence)}")
     return "\n".join(rows)
 
 
@@ -147,7 +157,7 @@ def _plain_data(facts):
 
 def _parse(text):
     """The same answer as structured parts, so the app can lay it out instead of showing a block of text."""
-    data, views, bias, in_data = [], {}, {}, False
+    data, views, bias, strength, in_data = [], {}, {}, {}, False
     for line in (text or "").splitlines():
         line = line.strip().lstrip("-•* ").strip()
         if not line:
@@ -162,8 +172,8 @@ def _parse(text):
         if in_data and rest:
             data.append(rest)
         elif not in_data and rest:
-            bias[label], views[label] = _verdict(rest)
-    return {"data": data, "views": views, "bias": bias}
+            bias[label], strength[label], views[label] = _verdict(rest)
+    return {"data": data, "views": views, "bias": bias, "strength": strength}
 
 
 def _store(start, end, events, parsed, facts):
@@ -180,7 +190,8 @@ def _store(start, end, events, parsed, facts):
         "releases": len(events),
         "data": parsed["data"] or list(reversed(facts)),
         "views": parsed["views"],
-        "bias": parsed.get("bias") or {},     # up / down / flat per asset, for the app to colour
+        "bias": parsed.get("bias") or {},             # up / down / flat per asset, for the app to colour
+        "strength": parsed.get("strength") or {},     # slight / normal / strong, for how hard it is worded
     }
     try:
         STORE.write_text(json.dumps(payload, indent=1))

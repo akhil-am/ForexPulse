@@ -15,7 +15,7 @@
 
 // Bumped whenever this file changes, and returned in every response, so "is the new code actually
 // deployed?" is answered by opening the URL rather than by reading the numbers and guessing.
-const VERSION = "w6";
+const VERSION = "w7";
 
 // The same symbols the bot grades, so the app's live numbers and its alerts always agree.
 const SYMBOLS = {
@@ -37,6 +37,26 @@ const CORS = {
 
 const STUFFED_GAP = 0.0005;        // 0.05%: how far the final bar must jump to be disbelieved
 const SESSION_OVER_MS = 5 * 60000; // a series that stopped this long ago is a finished session
+const SERIES_POINTS = 40;          // points kept per asset for the app's session line
+
+/**
+ * The session as a short series of percentages from the previous close.
+ *
+ * We already hold every minute of it - the quote is read from the same response - so sending a
+ * downsampled copy costs one more field rather than another request. Percentages, not prices, so
+ * the four assets can be averaged into one line for the market view despite living on scales from
+ * 4.88 to 26,000.
+ */
+function sessionLine(prints, before) {
+  if (!before || prints.length < 4) return null;
+  const step = (prints.length - 1) / (SERIES_POINTS - 1);
+  const line = [];
+  for (let i = 0; i < SERIES_POINTS; i++) {
+    const at = prints[Math.round(i * step)];
+    if (at) line.push(Number(((at.price / before - 1) * 100).toFixed(3)));
+  }
+  return line.length >= 4 ? line : null;
+}
 
 /**
  * The most recent real print in the series, and the moment it traded.
@@ -56,7 +76,7 @@ const SESSION_OVER_MS = 5 * 60000; // a series that stopped this long ago is a f
  * minute before it. During live trading the first condition is false, so a real closing spike -
  * exactly what this bot exists to measure - is never thrown away.
  */
-function lastPrint(result, meta) {
+function prints(result) {
   const stamps = result.timestamp || [];
   const closes = ((result.indicators || {}).quote || [{}])[0]?.close || [];
   const real = [];
@@ -65,6 +85,10 @@ function lastPrint(result, meta) {
       real.push({ price: closes[i], at: typeof stamps[i] === "number" ? stamps[i] * 1000 : null });
     }
   }
+  return real;
+}
+
+function lastPrint(real, meta) {
   if (!real.length) return null;
 
   const last = real[real.length - 1];
@@ -89,7 +113,8 @@ async function quote(symbol) {
   if (!meta) throw new Error(`${symbol}: no data`);
 
   // the series first; the regular-session field only as a fallback, when the series came back empty
-  const last = lastPrint(result, meta);
+  const real = prints(result);
+  const last = lastPrint(real, meta);
   const now = last ? last.price : meta.regularMarketPrice;
   const at = (last && last.at) ? last.at
     : (typeof meta.regularMarketTime === "number" ? meta.regularMarketTime * 1000 : null);
@@ -102,8 +127,10 @@ async function quote(symbol) {
     ? (isYield ? (now - before) * 100 : (now / before - 1) * 100)
     : null;
 
-  // `at` is what lets the app say how old a number is instead of calling a Friday close "live"
-  return { now, at, pct: change === null ? null : Number(change.toFixed(isYield ? 1 : 2)) };
+  // `at` is what lets the app say how old a number is instead of calling a Friday close "live";
+  // `line` is the session in percent, for the app to draw
+  return { now, at, pct: change === null ? null : Number(change.toFixed(isYield ? 1 : 2)),
+           line: sessionLine(real, before) };
 }
 
 /**

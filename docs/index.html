@@ -17,14 +17,18 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
 <style>
+/* Teal is the app; green and red are the market. Keeping the brand colour off the up/down pair
+   matters here - when the accent is also the bullish colour, a green glow stops carrying meaning. */
 :root{
-  --bg:#0b0d10; --card:#14181e; --card2:#171b22; --line:#1e242c; --line2:#262c36;
-  --text:#e8eaed; --dim:#aab2bd; --mute:#8b939e; --faint:#6e7681;
-  --up:#5fd08a; --upText:#6fd99a; --down:#ff8a8d; --flat:#e7b56a; --accent:#e7b56a;
+  --bg:#050e0c; --card:#0d1a17; --card2:#11201c; --line:#1b2b26; --line2:#24352f;
+  --text:#e8f2ef; --dim:#a8c0bb; --mute:#87a09a; --faint:#74908a;
+  --up:#4ade80; --upText:#4ade80; --down:#fb7185; --flat:#a8c0bb; --accent:#2dd4bf;
+  --warn:#fbbf24;
   --tab:72px;
 }
 *{box-sizing:border-box}
 html,body{margin:0;padding:0;background:var(--bg)}
+body{background-image:radial-gradient(120% 42% at 50% 0%, #0a2520 0%, var(--bg) 58%);background-attachment:fixed}
 /* the page is a column: content, then the tab bar. The bar sticks to the bottom of the screen while
    scrolling and simply sits at the bottom when a screen is short, which position:fixed did not. */
 body{min-height:100vh;min-height:100svh;display:flex;flex-direction:column}
@@ -53,6 +57,67 @@ h1,h2,h3,p{margin:0}
 .card+.card{margin-top:10px}
 /* the 30-day price chart on a stock card: the SVG is stretched to the card's width, and the high,
    the low and the length sit on top of it so the chart itself needs no axes */
+/* ── the market tile: the whole market, or one asset once you tap it ── */
+.tile{position:relative;overflow:hidden;border-radius:18px;padding:16px;
+  background:linear-gradient(165deg,#0f2b25 0%,#0a1915 62%);border:1px solid rgba(45,212,191,.17)}
+.tile.u{background:linear-gradient(165deg,#10291f 0%,#0a1915 62%);border-color:rgba(74,222,128,.2)}
+.tile.d{background:linear-gradient(165deg,#2a1419 0%,#0a1915 62%);border-color:rgba(251,113,133,.2)}
+.tile>*{position:relative}
+.tileglow{position:absolute;right:-70px;top:-90px;width:220px;height:220px;border-radius:50%;
+  background:rgba(45,212,191,.11);filter:blur(34px)}
+.tiletop{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.tilename{display:flex;align-items:center;gap:7px;font-size:13px;font-weight:600;color:var(--dim)}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--flat)}
+.dot.u{background:var(--up);box-shadow:0 0 9px var(--up)}
+.dot.d{background:var(--down);box-shadow:0 0 9px var(--down)}
+.datechip{font-size:11px;font-weight:600;color:var(--dim);background:rgba(255,255,255,.06);
+  border-radius:999px;padding:5px 11px;white-space:nowrap}
+.tileback{display:flex;align-items:center;color:var(--dim);background:none;border:0;padding:0;cursor:pointer}
+.tilehead{margin:12px 0 0;font-size:28px;line-height:1.12;font-weight:800;letter-spacing:-.025em}
+.tilesub{margin:5px 0 0;font-size:13px;line-height:1.42;color:var(--dim)}
+.tileprice{margin-top:11px;display:flex;align-items:baseline;gap:10px}
+.tileprice b{font-size:29px;font-weight:800;letter-spacing:-.03em}
+.tilefoot{margin-top:9px;font-size:11px;color:var(--faint);display:flex;align-items:center;
+  justify-content:space-between;gap:8px}
+.spark{display:block;width:100%;height:68px;margin-top:10px}
+
+/* ── the four assets that carry a view ── */
+.strip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
+.tick{border-radius:13px;padding:10px 8px;background:var(--card);border:1px solid var(--line);
+  text-align:left;color:inherit;font:inherit;cursor:pointer}
+.tick[aria-current="true"]{background:rgba(45,212,191,.08);border-color:rgba(45,212,191,.45)}
+.tickname{font-size:9.5px;font-weight:700;letter-spacing:.06em;color:var(--faint)}
+.tick[aria-current="true"] .tickname{color:var(--accent)}
+.ticknow{margin-top:4px;font-size:14px;font-weight:700;letter-spacing:-.02em}
+.tickpct{margin-top:2px;font-size:10.5px;font-weight:600}
+.aside{margin-top:8px;display:flex;align-items:center;justify-content:space-between;gap:8px;
+  border-radius:13px;padding:9px 12px;background:rgba(255,255,255,.028);border:1px solid rgba(255,255,255,.04)}
+
+/* ── bias: day, week and month as swiped slides ── */
+/* The padding lives on each slide, not on the track. On the track it shrinks the content box, so
+   "100%" is narrower than the screen and the next slide shows a sliver of itself, cut mid-card. */
+.slides{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:0;padding:0 0 2px;
+  scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.slides::-webkit-scrollbar{display:none}
+.slide{flex:0 0 100%;scroll-snap-align:start;display:flex;flex-direction:column;gap:7px;padding:0 14px}
+.dots{display:flex;align-items:center;gap:5px}
+.dots i{width:5px;height:5px;border-radius:999px;background:rgba(255,255,255,.22);transition:width .2s}
+.dots i.on{width:16px;background:var(--accent)}
+.when{font-size:10px;font-weight:700;letter-spacing:.05em;color:var(--accent);
+  background:rgba(45,212,191,.12);border-radius:999px;padding:3px 9px}
+
+/* ── today's events ── */
+.evt{display:flex;align-items:center;gap:11px;padding:10px 0;border-bottom:1px solid var(--line)}
+.evt:last-child{border-bottom:0;padding-bottom:2px}
+.imp{flex:0 0 auto;font-size:9.5px;font-weight:800;letter-spacing:.04em;border-radius:7px;padding:5px 9px}
+.imp.high{color:var(--down);background:rgba(251,113,133,.13)}
+.imp.med{color:var(--warn);background:rgba(251,191,36,.13)}
+.imp.low{color:var(--faint);background:rgba(255,255,255,.055)}
+.till{flex:0 0 auto;font-size:11px;font-weight:700;border-radius:999px;padding:5px 10px;
+  color:var(--accent);background:rgba(45,212,191,.11)}
+.till.done{color:var(--up);background:rgba(74,222,128,.11)}
+.till.now{color:var(--mute);background:rgba(255,255,255,.055)}
+
 /* the call against the measured move, on the same card */
 .after{display:flex;align-items:center;gap:8px;margin-top:8px;padding-top:7px;border-top:1px solid var(--line);font-size:12px;color:var(--faint)}
 .after>span:nth-child(2){font-weight:700}
@@ -180,7 +245,7 @@ nav span{font-size:10px;font-weight:600}
 var DATA = null, FAILED = false;
 /* Shown in the footer so you can tell at a glance which build your phone is actually running.
    Bump it whenever this file changes; if the footer still shows the old one, you are on a cache. */
-var BUILD = "b16";
+var BUILD = "b17";
 
 function esc(s){ return String(s == null ? "" : s).replace(/[&<>"]/g, function(c){
   return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]; }); }
@@ -300,6 +365,16 @@ function countdown(to){
   return String(h).padStart(2,"0") + ":" + String(m % 60).padStart(2,"0");
 }
 
+/* The same wait, rounded, for the small pill beside an event. "08:59" in a chip reads as a clock
+   time rather than a wait, which is exactly the wrong thing for a countdown to say. */
+function waitFor(to){
+  var ms = d(to) - new Date();
+  if (ms <= 0) return "now";
+  var m = Math.round(ms / 60000), h = Math.floor(m / 60);
+  if (h >= 24) return "in " + Math.round(h / 24) + "d";
+  return h ? "in " + h + "h" : "in " + Math.max(1, m) + "m";
+}
+
 /* ---------- near-live prices ----------
    The committed data file is only as fresh as the last bot run, so when a quote Worker is configured
    the app polls it every few seconds and paints those numbers over the committed ones. An asset the
@@ -338,8 +413,33 @@ function paintQuotes(){
       : LIVE_PRINT ? "closed · " + esc(stamp(LIVE_PRINT))
       : esc(dayOf(new Date()));
   }
+  /* The session line arrives with the first poll, after the screen has already been drawn from the
+     committed file, which carries no series. Redrawing it here rather than re-rendering keeps the
+     reader's scroll position and whichever asset they have open. */
+  var box = document.querySelector("[data-spark]");
+  if (box) {
+    var want = box.getAttribute("data-spark");
+    var line = want ? (quoteFor(want) || {}).line : marketLine();
+    if (line && line.length >= 4) box.innerHTML = sessionPath(line, box.getAttribute("data-colour"));
+  }
+
   var foot = el("foot");
   if (foot) foot.innerHTML = freshnessText();
+}
+
+/* The slides are a scroll container, not a tab strip, so the dots follow the finger rather than a
+   click. Bound once per render because the element is rebuilt each time. */
+function watchSlides(){
+  var track = el("biasslides"), dots = el("biasdots"), badge = el("biaswhen"), names = el("biaslabels");
+  if (!track || !dots) return;
+  var labels = (names ? names.textContent : "").split(",");
+  var marks = dots.querySelectorAll("i");
+  track.addEventListener("scroll", function(){
+    var at = Math.round(track.scrollLeft / Math.max(1, track.clientWidth));
+    at = Math.max(0, Math.min(marks.length - 1, at));
+    for (var i = 0; i < marks.length; i++) marks[i].className = i === at ? "on" : "";
+    if (badge && labels[at]) badge.textContent = labels[at];
+  }, { passive: true });
 }
 
 function pollLive(){
@@ -382,46 +482,225 @@ function freshness(){
 }
 
 /* ---------- screens ---------- */
-function screenToday(){
-  var p = DATA.prices || {}, keys = Object.keys(p);
-  /* the cards are drawn empty and filled by paintQuotes, so a live tick can refresh the numbers
-     without redrawing the screen and throwing away the scroll position */
-  var quotes = keys.length ? '<div class="quotes">' + keys.map(function(k){
-      return '<div class="quote" data-q="' + esc(k) + '"><div class="qname">' + esc(p[k].label) + "</div>" +
-             '<div class="qnow"></div><div class="qpct"></div></div>';
-    }).join("") + "</div>" +
-      /* these are the contracts the bot grades its calls on, and gold especially trades a little
-         above the spot price most charts open by default - worth saying once, quietly */
-      '<p class="instruments">Front-month futures · gold COMEX, Nasdaq 100, WTI. ' +
-      'Spot gold prints a few dollars lower.</p>'
-    : '<div class="empty">No prices in the last run.</div>';
+/* ── the market tile ───────────────────────────────────────────────────────────────────────── */
 
-  var next = (DATA.upcoming || [])[0];
-  var nextCard = next ? '<div class="next" style="margin-top:12px">' +
-      '<div style="min-width:0"><div class="kicker">NEXT RELEASE</div>' +
-      '<div class="rowtitle ellip" style="margin-top:3px">' + esc(next.title) + '</div>' +
-      '<div class="sub" style="margin-top:2px">' + dayOf(next.t) + " · " + timeOf(next.t) + "</div></div>" +
-      '<div style="text-align:right;flex:0 0 auto"><div class="clock" data-count="' + esc(next.t) + '">' +
-      countdown(next.t) + '</div><div class="sub">to go</div></div></div>' : "";
+/* Which asset the tile is showing, or null for the market as a whole. Kept out of DATA so a live
+   tick can repaint the tile without disturbing what the reader has chosen to look at. */
+var TILE = null;
+var SERIES_W = 326, SERIES_H = 68;
 
-  /* the month in review: a strip on the home screen, since it only changes once a month and is
-     easy to miss in Telegram. The whole thing is one tap away. */
-  var r = DATA.recap, recapCard = "";
-  if (r && (r.views || r.data)) {
-    var views = r.views || {}, rbias = r.bias || {};
-    var line = ["GOLD", "NASDAQ", "OIL"].filter(function(k){ return views[k]; })
-      .map(function(k){
-        var c = BIAS[rbias[k]] || "f";
-        return '<b>' + k.charAt(0) + k.slice(1).toLowerCase() + "</b>" +
-          (rbias[k] ? ' <span class="' + (c === "u" ? "up" : c === "d" ? "down" : "flat") + '">' +
-            (c === "u" ? "▲" : c === "d" ? "▼" : "▬") + "</span>" : "") +
-          " " + esc(String(views[k]).split(/[.;]/)[0]); }).join(" · ");
-    recapCard = '<a class="row" href="#recap" style="margin-top:12px;display:block;border-left:3px solid var(--accent)">' +
-      '<div class="rowtop"><span class="kicker">MONTH IN REVIEW</span>' +
-      '<span class="rowtime">' + esc(r.window || "") + "</span></div>" +
-      '<p class="rowtext clamp2" style="margin-top:6px">' + (line || esc((r.data || [])[0] || "")) + "</p>" +
-      '<div style="margin-top:8px;font-size:12px;font-weight:600;color:var(--accent)">Read the month ›</div></a>';
+/** The session as an SVG path pair: the filled area, then the line over it. */
+function sessionPath(line, colour){
+  if (!line || line.length < 4) return "";
+  var top = Math.max.apply(null, line), bot = Math.min.apply(null, line);
+  var span = (top - bot) || 1, pad = 6;
+  var x = function(i){ return (i / (line.length - 1)) * SERIES_W; };
+  var y = function(v){ return pad + (top - v) / span * (SERIES_H - pad * 2); };
+  var pts = line.map(function(v, i){ return x(i).toFixed(1) + "," + y(v).toFixed(1); });
+  var id = "g" + colour.replace(/[^a-z]/g, "");
+  return '<svg class="spark" viewBox="0 0 ' + SERIES_W + " " + SERIES_H +
+    '" preserveAspectRatio="none" role="img" aria-label="The session so far">' +
+    '<defs><linearGradient id="' + id + '" x1="0" y1="0" x2="0" y2="1">' +
+    '<stop offset="0" stop-color="' + colour + '" stop-opacity=".26"/>' +
+    '<stop offset="1" stop-color="' + colour + '" stop-opacity="0"/></linearGradient></defs>' +
+    '<path d="M' + pts.join(" L") + " L" + SERIES_W + "," + SERIES_H + " L0," + SERIES_H +
+    ' Z" fill="url(#' + id + ')"/>' +
+    '<polyline points="' + pts.join(" ") + '" fill="none" stroke="' + colour +
+    '" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>' +
+    '<circle cx="' + SERIES_W + '" cy="' + y(line[line.length - 1]).toFixed(1) +
+    '" r="3.6" fill="' + colour + '"/></svg>';
+}
+
+/** The market as a whole: the four sessions averaged, since they share a scale once in percent. */
+function marketLine(){
+  var lines = Object.keys(DATA.prices || {}).map(function(k){
+    var q = quoteFor(k);
+    return q && q.line && q.line.length >= 4 ? q.line : null;
+  }).filter(Boolean);
+  if (!lines.length) return null;
+  var n = Math.min.apply(null, lines.map(function(l){ return l.length; }));
+  var out = [];
+  for (var i = 0; i < n; i++) {
+    var sum = 0;
+    for (var j = 0; j < lines.length; j++) sum += lines[j][i];
+    out.push(sum / lines.length);
   }
+  return out;
+}
+
+function tileMarket(){
+  var bias = DATA.bias || {}, p = bias.pulse, day = bias.day;
+  var mood = p ? (p.mood === "on" ? "u" : p.mood === "off" ? "d" : "f") : "f";
+  var colour = mood === "u" ? "#4ade80" : mood === "d" ? "#fb7185" : "#2dd4bf";
+  /* "Risk-off tilt" colours its verdict and leaves the rest plain. Split on the LAST space: the
+     verdict itself contains a hyphen, so splitting on that ate half the word. */
+  var words = String((p && p.headline) || "No view yet").split(" ");
+  var tail = words.length > 1 ? " " + words.pop() : "";
+  var lean = words.join(" ");
+
+  /* the subline names the assets doing the leaning, so the headline is never an unexplained verdict */
+  var strong = [];
+  Object.keys((day && day.views) || {}).forEach(function(k){
+    var v = day.views[k];
+    if (v.bias !== "flat") strong.push(SHORT[k] || k);
+  });
+
+  return '<div class="tile ' + mood + '"><div class="tileglow"></div>' +
+    '<div class="tiletop"><span class="tilename"><span class="dot ' + mood + '"></span>Market · today</span>' +
+    '<span class="datechip">' + esc(dayOf(new Date())) + "</span></div>" +
+    '<h1 class="tilehead"><span class="' + (mood === "u" ? "up" : mood === "d" ? "down" : "") + '">' +
+    esc(lean) + "</span>" + esc(tail) + "</h1>" +
+    '<p class="tilesub">' + (day
+        ? esc(strong.length ? strong.join(", ") + " carrying a view today." : "All four views neutral today.")
+        : "Nothing has been released today, so no view has been set.") + "</p>" +
+    '<div class="sparkbox" data-spark="" data-colour="' + colour + '">' +
+    sessionPath(marketLine(), colour) + "</div>" +
+    '<div class="tilefoot"><span>' + (day && day.set_by
+        ? "Set " + esc(timeOf(day.t)) + " by " + esc(day.set_by) : "Waiting on the next release") +
+    "</span></div></div>";
+}
+
+function tileAsset(key){
+  var q = quoteFor(key), day = (DATA.bias || {}).day;
+  var view = ((day || {}).views || {})[key];
+  var c = view ? (BIAS[view.bias] || "f") : "f";
+  var colour = c === "u" ? "#4ade80" : c === "d" ? "#fb7185" : "#2dd4bf";
+  var label = ((DATA.prices || {})[key] || {}).label || key;
+
+  return '<div class="tile ' + c + '"><div class="tileglow"></div>' +
+    '<div class="tiletop"><span class="tilename">' +
+    '<button class="tileback" type="button" data-tile="" aria-label="Back to the whole market">' +
+    '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">' +
+    '<path d="M15 5l-7 7 7 7" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>' +
+    "</button>" + esc(label) + " · today</span>" +
+    '<span class="datechip">' + esc(dayOf(new Date())) + "</span></div>" +
+    (q ? '<div class="tileprice"><b>' + level(key, q.now) + "</b>" +
+         '<span class="' + sign(q.pct) + '" style="font-size:14px;font-weight:700">' +
+         arrow(q.pct) + " " + pct(key, q.pct) + "</span></div>" : "") +
+    (view ? '<h1 class="tilehead" style="font-size:20px;margin-top:9px"><span class="' +
+            (c === "u" ? "up" : c === "d" ? "down" : "flat") + '">' +
+            esc(verdict(view.bias, view.strength)) + "</span></h1>" +
+            (view.text ? '<p class="tilesub">' + esc(view.text) + "</p>" : "")
+          : '<p class="tilesub" style="margin-top:11px">No view set for ' + esc(label) + " today.</p>") +
+    '<div class="sparkbox" data-spark="' + esc(key) + '" data-colour="' + colour + '">' +
+    sessionPath(q && q.line, colour) + "</div>" +
+    '<div class="tilefoot">' + (view
+        ? "<span>Set " + esc(timeOf(view.t)) + " by " + esc(view.from) + "</span>"
+        : "<span>Waiting on a release that speaks to it</span>") + "</div></div>";
+}
+
+/* ── bias slides ───────────────────────────────────────────────────────────────────────────── */
+
+function biasCard(name, way, force, text){
+  var c = BIAS[way] || "f";
+  var edge = c === "u" ? "var(--up)" : c === "d" ? "var(--down)" : "var(--flat)";
+  var tint = c === "u" ? "rgba(74,222,128,.07)" : c === "d" ? "rgba(251,113,133,.07)" : "rgba(168,192,187,.07)";
+  return '<div style="border-left:3px solid ' + edge + ';border-radius:0 11px 11px 0;background:' + tint +
+    ';padding:9px 12px"><div class="biastop"><span class="biasname">' + esc(name) + "</span>" +
+    '<span class="verdict ' + c + '">' + esc(verdict(way, force)) + "</span></div>" +
+    (text ? '<p class="rowtext" style="margin-top:3px;font-size:12px">' + esc(text) + "</p>" : "") + "</div>";
+}
+
+/** One slide from a recap file (week or month), whose views are keyed GOLD/NASDAQ/OIL. */
+function recapSlide(r){
+  if (!r || !r.views) return "";
+  var bias = r.bias || {}, force = r.strength || {};
+  return '<p class="sub" style="margin:0 0 7px">' + esc(r.window || "") +
+    (r.releases ? " · " + r.releases + " releases" : "") + "</p>" +
+    ["GOLD", "NASDAQ", "OIL", "DOLLAR"].filter(function(k){ return r.views[k]; }).map(function(k){
+      return biasCard(k.charAt(0) + k.slice(1).toLowerCase(), bias[k], force[k], r.views[k]);
+    }).join("");
+}
+
+function biasBlock(){
+  var b = DATA.bias || {}, slides = [], labels = [];
+  if (b.day) {
+    labels.push("DAY");
+    slides.push(Object.keys(b.day.views).map(function(k){
+      var v = b.day.views[k];
+      return biasCard(SHORT[k] || k, v.bias, v.strength, v.text);
+    }).join(""));
+  }
+  if (b.week && b.week.views) { labels.push("WEEK"); slides.push(recapSlide(b.week)); }
+  if (b.month && b.month.views) { labels.push("MONTH"); slides.push(recapSlide(b.month)); }
+  if (!slides.length) {
+    return '<div class="card" style="margin-top:12px"><div class="empty" style="padding:14px 0">' +
+      "No view set yet.<br>One appears with the next release.</div></div>";
+  }
+
+  var dots = labels.map(function(_, i){ return '<i class="' + (i ? "" : "on") + '"></i>'; }).join("");
+  return '<div class="card" style="margin-top:12px;padding:0;overflow:hidden">' +
+    '<div style="display:flex;align-items:center;justify-content:space-between;padding:14px 14px 10px">' +
+    '<div style="display:flex;align-items:center;gap:8px">' +
+    '<h2 style="margin:0;font-size:14px;font-weight:700">Market Bias</h2>' +
+    '<span class="when" id="biaswhen">' + labels[0] + "</span></div>" +
+    '<div class="dots" id="biasdots">' + dots + "</div></div>" +
+    '<div class="slides" id="biasslides">' +
+    slides.map(function(s){ return '<div class="slide">' + s + "</div>"; }).join("") + "</div>" +
+    (labels.length > 1 ? '<div style="padding:10px 14px;border-top:1px solid var(--line);font-size:11px;' +
+      'color:var(--faint)">Swipe for ' + labels.slice(1).join(", ").toLowerCase() + "</div>" : "") +
+    '<div hidden id="biaslabels">' + labels.join(",") + "</div></div>";
+}
+
+/* ── today's events ────────────────────────────────────────────────────────────────────────── */
+
+function eventsBlock(){
+  var all = (DATA.upcoming || []).filter(function(e){ return dayKey(e.t) === todayKey(); });
+  var done = (DATA.alerts || []).filter(function(a){
+    return a.kind === "scheduled" && dayKey(a.t) === todayKey();
+  });
+  if (!all.length && !done.length) return "";
+
+  var rows = done.slice(0, 2).reverse().map(function(a){
+    var figures = a.actual != null
+      ? ' · <span class="' + (a.surprise && /below/i.test(a.surprise) ? "down" : a.surprise ? "up" : "flat") +
+        '" style="font-weight:600">' + esc(a.actual) + (a.forecast != null ? " vs " + esc(a.forecast) : "") + "</span>"
+      : "";
+    return '<a class="evt" href="#alert/' + esc(a.id) + '">' +
+      '<span class="imp high">HIGH</span><div style="flex:1;min-width:0">' +
+      '<div class="rowtitle ellip" style="font-size:13.5px">' + esc(a.title) + "</div>" +
+      '<div class="sub" style="margin-top:2px">' + esc(timeOf(a.t)) + figures + "</div></div>" +
+      '<span class="till done">done</span></a>';
+  }).join("");
+
+  rows += all.map(function(e){
+    var rank = (e.impact || "").toLowerCase() === "high" ? "high"
+             : (e.impact || "").toLowerCase() === "medium" ? "med" : "low";
+    var word = rank === "high" ? "HIGH" : rank === "med" ? "MED" : "LOW";
+    return '<div class="evt"><span class="imp ' + rank + '">' + word + "</span>" +
+      '<div style="flex:1;min-width:0"><div class="rowtitle ellip" style="font-size:13.5px">' +
+      esc(e.title) + "</div>" +
+      '<div class="sub" style="margin-top:2px">' + esc(e.currency || "USD") + " · " + esc(timeOf(e.t)) + "</div></div>" +
+      '<span class="till" data-wait="' + esc(e.t) + '">' + waitFor(e.t) + "</span></div>";
+  }).join("");
+
+  return '<div class="card" style="margin-top:12px">' +
+    '<div style="display:flex;align-items:center;justify-content:space-between">' +
+    '<h2 style="margin:0;font-size:14px;font-weight:700">Today’s Events</h2>' +
+    '<a href="#calendar" style="font-size:12px;font-weight:600">Calendar →</a></div>' +
+    '<div style="margin-top:8px">' + rows + "</div></div>";
+}
+
+/* ── the screen ────────────────────────────────────────────────────────────────────────────── */
+
+function screenToday(){
+  var p = DATA.prices || {};
+  /* the strip is drawn empty and filled by paintQuotes, so a live tick refreshes the numbers
+     without redrawing the screen and throwing away the scroll position */
+  var core = Object.keys(p).filter(function(k){ return k !== "US10Y"; });
+  var strip = core.length ? '<div class="strip">' + core.map(function(k){
+      return '<button class="tick" type="button" data-tile="' + esc(k) + '" data-q="' + esc(k) + '"' +
+        (TILE === k ? ' aria-current="true"' : "") +
+        '><div class="tickname">' + esc((p[k].label || k).toUpperCase()) + "</div>" +
+        '<div class="ticknow qnow"></div><div class="tickpct qpct"></div></button>';
+    }).join("") + "</div>" : '<div class="empty">No prices in the last run.</div>';
+
+  /* the ten year sits apart because the bot reads it rather than forming a view on it, so unlike
+     the four above there is nothing to open when you tap it */
+  var tenYear = p.US10Y ? '<div class="aside" data-q="US10Y"><span class="tickname">10Y YIELD · CONTEXT</span>' +
+    '<span style="display:flex;align-items:baseline;gap:9px">' +
+    '<span class="qnow" style="font-size:14px;font-weight:700"></span>' +
+    '<span class="qpct" style="font-size:10.5px;font-weight:600"></span></span></div>' : "";
 
   var all = DATA.alerts || [];
   var today = all.filter(function(a){ return dayKey(a.t) === todayKey(); });
@@ -430,7 +709,11 @@ function screenToday(){
     : '<div class="empty">No alerts yet.<br>They appear here as the bot sends them.</div>';
 
   return '<div class="top"><h1 class="title">ForexPulse</h1><span class="sub" id="stamp">' + dayOf(new Date()) + "</span></div>" +
-    quotes + nextCard + recapCard +
+    (TILE && p[TILE] ? tileAsset(TILE) : tileMarket()) +
+    '<div style="margin-top:12px">' + strip + tenYear +
+    '<p class="instruments">Front-month futures · gold COMEX, Nasdaq 100, WTI. ' +
+    'Tap one for its own day.</p></div>' +
+    biasBlock() + eventsBlock() +
     '<div class="sec">' + (today.length ? "TODAY" : "RECENT") +
       '<a href="#history" style="color:var(--accent);font-weight:600">See all ›</a></div>' + feed +
     freshness();
@@ -859,6 +1142,7 @@ function render(){
   }
   window.scrollTo(0, 0);
   paintQuotes();
+  watchSlides();
   tick();
 }
 
@@ -876,6 +1160,17 @@ document.addEventListener("click", function(event){
 
   var asset = closestWith(event.target, "data-asset");
   if (asset) { ASSET = asset.getAttribute("data-asset"); render(); return; }
+
+  /* tapping an asset hands the big tile over to it; the back arrow carries an empty value and
+     hands it back to the market. Tapping the one already open closes it, so the tile is never a
+     trap you can only leave by finding the arrow. */
+  var tile = closestWith(event.target, "data-tile");
+  if (tile) {
+    var want = tile.getAttribute("data-tile");
+    TILE = (!want || want === TILE) ? null : want;
+    render();
+    return;
+  }
 
   var link = closestWith(event.target, "href");
   if (!link || link.tagName !== "A") return;
@@ -896,6 +1191,9 @@ document.addEventListener("input", function(event){
 });
 
 function tick(){
+  [].forEach.call(document.querySelectorAll("[data-wait]"), function(node){
+    node.textContent = waitFor(node.getAttribute("data-wait"));
+  });
   [].forEach.call(document.querySelectorAll("[data-count]"), function(node){
     node.textContent = countdown(node.getAttribute("data-count"));
   });

@@ -22,6 +22,7 @@ import fed_statement
 import formatting as fmt
 import monthly_recap
 import playbook
+import weekly_recap
 import push
 import gemini_client
 from botlog import get_logger
@@ -634,6 +635,11 @@ def main():
     if os.getenv("SEND_RECAP") == "1":                # manual run: send the month-in-review and nothing else
         text = monthly_recap.message(ask=gemini)
         telegram(text, html=True) if text else log.info("nothing to recap yet")
+        return
+
+    if os.getenv("SEND_WEEK_RECAP") == "1":           # the Friday run: the week in review, nothing else
+        text = weekly_recap.message(ask=gemini)
+        telegram(text, html=True) if text else log.info("too thin a week to recap")
         return
 
     state = load_state()
