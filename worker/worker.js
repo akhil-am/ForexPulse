@@ -15,7 +15,7 @@
 
 // Bumped whenever this file changes, and returned in every response, so "is the new code actually
 // deployed?" is answered by opening the URL rather than by reading the numbers and guessing.
-const VERSION = "w7";
+const VERSION = "w8";
 
 // The same symbols the bot grades, so the app's live numbers and its alerts always agree.
 const SYMBOLS = {
@@ -93,8 +93,13 @@ function lastPrint(real, meta) {
 
   const last = real[real.length - 1];
   const before = real[real.length - 2];
+  /* Not `===`. The minute series comes back as 32-bit floats and the meta field as a 64-bit one,
+     so the identical price reads 3743.699951171875 in one and 3743.7 in the other and an exact
+     comparison never matches - which is precisely how this guard sat there doing nothing. A
+     millionth is far tighter than any real price move and far looser than that artefact. */
   const stopped = last.at && (Date.now() - last.at) > SESSION_OVER_MS;
-  const stale = typeof meta.regularMarketPrice === "number" && last.price === meta.regularMarketPrice;
+  const quoted = meta.regularMarketPrice;
+  const stale = typeof quoted === "number" && quoted !== 0 && Math.abs(last.price / quoted - 1) < 1e-6;
   const jumped = before && before.price && Math.abs(last.price / before.price - 1) > STUFFED_GAP;
   return (stopped && stale && jumped) ? before : last;
 }

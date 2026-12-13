@@ -20,15 +20,16 @@
 /* Teal is the app; green and red are the market. Keeping the brand colour off the up/down pair
    matters here - when the accent is also the bullish colour, a green glow stops carrying meaning. */
 :root{
-  --bg:#050e0c; --card:#0d1a17; --card2:#11201c; --line:#1b2b26; --line2:#24352f;
-  --text:#e8f2ef; --dim:#a8c0bb; --mute:#87a09a; --faint:#74908a;
-  --up:#4ade80; --upText:#4ade80; --down:#fb7185; --flat:#a8c0bb; --accent:#2dd4bf;
+  --bg:#07090a; --card:#13171a; --card2:#171c20; --line:#232a2e; --line2:#2e3740;
+  --text:#edf1f2; --dim:#c2cacd; --mute:#99a3a7; --faint:#808b90;
+  --up:#4ade80; --upText:#4ade80; --down:#fb7185; --flat:#aab4b8; --accent:#2dd4bf;
   --warn:#fbbf24;
   --tab:72px;
 }
 *{box-sizing:border-box}
 html,body{margin:0;padding:0;background:var(--bg)}
-body{background-image:radial-gradient(120% 42% at 50% 0%, #0a2520 0%, var(--bg) 58%);background-attachment:fixed}
+/* a trace of teal at the top, not a wash of it: far enough down that the cards sit on plain dark */
+body{background-image:radial-gradient(110% 30% at 50% 0%, #0d1a1c 0%, var(--bg) 62%);background-attachment:fixed}
 /* the page is a column: content, then the tab bar. The bar sticks to the bottom of the screen while
    scrolling and simply sits at the bottom when a screen is short, which position:fixed did not. */
 body{min-height:100vh;min-height:100svh;display:flex;flex-direction:column}
@@ -59,12 +60,12 @@ h1,h2,h3,p{margin:0}
    the low and the length sit on top of it so the chart itself needs no axes */
 /* ── the market tile: the whole market, or one asset once you tap it ── */
 .tile{position:relative;overflow:hidden;border-radius:18px;padding:16px;
-  background:linear-gradient(165deg,#0f2b25 0%,#0a1915 62%);border:1px solid rgba(45,212,191,.17)}
-.tile.u{background:linear-gradient(165deg,#10291f 0%,#0a1915 62%);border-color:rgba(74,222,128,.2)}
-.tile.d{background:linear-gradient(165deg,#2a1419 0%,#0a1915 62%);border-color:rgba(251,113,133,.2)}
+  background:linear-gradient(165deg,#15211f 0%,#12161a 62%);border:1px solid rgba(45,212,191,.15)}
+.tile.u{background:linear-gradient(165deg,#15201a 0%,#12161a 62%);border-color:rgba(74,222,128,.18)}
+.tile.d{background:linear-gradient(165deg,#221518 0%,#12161a 62%);border-color:rgba(251,113,133,.18)}
 .tile>*{position:relative}
 .tileglow{position:absolute;right:-70px;top:-90px;width:220px;height:220px;border-radius:50%;
-  background:rgba(45,212,191,.11);filter:blur(34px)}
+  background:rgba(45,212,191,.07);filter:blur(34px)}
 .tiletop{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .tilename{display:flex;align-items:center;gap:7px;font-size:13px;font-weight:600;color:var(--dim)}
 .dot{width:7px;height:7px;border-radius:50%;background:var(--flat)}
@@ -245,7 +246,7 @@ nav span{font-size:10px;font-weight:600}
 var DATA = null, FAILED = false;
 /* Shown in the footer so you can tell at a glance which build your phone is actually running.
    Bump it whenever this file changes; if the footer still shows the old one, you are on a cache. */
-var BUILD = "b17";
+var BUILD = "b18";
 
 function esc(s){ return String(s == null ? "" : s).replace(/[&<>"]/g, function(c){
   return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]; }); }
@@ -594,7 +595,7 @@ function tileAsset(key){
 function biasCard(name, way, force, text){
   var c = BIAS[way] || "f";
   var edge = c === "u" ? "var(--up)" : c === "d" ? "var(--down)" : "var(--flat)";
-  var tint = c === "u" ? "rgba(74,222,128,.07)" : c === "d" ? "rgba(251,113,133,.07)" : "rgba(168,192,187,.07)";
+  var tint = c === "u" ? "rgba(74,222,128,.07)" : c === "d" ? "rgba(251,113,133,.07)" : "rgba(170,180,184,.06)";
   return '<div style="border-left:3px solid ' + edge + ';border-radius:0 11px 11px 0;background:' + tint +
     ';padding:9px 12px"><div class="biastop"><span class="biasname">' + esc(name) + "</span>" +
     '<span class="verdict ' + c + '">' + esc(verdict(way, force)) + "</span></div>" +
