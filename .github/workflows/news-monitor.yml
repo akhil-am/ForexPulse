@@ -32,6 +32,8 @@ jobs:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}   # phone notifications; unset means none are sent
+          APP_URL: ${{ vars.APP_URL || 'https://akhil-am.github.io/ForexPulse/' }}   # where tapping one opens
           GEMINI_GROUNDING: ${{ vars.GEMINI_GROUNDING }}   # optional repo variable: set to 0 to save quota
           GEMINI_MODEL: ${{ vars.GEMINI_MODEL }}   # optional repo variable: pin a model
           FRED_API_KEY: ${{ secrets.FRED_API_KEY }}
@@ -49,8 +51,22 @@ jobs:
         run: |
           git config user.name "github-actions"
           git config user.email "actions@github.com"
-          git add news_seen.json history_breaking.json outcomes.json || true
-          git diff --cached --quiet || (git commit -m "Update news monitor state" && git pull --rebase && git push)
+          branch="${GITHUB_REF_NAME:-main}"
+          for file in news_seen.json history_breaking.json outcomes.json; do
+            if [ -f "$file" ]; then git add "$file"; fi
+          done
+          if git diff --cached --quiet; then
+            echo "No state changes to save."
+            exit 0
+          fi
+          git commit -m "Update news monitor state"
+          for attempt in 1 2 3; do
+            if git pull --rebase origin "$branch" && git push origin "HEAD:$branch"; then exit 0; fi
+            echo "Push attempt $attempt failed; retrying"
+            sleep 5
+          done
+          echo "Could not push the state files after 3 attempts"
+          exit 1
 
       - name: Notify on failure
         if: failure()

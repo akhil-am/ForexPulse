@@ -30,6 +30,8 @@ jobs:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}   # phone notifications; unset means none are sent
+          APP_URL: ${{ vars.APP_URL || 'https://akhil-am.github.io/ForexPulse/' }}   # where tapping one opens
           GEMINI_GROUNDING: ${{ vars.GEMINI_GROUNDING }}   # optional repo variable: set to 0 to save quota
           GEMINI_MODEL: ${{ vars.GEMINI_MODEL }}   # optional repo variable: pin a model
           SEND_RECAP: ${{ vars.SEND_RECAP }}   # set this repo variable to 1 and run manually for the month in review
