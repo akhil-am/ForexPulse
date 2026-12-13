@@ -1,7 +1,34 @@
 import math
-from datetime import timedelta, timezone
+from datetime import datetime, timedelta, timezone
 
 from .base import Provider, ProviderError
+
+STUFFED_GAP = 0.0005          # 0.05%: how far the final bar must jump before it is disbelieved
+SESSION_OVER_MIN = 15         # a series that stopped this long ago is a finished session, not a live one
+
+
+def drop_stuffed_close(s):
+    """
+    Drop the last bar when it is the stale price Yahoo writes over a finished session.
+
+    For a future, Yahoo's regularMarketPrice is the close of the *regular* session - 13:30 in New
+    York for gold, while Globex trades on until 17:00 - and once the session ends Yahoo writes that
+    price over the final bar of the intraday series. Friday's gold ran 3752-3755 through its closing
+    minutes and the last bar read 3743.70, a price that never traded then.
+
+    Only dropped when the series has stopped (so the session is over) AND the bar jumps away from
+    the one before it. While the market is trading the first test fails, so a real spike at a
+    release - the thing this bot exists to measure - is never discarded.
+    """
+    if len(s) < 2:
+        return s
+    stopped_for = datetime.now(timezone.utc) - s.index[-1].to_pydatetime().astimezone(timezone.utc)
+    if stopped_for < timedelta(minutes=SESSION_OVER_MIN):
+        return s
+    previous = float(s.iloc[-2])
+    if previous and abs(float(s.iloc[-1]) / previous - 1) > STUFFED_GAP:
+        return s.iloc[:-1]
+    return s
 
 
 class Yahoo(Provider):
@@ -19,6 +46,7 @@ class Yahoo(Provider):
                 s = yf.Ticker(sym).history(period="2d", interval="5m")["Close"].dropna()
                 if s.empty:
                     return None, None, 0
+                s = drop_stuffed_close(s)
                 last = float(s.iloc[-1])
                 if not math.isfinite(last) or last <= 0:
                     raise ProviderError("schema", f"Yahoo: invalid price for {sym}")
