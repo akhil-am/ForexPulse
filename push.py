@@ -1,9 +1,9 @@
 """
 One-line phone notifications through ntfy, with the urgency set by what was released.
 
-Telegram carries the full alert and the web app holds the detail. This is only the nudge: a short
-line that reaches the phone, loud for an FOMC decision at half past midnight, silent for the weekly
-oil number. Tapping it opens the app at that alert.
+The app holds the detail; this is the nudge that gets you to it. A short line on the phone, loud
+for an FOMC decision at half past midnight, silent for the weekly oil number. Tapping it opens the
+app at that alert or brief.
 
 Set NTFY_TOPIC to switch it on. Without it nothing is sent and nothing is logged as wrong, so the
 bot behaves exactly as before. Anyone who knows the topic can read the notifications, so the topic
@@ -31,7 +31,7 @@ LOUD = re.compile(r"fomc|federal funds|rate statement|press conference|powell|\b
 # Routine weekly numbers: delivered, but they should not make a sound.
 QUIET = re.compile(r"crude|oil invent|natural gas|claims|api weekly", re.I)
 
-PRIORITY = {"loud": "high", "normal": "default", "quiet": "low"}
+PRIORITY = {"loud": 4, "normal": 3, "quiet": 2}      # ntfy's scale: 2 low, 3 default, 4 high
 ARROW = {"up": "▲", "down": "▼", "flat": "▬"}
 SHORT = {"Gold": "Gold", "Nasdaq": "Nasdaq", "Oil (WTI)": "Oil", "DXY": "Dollar", "US10Y": "10Y"}
 
@@ -44,35 +44,40 @@ def urgency(title, kind="scheduled"):
 
 
 def summary(bias):
-    """'Gold up, Nasdaq down' - the whole view in a glance, in the notification itself."""
+    """'Gold ▲  Nasdaq ▼' - the whole view in a glance, in the notification itself."""
     parts = [f"{SHORT.get(asset, asset)} {ARROW.get(way, '')}" for asset, way in (bias or {}).items()]
     return "  ".join(parts)
 
 
-def send(title, bias=None, note="", kind="scheduled", alert_id=None):
+def send(title, bias=None, note="", kind="scheduled", alert_id=None, link=None, level=None):
     """
     Push one line to the phone. Returns True if ntfy accepted it.
 
-    `note` is an optional short sentence under the headline; `alert_id` makes the notification open
-    the app at that alert instead of the Today screen.
+    `note` is an optional short sentence under the headline. `alert_id` makes the notification open
+    the app at that alert; `link` opens any other screen instead ("brief/<id>"). `level` overrides
+    the urgency worked out from the title, for a heads-up that should not ring like the release.
+
+    Published as JSON, not with ntfy's header form. Headers only carry Latin-1, so a headline with
+    a curly apostrophe or an em dash - most of them - raised an encoding error before the request
+    was even made, the except below swallowed it, and the notification simply never went.
     """
     if not TOPIC:
         return False
-    level = urgency(title, kind)
-    body = " · ".join(part for part in (summary(bias), note) if part) or "Tap for the detail"
-    headers = {
-        "Title": (title or "ForexPulse")[:120],
-        "Priority": PRIORITY[level],
-        "Tags": "chart_with_upwards_trend" if kind == "scheduled" else "rotating_light",
+    level = level or urgency(title, kind)
+    message = {
+        "topic": TOPIC,
+        "title": (title or "ForexPulse")[:120],
+        "message": (" · ".join(part for part in (summary(bias), note) if part) or "Tap for the detail")[:400],
+        "priority": PRIORITY[level],
+        "tags": ["chart_with_upwards_trend" if kind == "scheduled" else "rotating_light"],
     }
     if APP_URL:
-        link = f"{APP_URL.rstrip('/')}/#alert/{requests.utils.quote(alert_id, safe='')}" if alert_id else APP_URL
-        headers["Click"] = link
+        path = link or (f"alert/{requests.utils.quote(alert_id, safe='')}" if alert_id else "")
+        message["click"] = f"{APP_URL.rstrip('/')}/#{path}" if path else APP_URL
     try:
-        response = requests.post(f"{SERVER}/{TOPIC}", data=body[:400].encode("utf-8"),
-                                 headers=headers, timeout=TIMEOUT)
+        response = requests.post(SERVER, json=message, timeout=TIMEOUT)
         response.raise_for_status()
-        log.info("pushed (%s): %s", level, title[:60])
+        log.info("pushed (%s): %s", level, message["title"][:60])
         return True
     except Exception as error:
         log.warning("push failed: %s", str(error)[:120])
@@ -82,7 +87,7 @@ def send(title, bias=None, note="", kind="scheduled", alert_id=None):
 def reachable():
     """Used by the health check: (ok, message)."""
     if not TOPIC:
-        return True, "not set up (optional); Telegram is carrying the alerts"
+        return True, "not set up: no phone notifications will be sent"
     try:
         requests.get(f"{SERVER}/{TOPIC}/json?poll=1", timeout=TIMEOUT).raise_for_status()
         return True, f"{SERVER} reachable, topic set"

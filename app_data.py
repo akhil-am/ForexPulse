@@ -59,6 +59,7 @@ def one_alert(record, outcomes):
         "bias": record.get("bias") or {},
         "strength": record.get("strength") or {},
         "confidence": record.get("confidence"),
+        "late": record.get("late") or None,   # an analysis that arrived after the move began
         "view": record.get("view") or "",
         "reaction": {k: v for k, v in (record.get("reaction") or {}).items() if v is not None},
         "outcome": {h: graded[h] for h in mem.HORIZONS if h in graded and not graded[h].get("na")},

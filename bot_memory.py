@@ -246,6 +246,36 @@ def log_alert(kind, rec):
     _save(path, sorted(seeded + live, key=lambda r: r["t"]))
 
 
+def attach_view(record_id, text):
+    """
+    Give an alert the analysis it went out without. True if the alert was found.
+
+    When the AI is down at release time the numbers go out bare and the analysis follows up to
+    90 minutes later. That late analysis used to reach Telegram only: log_alert only ever appends,
+    so the record kept its empty view, and in the app the release had no bias, no story and never
+    reached the Day slide.
+
+    It is marked late, and the track record leaves it out. A view written an hour after the release
+    has already watched the first hour of the move, so grading it from the release would reward
+    hindsight as if it were a forecast.
+    """
+    path = FILES["scheduled"]
+    data = _load(path, [])
+    for rec in data:
+        if rec.get("id") == record_id:
+            rec.update({
+                "bias": parse_bias(text),
+                "strength": parse_strength(text),
+                "confidence": confidence(text),
+                "story": (parse_conclusion(text).get("STORY") or "")[:300] or None,
+                "view": (text or "")[:500],
+                "late": True,
+            })
+            _save(path, data)
+            return True
+    return False
+
+
 # ---------------------------------------------------------------- outcome tracking
 def _grade(bias, res):
     g = {}
@@ -299,7 +329,8 @@ def fill_outcomes():
                 if ref and p:
                     res[name] = round((p - ref) * 100, 1) if name == "US10Y" else round((p / ref - 1) * 100, 2)
             if res:
-                res["grades"] = _grade(r.get("bias") or {}, res)
+                # a late view saw part of the move before it was written, so it is measured but not graded
+                res["grades"] = {} if r.get("late") else _grade(r.get("bias") or {}, res)
                 o[h] = res
                 changed = True
             elif now > due + timedelta(days=2):

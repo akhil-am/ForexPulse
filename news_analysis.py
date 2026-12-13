@@ -486,7 +486,27 @@ def _send_pre_release(group):
                     "previous": event.get("previous")} for event in group.events],
         "text": (text or "")[:1800],
     })
+    _push_heads_up(group)
     group.record["pre"] = True
+
+
+def _push_heads_up(group):
+    """
+    A heads-up on the phone before the release, opening the brief.
+
+    The brief used to be visible only in Telegram or by opening the app on the off chance. This is
+    the one notification that lets you act rather than react, so it carries the numbers to beat.
+    It rings for the releases that matter and stays silent for the rest - never louder than the
+    release itself, which gets its own push a few minutes later.
+    """
+    first = group.events[0]
+    title = first["title"] + (f" + {len(group.events) - 1} more" if len(group.events) > 1 else "")
+    expected = [f"forecast {first['forecast']}" if first.get("forecast") else "",
+                f"previous {first['previous']}" if first.get("previous") else ""]
+    when = group.when_ist.strftime("%I:%M %p").lstrip("0")
+    push.send(title, note=" · ".join([f"due {when}"] + [part for part in expected if part]),
+              link="brief/" + requests.utils.quote(group.id, safe=""),
+              level="normal" if push.urgency(title) == "loud" else "quiet")
 
 
 def _fed_statement_changes(group):
@@ -554,11 +574,16 @@ def _post_release_step(group, minutes_since):
             alert_id = _log_to_history(group.events, values, snapshot, "", group.id)
             push.send(group.name, note="numbers are out, analysis to follow", alert_id=alert_id)
             record["basic"] = True
+            record["alert_id"] = alert_id              # so the late analysis can find its alert again
         return
 
     if record.get("basic"):                           # the data went out earlier; this is the delayed analysis
         telegram(fmt.compose(fmt.header("🧠", "ANALYSIS (delayed)", group.name, group.when_ist),
                              mem.render_conclusion(text), data_hub.attribution(used)), html=True)
+        # the app's copy of this alert has been empty since release; fill it, then say so
+        if record.get("alert_id") and mem.attach_view(record["alert_id"], text):
+            push.send(group.name, bias=mem.parse_bias(text), note="analysis is in",
+                      alert_id=record["alert_id"], level="normal")
     else:
         _send_release_message(title, group, values, sources, snapshot, mem.render_conclusion(text), used, statement_block)
         alert_id = _log_to_history(group.events, values, snapshot, text, group.id)
