@@ -15,7 +15,7 @@
 
 // Bumped whenever this file changes, and returned in every response, so "is the new code actually
 // deployed?" is answered by opening the URL rather than by reading the numbers and guessing.
-const VERSION = "w8";
+const VERSION = "w9";
 
 // The same symbols the bot grades, so the app's live numbers and its alerts always agree.
 const SYMBOLS = {
@@ -104,22 +104,49 @@ function lastPrint(real, meta) {
   return (stopped && stale && jumped) ? before : last;
 }
 
-/** One asset: the last traded level, when it traded, and the move against the previous close. */
-async function quote(symbol) {
-  const url = `${YAHOO}${encodeURIComponent(symbol)}?interval=1m&range=1d&includePrePost=true`;
+const SESSION_MS = 26 * 3600 * 1000;    // a Globex session, with room either side
+
+/** One chart response. */
+async function chart(symbol, interval, range) {
+  const url = `${YAHOO}${encodeURIComponent(symbol)}?interval=${interval}&range=${range}&includePrePost=true`;
   const response = await fetch(url, {
     headers: { "User-Agent": "Mozilla/5.0", "Accept": "application/json" },
     cf: { cacheTtl: CACHE_SECONDS, cacheEverything: true },
   });
   if (!response.ok) throw new Error(`${symbol}: HTTP ${response.status}`);
+  return (((await response.json()).chart || {}).result || [{}])[0];
+}
 
-  const result = (((await response.json()).chart || {}).result || [{}])[0];
+/**
+ * The bars of the most recent session, going further back when the usual request comes up empty.
+ *
+ * range=1d is a rolling calendar day, not "the last session". By Sunday afternoon Friday has
+ * dropped out of it and Yahoo returns a response with meta but no series at all - at which point
+ * falling back to meta.regularMarketPrice hands back the very stale price the guard exists to
+ * catch, and the guard cannot fire because it has no bars to compare. So when the series is empty
+ * we ask again over five days at a coarser interval and keep the last session's worth.
+ */
+async function sessionBars(symbol, first) {
+  let real = prints(first);
+  if (real.length >= 4) return real;
+  real = prints(await chart(symbol, "5m", "5d"));
+  if (!real.length) return real;
+  const until = real[real.length - 1].at;
+  return until ? real.filter((p) => p.at && until - p.at < SESSION_MS) : real;
+}
+
+/** One asset: the last traded level, when it traded, and the move against the previous close. */
+async function quote(symbol) {
+  const result = await chart(symbol, "1m", "1d");
   const meta = result?.meta;
   if (!meta) throw new Error(`${symbol}: no data`);
 
-  // the series first; the regular-session field only as a fallback, when the series came back empty
-  const real = prints(result);
+  // the series first; the regular-session field only as a fallback, when even five days are empty
+  const real = await sessionBars(symbol, result);
   const last = lastPrint(real, meta);
+  // the chart must end where the headline number does: when the stuffed bar is dropped from one it
+  // has to go from the other, or the line finishes at a price the card does not show
+  const drawn = last ? real.slice(0, real.indexOf(last) + 1) : real;
   const now = last ? last.price : meta.regularMarketPrice;
   const at = (last && last.at) ? last.at
     : (typeof meta.regularMarketTime === "number" ? meta.regularMarketTime * 1000 : null);
@@ -135,7 +162,7 @@ async function quote(symbol) {
   // `at` is what lets the app say how old a number is instead of calling a Friday close "live";
   // `line` is the session in percent, for the app to draw
   return { now, at, pct: change === null ? null : Number(change.toFixed(isYield ? 1 : 2)),
-           line: sessionLine(real, before) };
+           line: sessionLine(drawn, before) };
 }
 
 /**
@@ -164,22 +191,10 @@ const PROBE = [
  * into the close we may simply be missing the final print. These bars say whether it was.
  */
 async function tail(symbol, bars = 8) {
-  const url = `${YAHOO}${encodeURIComponent(symbol)}?interval=1m&range=1d&includePrePost=true`;
-  const response = await fetch(url, {
-    headers: { "User-Agent": "Mozilla/5.0", "Accept": "application/json" },
-    cf: { cacheTtl: CACHE_SECONDS, cacheEverything: true },
-  });
-  if (!response.ok) throw new Error(`${symbol}: HTTP ${response.status}`);
-  const result = (((await response.json()).chart || {}).result || [{}])[0];
-  const stamps = result.timestamp || [];
-  const closes = ((result.indicators || {}).quote || [{}])[0]?.close || [];
-  const out = [];
-  for (let i = closes.length - 1; i >= 0 && out.length < bars; i--) {
-    if (typeof closes[i] === "number") {
-      out.unshift(new Date(stamps[i] * 1000).toISOString().slice(11, 16) + " " + closes[i].toFixed(2));
-    }
-  }
-  return out;
+  const first = await chart(symbol, "1m", "1d");
+  const real = await sessionBars(symbol, first);     // the same bars the quote was read from
+  return real.slice(-bars).map((p) =>
+    new Date(p.at).toISOString().slice(11, 16) + " " + p.price.toFixed(2));
 }
 
 /**
