@@ -25,16 +25,18 @@ import bot_memory as mem
 import formatting as fmt
 import gemini_client
 import playbook
+import rolls
 import push
 from botlog import get_logger
 from providers import hub as data_hub
-from news_analysis import (IST, RECIPIENTS, SYSTEM_RULES, TG_TOKEN, fmt_prices, gemini, load_events,
+from news_analysis import (IST, RECIPIENTS, SYSTEM_RULES, TG_TOKEN, fmt_prices, gemini, gemini_view, load_events,
                            now_utc, price_snapshot, telegram, telegram_photo)
 
 log = get_logger("monitor")
 
 STATE_FILE = Path("news_seen.json")
 THRESHOLD = int(os.environ.get("ALERT_THRESHOLD", "7"))
+NOTED = 5                   # headlines from this score up to the threshold go into the memory, not to the phone
 MAX_ALERTS = int(os.environ.get("MAX_ALERTS_PER_RUN", "2"))
 MAX_AGE_MIN = 45
 AI_BUDGET_PER_DAY = int(os.environ.get("MONITOR_AI_BUDGET", "") or 100)   # headline-scoring calls per day
@@ -291,6 +293,10 @@ def detect_shocks(state):
             ref = close[close.index <= last_ts - timedelta(minutes=15)]
             if ref.empty:
                 continue
+            if sym in rolls.ROLLING and rolls.in_window(sym, now) and rolls.spans_break(close, ref.index[-1], last_ts):
+                # across the daily break in a roll window the jump may be the new contract, not news
+                log.info("%s: 15-minute window spans the daily break in its contract-roll window - skipped", name)
+                continue
             move = (float(close.iloc[-1]) / float(ref.iloc[-1]) - 1) * 100
             if abs(move) >= thr:
                 hits.append((name, move))
@@ -330,6 +336,17 @@ def _rank_headlines(scores, items):
     return sorted(ranked, key=lambda entry: -entry[0])
 
 
+def _note_headlines(ranked):
+    """Keep the notable headlines that will not be alerted, so the analysis memory sees the wider news."""
+    try:
+        mem.log_news([{"t": headline["pub"].astimezone(timezone.utc).isoformat(timespec="minutes"),
+                       "title": headline["title"], "source": headline.get("source"), "score": value,
+                       "topic": info.get("topic")}
+                      for value, info, headline in ranked if NOTED <= value < THRESHOLD and not info.get("dup")])
+    except Exception as error:                     # the memory is a nice-to-have; never let it stop an alert
+        log.warning("could not keep the news log: %s", str(error)[:100])
+
+
 def _select_alerts(ranked):
     """Headlines worth an alert: score at or above the threshold, not a repeat, best one per story, at most MAX_ALERTS."""
     best_per_story = {}
@@ -346,7 +363,7 @@ def _send_breaking_alert(state, info, headline):
     if rules:
         context = f"{context}\n\n{rules}"
     history = mem.history_block("breaking", headline["title"] + " " + str(info.get("topic", "")))
-    text = gemini(breaking_prompt(headline, snapshot, history, context))
+    text = gemini_view(breaking_prompt(headline, snapshot, history, context))
     telegram(fmt.compose(
         f"🚨 <b>BREAKING {info['score']}/10</b> · {fmt.esc(headline['source'])} · {headline['pub'].astimezone(IST):%H:%M} IST",
         f"{fmt.esc(headline['title'])}\n{fmt.esc(headline['link'])}",
@@ -396,6 +413,7 @@ def scan_headlines(state):
         log.info("highest scores: %s (alert threshold %d)", [(value, item["title"][:50]) for value, _, item in ranked[:3]], THRESHOLD)
         for item in items:
             state["seen"][item["h"]] = now_utc().isoformat()
+        _note_headlines(ranked)
         alerts = _select_alerts(ranked)
         if not alerts:
             log.info("no headline reached the alert threshold, so nothing was sent (normal on quiet news)")
@@ -418,7 +436,7 @@ def scan_price_shocks(state):
     try:
         context, used, _ = data_hub.context()
         history = mem.history_block("breaking", "price shock " + " ".join(name for name, _ in hits))
-        text = gemini(shock_prompt(moves, snapshot, history, context))
+        text = gemini_view(shock_prompt(moves, snapshot, history, context))
         telegram(fmt.compose(
             f"⚡ <b>PRICE SHOCK</b> · {now_utc().astimezone(IST):%H:%M} IST\n{fmt.esc(moves)}",
             fmt.price_block(snapshot, mem.CORE, "MARKETS · move in the last 15 minutes", "since_event_pct"),

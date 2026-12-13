@@ -22,6 +22,7 @@ import fed_statement
 import formatting as fmt
 import monthly_recap
 import playbook
+import rolls
 import weekly_recap
 import push
 import gemini_client
@@ -209,6 +210,13 @@ def price_snapshot(event_time):
             ref24 = float(day_ago.iloc[-1]) if len(day_ago) else float(close.iloc[0])
             before = close[close.index <= event_time]
             at_event = float(before.iloc[-1]) if len(before) else None
+            # a futures contract switch inside either window is not a market move: take it out
+            found = rolls.jumps(sym, close) if sym in rolls.ROLLING else []
+            if found:
+                last = close.index[-1]
+                ref24 *= rolls.factor(sym, None, (day_ago.index[-1] if len(day_ago) else close.index[0]), last, found)
+                if at_event:
+                    at_event *= rolls.factor(sym, None, before.index[-1], last, found)
             out[name] = {
                 "now": round(now_px, 3),
                 "chg_24h_pct": round((now_px - ref24) * 100, 1) if isy else round((now_px / ref24 - 1) * 100, 2),
@@ -244,6 +252,22 @@ def fmt_prices(snap, with_reaction, label="since release", only=None):
 # ---------------------------------------------------------------- AI
 def gemini(prompt, grounded=True):
     return gemini_client.generate(prompt, role="analysis", grounded=grounded)
+
+
+def gemini_view(prompt):
+    """An analysis in the nine-line format, checked before anything is saved from it (see mem.ensure_format)."""
+    log.info("memory given to the AI:\n%s", _memory_part(prompt))
+    return mem.ensure_format(gemini(prompt), lambda fix: gemini(fix, grounded=False))
+
+
+def _memory_part(prompt):
+    """The memory block inside a prompt, for the Actions log: exactly what the AI was told about its past."""
+    start = prompt.find("MEMORY - ")
+    if start < 0:
+        return "(no memory block in this prompt)"
+    end = prompt.find("\nUSE IT:", start)
+    end = prompt.find("\n", end + 1) if end >= 0 else start + 6000
+    return prompt[start:end if end > 0 else None]
 
 
 def get_actual(ev):
@@ -470,6 +494,7 @@ def _send_pre_release(group):
     context, used, _ = data_hub.context()
     context = _with_playbook(context, group)
     history = mem.history_block_multi([(event["title"], None, None) for event in group.events])
+    log.info("memory given to the AI:\n%s", _memory_part(history))
     text, error = _try_ai(lambda: gemini(pre_prompt(group.events, snapshot, history, context)))
     if text:
         body = fmt.render_brief(text)
@@ -563,7 +588,7 @@ def _post_release_step(group, minutes_since):
          mem.vs_previous(values[event["_id"]], event.get("previous")))
         for event in group.events if event["_id"] in values
     ]
-    text, error = _try_ai(lambda: gemini(
+    text, error = _try_ai(lambda: gemini_view(
         post_prompt(group.events, values, snapshot, mem.history_block_multi(history_items), context)))
     title = fmt.header("📊", "RELEASED", group.name, group.when_ist)
 

@@ -18,7 +18,12 @@ from pathlib import Path
 
 import yfinance as yf
 
+import rolls
+
+from botlog import get_logger
 from formatting import esc
+
+log = get_logger("memory")
 
 FILES = {"scheduled": Path("history_scheduled.json"), "breaking": Path("history_breaking.json")}
 OUTCOMES = Path("outcomes.json")
@@ -142,6 +147,48 @@ def parse_bias(text):
         names = {"gold": "Gold", "nasdaq": "Nasdaq", "oil": "Oil (WTI)", "dollar": "DXY"}
         return {names[a.lower()]: d.lower() for a, d in re.findall(r"(gold|nasdaq|oil|dollar)\s*[=:]\s*(up|down|flat)", line.group(1), re.I)}
     return {}
+
+
+VIEW_KEYS = ["NASDAQ", "GOLD", "OIL", "DOLLAR"]
+REFORMAT = ("The market analysis below did not follow the required format, so its calls cannot be read. Rewrite it "
+            "into the format exactly. Keep its views, strengths and reasons word for word where you can; add no new "
+            "facts or views. Leave out any line the analysis gives you nothing for, rather than inventing it.\n\n"
+            "{format}\n\nANALYSIS TO REWRITE:\n{text}")
+
+
+def unreadable(text):
+    """The parts of a reply the bot cannot read: missing asset calls, and a missing STORY."""
+    found = parse_conclusion(text)
+    missing = [key for key in VIEW_KEYS if key not in found]
+    if "STORY" not in found:
+        missing.append("STORY")
+    return missing
+
+
+def ensure_format(text, ask):
+    """
+    A reply the bot can read and save, or the original if it cannot be helped.
+
+    Every call is saved from this reply, graded later and fed back into the memory. A reply that
+    drifted from the format - a missing GOLD line, say - still went out to the phone, but its calls
+    were silently missing from the record. Now it is checked first, and if anything cannot be read
+    the model is asked once to reformat it. The rewrite is used only if it reads better.
+    """
+    missing = unreadable(text)
+    if not text or not missing:
+        return text
+    log.warning("AI reply is missing %s - asking for a reformat", ", ".join(missing))
+    try:
+        fixed = ask(REFORMAT.format(format=BIAS_INSTR, text=text))
+    except Exception as error:
+        log.warning("reformat failed (%s); keeping the reply as it came", str(error)[:100])
+        return text
+    still = unreadable(fixed)
+    if len(still) < len(missing):
+        log.info("reformat recovered %s", ", ".join(m for m in missing if m not in still))
+        return fixed
+    log.warning("reformat did not help; keeping the reply as it came")
+    return text
 
 
 def render_conclusion(text):
@@ -373,6 +420,14 @@ def fill_outcomes():
             return None
         return float(before.iloc[-1])
 
+    switches = {}
+
+    def rolled(sym, start, end):
+        """How much of a move from start to end was a futures contract switch (1.0 = none)."""
+        if sym not in switches:
+            switches[sym] = rolls.jumps(sym, series(sym)) if sym in rolls.ROLLING else []
+        return rolls.factor(sym, None, start, end, found=switches[sym]) if switches[sym] else 1.0
+
     changed = False
     for r in recs:
         t = datetime.fromisoformat(r["t"])
@@ -387,6 +442,12 @@ def fill_outcomes():
             for name, sym in TRACKED.items():
                 ref, p = (r.get("ref") or {}).get(name), px_at(sym, due)
                 if ref and p:
+                    switch = rolled(sym, t, due)
+                    if switch != 1.0:
+                        p /= switch
+                        res.setdefault("rolled", []).append(name)
+                        log.info("%s %s: contract switch of %+.2f%% taken out of the move", r["title"][:30], name,
+                                 (switch - 1) * 100)
                     res[name] = round((p - ref) * 100, 1) if name == "US10Y" else round((p / ref - 1) * 100, 2)
             if res:
                 # a late view saw part of the move before it was written, so it is measured but not graded
@@ -564,15 +625,20 @@ def scenario_stats(match, surprise=None, vs_prev=None):
 #   YOUR PAST CALLS ON THIS - the bot's own calls on this kind of release, and what followed.
 #   YOUR TRACK RECORD - how often right, and the patterns behind the misses.
 #   Then one short instruction on how to use it, consistent with the output format.
-MEMORY_BUDGET = 3000        # characters, about 750 tokens; past this the lowest-priority lines go
+MEMORY_BUDGET = 5000        # characters, about 1,250 tokens; past this the lowest-priority lines go
 STORY_FILES = {"month": Path("monthly_recap.json"), "week": Path("weekly_recap.json")}
 MONTH_FRESH = timedelta(days=35)    # a month in review older than this no longer describes "now"
 WEEK_FRESH = timedelta(days=8)
-LEDGER_DAYS = 21            # releases listed with their actual against forecast
-LEDGER_MAX = 10
-STORIES = 4                 # latest alert story lines carried forward
+LEDGER_DAYS = 30            # releases listed with their actual against forecast
+LEDGER_MAX = 18
+STORIES = 6                 # latest alert story lines carried forward
 STORY_DAYS = 7
-STORY_CHARS = 170
+STORY_CHARS = 240
+NEWS_LOG = Path("news_log.json")   # headlines that mattered but did not reach the alert threshold
+NEWS_KEEP = timedelta(days=3)
+NEWS_MAX = 80
+NEWS_HOURS = 24             # how far back "also in the news" looks
+NEWS_SHOWN = 6
 MIN_CASES = 3               # fewer past cases than this and a pattern is not stated
 MATCH_WORDS = 2             # a past headline must share this many words with the new one to count as similar
 RECORD_DAYS = 90
@@ -662,6 +728,38 @@ def _headline_lines(text):
     return [(1, f"Similar past headlines (n={len(similar)}, e.g. {examples}), move on the day: {_lean(similar, 'day0')}")]
 
 
+def log_news(entries):
+    """
+    Keep headlines the monitor scored as notable but not alert-worthy (5-6 out of 10).
+
+    They never became alerts, so until now they vanished - and the memory saw only the biggest
+    events. One story is kept once, at its highest score. entries: [{t, title, source, score, topic}]
+    """
+    if not entries:
+        return
+    cutoff = (datetime.now(timezone.utc) - NEWS_KEEP).isoformat()
+    kept = {}
+    stored = _load(NEWS_LOG, [])
+    for entry in [e for e in (stored if isinstance(stored, list) else []) + list(entries) if e.get("t", "") >= cutoff]:
+        key = (entry.get("topic") or entry["title"]).lower()[:60]
+        if key not in kept or entry.get("score", 0) > kept[key].get("score", 0):
+            kept[key] = entry
+    _save(NEWS_LOG, sorted(kept.values(), key=lambda e: e["t"], reverse=True)[:NEWS_MAX])
+
+
+def _news_lines(now):
+    """'Also in the news': the day's notable headlines that did not become alerts, strongest first."""
+    since = (now - timedelta(hours=NEWS_HOURS)).isoformat()
+    stored = _load(NEWS_LOG, [])
+    recent = [e for e in (stored if isinstance(stored, list) else []) if e.get("t", "") >= since and e.get("title")]
+    recent.sort(key=lambda e: (e.get("score", 0), e["t"]), reverse=True)
+    if not recent:
+        return []
+    items = [f"{datetime.fromisoformat(e['t']):%d %b %H:%M} {_clip(e['title'], 90)} ({e.get('score')}/10)"
+             for e in recent[:NEWS_SHOWN]]
+    return [(3, f"Also in the news, last {NEWS_HOURS}h, times UTC (scored below the alert line): " + " · ".join(items))]
+
+
 def _clip(text, limit):
     text = " ".join((text or "").split())
     return text if len(text) <= limit else text[:limit].rsplit(" ", 1)[0] + "…"
@@ -740,6 +838,7 @@ def _story_lines(now=None):
     if told:
         lines.append((3, "Latest alerts, newest first:"))
         lines += told
+    lines += _news_lines(now)
     return lines, (datetime.fromisoformat(newest).strftime("%d %b") if newest else None)
 
 
