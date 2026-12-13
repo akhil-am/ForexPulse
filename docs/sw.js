@@ -10,7 +10,7 @@
  *
  * Bump VERSION whenever the page changes, so old caches are thrown away on the next visit.
  */
-const VERSION = "fp-22";
+const VERSION = "fp-23";
 const SHELL = `shell-${VERSION}`;
 const DATA = `data-${VERSION}`;
 const PRECACHE = ["./", "./index.html", "./manifest.webmanifest", "./icon.svg", "./icon-192.png"];

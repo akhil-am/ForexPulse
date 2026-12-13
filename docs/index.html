@@ -246,7 +246,7 @@ nav span{font-size:10px;font-weight:600}
 var DATA = null, FAILED = false;
 /* Shown in the footer so you can tell at a glance which build your phone is actually running.
    Bump it whenever this file changes; if the footer still shows the old one, you are on a cache. */
-var BUILD = "b22";
+var BUILD = "b23";
 
 function esc(s){ return String(s == null ? "" : s).replace(/[&<>"]/g, function(c){
   return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]; }); }
@@ -593,7 +593,7 @@ function biasCard(name, way, force, text){
 }
 
 /** One slide from a recap file (week or month), whose views are keyed GOLD/NASDAQ/OIL. */
-function recapSlide(r){
+function recapSlide(r, period){
   if (!r || !r.views) return "";
   var bias = r.bias || {}, force = r.strength || {};
   /* a frozen view says what has landed since it was written, so it never passes for current */
@@ -603,7 +603,10 @@ function recapSlide(r){
     (r.releases ? " · " + r.releases + " releases" : "") + since + "</p>" +
     ["GOLD", "NASDAQ", "OIL", "DOLLAR"].filter(function(k){ return r.views[k]; }).map(function(k){
       return biasCard(k.charAt(0) + k.slice(1).toLowerCase(), bias[k], force[k], r.views[k]);
-    }).join("");
+    }).join("") +
+    /* the themes behind the verdicts are stored but too long for a slide, so they live one tap away */
+    ((r.data || []).length ? '<a href="#recap/' + period + '" style="font-size:12px;font-weight:600;' +
+      'margin-top:2px;display:inline-block">Read the ' + period + " ›</a>" : "");
 }
 
 function biasBlock(){
@@ -615,8 +618,8 @@ function biasBlock(){
       return biasCard(SHORT[k] || k, v.bias, v.strength, v.text);
     }).join(""));
   }
-  if (b.week && b.week.views) { labels.push("WEEK"); slides.push(recapSlide(b.week)); }
-  if (b.month && b.month.views) { labels.push("MONTH"); slides.push(recapSlide(b.month)); }
+  if (b.week && b.week.views) { labels.push("WEEK"); slides.push(recapSlide(b.week, "week")); }
+  if (b.month && b.month.views) { labels.push("MONTH"); slides.push(recapSlide(b.month, "month")); }
   if (!slides.length) {
     return '<div class="card" style="margin-top:12px"><div class="empty" style="padding:14px 0">' +
       "No view set yet.<br>One appears with the next release.</div></div>";
@@ -813,10 +816,21 @@ function screenBrief(id){
     (blocks || '<div class="empty" style="margin-top:13px">No text was recorded for this brief.</div>');
 }
 
-function screenRecap(){
-  var r = DATA.recap;
+/* One screen for both periods. The week and the month hold the same shape - a DATA block and the
+   verdicts - so giving each its own screen would be the same code twice and, in practice, the
+   week's DATA lines written, committed and never shown. */
+var PERIODS = {
+  week:  { badge: "LAST 7 DAYS", title: "Week in review",
+           empty: "No week in review yet.<br>One is written after the next major release." },
+  month: { badge: "CPI TO CPI", title: "Month in review",
+           empty: "No month in review yet.<br>It is written after each CPI release." },
+};
+
+function screenRecap(period){
+  var which = PERIODS[period] ? period : "month";
+  var r = (DATA.bias || {})[which] || (which === "month" ? DATA.recap : null);
   var back = '<a class="back" href="#today"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>Today</a>';
-  if (!r) return back + '<div class="empty">No month in review yet.<br>It is written after each CPI release.</div>';
+  if (!r) return back + '<div class="empty">' + PERIODS[which].empty + "</div>";
 
   /* "Jobs: payrolls -6K ..." splits into a label and a body on the FIRST colon or em dash only -
      the numbers themselves are full of minus signs, so a blanket split mangles them. */
@@ -835,15 +849,18 @@ function screenRecap(){
     var c = BIAS[bias[k]] || "f";
     return '<div class="bias ' + c + '"><div class="biastop">' +
       '<span class="biasname">' + k.charAt(0) + k.slice(1).toLowerCase() + "</span>" +
-      (bias[k] ? '<span class="verdict ' + c + '">' + WORD[c] + "</span>" : "") + "</div>" +
+      (bias[k] ? '<span class="verdict ' + c + '">' +
+        esc(verdict(bias[k], (r.strength || {})[k])) + "</span>" : "") + "</div>" +
       '<p class="rowtext" style="margin-top:4px">' + esc(views[k]) + "</p></div>";
   }).join("");
 
+  var since = r.since ? '<span style="color:var(--warn)"> · ' + r.since +
+    (r.since === 1 ? " release since" : " releases since") + "</span>" : "";
   return back +
-    '<span class="badge brk">CPI TO CPI</span>' +
-    '<h1 class="h1">Month in review</h1>' +
+    '<span class="badge brk">' + PERIODS[which].badge + "</span>" +
+    '<h1 class="h1">' + PERIODS[which].title + "</h1>" +
     '<p class="sub" style="margin-top:4px">' + esc(r.window || "") +
-      (r.releases ? " · " + r.releases + " releases" : "") + "</p>" +
+      (r.releases ? " · " + r.releases + " releases" : "") + since + "</p>" +
     (data ? '<div class="sec">THE DATA</div><div class="list">' + data + "</div>" : "") +
     (cards ? '<div class="sec">WHAT IT MEANS</div><div class="stack">' + cards + "</div>" : "") +
     freshness();
@@ -1096,7 +1113,7 @@ function screenStocks(){
 var SCREENS = { today:screenToday, stocks:screenStocks, record:screenRecord,
                 calendar:screenCalendar, history:screenHistory, recap:screenRecap };
 var TABS = { today:1, stocks:1, record:1, calendar:1 };     // history has no tab of its own
-var TAB = "today", VIEW = "today", ALERT_ID = null, BRIEF_ID = null;
+var TAB = "today", VIEW = "today", ALERT_ID = null, BRIEF_ID = null, PERIOD = "month";
 
 function go(target){
   target = String(target || "today").replace(/^#/, "");
@@ -1105,6 +1122,9 @@ function go(target){
     ALERT_ID = decodeURIComponent(target.slice(6));
   } else if (target.indexOf("brief/") === 0) {
     BRIEF_ID = decodeURIComponent(target.slice(6));
+  } else if (target.indexOf("recap/") === 0) {
+    PERIOD = PERIODS[target.slice(6)] ? target.slice(6) : "month";
+    VIEW = "recap";
   } else {
     VIEW = SCREENS[target] ? target : "today";
     if (TABS[VIEW]) TAB = VIEW;
@@ -1130,6 +1150,7 @@ function render(){
   try {
     el("view").innerHTML = ALERT_ID ? screenAlert(ALERT_ID)
       : BRIEF_ID ? screenBrief(BRIEF_ID)
+      : VIEW === "recap" ? screenRecap(PERIOD)
       : (SCREENS[VIEW] || SCREENS.today)();
   } catch (err) {
     el("view").innerHTML = '<div class="empty">Something went wrong drawing this screen.<br>' + esc(err.message) + "</div>";

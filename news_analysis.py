@@ -660,9 +660,10 @@ def main():
         telegram(text, html=True) if text else log.info("nothing to recap yet")
         return
 
-    if os.getenv("SEND_WEEK_RECAP") == "1":           # the Friday run: the week in review, nothing else
-        text = weekly_recap.message(ask=gemini)
-        telegram(text, html=True) if text else log.info("too thin a week to recap")
+    if os.getenv("SEND_WEEK_RECAP") == "1":
+        # The Friday run. The week lives in the app, so this writes weekly_recap.json and sends
+        # nothing: a Telegram copy of a screen you can open is one notification too many.
+        log.info("week in review written" if weekly_recap.message(ask=gemini) else "too thin a week to recap")
         return
 
     state = load_state()
