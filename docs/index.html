@@ -209,6 +209,24 @@ h1,h2,h3,p{margin:0}
   font:inherit;font-size:15px;padding:11px 13px;margin-bottom:12px;-webkit-appearance:none}
 .search::placeholder{color:var(--faint)}
 .search:focus{outline:none;border-color:var(--line2)}
+.pills{display:flex;gap:6px;margin-bottom:8px}
+.pill{flex:1;min-height:36px;border-radius:999px;font-size:12.5px;font-weight:600;color:var(--mute);
+  background:transparent;border:1px solid var(--line2);display:flex;align-items:center;justify-content:center;gap:5px}
+.pill em{font-style:normal;font-weight:500;color:var(--faint);font-size:11.5px}
+.pill[aria-pressed="true"]{color:var(--text);background:var(--card2);border-color:var(--accent)}
+.pill[aria-pressed="true"] em{color:var(--accent)}
+.item.asset{gap:10px}
+.item.asset.thin .ikey,.item.asset.thin .ival{color:var(--faint)}
+.acol{flex:1;display:flex;flex-direction:column;gap:5px;min-width:0}
+.acol .bar{display:block;flex:none;width:100%}
+.asub{font-size:11.5px;color:var(--faint);font-weight:500}
+.chev{color:var(--faint);display:flex;margin-right:-4px}
+.item.call{gap:9px}
+.ccol{flex:1;display:flex;flex-direction:column;gap:2px;min-width:0}
+.ctitle{font-size:13.5px;color:var(--text);font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cmove{font-size:13px;font-weight:600;width:56px;text-align:right;flex:0 0 auto}
+.item.call .mark{margin-left:0;width:40px;text-align:center;flex:0 0 auto}
+.item.call .chip{flex:0 0 auto}
 .segs{display:flex;gap:6px;margin-bottom:14px}
 .seg{min-height:44px;flex:1;font-size:12px;font-weight:600;border-radius:9px;background:var(--card);color:var(--mute);
   display:flex;align-items:center;justify-content:center}
@@ -281,7 +299,7 @@ nav span{font-size:10px;font-weight:600}
 var DATA = null, FAILED = false;
 /* Shown in the footer so you can tell at a glance which build your phone is actually running.
    Bump it whenever this file changes; if the footer still shows the old one, you are on a cache. */
-var BUILD = "b25";
+var BUILD = "b26";
 
 function esc(s){ return String(s == null ? "" : s).replace(/[&<>"]/g, function(c){
   return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]; }); }
@@ -970,23 +988,66 @@ function screenAlert(id){
 }
 
 var HORIZON = null;      // which grading horizon the Record screen is showing
+var KIND = "all";        // all alerts, releases only, or breaking news only
+var REC_ASSET = null;    // the asset opened from the Record screen
 
-function screenRecord(){
-  var all = DATA.record || {}, hs = all.horizons || {};
-  /* older feeds carried a single 4h record; treat that as the only horizon rather than breaking */
-  if (!all.horizons && all.overall) hs = { "4h": all };
+var BACK_ICON = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" ' +
+  'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>';
+var CHEVRON = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" ' +
+  'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg>';
+
+/** The figures the Record screens are showing, after the horizon and kind pickers. */
+function recordView(){
+  var all = DATA.record || {};
+  var views = all.views || { all: all.horizons || (all.overall ? { "4h": all } : {}) };
+  if (!views[KIND]) KIND = "all";
+  var hs = views[KIND] || {};
   var names = ["1h", "4h", "24h"].filter(function(h){ return hs[h]; });
   if (!HORIZON || !hs[HORIZON]) HORIZON = (all.default && hs[all.default]) ? all.default : (names[0] || "4h");
-  var r = hs[HORIZON] || {}, o = r.overall || {};
+  return { all: all, views: views, names: names, r: hs[HORIZON] || {}, few: all.few || 10 };
+}
 
-  var head = '<div class="top"><h1 class="title">Track record</h1><span class="sub">last ' + (all.days || 90) + " days</span></div>";
-  var picker = names.length > 1 ? '<div class="segs">' + names.map(function(h){
-      return '<button type="button" class="seg" data-horizon="' + h + '" aria-pressed="' +
-        (h === HORIZON) + '">' + h + " after</button>";
+/* Two pickers: what kind of alert, then how long after it. Releases and breaking news are scored
+   apart because they are different problems - a CPI print has a forecast to beat, a headline does not. */
+function recordPickers(v){
+  var kinds = v.all.kinds ? [["all", "All"]].concat(Object.keys(v.all.kinds).map(function(k){ return [k, v.all.kinds[k]]; })) : [];
+  var kindRow = kinds.length ? '<div class="pills" role="group" aria-label="Which alerts">' + kinds.map(function(k){
+      var n = (((v.views[k[0]] || {})[HORIZON] || {}).overall || {}).total || 0;
+      return '<button type="button" class="pill" data-kind="' + k[0] + '" aria-pressed="' + (k[0] === KIND) + '">' +
+        k[1] + ' <em>' + n + "</em></button>";
     }).join("") + "</div>" : "";
+  var hRow = v.names.length > 1 ? '<div class="segs">' + v.names.map(function(h){
+      return '<button type="button" class="seg" data-horizon="' + h + '" aria-pressed="' + (h === HORIZON) + '">' +
+        h + " after</button>";
+    }).join("") + "</div>" : "";
+  return kindRow + hRow;
+}
 
-  if (!o.total) return head + picker +
-    '<div class="empty">Nothing graded at ' + esc(HORIZON) + " yet.<br>Calls are scored once that long has passed since the release.</div>";
+/** How far a hit rate could be from the truth on this many calls: half a 95% range, in points. */
+function noise(pct, n){ return n ? Math.round(196 * Math.sqrt((pct / 100) * (1 - pct / 100) / n)) : 0; }
+
+function captured(c){
+  if (!c) return "";
+  var col = c.avg > 0 ? "var(--upText)" : c.avg < 0 ? "var(--down)" : "var(--mute)";
+  return '<span style="color:' + col + '">' + (c.avg > 0 ? "+" : "") + c.avg.toFixed(2) + "%</span> a call";
+}
+
+function bandLine(all){
+  var b = (all.bands || {})[HORIZON];
+  if (!b) return "";
+  return '<p class="foot" style="text-align:left;margin-top:8px">“Flat” means a move smaller than two thirds of that ' +
+    "asset’s releases produce, so up, down and flat are about equally likely for each. At " + esc(HORIZON) + ": " +
+    Object.keys(b).map(function(a){ return esc(a) + " ±" + b[a].toFixed(2) + "%"; }).join(" · ") + ".</p>";
+}
+
+function screenRecord(){
+  var v = recordView(), r = v.r, o = r.overall || {};
+  var head = '<div class="top"><h1 class="title">Track record</h1><span class="sub">last ' + (v.all.days || 90) + " days</span></div>";
+  var pickers = recordPickers(v);
+
+  if (!o.total) return head + pickers +
+    '<div class="empty">Nothing graded at ' + esc(HORIZON) + (KIND === "all" ? "" : " for this kind of alert") +
+    " yet.<br>Calls are scored once that long has passed since the alert.</div>";
 
   var spark = (r.rolling || []).length > 1
     ? '<div class="spark">' + r.rolling.map(function(p){
@@ -994,42 +1055,52 @@ function screenRecord(){
         var h = Math.max(8, Math.min(100, (p - 35) / 0.65));
         return '<i style="height:' + h + "%;background:" +
           (p >= 60 ? "#5fd08a" : p >= 45 ? "#39694f" : "#2b4a39") + '"></i>';
-      }).join("") + '</div><div class="sub" style="margin-top:7px">Rolling 10-call accuracy</div>'
+      }).join("") + '</div><div class="sub" style="margin-top:7px">Rolling 10-call accuracy, oldest on the left</div>'
+    : "";
+
+  /* the honest range: on 36 calls a 42% could really be anywhere from the mid-20s to the high-50s */
+  var wobble = noise(o.pct, o.total);
+  var range = wobble >= 8
+    ? '<div class="sub" style="margin-top:6px;color:var(--flat)">Could really be ' + Math.max(0, o.pct - wobble) + "–" +
+      Math.min(100, o.pct + wobble) + "% · too few calls to be sure yet</div>"
     : "";
 
   var assets = (r.by_asset || []).map(function(a){
-    var col = a.pct >= 60 ? "var(--up)" : a.pct >= 50 ? "var(--flat)" : "var(--down)";
-    return '<div class="item"><span class="ikey" style="width:70px;flex:0 0 auto">' + esc(a.name) + "</span>" +
-      '<div class="bar"><i style="width:' + a.pct + "%;background:" + col + '"></i></div>' +
-      '<span class="ival" style="width:36px;text-align:right">' + a.pct + "%</span></div>";
+    var thin = a.total < v.few;
+    var col = thin ? "var(--faint)" : a.pct >= 60 ? "var(--up)" : a.pct >= 45 ? "var(--flat)" : "var(--down)";
+    return '<a class="item asset' + (thin ? " thin" : "") + '" href="#record/' + encodeURIComponent(a.name) + '">' +
+      '<span class="ikey" style="width:70px;flex:0 0 auto">' + esc(a.name) + "</span>" +
+      '<span class="acol"><span class="bar"><i style="width:' + a.pct + "%;background:" + col + '"></i></span>' +
+      '<span class="asub">' + a.hits + " of " + a.total + (thin ? " · too few to judge" : "") +
+        (a.captured ? " · " + captured(a.captured) : "") + "</span></span>" +
+      '<span class="ival" style="width:40px;text-align:right">' + a.pct + "%</span>" +
+      '<span class="chev">' + CHEVRON + "</span></a>";
   }).join("");
 
-  var events = (r.by_event || []).map(function(e){
-    return '<div class="item"><span class="ikey">' + esc(e.name) + "</span>" +
-      '<span class="ival">' + e.pct + '% <em>· ' + e.total + " calls</em></span></div>";
-  }).join("");
+  var rows = function(list){
+    return (list || []).map(function(e){
+      return '<div class="item"><span class="ikey">' + esc(e.name) + "</span>" +
+        '<span class="ival">' + e.pct + '% <em>· ' + e.hits + " of " + e.total + "</em></span></div>";
+    }).join("");
+  };
+  var events = rows(r.by_event), confidence = rows(r.by_confidence), strength = rows(r.by_strength);
 
-  /* A hit rate on its own flatters the bot. These three lines say whether it means anything:
-     what a no-opinion baseline scored, how much of the record is the bot declining to pick a side,
-     and whether its own confidence is worth reading. */
+  /* A hit rate on its own flatters the bot. These lines say whether it means anything: what a
+     no-opinion baseline scored, and how much of the record is the bot declining to pick a side.
+     The edge only goes green when it is bigger than the noise on this many calls. */
   var quality = "";
   if (r.baseline) {
-    var edge = o.pct - r.baseline.pct;
-    var edgeColour = edge > 5 ? "var(--upText)" : edge < -5 ? "var(--down)" : "var(--mute)";
+    var edge = o.pct - r.baseline.pct, real = Math.abs(edge) > wobble;
+    var edgeColour = !real ? "var(--mute)" : edge > 0 ? "var(--upText)" : "var(--down)";
     quality += '<div class="item"><span class="ikey">Always-flat baseline</span>' +
       '<span class="ival">' + r.baseline.pct + "%</span></div>" +
       '<div class="item"><span class="ikey">Edge over it</span><span class="ival" style="color:' + edgeColour + '">' +
-      (edge > 0 ? "+" : "") + edge + " pts</span></div>";
+      (edge > 0 ? "+" : "") + edge + " pts" + (real ? "" : " <em>· within the noise</em>") + "</span></div>";
   }
   if (r.neutral && r.neutral.total) {
     quality += '<div class="item"><span class="ikey">Called neutral</span><span class="ival">' +
       r.neutral.pct + '% <em>· ' + r.neutral.count + " of " + r.neutral.total + "</em></span></div>";
   }
-
-  var confidence = (r.by_confidence || []).map(function(c){
-    return '<div class="item"><span class="ikey">' + esc(c.name) + '</span><span class="ival">' +
-      c.pct + '% <em>· ' + c.total + " calls</em></span></div>";
-  }).join("");
 
   /* accept either shape: a plain list, or the raw status file with a providers key. The page and the
      data file are deployed separately, so one can be a version ahead of the other. */
@@ -1043,19 +1114,66 @@ function screenRecord(){
       '<span class="ival" style="font-weight:500;color:var(--mute)">' + esc(s.status || "") + "</span></div>";
   }).join("");
 
-  return head + picker +
+  return head + pickers +
     '<div class="card" style="padding:16px 18px"><div class="big">' + o.pct + "<small>%</small></div>" +
     '<div class="sub" style="margin-top:4px">' + o.hits + " of " + o.total + " calls correct, " +
-      esc(HORIZON) + " after release</div>" +
-    spark + "</div>" +
+      esc(HORIZON) + " after " + (KIND === "breaking" ? "the headline" : KIND === "scheduled" ? "release" : "the alert") + "</div>" +
+    range + spark + "</div>" +
     (quality ? '<div class="sec">IS THAT ANY GOOD?</div><div class="list">' + quality + "</div>" +
       '<p class="foot" style="text-align:left;margin-top:8px">A bot that called everything flat would score the ' +
-      "baseline. Beating it by a few points is the real result.</p>" : "") +
+      "baseline. Beating it by more than the noise is the real result.</p>" : "") +
+    (assets ? '<div class="sec">BY ASSET · TAP FOR THE CALLS</div><div class="list">' + assets + "</div>" +
+      '<p class="foot" style="text-align:left;margin-top:8px">“A call” is the average move you would have caught ' +
+      "by following each up or down call; neutral calls are left out.</p>" + bandLine(v.all) : "") +
+    (strength ? '<div class="sec">BY HOW STRONGLY IT WAS PUT</div><div class="list">' + strength + "</div>" : "") +
     (confidence ? '<div class="sec">BY STATED CONFIDENCE</div><div class="list">' + confidence + "</div>" : "") +
-    (assets ? '<div class="sec">BY ASSET</div><div class="list">' + assets + "</div>" : "") +
     (events ? '<div class="sec">BY EVENT</div><div class="list">' + events + "</div>" : "") +
     (srcs ? '<div class="sec">DATA SOURCES</div><div class="list">' + srcs + "</div>" : "") +
     freshness();
+}
+
+/** One asset's calls, newest first: what was called, what it did, and whether that counted. */
+function screenRecordAsset(){
+  var v = recordView(), name = REC_ASSET;
+  var back = '<a class="back" href="#record">' + BACK_ICON + "Track record</a>";
+  var row = (v.r.by_asset || []).filter(function(a){ return a.name === name; })[0];
+  var called = v.all.called || [], rows = ((v.all.calls || {})[HORIZON] || []).filter(function(c){
+    return c[1] === name && (KIND === "all" || (called[c[0]] || {}).kind === KIND);
+  });
+  var band = ((v.all.bands || {})[HORIZON] || {})[name];
+  var head = back + '<div class="top"><h1 class="title">' + esc(name) + '</h1><span class="sub">' +
+    esc(HORIZON) + " after</span></div>" + recordPickers(v);
+
+  if (!row || !rows.length) return head + '<div class="empty">No graded ' + esc(name) + " calls here yet.</div>";
+
+  var known = {};
+  (DATA.alerts || []).forEach(function(a){ known[a.id] = true; });
+  var MARK = { u:{ slight:"△", normal:"▲", strong:"▲▲" }, d:{ slight:"▽", normal:"▼", strong:"▼▼" } };
+  var list = rows.map(function(c){
+    var a = called[c[0]] || {}, way = BIAS[(a.bias || {})[name]] || "f";
+    var mark = way === "f" ? "▬" : MARK[way][(a.strength || {})[name] || "normal"];
+    var move = c[2] == null ? "" : (c[2] > 0 ? "+" : "") + Number(c[2]).toFixed(2) + "%";
+    var moveCol = c[2] > (band || 0) ? "var(--upText)" : c[2] < -(band || 0) ? "var(--down)" : "var(--flat)";
+    var inner = '<span class="ccol"><span class="ctitle">' + esc(a.title || "") + "</span>" +
+      '<span class="asub">' + dayOf(a.t) + " · " + timeOf(a.t) + (a.kind === "breaking" ? " · breaking" : "") + "</span></span>" +
+      '<span class="chip ' + way + '">' + mark + "</span>" +
+      '<span class="cmove" style="color:' + moveCol + '">' + move + "</span>" +
+      '<span class="mark ' + c[3] + '">' + (c[3] === "hit" ? "hit" : "miss") + "</span>";
+    return known[a.id] ? '<a class="item call" href="#alert/' + encodeURIComponent(a.id) + '">' + inner + "</a>"
+      : '<div class="item call">' + inner + "</div>";
+  }).join("");
+
+  return head +
+    '<div class="card" style="padding:16px 18px"><div class="big">' + row.pct + "<small>%</small></div>" +
+    '<div class="sub" style="margin-top:4px">' + row.hits + " of " + row.total + " calls correct" +
+      (row.total < v.few ? " · too few to judge yet" : "") + "</div>" +
+    (row.captured ? '<div class="sub" style="margin-top:4px">Following the up and down calls: ' + captured(row.captured) +
+      " on average, over " + row.captured.calls + "</div>" : "") +
+    (band != null ? '<div class="sub" style="margin-top:4px">Flat here means within ±' + band.toFixed(2) + "%</div>" : "") +
+    "</div>" +
+    '<div class="sec">THE CALLS · NEWEST FIRST</div><div class="list">' + list + "</div>" +
+    '<p class="foot" style="text-align:left;margin-top:8px">The move is from the alert to ' + esc(HORIZON) +
+    " later. Alerts older than the feed are listed without a link.</p>";
 }
 
 function screenCalendar(){
@@ -1156,7 +1274,7 @@ function screenStocks(){
    drive it. A hash is not reliable everywhere the app runs: inside a sandboxed frame the change can
    be swallowed, and the tabs then do nothing. The hash is still read on load, so a notification can
    deep-link to one alert, and still watched, in case one changes while the app is open. */
-var SCREENS = { today:screenToday, stocks:screenStocks, record:screenRecord,
+var SCREENS = { today:screenToday, stocks:screenStocks, record:screenRecord, recasset:screenRecordAsset,
                 calendar:screenCalendar, history:screenHistory, recap:screenRecap };
 var TABS = { today:1, stocks:1, record:1, calendar:1 };     // history has no tab of its own
 var TAB = "today", VIEW = "today", ALERT_ID = null, BRIEF_ID = null, PERIOD = "month";
@@ -1168,6 +1286,9 @@ function go(target){
     ALERT_ID = decodeURIComponent(target.slice(6));
   } else if (target.indexOf("brief/") === 0) {
     BRIEF_ID = decodeURIComponent(target.slice(6));
+  } else if (target.indexOf("record/") === 0) {
+    REC_ASSET = decodeURIComponent(target.slice(7));
+    VIEW = "recasset"; TAB = "record";
   } else if (target.indexOf("recap/") === 0) {
     PERIOD = PERIODS[target.slice(6)] ? target.slice(6) : "month";
     VIEW = "recap";
@@ -1222,6 +1343,9 @@ document.addEventListener("click", function(event){
 
   var horizon = closestWith(event.target, "data-horizon");
   if (horizon) { HORIZON = horizon.getAttribute("data-horizon"); render(); return; }
+
+  var kind = closestWith(event.target, "data-kind");
+  if (kind) { KIND = kind.getAttribute("data-kind"); render(); return; }
 
   var asset = closestWith(event.target, "data-asset");
   if (asset) { ASSET = asset.getAttribute("data-asset"); render(); return; }
