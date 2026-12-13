@@ -6,12 +6,14 @@ Nothing here ever invents data: a failed call is recorded as a failure and retur
 import os
 import re
 import time
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 
 import requests
 
 CONNECTED, DELAYED, FAILED, KEY_REQUIRED, UNAVAILABLE = "CONNECTED", "DELAYED", "FAILED", "API KEY REQUIRED", "UNAVAILABLE"
 KEY_ENVS = ["FRED_API_KEY", "TWELVEDATA_API_KEY", "FINNHUB_API_KEY", "FMP_API_KEY", "EIA_API_KEY", "CFTC_APP_TOKEN"]
+
+WEEKEND_SHUT_H = 22     # UTC: Friday's close and Sunday's reopen for futures, forex and the US cash markets
 
 
 def now():
@@ -20,6 +22,36 @@ def now():
 
 def parse_ts(s):
     return datetime.fromisoformat(s) if isinstance(s, str) else s
+
+
+def weekend_hours(start, end):
+    """Hours between two moments that fall at the weekend, when none of these markets trade."""
+    total = 0.0
+    day = (start - timedelta(days=1)).replace(hour=0, minute=0, second=0, microsecond=0)
+    while day < end:
+        if day.weekday() == 4:                                  # Friday
+            shut = day.replace(hour=WEEKEND_SHUT_H)
+            opens = shut + timedelta(days=2)                    # Sunday evening
+            first, last = max(start, shut), min(end, opens)
+            if last > first:
+                total += (last - first).total_seconds() / 3600
+        day += timedelta(days=1)
+    return total
+
+
+def trading_age_h(latest, market=True, end=None):
+    """
+    How old a figure is in hours, counting only the time its market was open to trade.
+
+    A price from Friday's close is not stale on a Sunday - there has been nothing to trade since.
+    Measured in wall-clock hours it looks 30 hours out of date and every market provider reports
+    itself DELAYED all weekend, which is a false alarm that teaches you to ignore the panel.
+    News never stops, so `market=False` keeps plain wall-clock age for it.
+    """
+    end = end or now()
+    start = parse_ts(latest)
+    hours = (end - start).total_seconds() / 3600
+    return max(0.0, hours - weekend_hours(start, end)) if market else hours
 
 
 def redact(text):
@@ -152,9 +184,13 @@ class Provider:
             kinds = {e["error_kind"] for e in self.endpoints.values()}
             return UNAVAILABLE if kinds <= {"plan", "schema", "empty"} else FAILED
         for e in ok:
-            if e.get("latest") and e.get("max_age_h") and (now() - parse_ts(e["latest"])).total_seconds() / 3600 > e["max_age_h"]:
+            if e.get("latest") and e.get("max_age_h") and self.age_h(e["latest"]) > e["max_age_h"]:
                 return DELAYED
         return CONNECTED
+
+    def age_h(self, latest):
+        """Age of a figure in hours, ignoring the weekend for a market that shuts over it."""
+        return trading_age_h(latest, market=self.kind == "market")
 
     def mode(self):
         lat = [parse_ts(e["latest"]) for e in self.endpoints.values() if e["ok"] and e.get("latest")]
@@ -171,7 +207,7 @@ class Provider:
         stale = []
         for k, e in self.endpoints.items():
             if e["ok"] and e.get("latest") and e.get("max_age_h"):
-                age = (now() - parse_ts(e["latest"])).total_seconds() / 3600
+                age = self.age_h(e["latest"])
                 if age > e["max_age_h"]:
                     stale.append({"endpoint": k, "latest": e["latest"], "age_h": round(age, 1), "max_age_h": e["max_age_h"]})
         return {

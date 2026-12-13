@@ -127,17 +127,57 @@ def _ago(iso):
     return f"{m}m ago" if m < 90 else f"{m // 60}h ago"
 
 
+BASIS = Path("gold_basis.json")     # the recent futures-over-spot gap, to judge today's against
+BASIS_KEEP = 40                     # observations retained, roughly two months of runs
+BASIS_MIN = 8                       # below this there is no usable normal to compare against
+BASIS_JUMP = 0.15                   # percentage points away from the usual gap that counts as wrong
+
+
+def _basis_history(today):
+    """
+    The gold futures-over-spot gap, kept across runs so a change in it can be noticed.
+
+    The gap itself is dull: it is carry, a few tenths of a percent, drifting with rates and the time
+    left on the contract. What matters is that it is *stable*. A fixed tolerance has to be wide
+    enough to allow the carry and is then far too wide to catch a bad price - the stuffed Yahoo
+    close that read ten dollars low in December 2026 was a 0.26% error sitting comfortably inside a
+    2% band. Against its own recent level it would have stood out at once.
+
+    Returns the usual gap, or None while there is too little history to have one.
+    """
+    try:
+        kept = [b for b in json.loads(BASIS.read_text()) if isinstance(b, (int, float))]
+    except Exception:
+        kept = []
+    kept = kept[-(BASIS_KEEP - 1):] + [round(today, 4)]
+    try:
+        BASIS.write_text(json.dumps(kept))
+    except Exception as error:
+        log.info("could not keep the gold basis: %s", str(error)[:80])
+    if len(kept) < BASIS_MIN:
+        return None
+    earlier = sorted(kept[:-1])
+    return earlier[len(earlier) // 2]            # the median, so one bad run cannot move the bar
+
+
 def validate_markets(results):
     """Cross-check independent market sources. Returns (lines, warnings)."""
     lines, warns = [], []
     y, t, fh = results.get("Yahoo Finance", {}), results.get("Twelve Data", {}), results.get("Finnhub", {}).get("quotes", {})
     yg, tg = (y.get("Gold") or {}).get("price"), (t.get("Gold spot (XAU/USD)") or {}).get("price")
     if yg and tg:
-        d = abs(yg / tg - 1) * 100
-        if d <= 2.0:
-            lines.append(f"Gold: Yahoo futures {n(yg)} vs Twelve Data spot {n(tg)} differ {d:.2f}%, consistent (normal futures-spot basis)")
+        d = (yg / tg - 1) * 100
+        usual = _basis_history(d)
+        when = f" [{_ago((y.get('Gold') or {}).get('ts'))} vs {_ago((t.get('Gold spot (XAU/USD)') or {}).get('ts'))}]"
+        if abs(d) > 2.0:
+            warns.append(f"Gold price sources disagree by {abs(d):.1f}% (Yahoo futures {n(yg)} vs Twelve Data spot {n(tg)}); "
+                         "treat the gold level with caution")
+        elif usual is not None and abs(d - usual) > BASIS_JUMP:
+            warns.append(f"Gold futures-spot gap is {d:+.2f}% against a usual {usual:+.2f}% "
+                         f"(Yahoo futures {n(yg)} vs Twelve Data spot {n(tg)}{when}); one of the two prices looks wrong")
         else:
-            warns.append(f"Gold price sources disagree by {d:.1f}% (Yahoo futures {n(yg)} vs Twelve Data spot {n(tg)}); treat the gold level with caution")
+            against = f", in line with its usual {usual:+.2f}%" if usual is not None else " (still building a baseline)"
+            lines.append(f"Gold: Yahoo futures {n(yg)} vs Twelve Data spot {n(tg)}, gap {d:+.2f}%{against}{when}")
     elif yg:
         lines.append(f"Gold: Yahoo futures {n(yg)} (single source, no cross-check available)")
     yn = (y.get("Nasdaq") or {}).get("chg_24h_pct")

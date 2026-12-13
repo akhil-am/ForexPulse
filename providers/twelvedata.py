@@ -1,10 +1,17 @@
 import math
+import os
 from datetime import datetime, timezone
 
 from .base import Provider, ProviderError
 
 SYMBOLS = {"Gold spot (XAU/USD)": "XAU/USD", "Nasdaq-100 ETF (QQQ)": "QQQ", "EUR/USD": "EUR/USD"}
-PROBES = {"Nasdaq Composite index (IXIC)": "IXIC", "Nasdaq-100 index (NDX)": "NDX"}  # often plan-restricted; tested only in full checks
+# The indices are not on the free plan - they answer 404 every time - and a check that is always red
+# is a check nobody reads. Set TWELVEDATA_INDICES=1 after upgrading and they come back.
+PROBES = ({"Nasdaq Composite index (IXIC)": "IXIC", "Nasdaq-100 index (NDX)": "NDX"}
+          if os.environ.get("TWELVEDATA_INDICES") == "1" else {})
+# QQQ is a US cash ETF: it stops at 16:00 New York and is worthless as a check for an overnight
+# release, so it is allowed to be a session old before being called stale.
+MAX_AGE_H = {"Nasdaq-100 ETF (QQQ)": 18}
 
 
 class TwelveData(Provider):
@@ -40,7 +47,7 @@ class TwelveData(Provider):
     def collect(self, focus=None, full=False):
         out = {}
         for label, sym in {**SYMBOLS, **(PROBES if full else {})}.items():
-            d = self.attempt(label, lambda sym=sym: self.quote(sym), max_age_h=0.5)
+            d = self.attempt(label, lambda sym=sym: self.quote(sym), max_age_h=MAX_AGE_H.get(label, 0.5))
             if d:
                 out[label] = d
             elif self.endpoints[label]["error_kind"] in ("auth", "rate"):
