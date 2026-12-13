@@ -162,7 +162,7 @@ nav span{font-size:10px;font-weight:600}
 var DATA = null, FAILED = false;
 /* Shown in the footer so you can tell at a glance which build your phone is actually running.
    Bump it whenever this file changes; if the footer still shows the old one, you are on a cache. */
-var BUILD = "b7";
+var BUILD = "b8";
 
 function esc(s){ return String(s == null ? "" : s).replace(/[&<>"]/g, function(c){
   return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]; }); }
@@ -174,6 +174,16 @@ function timeOf(t){ return d(t).toLocaleTimeString("en-IN",{hour:"numeric",minut
 function dayOf(t){ return d(t).toLocaleDateString("en-IN",{weekday:"short",day:"numeric",month:"short",timeZone:IST}); }
 function dayKey(t){ return d(t).toLocaleDateString("en-CA",{timeZone:IST}); }
 function todayKey(){ return new Date().toLocaleDateString("en-CA",{timeZone:IST}); }
+
+/* Time alone is fine for today's alerts and useless for older ones, so anything not from today
+   carries its date. Yesterday is named rather than dated, because that is how people read it. */
+function stamp(t){
+  var key = dayKey(t);
+  if (key === todayKey()) return timeOf(t);
+  var yesterday = new Date(Date.now() - 864e5);
+  if (key === dayKey(yesterday)) return "Yesterday · " + timeOf(t);
+  return d(t).toLocaleDateString("en-IN", { day:"numeric", month:"short", timeZone:IST }) + " · " + timeOf(t);
+}
 
 function sign(v){ return v > 0 ? "up" : v < 0 ? "down" : "flat"; }
 function arrow(v){ return v > 0 ? "▲" : v < 0 ? "▼" : "▬"; }
@@ -315,7 +325,7 @@ function alertRow(a){
   var blurb = first ? lines[first].text : String(a.view || "").split("\n")[0];
   return '<a class="row" href="#alert/' + encodeURIComponent(a.id) + '">' +
     '<div class="rowtop"><span class="rowtitle">' + esc(a.title) + "</span>" +
-    '<span class="rowtime">' + timeOf(a.t) + "</span></div>" +
+    '<span class="rowtime">' + stamp(a.t) + "</span></div>" +
     (blurb ? '<p class="rowtext">' + esc(blurb) + "</p>" : "") +
     (chips ? '<div class="chips">' + chips + "</div>" : "") + "</a>";
 }
@@ -327,7 +337,7 @@ function briefRow(b){
   var first = String(b.text || "").split("\n").filter(function(l){ return l.trim() && !/^[A-Z ]+$/.test(l.trim()); })[0] || "";
   return '<a class="row" href="#brief/' + encodeURIComponent(b.id) + '" style="border-left:3px solid var(--flat)">' +
     '<div class="rowtop"><span class="rowtitle">' + esc(b.title) + "</span>" +
-    '<span class="rowtime">' + timeOf(b.t) + "</span></div>" +
+    '<span class="rowtime">' + stamp(b.t) + "</span></div>" +
     '<p class="rowtext">' + esc(first.slice(0, 120)) + (first.length > 120 ? "…" : "") + "</p>" +
     '<div class="chips"><span class="chip f">Brief · before release</span></div></a>';
 }
