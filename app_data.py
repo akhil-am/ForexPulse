@@ -215,6 +215,14 @@ def briefs():
              "events": b.get("events") or [], "text": b.get("text") or ""} for b in rows if b.get("t")]
 
 
+def recap():
+    """The last CPI-to-CPI month in review, if one has been written."""
+    try:
+        return json.loads(Path("monthly_recap.json").read_text())
+    except Exception:
+        return None
+
+
 def screener():
     """Whatever the screener bot last found, if it shares this repo. Absent is normal."""
     try:
@@ -246,6 +254,7 @@ def build():
         "prices": prices(),
         "alerts": alerts(records, outcomes),
         "briefs": briefs(),
+        "recap": recap(),
         "record": record(records, outcomes),
         "upcoming": upcoming(),
         "screener": screener(),

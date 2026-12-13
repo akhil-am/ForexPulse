@@ -8,8 +8,10 @@ Not price history - the charts already show that - but what the run of data adds
 Everything fed to the AI comes from the bot's own logged releases (actual against forecast), so the
 summary can only draw on numbers the bot actually saw.
 """
+import json
 import re
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
 
 import bot_memory as mem
 import formatting as fmt
@@ -18,6 +20,7 @@ from botlog import get_logger
 log = get_logger("recap")
 
 CPI_TITLE = re.compile(r"\bcpi\b|consumer price index", re.I)
+STORE = Path("monthly_recap.json")   # the recap, kept so the app can show it on the home screen
 MAX_WINDOW_DAYS = 70          # guard against a gap in the history making a silly window
 MAX_FACTS = 28                # releases sent to the AI, newest first
 LABELS = ("DATA", "GOLD", "NASDAQ", "OIL")
@@ -117,6 +120,49 @@ def _plain_data(facts):
     return "<b>DATA</b>\n" + "\n".join(fmt.esc(fact) for fact in reversed(facts))
 
 
+def _parse(text):
+    """The same answer as structured parts, so the app can lay it out instead of showing a block of text."""
+    data, views, in_data = [], {}, False
+    for line in (text or "").splitlines():
+        line = line.strip().lstrip("-•* ").strip()
+        if not line:
+            continue
+        found = re.match(r"^(DATA|GOLD|NASDAQ|OIL)\b[:\-\s]*(.*)$", line, re.I)
+        if not found:
+            if in_data:
+                data.append(line)
+            continue
+        label, rest = found.group(1).upper(), found.group(2).strip()
+        in_data = label == "DATA"
+        if in_data and rest:
+            data.append(rest)
+        elif not in_data and rest:
+            views[label] = rest
+    return {"data": data, "views": views}
+
+
+def _store(start, end, events, parsed, facts):
+    """
+    Keep the recap for the app.
+
+    Written whether or not the AI answered: with no answer the month's releases are kept as they were
+    logged, which is still the useful half. Never fatal - the Telegram alert has already gone out.
+    """
+    payload = {
+        "built": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+        "from": start.isoformat(), "to": end.isoformat(),
+        "window": f"{start:%d %b} → {end:%d %b %Y}",
+        "releases": len(events),
+        "data": parsed["data"] or list(reversed(facts)),
+        "views": parsed["views"],
+    }
+    try:
+        STORE.write_text(json.dumps(payload, indent=1))
+        log.info("wrote %s", STORE)
+    except Exception as error:
+        log.warning("could not write %s: %s", STORE, str(error)[:100])
+
+
 def message(ask=None):
     """
     The month-in-review alert as Telegram HTML, or None when there is nothing to report.
@@ -136,12 +182,14 @@ def message(ask=None):
             log.info("only %d releases logged this month; skipping the recap", len(facts))
             return None
 
-        body = ""
+        body, answer = "", ""
         if ask:
             try:
-                body = _render(ask(_prompt(start, end, facts)))
+                answer = ask(_prompt(start, end, facts)) or ""
+                body = _render(answer)
             except Exception as error:
                 log.info("recap summary unavailable: %s", str(error)[:120])
+        _store(start, end, events, _parse(answer), facts)
         return fmt.compose(
             f"<b>🗓 MONTH IN REVIEW · CPI to CPI</b>\n{fmt.esc(f'{start:%d %b} → {end:%d %b %Y}')}",
             body or _plain_data(facts),
