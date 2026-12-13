@@ -10,7 +10,7 @@ name: Publish App Data
 on:
   workflow_dispatch:
   workflow_run:
-    workflows: ["News Impact Analysis", "Breaking News Monitor", "Data Sources Check"]
+    workflows: ["News Impact Analysis", "Breaking News Monitor", "Data Sources Check", "Screener Alert"]
     types: [completed]
   schedule:
     # every 30 min, 13:00-22:30 UTC on weekdays: 6:30 PM to 4:00 AM IST, which covers the US session

@@ -28,5 +28,8 @@ jobs:
         run: |
           git config user.name "screener-bot"
           git config user.email "screener-bot@users.noreply.github.com"
-          git add screener_seen.json
+          # screener_state.json is what the ForexPulse app's Stocks tab reads
+          for file in screener_seen.json screener_state.json; do
+            if [ -f "$file" ]; then git add "$file"; fi
+          done
           git diff --cached --quiet || (git commit -m "Update seen list" && git pull --rebase && git push)
