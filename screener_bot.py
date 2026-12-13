@@ -58,6 +58,7 @@ WEEKDAYS = ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", 
 STATE_FILE = os.environ.get("STATE_FILE", "screener_seen.json")
 APP_FILE = os.environ.get("APP_FILE", "screener_state.json")   # read by the ForexPulse app's Stocks tab
 APP_BARS = int(os.environ.get("APP_BARS", "30"))      # days of price kept in APP_FILE for the app's chart
+APP_DAYS = int(os.environ.get("APP_DAYS", "7"))       # days of past alerts kept in APP_FILE for the app
 INFO = {}                 # cache of per-company page data (ids, 52w high/low)
 ERRS = {}                 # first error seen per data source (shown if charts fail)
 STATE = {"yahoo_fails": 0, "last_req": 0.0}
@@ -891,15 +892,27 @@ def send_charts(companies):
 
 
 def series_stats(cd, kind):
-    """The last day's move, how heavy the volume was, and the series itself for the app's chart."""
+    """
+    The last completed session: its move, how heavy its volume was, and the series for the chart.
+
+    Every figure here describes the last session in the data, not today - the screen runs before the
+    market opens - so the session's own date goes out with them and the app says which day it means.
+    """
     closes = [x[4] for x in cd] if kind == "candle" else [x[1] for x in cd]
     vols = [x[5] for x in cd] if kind == "candle" else [x[2] for x in cd]
     out = {"chart": chart_series(cd, kind)}
+    try:
+        out["as_of"] = cd[-1][0].strftime("%Y-%m-%d")
+    except (IndexError, AttributeError):
+        pass
     if len(closes) >= 2 and closes[-2]:
         out["change_pct"] = round((closes[-1] / closes[-2] - 1) * 100, 2)
-    avg = (sum(vols) / len(vols)) if vols else 0
+    # the day being measured is left out of its own average, which would otherwise flatten the spike
+    earlier = vols[:-1]
+    avg = (sum(earlier) / len(earlier)) if earlier else 0
     if avg > 0:
         out["volume_x"] = round(vols[-1] / avg, 1)
+        out["volume_days"] = len(earlier)
     return out
 
 
@@ -939,6 +952,29 @@ def headline_for(c, today):
     return None
 
 
+def merge_days(rows, today):
+    """
+    Today's companies folded into the days already in APP_FILE, newest day first.
+
+    The bot only alerts on companies it did not see last time, so each day's list is short and a day
+    not looked at is a day lost unless the file remembers it. Today replaces any entry already held
+    for the same date, because a run writes this file two or three times. Older days keep their
+    figures but lose their charts, which is where nearly all of the size is.
+    """
+    stamp = today.isoformat()
+    try:
+        with open(APP_FILE, encoding="utf-8") as f:
+            saved = json.load(f).get("days") or []
+    except (OSError, ValueError, AttributeError):
+        saved = []
+    older = [day for day in saved if isinstance(day, dict) and day.get("date") and day["date"] != stamp]
+    older.sort(key=lambda day: day["date"], reverse=True)
+    trimmed = [{"date": day["date"],
+                "new": [{k: v for k, v in row.items() if k != "chart"} for row in (day.get("new") or [])]}
+               for day in older[:max(0, APP_DAYS - 1)]]
+    return [{"date": stamp, "new": rows}] + trimmed
+
+
 def write_app_state(title, shown, total, today, extras=None):
     """
     Write screener_state.json, which the ForexPulse app reads for its Stocks tab.
@@ -961,6 +997,8 @@ def write_app_state(title, shown, total, today, extras=None):
             "price": cmp_of(c),
             "change_pct": extra.get("change_pct"),
             "volume_x": extra.get("volume_x"),
+            "volume_days": extra.get("volume_days"),
+            "as_of": extra.get("as_of"),
             "high_52w": c.get("high"),
             "chart": extra.get("chart"),
             "news": headline_for(c, today),
@@ -969,7 +1007,8 @@ def write_app_state(title, shown, total, today, extras=None):
                "date": today.strftime("%d %b %Y"),
                "screen": title or "Screener",
                "total": total,
-               "new": rows}
+               "new": rows,                        # today alone, for an app build that predates `days`
+               "days": merge_days(rows, today)}    # today and the days before it, newest first
     try:
         with open(APP_FILE, "w", encoding="utf-8") as f:
             json.dump(payload, f, indent=1, ensure_ascii=False)
