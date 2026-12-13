@@ -246,7 +246,7 @@ nav span{font-size:10px;font-weight:600}
 var DATA = null, FAILED = false;
 /* Shown in the footer so you can tell at a glance which build your phone is actually running.
    Bump it whenever this file changes; if the footer still shows the old one, you are on a cache. */
-var BUILD = "b23";
+var BUILD = "b24";
 
 function esc(s){ return String(s == null ? "" : s).replace(/[&<>"]/g, function(c){
   return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]; }); }
@@ -781,7 +781,11 @@ function screenHistory(){
 function screenBrief(id){
   var match = (DATA.briefs || []).filter(function(b){ return b.id === id; });
   var back = '<a class="back" href="#history"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>History</a>';
-  if (!match.length) return back + '<div class="empty">That brief is no longer in the feed.</div>';
+  if (!match.length) {
+    return back + (justSent(id) && stillPublishing("brief:" + id)
+      ? '<div class="empty">Coming up.<br>The brief is being published, and this page fills in by itself in a minute or two.</div>'
+      : '<div class="empty">That brief is no longer in the feed.</div>');
+  }
   var b = match[0];
 
   var events = (b.events || []).map(function(e){
@@ -869,7 +873,11 @@ function screenRecap(period){
 function screenAlert(id){
   var match = (DATA.alerts || []).filter(function(x){ return x.id === id; });
   var back = '<a class="back" href="#today"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>Today</a>';
-  if (!match.length) return back + '<div class="empty">That alert is no longer in the feed.</div>';
+  if (!match.length) {
+    return back + (justSent(id) && stillPublishing("alert:" + id)
+      ? '<div class="empty">Just released.<br>The analysis is being published, and this page fills in by itself in a minute or two.</div>'
+      : '<div class="empty">That alert is no longer in the feed.</div>');
+  }
   var a = match[0];
 
   var rows = [["Actual", a.actual], ["Forecast", a.forecast], ["Previous", a.previous], ["Surprise", a.surprise]]
@@ -919,6 +927,8 @@ function screenAlert(id){
     (rows ? '<div class="list" style="margin-top:13px">' + rows + "</div>" : "") +
     (cards ? '<div class="stack" style="margin-top:13px">' + cards + "</div>"
            : '<div class="empty" style="margin-top:13px">No view was recorded for this alert.</div>') +
+    (a.late ? '<p class="instruments" style="color:var(--warn)">The analysis arrived late, after the market had ' +
+      "already started moving, so it is not counted in the track record.</p>" : "") +
     (react ? '<div class="sec">MARKETS AT THE TIME</div><div class="list">' + react + "</div>" : "") +
     (out ? '<div class="sec">HOW IT TURNED OUT</div><div class="list">' + out + "</div>" : "");
 }
@@ -1212,6 +1222,31 @@ function tick(){
   [].forEach.call(document.querySelectorAll("[data-count]"), function(node){
     node.textContent = countdown(node.getAttribute("data-count"));
   });
+}
+
+/* A notification goes out the moment the bot has something; the app only has it once the workflow
+   has finished and Publish App Data has run, a few minutes later. Opening the notification straight
+   away - which is the whole point of a notification - used to land on "no longer in the feed". So
+   an item that has only just been sent is waited for: the data is fetched again every 20 seconds
+   for six minutes before the screen admits it is not coming.
+
+   "Just sent" is read off the id itself, which carries a timestamp, so tapping a notification from
+   last week still says plainly that the alert has gone, instead of making you wait six minutes. */
+var WAIT = { key: null, since: 0, timer: null };
+var WAIT_FOR_MS = 6 * 60 * 1000, WAIT_EVERY_MS = 20 * 1000, JUST_SENT_MS = 2 * 3600 * 1000;
+
+function justSent(id){
+  var stamp = /\|(\d{4}-\d\d-\d\dT[^|]+)/.exec(String(id || ""));
+  var t = stamp ? Date.parse(stamp[1]) : NaN;
+  return !isNaN(t) && Date.now() - t < JUST_SENT_MS;      // a brief's id is its release time, still ahead
+}
+
+function stillPublishing(key){
+  if (WAIT.key !== key) { WAIT.key = key; WAIT.since = Date.now(); }
+  if (Date.now() - WAIT.since > WAIT_FOR_MS) return false;
+  clearTimeout(WAIT.timer);
+  WAIT.timer = setTimeout(load, WAIT_EVERY_MS);
+  return true;
 }
 
 function load(){
