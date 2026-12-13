@@ -51,6 +51,15 @@ h1,h2,h3,p{margin:0}
 
 .card{background:var(--card);border-radius:12px;padding:13px 15px}
 .card+.card{margin-top:10px}
+/* the 30-day price chart on a stock card: the SVG is stretched to the card's width, and the high,
+   the low and the length sit on top of it so the chart itself needs no axes */
+.chart{position:relative;margin-top:10px;height:76px}
+.chart svg{display:block;width:100%;height:100%}
+/* the labels sit over the drawing, so each carries the card's own background: a candle reaching
+   into the corner then passes behind the text instead of through it */
+.chartmark,.chartdays{position:absolute;font-size:10px;color:var(--faint);background:var(--card);padding:0 3px;border-radius:3px}
+.chartmark{right:0}
+.chartdays{left:0;bottom:2px}
 .stack{display:flex;flex-direction:column;gap:10px}
 .sec{font-size:12px;font-weight:600;color:var(--mute);letter-spacing:.06em;margin:20px 0 9px;
   display:flex;align-items:baseline;justify-content:space-between}
@@ -164,7 +173,7 @@ nav span{font-size:10px;font-weight:600}
 var DATA = null, FAILED = false;
 /* Shown in the footer so you can tell at a glance which build your phone is actually running.
    Bump it whenever this file changes; if the footer still shows the old one, you are on a cache. */
-var BUILD = "b10";
+var BUILD = "b11";
 
 function esc(s){ return String(s == null ? "" : s).replace(/[&<>"]/g, function(c){
   return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]; }); }
@@ -189,6 +198,51 @@ function stamp(t){
 
 function sign(v){ return v > 0 ? "up" : v < 0 ? "down" : "flat"; }
 function arrow(v){ return v > 0 ? "▲" : v < 0 ? "▼" : "▬"; }
+
+/* The screener bot's 30-day chart, drawn here from the numbers it saved rather than shipped as a
+   picture: an SVG stays sharp at any size, costs no extra request, and puts no image files in the
+   repo. Candles when the source gave open/high/low/close, a line when it only gave closes - the
+   same two shapes the Telegram chart uses. */
+function priceChart(chart){
+  if (!chart) return "";
+  var isLine = chart.kind === "line" || !chart.bars;
+  var rows = isLine ? (chart.closes || []) : chart.bars;
+  if (!rows || rows.length < 5) return "";
+  var top = -Infinity, bot = Infinity;
+  rows.forEach(function(r){
+    var hi = isLine ? r : r[1], lo = isLine ? r : r[2];
+    if (hi > top) top = hi;
+    if (lo < bot) bot = lo;
+  });
+  var span = (top - bot) || Math.abs(top) * 0.01 || 1;
+  var W = 300, H = 76, pad = 5;
+  var y = function(v){ return pad + (top - v) / span * (H - pad * 2); };
+  var step = W / rows.length, body = Math.max(2, Math.min(9, step * 0.6));
+  var marks;
+  if (isLine) {
+    var pts = rows.map(function(v, i){ return (step * (i + 0.5)).toFixed(1) + "," + y(v).toFixed(1); }).join(" ");
+    var last = rows[rows.length - 1], first = rows[0];
+    marks = '<polyline points="' + pts + '" fill="none" stroke="' +
+      (last >= first ? "var(--up)" : "var(--down)") + '" stroke-width="1.6" stroke-linejoin="round"/>';
+  } else {
+    marks = rows.map(function(b, i){
+      var x = step * (i + 0.5), colour = b[3] >= b[0] ? "var(--up)" : "var(--down)";
+      var o = y(b[0]), c = y(b[3]);
+      return '<line x1="' + x.toFixed(1) + '" y1="' + y(b[1]).toFixed(1) +
+             '" x2="' + x.toFixed(1) + '" y2="' + y(b[2]).toFixed(1) +
+             '" stroke="' + colour + '" stroke-width="1"/>' +
+             '<rect x="' + (x - body / 2).toFixed(1) + '" y="' + Math.min(o, c).toFixed(1) +
+             '" width="' + body.toFixed(1) + '" height="' + Math.max(1.2, Math.abs(c - o)).toFixed(1) +
+             '" fill="' + colour + '"/>';
+    }).join("");
+  }
+  return '<div class="chart"><svg viewBox="0 0 ' + W + " " + H +
+    '" preserveAspectRatio="none" role="img" aria-label="' + rows.length + ' day price chart">' + marks +
+    "</svg>" +
+    '<span class="chartmark" style="top:2px">' + num(top, 2) + "</span>" +
+    '<span class="chartmark" style="bottom:2px">' + num(bot, 2) + "</span>" +
+    '<span class="chartdays">' + rows.length + "d" + (isLine ? " · close" : "") + "</span></div>";
+}
 function num(v, dp){ return Number(v).toLocaleString("en-IN",{minimumFractionDigits:dp,maximumFractionDigits:dp}); }
 function level(key, v){
   if (key === "US10Y") return num(v,3) + "%";
@@ -638,7 +692,8 @@ function screenStocks(){
       "</span></div>" +
       '<div class="rowtop" style="margin-top:2px"><span class="sub ellip">' + esc(c.name || "") + "</span>" +
       (c.volume_x != null ? '<span class="sub" style="color:var(--flat);font-weight:600">' + num(c.volume_x,1) + "× volume</span>" : "") +
-      "</div><div style=\"margin-top:9px;padding-top:9px;border-top:1px solid var(--line)\">" +
+      "</div>" + priceChart(c.chart) +
+      "<div style=\"margin-top:9px;padding-top:9px;border-top:1px solid var(--line)\">" +
       (news ? '<p style="margin:0;font-size:12px;line-height:1.4;color:var(--dim)">' + esc(news.headline || news) + "</p>" +
               (news.source ? '<p style="margin:3px 0 0;font-size:11px;color:var(--faint)">' + esc(news.source) +
                 (news.ago ? " · " + esc(news.ago) : "") + "</p>" : "")
