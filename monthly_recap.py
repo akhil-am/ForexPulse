@@ -89,10 +89,31 @@ def _prompt(start, end, facts):
             "<3 or 4 lines, one per theme in this order where there is data: jobs, inflation, the Fed, energy. "
             "Each line names the theme, its key numbers, and what it says, in 15 words at most. "
             "Format each as 'Jobs: NFP -6K, claims rising - labour market cooling'.>\n"
-            "GOLD: <one sentence, 20 words at most: what this month's data together means for gold>\n"
-            "NASDAQ: <one sentence, 20 words at most>\n"
-            "OIL: <one sentence, 20 words at most>\n"
+            "GOLD: <BULLISH, BEARISH or NEUTRAL> - <one sentence, 20 words at most: what this month's "
+            "data together means for gold>\n"
+            "NASDAQ: <BULLISH, BEARISH or NEUTRAL> - <one sentence, 20 words at most>\n"
+            "OIL: <BULLISH, BEARISH or NEUTRAL> - <one sentence, 20 words at most>\n"
+            "The verdict word describes what the month's data adds up to for that asset, not a price forecast. "
+            "Use NEUTRAL only when the data really does pull both ways; say which way it leans otherwise.\n"
             "Use only the releases above; invent nothing. No filler, no hedging, no preamble. Under 110 words in total.")
+
+
+VERDICTS = {"bullish": "up", "bearish": "down", "neutral": "flat", "mixed": "flat", "flat": "flat"}
+ARROWS = {"up": "▲", "down": "▼", "flat": "▬"}
+
+
+def _verdict(rest):
+    """
+    Split 'BULLISH - dips keep being bought' into a direction and the sentence.
+
+    The same three-way reading the release alerts use, so a month gets coloured the way a day does.
+    A model that ignores the format leaves the sentence untouched and the month reads as flat,
+    which is honest: no verdict was given.
+    """
+    found = re.match(r"^(bullish|bearish|neutral|mixed|flat)\b[\s:\-–—]*(.*)$", rest, re.I)
+    if not found:
+        return "flat", rest
+    return VERDICTS[found.group(1).lower()], found.group(2).strip() or rest
 
 
 def _render(text):
@@ -107,11 +128,15 @@ def _render(text):
             rows.append(fmt.esc(line))
             continue
         label, rest = found.group(1).upper(), found.group(2).strip()
+        if label == "DATA":
+            rows.append("<b>DATA</b>")
+            if rest:
+                rows.append(fmt.esc(rest))
+            continue
         if label == "GOLD":
             rows.append("")                              # a blank line between the data and the views
-        rows.append(f"<b>{label}</b>" if label == "DATA" else f"<b>{label}</b> — {fmt.esc(rest)}")
-        if label == "DATA" and rest:
-            rows.append(fmt.esc(rest))
+        way, sentence = _verdict(rest)
+        rows.append(f"<b>{label}</b> {ARROWS[way]} — {fmt.esc(sentence)}")
     return "\n".join(rows)
 
 
@@ -122,7 +147,7 @@ def _plain_data(facts):
 
 def _parse(text):
     """The same answer as structured parts, so the app can lay it out instead of showing a block of text."""
-    data, views, in_data = [], {}, False
+    data, views, bias, in_data = [], {}, {}, False
     for line in (text or "").splitlines():
         line = line.strip().lstrip("-•* ").strip()
         if not line:
@@ -137,8 +162,8 @@ def _parse(text):
         if in_data and rest:
             data.append(rest)
         elif not in_data and rest:
-            views[label] = rest
-    return {"data": data, "views": views}
+            bias[label], views[label] = _verdict(rest)
+    return {"data": data, "views": views, "bias": bias}
 
 
 def _store(start, end, events, parsed, facts):
@@ -155,6 +180,7 @@ def _store(start, end, events, parsed, facts):
         "releases": len(events),
         "data": parsed["data"] or list(reversed(facts)),
         "views": parsed["views"],
+        "bias": parsed.get("bias") or {},     # up / down / flat per asset, for the app to colour
     }
     try:
         STORE.write_text(json.dumps(payload, indent=1))

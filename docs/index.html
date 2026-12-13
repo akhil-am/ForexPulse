@@ -174,7 +174,7 @@ nav span{font-size:10px;font-weight:600}
 var DATA = null, FAILED = false;
 /* Shown in the footer so you can tell at a glance which build your phone is actually running.
    Bump it whenever this file changes; if the footer still shows the old one, you are on a cache. */
-var BUILD = "b14";
+var BUILD = "b15";
 
 function esc(s){ return String(s == null ? "" : s).replace(/[&<>"]/g, function(c){
   return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]; }); }
@@ -394,10 +394,14 @@ function screenToday(){
      easy to miss in Telegram. The whole thing is one tap away. */
   var r = DATA.recap, recapCard = "";
   if (r && (r.views || r.data)) {
-    var views = r.views || {};
+    var views = r.views || {}, rbias = r.bias || {};
     var line = ["GOLD", "NASDAQ", "OIL"].filter(function(k){ return views[k]; })
-      .map(function(k){ return '<b>' + k.charAt(0) + k.slice(1).toLowerCase() + "</b> " +
-        esc(String(views[k]).split(/[.;]/)[0]); }).join(" · ");
+      .map(function(k){
+        var c = BIAS[rbias[k]] || "f";
+        return '<b>' + k.charAt(0) + k.slice(1).toLowerCase() + "</b>" +
+          (rbias[k] ? ' <span class="' + (c === "u" ? "up" : c === "d" ? "down" : "flat") + '">' +
+            (c === "u" ? "▲" : c === "d" ? "▼" : "▬") + "</span>" : "") +
+          " " + esc(String(views[k]).split(/[.;]/)[0]); }).join(" · ");
     recapCard = '<a class="row" href="#recap" style="margin-top:12px;display:block;border-left:3px solid var(--accent)">' +
       '<div class="rowtop"><span class="kicker">MONTH IN REVIEW</span>' +
       '<span class="rowtime">' + esc(r.window || "") + "</span></div>" +
@@ -530,10 +534,14 @@ function screenRecap(){
       '<span class="ival" style="font-weight:400;text-align:left;flex:1">' + esc(body) + "</span></div>";
   }).join("");
 
-  var views = r.views || {};
+  /* the same coloured cards a release alert uses, so a month reads like a day. A recap written
+     before the verdict existed has no bias, and those cards stay neutral rather than guessing. */
+  var views = r.views || {}, bias = r.bias || {};
   var cards = ["GOLD", "NASDAQ", "OIL", "DOLLAR"].filter(function(k){ return views[k]; }).map(function(k){
-    return '<div class="bias" style="border-left-color:var(--accent)">' +
-      '<div class="biasname">' + k.charAt(0) + k.slice(1).toLowerCase() + "</div>" +
+    var c = BIAS[bias[k]] || "f";
+    return '<div class="bias ' + c + '"><div class="biastop">' +
+      '<span class="biasname">' + k.charAt(0) + k.slice(1).toLowerCase() + "</span>" +
+      (bias[k] ? '<span class="verdict ' + c + '">' + WORD[c] + "</span>" : "") + "</div>" +
       '<p class="rowtext" style="margin-top:4px">' + esc(views[k]) + "</p></div>";
   }).join("");
 
