@@ -300,7 +300,7 @@ var DATA = null, FAILED = false;
 var PENDING = {};       // alerts that arrived inside a notification, before the data file had them
 /* Shown in the footer so you can tell at a glance which build your phone is actually running.
    Bump it whenever this file changes; if the footer still shows the old one, you are on a cache. */
-var BUILD = "b28";
+var BUILD = "b29";
 
 function esc(s){ return String(s == null ? "" : s).replace(/[&<>"]/g, function(c){
   return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]; }); }
@@ -439,7 +439,14 @@ function waitFor(to){
    Worker cannot price keeps its committed figure rather than going blank, and if the Worker is
    unreachable the app simply carries on with what it has. */
 var LIVE = null, LIVE_AT = 0, LIVE_PRINT = 0;
-var POLL_SECONDS = 10, LIVE_STALE_SECONDS = 45, TRADING_SECONDS = 300;
+/* TRADING_SECONDS: how old the newest print may be while the market still counts as open. Free futures
+   quotes reach Yahoo about 10 minutes late, so the old 5-minute limit called a trading market
+   "closed" all day. 25 minutes clears that delay and still catches a real stop - the weekend, or
+   the daily one-hour break. */
+var POLL_SECONDS = 10, LIVE_STALE_SECONDS = 45, TRADING_SECONDS = 25 * 60;
+
+/** Minutes the newest print is behind the clock - the exchange delay on free quotes. */
+function behindMinutes(){ return LIVE_PRINT ? Math.max(0, Math.round((Date.now() - LIVE_PRINT) / 60000)) : 0; }
 
 /* Two different ages, and treating them as one was a bug. isLive() is whether the Worker answered
    recently; isTrading() is whether the price it gave was actually struck recently. Out of hours the
@@ -467,7 +474,7 @@ function paintQuotes(){
   });
   var head = el("stamp");
   if (head) {
-    head.innerHTML = isTrading() ? '<span style="color:var(--up)">●</span> live · ' + esc(dayOf(new Date()))
+    head.innerHTML = isTrading() ? '<span style="color:var(--up)">●</span> open · ' + esc(dayOf(new Date()))
       : LIVE_PRINT ? "closed · " + esc(stamp(LIVE_PRINT))
       : esc(dayOf(new Date()));
   }
@@ -525,7 +532,10 @@ function freshnessText(){
   if (isLive()) {
     var same = dayOf(DATA.built) === dayOf(new Date());
     var rest = " · everything else as of " + esc(same ? timeOf(DATA.built) : dayOf(DATA.built)) + link;
-    if (isTrading()) return "Prices live" + rest;
+    if (isTrading()) {
+      var behind = behindMinutes();
+      return (behind <= 2 ? "Prices live" : "Prices " + behind + " min behind the exchange (free quotes are delayed)") + rest;
+    }
     return "Prices at the last trade, " + esc(stamp(LIVE_PRINT)) + rest;
   }
   var mins = Math.round((new Date() - d(DATA.built)) / 60000);
@@ -779,7 +789,7 @@ function screenToday(){
     '<div style="margin-top:12px">' + strip + tenYear +
     '<p class="instruments">Front-month futures · gold COMEX, Nasdaq 100, WTI. ' +
     'Tap one for its own day.</p></div>' +
-    biasBlock() + eventsBlock() +
+    eventsBlock() + biasBlock() +
     '<div class="sec">' + (today.length ? "TODAY" : "RECENT") +
       '<a href="#history" style="color:var(--accent);font-weight:600">See all ›</a></div>' + feed +
     freshness();
