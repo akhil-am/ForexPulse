@@ -44,6 +44,11 @@ jobs:
           CRONJOB_API_KEY: ${{ secrets.CRONJOB_API_KEY }}
           GH_DISPATCH_TOKEN: ${{ secrets.GH_DISPATCH_TOKEN }}
           GITHUB_TOKEN: ${{ github.token }}
+          # phone notifications: without these the check reported "not set up" although pushes arrive
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+          VAPID_PRIVATE_KEY: ${{ secrets.VAPID_PRIVATE_KEY }}
+          WEB_PUSH_SUBSCRIPTION: ${{ secrets.WEB_PUSH_SUBSCRIPTION }}
+          APP_URL: ${{ vars.APP_URL || 'https://akhil-am.github.io/ForexPulse/' }}
           CURRENCIES: "USD,EUR,GBP,JPY,CNY"
           EXTRA_KEYWORDS: "Crude Oil Inventories,OPEC,Unemployment Claims,ISM,PMI,FOMC Meeting Minutes,Fed Chair"
           HEALTH_ALWAYS_SEND: ${{ github.event_name == 'workflow_dispatch' && '1' || '0' }}
