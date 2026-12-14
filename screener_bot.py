@@ -964,9 +964,16 @@ def merge_days(rows, today):
     stamp = today.isoformat()
     try:
         with open(APP_FILE, encoding="utf-8") as f:
-            saved = json.load(f).get("days") or []
-    except (OSError, ValueError, AttributeError):
-        saved = []
+            previous = json.load(f)
+    except (OSError, ValueError):
+        previous = {}
+    saved = previous.get("days") if isinstance(previous, dict) else None
+    if not saved and isinstance(previous, dict) and previous.get("new"):
+        # a file written before the history existed holds just its own day's list: keep it as a day
+        # rather than drop it. Skipping it is how the 13 Dec list was lost when the history began.
+        when = str(previous.get("updated") or "")[:10]
+        saved = [{"date": when, "new": previous["new"]}] if len(when) == 10 else []
+    saved = saved or []
     older = [day for day in saved if isinstance(day, dict) and day.get("date") and day["date"] != stamp]
     older.sort(key=lambda day: day["date"], reverse=True)
     trimmed = [{"date": day["date"],
