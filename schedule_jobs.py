@@ -2,6 +2,10 @@
 Creates the one-off cron-job.org timers that trigger news-impact.yml at the exact moments each upcoming release needs:
 10 minutes before it, then 2, 7 and 15 minutes after it (the later ones catch slow actuals).
 
+It also keeps the one recurring job that starts the breaking-news monitor every 10 minutes, and clears away
+release timers that are long past. The monitor job used to be made by hand; when it went missing nothing noticed,
+and GitHub's own 20-minute fallback schedule (best effort, not guaranteed) then stopped as well.
+
 cron-job.org limits job creation to 1 request per second and 5 per minute, and the free plan to 100 API requests per day.
 Creation is therefore paced, a 429 answer is waited out, and the script is safe to rerun: timers that already exist are
 skipped, so a rerun (or the next scheduled run) simply continues where the previous one stopped.
@@ -28,6 +32,10 @@ FEEDS = (
 CRON_API = "https://api.cron-job.org"
 
 OFFSETS_MIN = (-10, 2, 7, 15)    # minutes around each release time
+MONITOR_WORKFLOW = "news-monitor.yml"
+MONITOR_EVERY_MIN = 10           # how often cron-job.org starts the monitor
+OLD_TIMER_AGE = timedelta(days=1)   # release timers this far past their time are deleted
+CLEANUP_PER_RUN = 10             # deletions per run, so the 100-requests-a-day limit is never at risk
 HORIZON = timedelta(hours=24)    # how far ahead timers are created
 
 CREATE_GAP_SECONDS = 13          # 5 creations per minute are allowed: one every 12 s, plus a margin
@@ -155,8 +163,111 @@ def _call(settings, method, path, **kwargs):
     raise QuotaExceeded("cron-job.org still answers 429 (limits: 5 creations per minute, 100 API requests per day)")
 
 
+def existing_jobs(settings):
+    """Every job in the cron-job.org account: [{jobId, title, ...}]."""
+    return _call(settings, "GET", "/jobs").get("jobs", [])
+
+
 def existing_titles(settings):
-    return {job.get("title", "") for job in _call(settings, "GET", "/jobs").get("jobs", [])}
+    return {job.get("title", "") for job in existing_jobs(settings)}
+
+
+def _headers(settings, agent):
+    return {
+        "Authorization": f"Bearer {settings.github_token}",
+        "Accept": "application/vnd.github+json",
+        "User-Agent": agent,
+        "Content-Type": "application/json",
+    }
+
+
+# ---------------------------------------------------------------- the monitor's recurring job
+def monitor_title(settings):
+    """'MON|' plus the token fingerprint: a token change makes the old job recognisably stale."""
+    return f"MON|{token_tag(settings)}"
+
+
+def monitor_payload(settings):
+    return {
+        "title": monitor_title(settings),
+        "url": f"https://api.github.com/repos/{settings.repo}/actions/workflows/{MONITOR_WORKFLOW}/dispatches",
+        "enabled": True,
+        "saveResponses": False,
+        "requestMethod": 1,  # POST
+        "schedule": {
+            "timezone": "UTC",
+            "expiresAt": 0,                                   # never
+            "hours": [-1],
+            "minutes": list(range(0, 60, MONITOR_EVERY_MIN)),
+            "mdays": [-1],
+            "months": [-1],
+            "wdays": [-1],
+        },
+        "extendedData": {"headers": _headers(settings, "news-monitor-scheduler"), "body": f'{{"ref":"{settings.branch}"}}'},
+    }
+
+
+def ensure_monitor_job(settings, jobs):
+    """
+    Make sure exactly one current monitor job exists. Returns True if it is in place afterwards.
+
+    A job carrying an older token's fingerprint is removed once the new one exists, so a token change
+    never leaves the monitor without a trigger, nor with two.
+    """
+    current = [job for job in jobs if job.get("title") == monitor_title(settings)]
+    stale = [job for job in jobs if str(job.get("title", "")).startswith("MON|") and job not in current]
+    if current and all(job.get("enabled", True) for job in current):
+        log.info("Monitor job %s is in place (every %d minutes).", monitor_title(settings), MONITOR_EVERY_MIN)
+        ok = True
+    else:
+        try:
+            if current:                                       # it exists but was switched off: switch it back on
+                _call(settings, "PATCH", f"/jobs/{current[0]['jobId']}", json={"job": {"enabled": True}})
+                log.info("Monitor job %s was disabled; enabled it again.", monitor_title(settings))
+            else:
+                _call(settings, "PUT", "/jobs", json={"job": monitor_payload(settings)})
+                log.info("Created monitor job %s: starts %s every %d minutes.", monitor_title(settings),
+                         MONITOR_WORKFLOW, MONITOR_EVERY_MIN)
+            ok = True
+        except (QuotaExceeded, requests.RequestException) as error:
+            log.error("Could not set up the monitor job: %s", error)
+            return False
+    for job in stale:
+        try:
+            _call(settings, "DELETE", f"/jobs/{job['jobId']}")
+            log.info("Removed the old monitor job %s (made with a previous token).", job.get("title"))
+        except (QuotaExceeded, requests.RequestException) as error:
+            log.warning("Could not remove the old monitor job %s: %s", job.get("title"), error)
+    return ok
+
+
+# ---------------------------------------------------------------- tidying up
+def _timer_time(title):
+    """The UTC time a release timer was for, from its title ('NI|202612101330|abc123'), or None."""
+    parts = str(title).split("|")
+    if len(parts) < 2 or parts[0] != "NI":
+        return None
+    try:
+        return datetime.strptime(parts[1], "%Y%m%d%H%M").replace(tzinfo=timezone.utc)
+    except ValueError:
+        return None
+
+
+def remove_old_timers(settings, jobs, now):
+    """Delete release timers that are more than a day past their time, a few per run. Returns how many went."""
+    old = sorted((job for job in jobs if (_timer_time(job.get("title")) or now) < now - OLD_TIMER_AGE),
+                 key=lambda job: _timer_time(job.get("title")))
+    removed = 0
+    for job in old[:CLEANUP_PER_RUN]:
+        try:
+            _call(settings, "DELETE", f"/jobs/{job['jobId']}")
+            removed += 1
+        except (QuotaExceeded, requests.RequestException) as error:
+            log.warning("Could not delete the old timer %s: %s", job.get("title"), error)
+            break
+    if old:
+        log.info("Removed %d of %d release timers more than a day past their time.", removed, len(old))
+    return removed
 
 
 def _job_payload(settings, slot):
@@ -175,15 +286,7 @@ def _job_payload(settings, slot):
             "months": [slot.month],
             "wdays": [-1],
         },
-        "extendedData": {
-            "headers": {
-                "Authorization": f"Bearer {settings.github_token}",
-                "Accept": "application/vnd.github+json",
-                "User-Agent": "news-impact-scheduler",
-                "Content-Type": "application/json",
-            },
-            "body": f'{{"ref":"{settings.branch}"}}',
-        },
+        "extendedData": {"headers": _headers(settings, "news-impact-scheduler"), "body": f'{{"ref":"{settings.branch}"}}'},
     }
 
 
@@ -198,12 +301,17 @@ def main():
     except ConfigError as error:
         log.error("%s", error)
         return 1
-    slots = upcoming_slots(settings, datetime.now(timezone.utc))
+    now = datetime.now(timezone.utc)
+    jobs = existing_jobs(settings)
+    monitor_ok = ensure_monitor_job(settings, jobs)
+
+    slots = upcoming_slots(settings, now)
     if not slots:
         log.info("No timers needed: no matching events in the next %d hours.", HORIZON.total_seconds() // 3600)
-        return 0
+        remove_old_timers(settings, jobs, now)
+        return 0 if monitor_ok else 1
 
-    existing = existing_titles(settings)
+    existing = {job.get("title", "") for job in jobs}
     todo = [slot for slot in slots if title_for(slot, settings) not in existing]
     log.info("%d timers needed, %d already exist, %d to create.", len(slots), len(slots) - len(todo), len(todo))
 
@@ -227,7 +335,8 @@ def main():
         log.warning("%d timers still missing; they will be created on the next run.", remaining)
         return 1
     log.info("All needed timers exist.")
-    return 0
+    remove_old_timers(settings, jobs, now)
+    return 0 if monitor_ok else 1
 
 
 if __name__ == "__main__":

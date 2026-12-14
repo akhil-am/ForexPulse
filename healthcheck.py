@@ -179,9 +179,13 @@ def check_timers():
     existing = schedule_jobs.existing_titles(settings)
     missing = [slot for slot in needed if schedule_jobs.title_for(slot, settings) not in existing]
     releases = _upcoming_releases(settings, now)
-    if missing:
-        return Check("Timers", WARN, f"{len(missing)} of {len(needed)} timers for the next 24 h are missing. Run 'Schedule News Jobs'. {releases}")
-    return Check("Timers", OK, f"{len(needed)} timers needed in the next 24 h and all exist; {releases}")
+    # the recurring job that starts the breaking-news monitor every 10 minutes
+    monitor = ("monitor job in place" if schedule_jobs.monitor_title(settings) in existing
+               else "the monitor's 10-minute job is MISSING - run 'Schedule News Jobs' to create it")
+    if missing or schedule_jobs.monitor_title(settings) not in existing:
+        return Check("Timers", WARN, f"{len(missing)} of {len(needed)} release timers for the next 24 h are missing; {monitor}. "
+                                     f"Run 'Schedule News Jobs'. {releases}")
+    return Check("Timers", OK, f"{len(needed)} timers needed in the next 24 h and all exist; {monitor}; {releases}")
 
 
 def _workflow_runs(workflow, limit):
@@ -204,7 +208,8 @@ def check_monitor():
     minutes = int(age.total_seconds() // 60)
     if age > MONITOR_MAX_SILENCE:
         return Check("News monitor", WARN, f"the last run was {minutes} min ago, so the cron-job.org job that should start it every 10 minutes is not firing. "
-                                           "Open that job: it may be disabled (cron-job.org disables jobs after repeated failures); its History tab shows the HTTP status GitHub returned")
+                                           "Run 'Schedule News Jobs': it creates or re-enables that job (named MON|...). If the job exists, its History "
+                                           "tab in cron-job.org shows the HTTP status GitHub returned")
     return Check("News monitor", OK, f"last run {minutes} min ago (triggered by {runs[0].get('event', '?')})")
 
 
