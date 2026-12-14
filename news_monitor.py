@@ -268,6 +268,7 @@ Open stories already alerted:
 {listed}
 
 For each headline that belongs to one of those stories, set "story" to its id (for example "S3"), else null.
+Headlines in this list that report the same new event must get the exact same "topic" label.
 For those, set "new_fact": true only if it adds a NEW concrete development to that story: a new attack or strike,
 casualties, damage, an official decision or action, a confirmed escalation or de-escalation step. Set it false for
 denials, reactions, commentary, recaps, repeats from another outlet, and claims that restate what is known.
@@ -527,6 +528,31 @@ def _watch(state, story, headline, value, escalation=False, force=False, tries=0
 
 
 # ---------------------------------------------------------------- deciding
+SAME_EVENT_WORDS = 3    # new headlines in one batch sharing this many words (outlet name left out) are one event
+
+
+def _words(text):
+    return {w.rstrip("s") for w in mem._tok(text)}
+
+
+def _same_event(headline, topic, stories):
+    """
+    A story opened earlier in this same batch that this headline reports too, or None.
+
+    The scorer labels each headline on its own, so two outlets on one event can come back with two
+    labels ("Kuwait neutralises incoming drone attacks", "Kuwait air defences repel drone attacks")
+    and went out as two alerts. Within one batch - minutes apart - several shared words mean one event.
+    Across runs the scorer links them itself, from the list of open stories it is given.
+    """
+    words = _words(topic + " " + headline["title"].rsplit(" - ", 1)[0])
+    best, most = None, SAME_EVENT_WORDS - 1
+    for story in stories:
+        shared = len(words & _words(story["topic"] + " " + story["title"].rsplit(" - ", 1)[0]))
+        if shared > most:
+            best, most = story, shared
+    return best
+
+
 def _classify(state, ranked):
     """
     Decide what each scored headline gets. Returns [(story, info, headline, confirmed)] to analyse now.
@@ -544,7 +570,7 @@ def _classify(state, ranked):
         topic = str(info.get("topic") or headline["title"][:40])
         story = stories.get(str(info.get("story") or ""))
         if story is None:                      # two outlets on one new story in the same batch
-            story = new_by_topic.get(topic.lower())
+            story = new_by_topic.get(topic.lower()) or _same_event(headline, topic, new_by_topic.values())
             if story is not None:
                 _add_update(story, headline, value, pending=True)
                 continue
