@@ -300,7 +300,7 @@ var DATA = null, FAILED = false;
 var PENDING = {};       // alerts that arrived inside a notification, before the data file had them
 /* Shown in the footer so you can tell at a glance which build your phone is actually running.
    Bump it whenever this file changes; if the footer still shows the old one, you are on a cache. */
-var BUILD = "b27";
+var BUILD = "b28";
 
 function esc(s){ return String(s == null ? "" : s).replace(/[&<>"]/g, function(c){
   return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]; }); }
@@ -703,7 +703,17 @@ function eventsBlock(){
   var done = (DATA.alerts || []).filter(function(a){
     return a.kind === "scheduled" && dayKey(a.t) === todayKey();
   });
-  if (!all.length && !done.length) return "";
+  var head = '<div style="display:flex;align-items:center;justify-content:space-between">' +
+    '<h2 style="margin:0;font-size:14px;font-weight:700">Today’s Events</h2>' +
+    '<a href="#calendar" style="font-size:12px;font-weight:600">Calendar →</a></div>';
+  if (!all.length && !done.length) {
+    /* a quiet day says so, and counts down to the next release, rather than leaving a gap that
+       looks the same as a broken calendar */
+    var next = (DATA.upcoming || []).filter(function(e){ return d(e.t) > new Date(); })[0];
+    return '<div class="card" style="margin-top:12px">' + head +
+      '<p class="sub" style="margin:8px 0 0">No high-impact releases today.</p>' +
+      (next ? '<div style="margin-top:6px">' + eventRow(next, true) + "</div>" : "") + "</div>";
+  }
 
   var rows = done.slice(0, 2).reverse().map(function(a){
     var figures = a.actual != null
@@ -717,22 +727,23 @@ function eventsBlock(){
       '<span class="till done">done</span></a>';
   }).join("");
 
-  rows += all.map(function(e){
-    var rank = (e.impact || "").toLowerCase() === "high" ? "high"
-             : (e.impact || "").toLowerCase() === "medium" ? "med" : "low";
-    var word = rank === "high" ? "HIGH" : rank === "med" ? "MED" : "LOW";
-    return '<div class="evt"><span class="imp ' + rank + '">' + word + "</span>" +
-      '<div style="flex:1;min-width:0"><div class="rowtitle ellip" style="font-size:14.5px">' +
-      esc(e.title) + "</div>" +
-      '<div class="sub" style="margin-top:2px">' + esc(e.currency || "USD") + " · " + esc(timeOf(e.t)) + "</div></div>" +
-      '<span class="till" data-wait="' + esc(e.t) + '">' + waitFor(e.t) + "</span></div>";
-  }).join("");
+  rows += all.map(function(e){ return eventRow(e, false); }).join("");
 
-  return '<div class="card" style="margin-top:12px">' +
-    '<div style="display:flex;align-items:center;justify-content:space-between">' +
-    '<h2 style="margin:0;font-size:14px;font-weight:700">Today’s Events</h2>' +
-    '<a href="#calendar" style="font-size:12px;font-weight:600">Calendar →</a></div>' +
+  return '<div class="card" style="margin-top:12px">' + head +
     '<div style="margin-top:8px">' + rows + "</div></div>";
+}
+
+/** One upcoming release with its countdown. `withDay` adds the day, for one that is not today. */
+function eventRow(e, withDay){
+  var rank = (e.impact || "").toLowerCase() === "high" ? "high"
+           : (e.impact || "").toLowerCase() === "medium" ? "med" : "low";
+  var word = rank === "high" ? "HIGH" : rank === "med" ? "MED" : "LOW";
+  return '<div class="evt"><span class="imp ' + rank + '">' + word + "</span>" +
+    '<div style="flex:1;min-width:0"><div class="rowtitle ellip" style="font-size:14.5px">' +
+    (withDay ? "Next: " : "") + esc(e.title) + "</div>" +
+    '<div class="sub" style="margin-top:2px">' + esc(e.country || e.currency || "") + " · " +
+    (withDay ? esc(dayOf(e.t)) + " · " : "") + esc(timeOf(e.t)) + "</div></div>" +
+    '<span class="till" data-wait="' + esc(e.t) + '">' + waitFor(e.t) + "</span></div>";
 }
 
 /* ── the screen ────────────────────────────────────────────────────────────────────────────── */
