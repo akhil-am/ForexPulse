@@ -46,6 +46,10 @@ NOTED = 5                   # headlines from this score up to the threshold go i
 MAX_ALERTS = int(os.environ.get("MAX_ALERTS_PER_RUN", "2"))
 NEW_STORY_ALERT = 8         # a new story at this score alerts at once; at THRESHOLD it needs the market to confirm
 STORY_OPEN = timedelta(hours=6)     # a story stays open this long after its last headline
+STORY_GAP = timedelta(minutes=30)   # after an alert, a story's next developments are gathered for this long and
+                                    # analysed together (a 10 goes at once): one analysis with every fact in it,
+                                    # instead of one notification per strike on a busy war morning
+TOO_LATE = timedelta(hours=2)       # a held headline older than this is noted, not analysed: the moment has passed
 WATCH_FOR = timedelta(minutes=60)   # how long a 7 waits for the market to confirm it
 SCORED_FROM = 4             # the scorer returns only headlines at or above this; the rest are background
 # how far an asset must move after a headline for the market to "confirm" it, in % (about a normal
@@ -250,34 +254,42 @@ def score(items, state):
     is the expensive part of the bill.
     """
     stories = open_stories(state)
-    listed = "\n".join(f"{st['id']}: {st['topic']} (since {datetime.fromisoformat(st['first_t']).astimezone(IST):%H:%M} IST)"
+    listed = "\n".join(f"{st['id']}: {st['topic']} - latest: {st['title'].rsplit(' - ', 1)[0][:90]}"
                        for st in stories) or "none"
     lines = "\n".join(f"{i}. [{it['source']}] {it['title']}" for i, it in enumerate(items))
-    prompt = f"""You triage breaking news for a trader of Gold, Nasdaq futures, WTI oil and the US dollar.
-Score each headline 1-10 for likely market impact on those assets in the next hours.
-10 = major war escalation or attack on key infrastructure, surprise tariff or Fed shock.
-8-9 = a confirmed event that changes supply, rates or risk appetite now: a strike on shipping or oil facilities,
-an official sanction, tariff or rate decision, a surprise statement by a Fed chair or head of state that changes policy.
-7 = clearly market-moving but smaller or still unconfirmed.
-4-6 = background that matters to the picture but will not move prices by itself.
-1-3 = irrelevant, opinion, recaps, explainers, old stories.
-Score 3-5, never higher: previews and "what to watch" pieces, someone arriving at or attending a meeting, a meeting
-being scheduled or expected, polls, interviews without new decisions.
+    prompt = f"""You triage breaking news for a trader of Gold, Nasdaq 100 futures, WTI oil and the US dollar (DXY).
+Score each headline 1-10 for how much it will move THOSE FOUR by itself in the next hours. Most headlines,
+even big human stories, are 1-5: a trader is alerted only when one of the four is likely to move on it.
+10 = rare: a new war front or direct strike between major powers, closure of Hormuz or a major oil facility hit,
+an unscheduled Fed move, a sweeping new US tariff on a major economy.
+8-9 = a confirmed event that changes oil supply, US rates or global risk appetite now: an attack on tankers, ports or
+oil and gas facilities, an official sanction or tariff decision on a major economy, a policy change from the Fed chair
+or the US president.
+7 = the same kind of event but smaller, partial or not yet confirmed.
+Score 5 or less, never higher:
+- disasters, accidents and attacks that do not hit oil, gas or shipping supply (mines, earthquakes, plant fires, local strikes);
+- company deals, purchases and investment pledges; a trade deal said to be "close" or "progressing";
+- price reports and market wraps ("oil rebounds", "gold slides"): the move already happened;
+- previews, "what to watch", meetings scheduled, someone arriving, polls, opinion and analysis pieces;
+- another casualty count or claim in a conflict already open below, unless it is a new kind of escalation.
 
-Open stories already alerted:
+Open stories (already alerted or being watched):
 {listed}
 
-For each headline that belongs to one of those stories, set "story" to its id (for example "S3"), else null.
-Headlines in this list that report the same new event must get the exact same "topic" label.
-For those, set "new_fact": true only if it adds a NEW concrete development to that story: a new attack or strike,
-casualties, damage, an official decision or action, a confirmed escalation or de-escalation step. Set it false for
-denials, reactions, commentary, recaps, repeats from another outlet, and claims that restate what is known.
+A story is the wider situation (for example "Iran-US conflict", "Russia-Ukraine war", "US-China trade"), not each
+incident: link every headline that is part of the same conflict, negotiation or crisis as an open story by setting
+"story" to its id (for example "S3"); else null. New headlines on the same new event must get the exact same "topic".
+For linked headlines set "new_fact": true only for a NEW kind of development: a new target or front, a first strike
+by a new party, an official decision, a confirmed hit on oil or shipping supply, a ceasefire or talks breaking down
+or agreed. Set it false for more strikes of the kind already reported, denials, claims, reactions, commentary,
+recaps and repeats from other outlets.
 
 Headlines:
 {lines}
 
-Return ONLY a JSON array, listing ONLY headlines that score {SCORED_FROM} or more (leave the rest out):
-[{{"id":0,"score":8,"topic":"short story label, max 6 words","story":null,"new_fact":false}}]"""
+Return ONLY a JSON array, listing ONLY headlines that score {SCORED_FROM} or more (leave the rest out). For a score of
+7 or more, "why" names the asset and how it moves it, in at most 8 words:
+[{{"id":0,"score":8,"topic":"short story label, max 6 words","story":null,"new_fact":false,"why":"oil: tankers hit near Hormuz"}}]"""
     txt = gemini_client.generate(prompt, role="score", grounded=False, timeout=90)
     if "[" not in txt:
         return []
@@ -517,13 +529,15 @@ def _headline_from(entry):
             "pub": datetime.fromisoformat(entry["pub"])}
 
 
-def _watch(state, story, headline, value, escalation=False, force=False, tries=0):
+def _watch(state, story, headline, value, escalation=False, force=False, tries=0, not_before=None):
     entry = {"story": story["id"], "title": headline["title"], "source": headline.get("source"),
              "link": headline.get("link", ""), "pub": headline["pub"].astimezone(timezone.utc).isoformat(),
              "score": value, "escalation": escalation, "force": force,
              "until": _iso(now_utc() + WATCH_FOR), "seen_open": False, "after": story.get("record_id")}
     if tries:
         entry["tries"] = tries
+    if not_before:
+        entry["not_before"] = not_before
     state["watch"].append(entry)
 
 
@@ -620,7 +634,16 @@ def _check_watch(state):
         headline = _headline_from(entry)
         info = {"score": entry["score"], "topic": story["topic"], "tries": entry.get("tries", 0)}
         if entry.get("force"):
-            ready.append((story, info, headline, None))
+            if now_utc() - headline["pub"] > TOO_LATE:
+                log.info("'%s' waited too long to be worth an analysis; noted", entry["title"][:60])
+                if story.get("record_id"):
+                    _add_update(story, headline, entry["score"], "held, then too old to analyse")
+                else:
+                    _note([_news_entry(headline, entry["score"], story["topic"], "too old to analyse", story["id"])])
+            elif entry.get("not_before") and _iso(now_utc()) < entry["not_before"]:
+                keep.append(entry)
+            else:
+                ready.append((story, info, headline, None))
             continue
         if story.get("record_id") != entry.get("after"):     # the story was analysed since: this is now an update
             _add_update(story, headline, entry["score"])
@@ -664,13 +687,34 @@ def _one_per_story(picked):
     return list(best.values())
 
 
+def _hold_recent(state, picked):
+    """Developments on a story alerted under STORY_GAP ago wait for the gap to end, unless they score 10."""
+    ready = []
+    for story, info, headline, confirmed in picked:
+        # alerts sent before this field existed carry their time in the record id: "breaking|<time>|<title>"
+        last = story.get("alerted_t") or (story.get("record_id") or "||").split("|")[1] or None
+        if story.get("status") == "alerted" and last and int(info.get("score") or 0) < 10 \
+                and now_utc() < datetime.fromisoformat(last) + STORY_GAP:
+            log.info("'%s' joins %s's next analysis at %s UTC", headline["title"][:60], story["id"],
+                     (datetime.fromisoformat(last) + STORY_GAP).strftime("%H:%M"))
+            _watch(state, story, headline, int(info.get("score") or 0), force=True,
+                   not_before=_iso(datetime.fromisoformat(last) + STORY_GAP))
+        else:
+            ready.append((story, info, headline, confirmed))
+    return ready
+
+
 def _send(state, picked):
     """
     Analyse up to MAX_ALERTS; the rest wait for the next run (about 10 minutes), never dropped.
     An analysis that fails is tried again on the next two runs before the headline is only noted.
     """
-    picked = sorted(picked, key=lambda e: -int(e[1].get("score") or 0))
+    picked = sorted(_hold_recent(state, picked), key=lambda e: -int(e[1].get("score") or 0))
     for story, info, headline, confirmed in picked[:MAX_ALERTS]:
+        # anything this story was holding for its next analysis goes into this one
+        for entry in [e for e in state["watch"] if e["story"] == story["id"] and e.get("not_before")]:
+            state["watch"].remove(entry)
+            _add_update(story, _headline_from(entry), entry["score"], pending=True)
         try:
             analysis = _analyse(story, info, headline, confirmed)
             state["fails"] = 0
@@ -723,7 +767,7 @@ def _send_breaking_alert(state, story, info, headline, confirmed, analysis):
     record = mem.make_record("breaking", headline["title"], now_utc(), snapshot, text, **extra)
     mem.log_alert("breaking", record)
     push.send(headline["title"], bias=record.get("bias"), kind="breaking", alert_id=record["id"], alert=mem.card(record))
-    story.update({"status": "alerted", "record_id": record["id"], "title": headline["title"],
+    story.update({"status": "alerted", "record_id": record["id"], "title": headline["title"], "alerted_t": _iso(now_utc()),
                   "last_t": _iso(now_utc()), "score": max(story.get("score", 0), int(info["score"])), "updates": carried})
 
 
@@ -765,7 +809,7 @@ def scan_headlines(state):
             ranked = _rank_headlines(score(items, state), items)
             state["fails"] = 0
             log.info("scored %d of %d headlines at %d+: %s", len(ranked), len(items), SCORED_FROM,
-                     [(value, info.get("story"), item["title"][:50]) for value, info, item in ranked[:4]])
+                     [(value, info.get("story"), item["title"][:50], info.get("why")) for value, info, item in ranked[:5]])
             for item in items:
                 state["seen"][item["h"]] = now_utc().isoformat()
             picked += _classify(state, ranked)
