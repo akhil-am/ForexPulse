@@ -66,6 +66,11 @@ def one_alert(record, outcomes):
         "view": record.get("view") or "",
         "reaction": {k: v for k, v in (record.get("reaction") or {}).items() if v is not None},
         "outcome": {h: graded[h] for h in mem.HORIZONS if h in graded and not graded[h].get("na")},
+        # later headlines on this story that got no analysis of their own, and the market move that confirmed it
+        "updates": [{k: u.get(k) for k in ("t", "title", "source", "score", "note") if u.get(k) is not None}
+                    for u in record.get("updates") or []] or None,
+        "confirmed": record.get("confirmed") or None,
+        "follows": record.get("follows") or None,     # the earlier alert on the same story
     }
 
 
@@ -255,6 +260,15 @@ def _summary(calls):
 
 
 # ---------------------------------------------------------------- what is coming
+def noted(now=None, hours=24, limit=12):
+    """Headlines that mattered but got no alert of their own, newest first: the app lists them on Today."""
+    since = ((now or datetime.now(timezone.utc)) - timedelta(hours=hours)).isoformat()
+    stored = mem._load(mem.NEWS_LOG, [])
+    kept = [e for e in (stored if isinstance(stored, list) else []) if e.get("t", "") >= since and e.get("title")]
+    return [{k: e.get(k) for k in ("t", "title", "source", "score", "note") if e.get(k) is not None}
+            for e in sorted(kept, key=lambda e: e["t"], reverse=True)[:limit]]
+
+
 def upcoming():
     """The next high-impact releases, so the app can show a countdown."""
     try:
@@ -415,6 +429,7 @@ def build():
         "bias": bias_slides(records),
         "record": record(records, outcomes, bands),
         "upcoming": upcoming(),
+        "noted": noted(),
         "screener": screener(),
         "sources": sources(),
     }

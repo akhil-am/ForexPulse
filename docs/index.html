@@ -177,6 +177,8 @@ h1,h2,h3,p{margin:0}
 .list{background:var(--card);border-radius:12px;padding:3px 15px}
 .item{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
 .item:last-child{border-bottom:0}
+.more{display:block;width:100%;margin-top:8px;padding:10px;background:none;border:1px solid var(--line);
+  border-radius:10px;color:var(--accent);font:inherit;font-size:13px;font-weight:600;cursor:pointer}
 .ikey{font-size:13px;color:var(--dim)}
 .ival{font-size:14px;font-weight:600;flex:0 0 auto}
 .ival em{font-style:normal;color:var(--faint);font-weight:500}
@@ -300,7 +302,7 @@ var DATA = null, FAILED = false;
 var PENDING = {};       // alerts that arrived inside a notification, before the data file had them
 /* Shown in the footer so you can tell at a glance which build your phone is actually running.
    Bump it whenever this file changes; if the footer still shows the old one, you are on a cache. */
-var BUILD = "b29";
+var BUILD = "b30";
 
 function esc(s){ return String(s == null ? "" : s).replace(/[&<>"]/g, function(c){
   return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]; }); }
@@ -555,6 +557,7 @@ function freshness(){
 /* Which asset the tile is showing, or null for the market as a whole. Kept out of DATA so a live
    tick can repaint the tile without disturbing what the reader has chosen to look at. */
 var TILE = null;
+var NOTED_OPEN = false;  // the Today list of headlines that got no alert shows four until opened
 var SERIES_W = 326, SERIES_H = 68;
 
 /** The session as an SVG path pair: the filled area, then the line over it. */
@@ -792,7 +795,18 @@ function screenToday(){
     eventsBlock() + biasBlock() +
     '<div class="sec">' + (today.length ? "TODAY" : "RECENT") +
       '<a href="#history" style="color:var(--accent);font-weight:600">See all ›</a></div>' + feed +
-    freshness();
+    notedBlock() + freshness();
+}
+
+/** Headlines from the last day that mattered but got no alert, so a quiet phone never means unseen news. */
+function notedBlock(){
+  var all = DATA.noted || [];
+  if (!all.length) return "";
+  var open = NOTED_OPEN ? all : all.slice(0, 4);
+  return '<div class="sec">ALSO IN THE NEWS <span>· seen, no alert</span></div>' +
+    '<div class="list">' + open.map(noteRow).join("") + "</div>" +
+    (all.length > open.length ? '<button type="button" class="more" id="notedmore">Show ' +
+      (all.length - open.length) + " more</button>" : "");
 }
 
 function alertRow(a){
@@ -1002,11 +1016,22 @@ function screenAlert(id){
       hits + " of " + names.length + " correct</span></div>";
   }).join("");
 
+  /* later headlines on the same story: they got no analysis of their own, but they were not
+     dropped - the next analysis of this story is given them */
+  var updates = (a.updates || []).slice().reverse().map(noteRow).join("");
+  var confirmed = Object.keys(a.confirmed || {}).map(function(k){
+    return esc(SHORT[k] || k) + " " + pct(k, a.confirmed[k]);
+  }).join(", ");
+  var earlier = a.follows ? (DATA.alerts || []).filter(function(x){ return x.id === a.follows; })[0] : null;
+
   return back +
     '<span class="badge ' + (a.kind === "scheduled" ? "rel" : "brk") + '">' +
-      (a.kind === "scheduled" ? "RELEASED" : "BREAKING") + "</span>" +
+      (a.kind === "scheduled" ? "RELEASED" : a.follows ? "BREAKING · UPDATE" : "BREAKING") + "</span>" +
     '<h1 class="h1">' + esc(a.title) + "</h1>" +
     '<p class="sub" style="margin-top:4px">' + dayOf(a.t) + " · " + timeOf(a.t) + "</p>" +
+    (earlier ? '<p class="instruments">Follows <a href="#alert/' + esc(earlier.id) + '">' + esc(earlier.title) +
+      "</a> (" + esc(timeOf(earlier.t)) + ")</p>" : "") +
+    (confirmed ? '<p class="instruments">Sent once the market reacted: ' + confirmed + " since the headline.</p>" : "") +
     (rows ? '<div class="list" style="margin-top:13px">' + rows + "</div>" : "") +
     (cards ? '<div class="stack" style="margin-top:13px">' + cards + "</div>"
            : '<div class="empty" style="margin-top:13px">No view was recorded for this alert.</div>') +
@@ -1015,7 +1040,17 @@ function screenAlert(id){
     (a.late ? '<p class="instruments" style="color:var(--warn)">The analysis arrived late, after the market had ' +
       "already started moving, so it is not counted in the track record.</p>" : "") +
     (react ? '<div class="sec">MARKETS AT THE TIME</div><div class="list">' + react + "</div>" : "") +
-    (out ? '<div class="sec">HOW IT TURNED OUT</div><div class="list">' + out + "</div>" : "");
+    (out ? '<div class="sec">HOW IT TURNED OUT</div><div class="list">' + out + "</div>" : "") +
+    (updates ? '<div class="sec">LATER ON THIS STORY <span>· no alert of their own</span></div>' +
+      '<div class="list">' + updates + "</div>" : "");
+}
+
+/** A headline that was kept but not alerted: time, title, where from, its score and why it stayed quiet. */
+function noteRow(n){
+  var bits = [timeOf(n.t), n.source, n.score != null ? n.score + "/10" : null, n.note]
+    .filter(function(x){ return x; }).map(esc).join(" · ");
+  return '<div class="item" style="display:block"><div class="rowtext" style="margin:0">' +
+    esc(n.title) + '</div><div class="sub" style="margin-top:3px;font-size:12px">' + bits + "</div></div>";
 }
 
 var HORIZON = null;      // which grading horizon the Record screen is showing
@@ -1384,6 +1419,8 @@ document.addEventListener("click", function(event){
   /* tapping an asset hands the big tile over to it; the back arrow carries an empty value and
      hands it back to the market. Tapping the one already open closes it, so the tile is never a
      trap you can only leave by finding the arrow. */
+  if (event.target.id === "notedmore") { NOTED_OPEN = true; render(); return; }
+
   var tile = closestWith(event.target, "data-tile");
   if (tile) {
     var want = tile.getAttribute("data-tile");

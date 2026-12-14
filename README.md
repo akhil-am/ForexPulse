@@ -8,7 +8,7 @@ Macro interpretation only, not financial advice.
 | Feature | How it works |
 |---|---|
 | Scheduled releases | Reads the ForexFactory calendar. One pre-release brief (about 10 min before) and one post-release analysis per release time, covering every event at that time |
-| Breaking news | Free RSS and Google News headlines, scored 1-10 by AI. Market-moving stories and sharp price moves trigger an alert with a chart |
+| Breaking news | Free RSS and Google News headlines, scored 1-10 by AI and grouped into stories. A new story at 8+ alerts at once; a 7 alerts once the market reacts (at once when markets are shut); later headlines on a story alert only when they add a new fact, otherwise they are listed under the alert and fed to the next analysis. Sharp price moves trigger an alert with a chart |
 | Alert content | Event list with forecast, previous and actual, key prices, a conclusion card for Nasdaq, Gold, Oil and the Dollar, outlook, what changed, confidence, what to watch, and the data sources used |
 | Memory | About 3 years of backfilled reactions plus live alerts, graded after 1, 4 and 24 hours |
 | Data sources | Yahoo Finance, FRED, CFTC, GDELT, Twelve Data, Finnhub, FMP and EIA, validated and shown on a status dashboard |

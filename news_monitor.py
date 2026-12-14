@@ -4,8 +4,13 @@ Breaking / unscheduled news monitor for Gold, Nasdaq, Oil and the Dollar.
 Every run (cron-job.org every ~10 min):
   1. Answer Telegram commands (/today, /week, /prices, /gold ... /history CPI, /digest)
   2. Grade past alerts (1h / 4h / 24h outcomes)
-  3. Pull free RSS headlines, keep recent keyword matches that are new, score them in ONE cheap Gemini call
-  4. High scores -> live prices + grounded AI analysis -> Telegram
+  3. Pull free RSS headlines, keep recent keyword matches that are new, score them in ONE cheap Gemini call,
+     which also links each to an open story and says whether it adds a new fact
+  4. Decide per story (see _classify): a new story at 8+ is analysed at once; a 7 waits up to an hour for
+     the market to confirm it (at once if markets are shut); a later headline on an alerted story is
+     analysed only if it adds a new fact, otherwise it is kept as an update under that alert and given
+     to the next analysis of the story. Nothing scored 5+ is dropped: it reaches the app and the memory.
+     Analysis = live prices + grounded AI -> Telegram + phone push
   5. Price-shock check: sharp move with no scheduled event nearby -> "why is it moving" analysis
 Reuses helpers from news_analysis.py (same secrets).
 """
@@ -39,6 +44,14 @@ STATE_FILE = Path("news_seen.json")
 THRESHOLD = int(os.environ.get("ALERT_THRESHOLD", "7"))
 NOTED = 5                   # headlines from this score up to the threshold go into the memory, not to the phone
 MAX_ALERTS = int(os.environ.get("MAX_ALERTS_PER_RUN", "2"))
+NEW_STORY_ALERT = 8         # a new story at this score alerts at once; at THRESHOLD it needs the market to confirm
+STORY_OPEN = timedelta(hours=6)     # a story stays open this long after its last headline
+WATCH_FOR = timedelta(minutes=60)   # how long a 7 waits for the market to confirm it
+SCORED_FROM = 4             # the scorer returns only headlines at or above this; the rest are background
+# how far an asset must move after a headline for the market to "confirm" it, in % (about a normal
+# hour's range, so a move this size in minutes is the market reacting rather than drifting)
+CONFIRM_MOVE = {"Gold": ("GC=F", 0.25), "Nasdaq": ("NQ=F", 0.35), "Oil (WTI)": ("CL=F", 0.6), "DXY": ("DX-Y.NYB", 0.12)}
+QUOTE_DELAY = timedelta(minutes=25)  # a newest print older than this means the market is shut (free quotes run ~10 min late)
 MAX_AGE_MIN = 45
 AI_BUDGET_PER_DAY = int(os.environ.get("MONITOR_AI_BUDGET", "") or 100)   # headline-scoring calls per day
 
@@ -88,16 +101,19 @@ def load_state():
         try:
             st = json.loads(STATE_FILE.read_text())
             st.setdefault("seen", {}), st.setdefault("topics", []), st.setdefault("shock", {})
+            st.setdefault("stories", []), st.setdefault("watch", [])
             return st
         except Exception:
             pass
-    return {"seen": {}, "topics": [], "shock": {}}
+    return {"seen": {}, "topics": [], "shock": {}, "stories": [], "watch": []}
 
 
 def save_state(st):
     cutoff = (now_utc() - timedelta(days=2)).isoformat()
     st["seen"] = {k: v for k, v in st["seen"].items() if v >= cutoff}
     st["topics"] = [t for t in st["topics"] if t["t"] >= cutoff]
+    open_since = (now_utc() - STORY_OPEN).isoformat()
+    st["stories"] = [story for story in st.get("stories", []) if story.get("last_t", "") >= open_since]
     STATE_FILE.write_text(json.dumps(st, indent=1))
 
 
@@ -218,29 +234,60 @@ def fresh_headlines(state):
 
 
 # ---------------------------------------------------------------- AI
+def open_stories(state, now=None):
+    """Stories alerted in the last STORY_OPEN hours, newest first."""
+    since = ((now or now_utc()) - STORY_OPEN).isoformat()
+    return sorted((st for st in state.get("stories", []) if st.get("last_t", "") >= since),
+                  key=lambda st: st["last_t"], reverse=True)
+
+
 def score(items, state):
-    recent = [t["topic"] for t in state["topics"] if t["t"] >= (now_utc() - timedelta(hours=4)).isoformat()]
+    """
+    Score the new headlines, link each to an open story, and say whether it adds a new fact.
+
+    One call does all three, so following a story costs nothing extra. Only headlines scoring
+    SCORED_FROM or more come back: listing every irrelevant one was most of the output, and output
+    is the expensive part of the bill.
+    """
+    stories = open_stories(state)
+    listed = "\n".join(f"{st['id']}: {st['topic']} (since {datetime.fromisoformat(st['first_t']).astimezone(IST):%H:%M} IST)"
+                       for st in stories) or "none"
     lines = "\n".join(f"{i}. [{it['source']}] {it['title']}" for i, it in enumerate(items))
     prompt = f"""You triage breaking news for a trader of Gold, Nasdaq futures, WTI oil and the US dollar.
-Score each headline 1-10 for likely market impact on those assets in the next hours:
-10 = major war escalation or attack on key infrastructure, surprise tariff/Fed shock; 7 = clearly market-moving
-(including big-tech earnings surprises and central-bank surprises); 4 = background; 1 = irrelevant (sports, crime, lifestyle).
-Opinion, recaps, explainers and old stories score 1-3.
-Recently alerted stories (set dup=true if a headline is the same story without a major new development): {recent or 'none'}
+Score each headline 1-10 for likely market impact on those assets in the next hours.
+10 = major war escalation or attack on key infrastructure, surprise tariff or Fed shock.
+8-9 = a confirmed event that changes supply, rates or risk appetite now: a strike on shipping or oil facilities,
+an official sanction, tariff or rate decision, a surprise statement by a Fed chair or head of state that changes policy.
+7 = clearly market-moving but smaller or still unconfirmed.
+4-6 = background that matters to the picture but will not move prices by itself.
+1-3 = irrelevant, opinion, recaps, explainers, old stories.
+Score 3-5, never higher: previews and "what to watch" pieces, someone arriving at or attending a meeting, a meeting
+being scheduled or expected, polls, interviews without new decisions.
+
+Open stories already alerted:
+{listed}
+
+For each headline that belongs to one of those stories, set "story" to its id (for example "S3"), else null.
+For those, set "new_fact": true only if it adds a NEW concrete development to that story: a new attack or strike,
+casualties, damage, an official decision or action, a confirmed escalation or de-escalation step. Set it false for
+denials, reactions, commentary, recaps, repeats from another outlet, and claims that restate what is known.
 
 Headlines:
 {lines}
 
-Return ONLY a JSON array, one object per headline:
-[{{"id":0,"score":7,"topic":"short story label, max 6 words","dup":false}}]"""
+Return ONLY a JSON array, listing ONLY headlines that score {SCORED_FROM} or more (leave the rest out):
+[{{"id":0,"score":8,"topic":"short story label, max 6 words","story":null,"new_fact":false}}]"""
     txt = gemini_client.generate(prompt, role="score", grounded=False, timeout=90)
+    if "[" not in txt:
+        return []
     return json.loads(txt[txt.index("["): txt.rindex("]") + 1])
 
 
-def breaking_prompt(it, snap, hist, ctx=""):
+def breaking_prompt(it, snap, hist, ctx="", story=""):
     return f"""{SYSTEM_RULES}
 
 BREAKING headline ({it['source']}, {it['pub'].astimezone(IST):%d %b %H:%M} IST): {it['title']}
+{story}
 
 Market now:
 {fmt_prices(snap, True, "since headline")}
@@ -332,50 +379,310 @@ def send_chart(mark, caption):
 # ---------------------------------------------------------------- breaking headlines
 def _rank_headlines(scores, items):
     """[(score, score_info, headline)] from the AI scores, best first. Ignores ids that do not match a headline."""
-    ranked = [(info.get("score", 0), info, items[info["id"]]) for info in scores
-              if isinstance(info.get("id"), int) and 0 <= info["id"] < len(items)]
+    ranked = [(int(info.get("score") or 0), info, items[info["id"]]) for info in scores
+              if isinstance(info, dict) and isinstance(info.get("id"), int) and 0 <= info["id"] < len(items)]
     return sorted(ranked, key=lambda entry: -entry[0])
 
 
-def _note_headlines(ranked):
-    """Keep the notable headlines that will not be alerted, so the analysis memory sees the wider news."""
+def _iso(when):
+    return when.astimezone(timezone.utc).isoformat(timespec="minutes")
+
+
+def _note(entries):
+    """Keep headlines that mattered but did not alert, so the analysis memory and the app see them."""
+    if not entries:
+        return
     try:
-        mem.log_news([{"t": headline["pub"].astimezone(timezone.utc).isoformat(timespec="minutes"),
-                       "title": headline["title"], "source": headline.get("source"), "score": value,
-                       "topic": info.get("topic")}
-                      for value, info, headline in ranked if NOTED <= value < THRESHOLD and not info.get("dup")])
+        mem.log_news(entries)
     except Exception as error:                     # the memory is a nice-to-have; never let it stop an alert
         log.warning("could not keep the news log: %s", str(error)[:100])
 
 
-def _select_alerts(ranked):
-    """Headlines worth an alert: score at or above the threshold, not a repeat, best one per story, at most MAX_ALERTS."""
-    best_per_story = {}
-    for score_value, info, headline in ranked:         # best first, so the first one seen per story wins
-        if score_value >= THRESHOLD and not info.get("dup"):
-            best_per_story.setdefault(str(info.get("topic", headline["title"])).lower(), (info, headline))
-    return sorted(best_per_story.values(), key=lambda pair: -pair[0]["score"])[:MAX_ALERTS]
+def _news_entry(headline, value, topic, note=None, story=None):
+    entry = {"t": _iso(headline["pub"]), "title": headline["title"], "source": headline.get("source"),
+             "score": value, "topic": topic}
+    if note:
+        entry["note"] = note
+    if story:
+        entry["story"] = story
+    return entry
 
 
-def _send_breaking_alert(state, info, headline):
+# ---------------------------------------------------------------- stories
+def _new_story(state, headline, value, topic, status):
+    state["story_n"] = state.get("story_n", 0) + 1
+    story = {"id": f"S{state['story_n']}", "topic": topic or headline["title"][:40], "status": status,
+             "first_t": _iso(now_utc()), "last_t": _iso(now_utc()), "score": value,
+             "title": headline["title"], "source": headline.get("source"), "record_id": None, "updates": []}
+    state["stories"].append(story)
+    return story
+
+
+def _add_update(story, headline, value, note=None, pending=False):
+    """
+    A later headline on a story that does not get its own analysis.
+
+    It is not dropped: it is kept on the story, shown under the alert in the app, and handed to the
+    next analysis of this story, so a later call is made knowing everything reported in between.
+    `pending`: it came in the same run as the headline about to be analysed, so it is given to that
+    analysis and kept under the alert that comes out of it, not under the one before.
+    """
+    update = {"t": _iso(headline["pub"]), "title": headline["title"], "source": headline.get("source"), "score": value}
+    if note:
+        update["note"] = note
+    if any(u["title"] == update["title"] for u in story["updates"]):
+        return
+    if pending:
+        update["pending"] = True
+    story["updates"] = (story["updates"] + [update])[-12:]
+    story["last_t"] = _iso(now_utc())
+    if story.get("record_id") and not pending:
+        try:
+            mem.add_update(story["record_id"], update)
+        except Exception as error:
+            log.warning("could not add the update to the alert: %s", str(error)[:100])
+
+
+def story_block(story, confirmed=None):
+    """What the analysis is told about the story this headline belongs to."""
+    lines = []
+    if story and story.get("record_id"):
+        record = mem.find(story["record_id"]) or {}
+        calls = ", ".join(f"{mem._short(a)} {w}" for a, w in (record.get("bias") or {}).items())
+        when = datetime.fromisoformat(record["t"]).astimezone(IST) if record.get("t") else None
+        lines.append(f"THIS IS A NEW DEVELOPMENT IN A STORY ALREADY ALERTED"
+                     + (f" at {when:%H:%M} IST" if when else "") + f": {story['title']}"
+                     + (f". Your call then: {calls}." if calls else "."))
+    elif story:
+        lines.append(f"First reported at {datetime.fromisoformat(story['first_t']).astimezone(IST):%H:%M} IST: {story['title']}")
+    if story and story.get("updates"):
+        lines.append("Reported since, not analysed on their own: " + " | ".join(
+            f"{datetime.fromisoformat(u['t']).astimezone(IST):%H:%M} {u['title']} ({u.get('source') or '?'}"
+        + (f", {u['note']})" if u.get("note") else ")")
+            for u in story["updates"][-8:]))
+    if confirmed:
+        lines.append("Markets reacted after the headline: " + ", ".join(f"{name} {move:+.2f}%" for name, move in confirmed.items()))
+    if story and story.get("record_id"):
+        lines.append("Say in CHANGED what this adds to that call, and whether the call still holds.")
+    return "\n".join(lines)
+
+
+# ---------------------------------------------------------------- market confirmation
+def market_check(published):
+    """
+    Has the market reacted since a headline? Returns (state, moves).
+
+    state is "confirmed" (some asset moved past its CONFIRM_MOVE since the headline), "quiet" (open
+    but no such move), "closed" (no fresh price on any asset: weekend or the daily break) or
+    "unknown" (no prices at all). Read from the prices themselves, not from a trading calendar.
+    The move is measured from 5 minutes before the headline, because the timestamp on a feed often
+    lags the first report and the market can move first. What counts is the move net of the trend
+    before it (the same length of time before the headline): on a day oil is already climbing on
+    another story, a headline that oil simply keeps climbing through is not confirmed by it.
+    """
+    start = published - timedelta(minutes=5)
+    moves, fresh, readable = {}, False, False
+    for name, (symbol, _) in CONFIRM_MOVE.items():
+        try:
+            close = yf.Ticker(symbol).history(period="2d", interval="1m")["Close"].dropna()
+            if close.empty:
+                continue
+            readable = True
+            last = close.index[-1]
+            if now_utc() - last.to_pydatetime() <= QUOTE_DELAY:
+                fresh = True
+            before = close[close.index <= start]
+            if not len(before):
+                continue
+            found = rolls.jumps(symbol, close) if symbol in rolls.ROLLING else []   # a contract switch is not a reaction
+            move = float(close.iloc[-1]) / float(before.iloc[-1]) / rolls.factor(symbol, None, before.index[-1], last, found)
+            earlier = close[close.index <= before.index[-1] - (last - before.index[-1])]
+            trend = (float(before.iloc[-1]) / float(earlier.iloc[-1])
+                     / rolls.factor(symbol, None, earlier.index[-1], before.index[-1], found)) if len(earlier) else 1.0
+            moves[name] = (round((move - 1) * 100, 2), round((trend - 1) * 100, 2))
+        except Exception as error:
+            log.warning("no prices for %s: %s", name, str(error)[:80])
+    if not readable:
+        return "unknown", {}
+    if not fresh:
+        return "closed", {}
+    confirmed = {n: m for n, (m, t) in moves.items()
+                 if abs(m) >= CONFIRM_MOVE[n][1] and abs(m - t) >= CONFIRM_MOVE[n][1]}
+    return ("confirmed", confirmed) if confirmed else ("quiet", {n: m for n, (m, _) in moves.items()})
+
+
+def _headline_from(entry):
+    return {"title": entry["title"], "source": entry.get("source"), "link": entry.get("link", ""),
+            "pub": datetime.fromisoformat(entry["pub"])}
+
+
+def _watch(state, story, headline, value, escalation=False, force=False, tries=0):
+    entry = {"story": story["id"], "title": headline["title"], "source": headline.get("source"),
+             "link": headline.get("link", ""), "pub": headline["pub"].astimezone(timezone.utc).isoformat(),
+             "score": value, "escalation": escalation, "force": force,
+             "until": _iso(now_utc() + WATCH_FOR), "seen_open": False, "after": story.get("record_id")}
+    if tries:
+        entry["tries"] = tries
+    state["watch"].append(entry)
+
+
+# ---------------------------------------------------------------- deciding
+def _classify(state, ranked):
+    """
+    Decide what each scored headline gets. Returns [(story, info, headline, confirmed)] to analyse now.
+
+    A new story at 8+ is analysed at once. A new story at 7 is analysed at once when the market has
+    already reacted or is shut (nothing to confirm with), and otherwise watched for up to an hour.
+    A later headline on an alerted story is analysed again only when it adds a new fact and is
+    itself an 8+ (or a 7 the market confirms); anything else on that story becomes an update.
+    """
+    stories = {story["id"]: story for story in state["stories"]}
+    now_sending, new_by_topic, news, updates = [], {}, [], []
+    for value, info, headline in ranked:
+        if value < SCORED_FROM:
+            continue
+        topic = str(info.get("topic") or headline["title"][:40])
+        story = stories.get(str(info.get("story") or ""))
+        if story is None:                      # two outlets on one new story in the same batch
+            story = new_by_topic.get(topic.lower())
+            if story is not None:
+                _add_update(story, headline, value, pending=True)
+                continue
+        if story is not None:
+            fresh_fact = bool(info.get("new_fact"))
+            if story["status"] == "alerted" and fresh_fact and value >= NEW_STORY_ALERT:
+                now_sending.append((story, info, headline, None))
+            elif story["status"] == "alerted" and fresh_fact and value >= THRESHOLD:
+                _watch(state, story, headline, value, escalation=True)
+            elif story["status"] != "alerted" and value >= NEW_STORY_ALERT:
+                now_sending.append((story, info, headline, None))
+            else:
+                updates.append((story, headline, value))
+            continue
+        if value >= NEW_STORY_ALERT:
+            story = _new_story(state, headline, value, topic, "new")
+            new_by_topic[topic.lower()] = story
+            now_sending.append((story, info, headline, None))
+        elif value >= THRESHOLD:
+            story = _new_story(state, headline, value, topic, "watch")
+            new_by_topic[topic.lower()] = story
+            _watch(state, story, headline, value)
+        elif value >= NOTED:
+            news.append(_news_entry(headline, value, topic))
+    _note(news)
+    # one analysis per story per run: the best headline; the others on it become updates
+    best = {}
+    for entry in sorted(now_sending, key=lambda e: -int(e[1].get("score") or 0)):
+        if entry[0]["id"] in best:
+            _add_update(entry[0], entry[2], int(entry[1].get("score") or 0), pending=True)
+        else:
+            best[entry[0]["id"]] = entry
+    # an update on a story analysed in this same run goes to that analysis and under its alert
+    for story, headline, value in updates:
+        _add_update(story, headline, value, pending=story["id"] in best)
+    return list(best.values())
+
+
+def _check_watch(state):
+    """Headlines waiting for the market: [(story, info, headline, confirmed)] ready to analyse now."""
+    stories = {story["id"]: story for story in state["stories"]}
+    ready, keep = [], []
+    for entry in state["watch"]:
+        story = stories.get(entry["story"])
+        if story is None:
+            continue
+        headline = _headline_from(entry)
+        info = {"score": entry["score"], "topic": story["topic"], "tries": entry.get("tries", 0)}
+        if entry.get("force"):
+            ready.append((story, info, headline, None))
+            continue
+        if story.get("record_id") != entry.get("after"):     # the story was analysed since: this is now an update
+            _add_update(story, headline, entry["score"])
+            continue
+        verdict, moves = market_check(headline["pub"])
+        if verdict == "confirmed":
+            log.info("market confirmed '%s': %s", entry["title"][:60], moves)
+            ready.append((story, info, headline, moves))
+        elif verdict in ("closed", "unknown") and not entry.get("seen_open"):
+            # nothing to confirm with: weekend, the daily break, or no prices. It goes out as before.
+            log.info("markets shut or unreadable (%s); '%s' goes out without waiting", verdict, entry["title"][:60])
+            ready.append((story, info, headline, None))
+        elif _iso(now_utc()) >= entry["until"]:
+            note = f"no clear market reaction within {int(WATCH_FOR.total_seconds() // 60)} min"
+            log.info("'%s': %s, kept in the app and the memory, not analysed", entry["title"][:60], note)
+            if entry.get("escalation"):
+                _add_update(story, headline, entry["score"], note)
+            else:
+                story["status"] = "noted"
+                _note([_news_entry(headline, entry["score"], story["topic"], note, story["id"])])
+        else:
+            entry["seen_open"] = entry.get("seen_open") or verdict == "quiet"
+            keep.append(entry)
+    state["watch"] = keep
+    return ready
+
+
+def _send(state, picked):
+    """
+    Analyse up to MAX_ALERTS; the rest wait for the next run (about 10 minutes), never dropped.
+    An analysis that fails is tried again on the next two runs before the headline is only noted.
+    """
+    picked = sorted(picked, key=lambda e: -int(e[1].get("score") or 0))
+    for story, info, headline, confirmed in picked[:MAX_ALERTS]:
+        try:
+            analysis = _analyse(story, info, headline, confirmed)
+            state["fails"] = 0
+        except Exception as error:
+            _record_ai_failure(state, error)
+            tries = int(info.get("tries") or 0) + 1
+            if tries < 3:
+                _watch(state, story, headline, int(info.get("score") or 0), force=True, tries=tries)
+            else:
+                _note([_news_entry(headline, int(info.get("score") or 0), story["topic"], "analysis failed", story["id"])])
+            continue
+        try:
+            _send_breaking_alert(state, story, info, headline, confirmed, analysis)
+        except Exception as error:
+            log.warning("could not deliver the alert: %s", str(error)[:200])
+    for story, info, headline, _ in picked[MAX_ALERTS:]:
+        log.info("more than %d alerts this run; '%s' goes out next run", MAX_ALERTS, headline["title"][:60])
+        _watch(state, story, headline, int(info.get("score") or 0), force=True)
+
+
+def _analyse(story, info, headline, confirmed):
     snapshot = price_snapshot(headline["pub"])
     context, used, _ = data_hub.context()
     rules = playbook.for_events([{"title": headline["title"] + " " + str(info.get("topic", ""))}])
     if rules:
         context = f"{context}\n\n{rules}"
     history = mem.history_block("breaking", headline["title"] + " " + str(info.get("topic", "")))
-    text = gemini_view(breaking_prompt(headline, snapshot, history, context))
+    text = gemini_view(breaking_prompt(headline, snapshot, history, context, story_block(story, confirmed)))
+    return snapshot, used, text
+
+
+def _send_breaking_alert(state, story, info, headline, confirmed, analysis):
+    snapshot, used, text = analysis
+    followed = story.get("status") == "alerted"
     telegram(fmt.compose(
-        f"🚨 <b>BREAKING {info['score']}/10</b> · {fmt.esc(headline['source'])} · {headline['pub'].astimezone(IST):%H:%M} IST",
+        f"🚨 <b>BREAKING {info['score']}/10</b>{' · UPDATE' if followed else ''} · {fmt.esc(headline['source'])} · "
+        f"{headline['pub'].astimezone(IST):%H:%M} IST",
         f"{fmt.esc(headline['title'])}\n{fmt.esc(headline['link'])}",
         fmt.price_block(snapshot, mem.CORE, "MARKETS · move since headline", "since_event_pct"),
         mem.render_conclusion(text), data_hub.attribution(used)), html=True)
     send_chart(headline["pub"], "Last 6h, dashed line = headline time")
-    record = mem.make_record("breaking", headline["title"], now_utc(), snapshot, text,
-                             source=headline["source"], score=info["score"])
+    extra = {"source": headline["source"], "score": info["score"], "story_id": story["id"]}
+    if followed and story.get("record_id"):
+        extra["follows"] = story["record_id"]
+    if confirmed:
+        extra["confirmed"] = confirmed
+    carried = [{k: v for k, v in u.items() if k != "pending"} for u in story.get("updates", []) if u.get("pending")]
+    if carried:
+        extra["updates"] = carried
+    record = mem.make_record("breaking", headline["title"], now_utc(), snapshot, text, **extra)
     mem.log_alert("breaking", record)
     push.send(headline["title"], bias=record.get("bias"), kind="breaking", alert_id=record["id"], alert=mem.card(record))
-    state["topics"].append({"topic": info.get("topic", headline["title"][:40]), "t": now_utc().isoformat()})
+    story.update({"status": "alerted", "record_id": record["id"], "title": headline["title"],
+                  "last_t": _iso(now_utc()), "score": max(story.get("score", 0), int(info["score"])), "updates": carried})
 
 
 def _record_ai_failure(state, error):
@@ -401,28 +708,34 @@ def _ai_budget_left(state):
 
 def scan_headlines(state):
     """Score new headlines and alert on the market-moving ones. Returns True if the saved state changed."""
+    state.setdefault("stories", []), state.setdefault("watch", [])
+    changed = bool(state["watch"])
+    picked = []
     if not _ai_budget_left(state):
         log.info("today's AI budget for headline scoring (%d calls) is used up; resuming tomorrow", AI_BUDGET_PER_DAY)
-        return False
-    items = fresh_headlines(state)
-    if not items:
-        return False
-    state["ai_calls"]["n"] += 1
-    try:
-        ranked = _rank_headlines(score(items, state), items)
-        state["fails"] = 0
-        log.info("highest scores: %s (alert threshold %d)", [(value, item["title"][:50]) for value, _, item in ranked[:3]], THRESHOLD)
-        for item in items:
-            state["seen"][item["h"]] = now_utc().isoformat()
-        _note_headlines(ranked)
-        alerts = _select_alerts(ranked)
-        if not alerts:
-            log.info("no headline reached the alert threshold, so nothing was sent (normal on quiet news)")
-        for info, headline in alerts:
-            _send_breaking_alert(state, info, headline)
-    except Exception as error:
-        _record_ai_failure(state, error)
-    return True
+        items = []
+    else:
+        items = fresh_headlines(state)
+    if items:
+        changed = True
+        state["ai_calls"]["n"] += 1
+        try:
+            ranked = _rank_headlines(score(items, state), items)
+            state["fails"] = 0
+            log.info("scored %d of %d headlines at %d+: %s", len(ranked), len(items), SCORED_FROM,
+                     [(value, info.get("story"), item["title"][:50]) for value, info, item in ranked[:4]])
+            for item in items:
+                state["seen"][item["h"]] = now_utc().isoformat()
+            picked += _classify(state, ranked)
+        except Exception as error:
+            _record_ai_failure(state, error)
+    # after scoring, so a new 7 is checked against the market in the same run; re-checking costs no AI
+    picked += _check_watch(state)
+    if picked:
+        _send(state, picked)
+    elif items:
+        log.info("nothing to analyse this run (normal on quiet news)")
+    return changed or bool(picked)
 
 
 # ---------------------------------------------------------------- price shocks

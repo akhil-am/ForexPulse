@@ -313,11 +313,30 @@ def card(record):
     """
     if not record:
         return None
-    keep = ("id", "t", "kind", "title", "actual", "forecast", "previous", "surprise", "confidence", "late")
+    keep = ("id", "t", "kind", "title", "actual", "forecast", "previous", "surprise", "confidence", "late",
+            "follows", "confirmed")
     out = {k: record.get(k) for k in keep if record.get(k) not in (None, "")}
     out.update({"bias": record.get("bias") or {}, "strength": record.get("strength") or {},
                 "view": record.get("view") or ""})
     return out
+
+
+def add_update(record_id, update):
+    """
+    A later headline on a breaking story, kept under the alert it follows (it got no analysis of its
+    own). The app lists these under the alert, and the next analysis of the story is given them.
+    update: {t, title, source, score, note?}. True if the alert was found.
+    """
+    path = FILES["breaking"]
+    data = _load(path, [])
+    for rec in data:
+        if rec.get("id") == record_id:
+            if any(u.get("title") == update.get("title") for u in rec.get("updates") or []):
+                return True
+            rec["updates"] = ((rec.get("updates") or []) + [update])[-12:]
+            _save(path, data)
+            return True
+    return False
 
 
 def attach_view(record_id, text):
@@ -778,7 +797,8 @@ def _news_lines(now):
     recent.sort(key=lambda e: (e.get("score", 0), e["t"]), reverse=True)
     if not recent:
         return []
-    items = [f"{datetime.fromisoformat(e['t']):%d %b %H:%M} {_clip(e['title'], 90)} ({e.get('score')}/10)"
+    items = [f"{datetime.fromisoformat(e['t']):%d %b %H:%M} {_clip(e['title'], 90)} ({e.get('score')}/10"
+             + (f", {e['note']})" if e.get("note") else ")")
              for e in recent[:NEWS_SHOWN]]
     return [(3, f"Also in the news, last {NEWS_HOURS}h, times UTC (scored below the alert line): " + " · ".join(items))]
 
@@ -854,7 +874,9 @@ def _story_lines(now=None):
             continue
         kind = "news" if r.get("kind") != "scheduled" else "release"
         # news stories give way before the bot's own calls on this release do
-        told.append((3, f"{datetime.fromisoformat(r['t']):%d %b} ({kind}) {_clip(r.get('title'), 50)}: {_clip(story, STORY_CHARS)}"))
+        later = (r.get("updates") or [])[-1:]     # the newest headline on this story since the alert
+        later = f" Later ({datetime.fromisoformat(later[0]['t']):%H:%M}): {_clip(later[0]['title'], 70)}" if later else ""
+        told.append((3, f"{datetime.fromisoformat(r['t']):%d %b} ({kind}) {_clip(r.get('title'), 50)}: {_clip(story, STORY_CHARS)}{later}"))
         newest = max(newest or "", r["t"])
         if len(told) == STORIES:
             break
