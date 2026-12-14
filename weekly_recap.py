@@ -1,5 +1,5 @@
 """
-Week in review: what this week's releases, taken together, mean for Gold, Nasdaq and Oil.
+Week in review: what this week's releases and news, taken together, mean for Gold, Nasdaq, Oil and the Dollar.
 
 The middle slide of the app's bias block, and a Friday-evening Telegram alert. The month has CPI as
 a natural marker; a week has none, so the window is simply the seven days behind the run.
@@ -31,32 +31,36 @@ def _window(now=None):
     return end - timedelta(days=WINDOW_DAYS), end
 
 
-def _prompt(start, end, facts):
+def _prompt(start, end, facts, news=(), total=0):
     return (f"US releases logged between {start:%d %b} and {end:%d %b %Y}:\n"
-            + "\n".join(f"- {fact}" for fact in facts) +
-            "\n\nSummarise what this week of data adds up to. Reply with ONLY these lines, plain text, no markdown:\n"
+            + ("\n".join(f"- {fact}" for fact in facts) or "- none") + "\n" + monthly._news_block(news, total) +
+            "\nSummarise what this week adds up to. Reply with ONLY these lines, plain text, no markdown:\n"
             "DATA\n"
-            "<2 or 3 lines, one per theme that actually had data this week, in this order where present: "
-            "jobs, inflation, the Fed, energy. Each line names the theme, its key numbers, and what it says, "
+            "<2 to 4 lines, one per theme that actually had something this week, in this order where present: "
+            "jobs, inflation, the Fed, energy, geopolitics (only if the breaking news moved these markets). "
+            "Each line names the theme, its key numbers or events, and what it says, "
             "in 15 words at most. Format each as 'Jobs: claims 241K, third rise - hiring cooling'.>\n"
             "GOLD: <Slightly bullish|Bullish|Strongly bullish|Neutral|Slightly bearish|Bearish|Strongly bearish> "
-            "- <one sentence, 20 words at most: what this week's data together means for gold>\n"
+            "- <one sentence, 20 words at most: what this week together means for gold>\n"
             "NASDAQ: <one of the same seven> - <one sentence, 20 words at most>\n"
             "OIL: <one of the same seven> - <one sentence, 20 words at most>\n"
-            "The verdict word describes what the week's data adds up to for that asset, not a price forecast. "
-            "Use NEUTRAL only when the data really does pull both ways; say which way it leans otherwise.\n"
+            "DOLLAR: <one of the same seven> - <one sentence, 20 words at most, on the US dollar index>\n"
+            "The verdict word describes what the week adds up to for that asset, not a price forecast. "
+            "Use NEUTRAL only when it really does pull both ways; say which way it leans otherwise.\n"
+            + monthly.WEIGH +
             "A quiet week is a finding: say so plainly rather than inflating a thin week into a trend.\n"
-            "Use only the releases above; invent nothing. No filler, no hedging, no preamble. Under 90 words in total.")
+            "Use only the releases and news above; invent nothing. No filler, no hedging, no preamble. Under 110 words in total.")
 
 
-def _store(start, end, events, parsed, facts):
+def _store(start, end, events, parsed, facts, news_total=0):
     """Keep the week where the app can read it, whether or not the AI answered."""
     payload = {
         "built": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "from": start.isoformat(timespec="seconds"),
         "to": end.isoformat(timespec="seconds"),
         "window": f"{start:%d %b} → {end:%d %b %Y}",
-        "releases": len(events),
+        "releases": sum(r.get("kind") == "scheduled" for r in events),
+        "news": news_total,
         "data": parsed["data"] or list(reversed(facts)),
         "views": parsed["views"],
         "bias": parsed.get("bias") or {},
@@ -81,22 +85,25 @@ def message(ask=None, now=None):
         records = [r for r in mem._records() if not r.get("backfill")]
         events = monthly._events_in(records, start, end)
         facts = monthly._facts(events)[:MAX_FACTS]
-        if len(facts) < MIN_EVENTS:
-            log.info("only %d releases logged this week; skipping the recap", len(facts))
+        news, total = monthly._news(events)
+        if len(facts) + len(news) < MIN_EVENTS:
+            log.info("only %d releases and %d news stories logged this week; skipping the recap", len(facts), len(news))
             return None
 
         body, answer = "", ""
         if ask:
             try:
-                answer = ask(_prompt(start, end, facts)) or ""
+                answer = ask(_prompt(start, end, facts, news, total)) or ""
                 body = monthly._render(answer)
             except Exception as error:
                 log.info("weekly summary unavailable: %s", str(error)[:120])
-        _store(start, end, events, monthly._parse(answer), facts)
+        _store(start, end, events, monthly._parse(answer), facts, total)
+        counted = (f"{len(facts)} release{'' if len(facts) == 1 else 's'}"
+                   + (f" and {total} breaking alert{'' if total == 1 else 's'}" if total else "") + " this week")
         return fmt.compose(
             f"<b>📅 WEEK IN REVIEW</b>\n{fmt.esc(f'{start:%d %b} → {end:%d %b %Y}')}",
             body or monthly._plain_data(facts),
-            f"<i>{fmt.esc(f'{len(events)} releases this week')}</i>")
+            f"<i>{fmt.esc(counted)}</i>")
     except Exception as error:
         log.warning("weekly recap unavailable: %s", str(error)[:200])
         return None

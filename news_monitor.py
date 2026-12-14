@@ -27,6 +27,7 @@ import requests
 import yfinance as yf
 
 import bot_memory as mem
+import daily_bias
 import formatting as fmt
 import gemini_client
 import playbook
@@ -867,6 +868,10 @@ def main():
 
     changed = scan_headlines(state) or changed
     changed = scan_price_shocks(state) or changed
+    # the day as a whole, read again when something new has landed (releases included: this is the
+    # one writer of daily_bias.json, and it picks a release up on its next run)
+    daily_bias.refresh(mem._records(), lambda prompt: gemini_client.generate(prompt, role="score", grounded=False, timeout=90),
+                       price_snapshot)
 
     if changed:
         save_state(state)

@@ -1,5 +1,5 @@
 """
-Month in review: what the month's data, taken together, means for Gold, Nasdaq and Oil.
+Month in review: what the month's data and news, taken together, mean for Gold, Nasdaq, Oil and the Dollar.
 
 CPI is the natural month marker, so once the CPI analysis has gone out this sends one short alert
 covering everything released since the previous CPI: the jobs numbers, the Fed, inflation, energy.
@@ -14,6 +14,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 import bot_memory as mem
+import daily_bias
 import formatting as fmt
 from botlog import get_logger
 
@@ -23,7 +24,7 @@ CPI_TITLE = re.compile(r"\bcpi\b|consumer price index", re.I)
 STORE = Path("monthly_recap.json")   # the recap, kept so the app can show it on the home screen
 MAX_WINDOW_DAYS = 70          # guard against a gap in the history making a silly window
 MAX_FACTS = 28                # releases sent to the AI, newest first
-LABELS = ("DATA", "GOLD", "NASDAQ", "OIL")
+LABELS = ("DATA", "GOLD", "NASDAQ", "OIL", "DOLLAR")
 
 
 # ---------------------------------------------------------------- finding the month
@@ -77,25 +78,62 @@ def _fact(record):
 
 
 def _facts(events):
-    return [_fact(record) for record in events[:MAX_FACTS]]
+    """
+    The window's releases, newest first. Releases only: breaking news goes in its own section (_news).
+
+    Both used to share one newest-first list capped at MAX_FACTS, so on a busy news week the cap was
+    filled by the latest headlines and the releases - the data the recap is about - never reached the
+    AI. On 14 Dec the week's sixteen lines were all that morning's breaking news and none of its ten releases.
+    """
+    return [_fact(record) for record in events if record.get("kind") == "scheduled"][:MAX_FACTS]
+
+
+MAX_NEWS = 12                 # breaking stories sent to the AI, strongest first
+
+
+def _news(events, limit=MAX_NEWS):
+    """
+    The window's breaking news as stories, strongest first, each with the bot's call on it:
+    (lines, alert count). One line per story, however many headlines it had, so a busy war morning
+    is one story with a count rather than sixteen lines that push everything else out.
+    """
+    breaking = sorted((r for r in events if r.get("kind") != "scheduled" and r.get("bias")), key=lambda r: r["t"])
+    lines = [line for _, line in daily_bias.stories(breaking, dated=True)]
+    return lines[:limit], len(breaking)
+
+
+def _news_block(news, total):
+    if not news:
+        return ""
+    more = f" ({total} breaking alerts in all; smaller stories not listed)" if total > len(news) else ""
+    return ("\nBreaking news in the same period, strongest stories first, with the bot's call on each" + more + ":\n"
+            + "\n".join(f"- {line}" for line in news) + "\n")
 
 
 # ---------------------------------------------------------------- the message
-def _prompt(start, end, facts):
+WEIGH = ("Weigh the data and the news by what they mean for each asset, not by how many lines there are or which came "
+         "last: one strong story or release can outweigh many small ones, and a story that does not touch an asset "
+         "says nothing about it (its 'flat' call means no effect).\n")
+
+
+def _prompt(start, end, facts, news="", total=0):
     return (f"US releases logged between the CPI on {start:%d %b} and the CPI on {end:%d %b %Y}:\n"
-            + "\n".join(f"- {fact}" for fact in facts) +
-            "\n\nSummarise what this month of data adds up to. Reply with ONLY these lines, plain text, no markdown:\n"
+            + ("\n".join(f"- {fact}" for fact in facts) or "- none") + "\n" + _news_block(news, total) +
+            "\nSummarise what this month adds up to. Reply with ONLY these lines, plain text, no markdown:\n"
             "DATA\n"
-            "<3 or 4 lines, one per theme in this order where there is data: jobs, inflation, the Fed, energy. "
-            "Each line names the theme, its key numbers, and what it says, in 15 words at most. "
+            "<3 to 5 lines, one per theme in this order where there is something: jobs, inflation, the Fed, energy, "
+            "geopolitics (only if the breaking news moved these markets). "
+            "Each line names the theme, its key numbers or events, and what it says, in 15 words at most. "
             "Format each as 'Jobs: NFP -6K, claims rising - labour market cooling'.>\n"
             "GOLD: <Slightly bullish|Bullish|Strongly bullish|Neutral|Slightly bearish|Bearish|Strongly bearish> "
-            "- <one sentence, 20 words at most: what this month's data together means for gold>\n"
+            "- <one sentence, 20 words at most: what this month together means for gold>\n"
             "NASDAQ: <one of the same seven> - <one sentence, 20 words at most>\n"
             "OIL: <one of the same seven> - <one sentence, 20 words at most>\n"
-            "The verdict word describes what the month's data adds up to for that asset, not a price forecast. "
-            "Use NEUTRAL only when the data really does pull both ways; say which way it leans otherwise.\n"
-            "Use only the releases above; invent nothing. No filler, no hedging, no preamble. Under 110 words in total.")
+            "DOLLAR: <one of the same seven> - <one sentence, 20 words at most, on the US dollar index>\n"
+            "The verdict word describes what the month adds up to for that asset, not a price forecast. "
+            "Use NEUTRAL only when it really does pull both ways; say which way it leans otherwise.\n"
+            + WEIGH +
+            "Use only the releases and news above; invent nothing. No filler, no hedging, no preamble. Under 130 words in total.")
 
 
 VERDICTS = {"bullish": "up", "bearish": "down", "neutral": "flat", "mixed": "flat", "flat": "flat"}
@@ -132,7 +170,7 @@ def _render(text):
         line = line.strip().lstrip("-•* ").strip()
         if not line:
             continue
-        found = re.match(r"^(DATA|GOLD|NASDAQ|OIL)\b[:\-\s]*(.*)$", line, re.I)
+        found = re.match(r"^(DATA|GOLD|NASDAQ|OIL|DOLLAR)\b[:\-\s]*(.*)$", line, re.I)
         if not found:
             rows.append(fmt.esc(line))
             continue
@@ -162,7 +200,7 @@ def _parse(text):
         line = line.strip().lstrip("-•* ").strip()
         if not line:
             continue
-        found = re.match(r"^(DATA|GOLD|NASDAQ|OIL)\b[:\-\s]*(.*)$", line, re.I)
+        found = re.match(r"^(DATA|GOLD|NASDAQ|OIL|DOLLAR)\b[:\-\s]*(.*)$", line, re.I)
         if not found:
             if in_data:
                 data.append(line)
@@ -176,7 +214,7 @@ def _parse(text):
     return {"data": data, "views": views, "bias": bias, "strength": strength}
 
 
-def _store(start, end, events, parsed, facts):
+def _store(start, end, events, parsed, facts, news_total=0):
     """
     Keep the recap for the app.
 
@@ -187,7 +225,8 @@ def _store(start, end, events, parsed, facts):
         "built": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "from": start.isoformat(), "to": end.isoformat(),
         "window": f"{start:%d %b} → {end:%d %b %Y}",
-        "releases": len(events),
+        "releases": sum(r.get("kind") == "scheduled" for r in events),
+        "news": news_total,                           # breaking alerts the recap also weighed
         "data": parsed["data"] or list(reversed(facts)),
         "views": parsed["views"],
         "bias": parsed.get("bias") or {},             # up / down / flat per asset, for the app to colour
@@ -215,6 +254,7 @@ def message(ask=None):
         start, end = window
         events = _events_in([r for r in records if not r.get("backfill")], start, end)
         facts = _facts(events)
+        news, total = _news(events)
         if len(facts) < 3:
             log.info("only %d releases logged this month; skipping the recap", len(facts))
             return None
@@ -222,15 +262,17 @@ def message(ask=None):
         body, answer = "", ""
         if ask:
             try:
-                answer = ask(_prompt(start, end, facts)) or ""
+                answer = ask(_prompt(start, end, facts, news, total)) or ""
                 body = _render(answer)
             except Exception as error:
                 log.info("recap summary unavailable: %s", str(error)[:120])
-        _store(start, end, events, _parse(answer), facts)
+        _store(start, end, events, _parse(answer), facts, total)
+        counted = (f"{len(facts)} release{'' if len(facts) == 1 else 's'}"
+                   + (f" and {total} breaking alert{'' if total == 1 else 's'}" if total else "") + " since the last CPI")
         return fmt.compose(
             f"<b>🗓 MONTH IN REVIEW · CPI to CPI</b>\n{fmt.esc(f'{start:%d %b} → {end:%d %b %Y}')}",
             body or _plain_data(facts),
-            f"<i>{fmt.esc(f'{len(events)} releases since the last CPI')}</i>")
+            f"<i>{fmt.esc(counted)}</i>")
     except Exception as error:
         log.warning("recap unavailable: %s", str(error)[:200])
         return None

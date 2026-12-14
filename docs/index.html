@@ -302,7 +302,7 @@ var DATA = null, FAILED = false;
 var PENDING = {};       // alerts that arrived inside a notification, before the data file had them
 /* Shown in the footer so you can tell at a glance which build your phone is actually running.
    Bump it whenever this file changes; if the footer still shows the old one, you are on a cache. */
-var BUILD = "b30";
+var BUILD = "b31";
 
 function esc(s){ return String(s == null ? "" : s).replace(/[&<>"]/g, function(c){
   return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]; }); }
@@ -670,7 +670,8 @@ function recapSlide(r, period){
   var since = r.since ? '<span style="color:var(--warn)"> · ' + r.since +
     (r.since === 1 ? " release since" : " releases since") + "</span>" : "";
   return '<p class="sub" style="margin:0 0 7px">' + esc(r.window || "") +
-    (r.releases ? " · " + r.releases + " releases" : "") + since + "</p>" +
+    (r.releases ? " · " + r.releases + " releases" : "") +
+    (r.news ? " · " + r.news + " news alerts" : "") + since + "</p>" +
     ["GOLD", "NASDAQ", "OIL", "DOLLAR"].filter(function(k){ return r.views[k]; }).map(function(k){
       return biasCard(k.charAt(0) + k.slice(1).toLowerCase(), bias[k], force[k], r.views[k]);
     }).join("") +
@@ -957,7 +958,8 @@ function screenRecap(period){
     '<span class="badge brk">' + PERIODS[which].badge + "</span>" +
     '<h1 class="h1">' + PERIODS[which].title + "</h1>" +
     '<p class="sub" style="margin-top:4px">' + esc(r.window || "") +
-      (r.releases ? " · " + r.releases + " releases" : "") + since + "</p>" +
+      (r.releases ? " · " + r.releases + " releases" : "") +
+    (r.news ? " · " + r.news + " news alerts" : "") + since + "</p>" +
     (data ? '<div class="sec">THE DATA</div><div class="list">' + data + "</div>" : "") +
     (cards ? '<div class="sec">WHAT IT MEANS</div><div class="stack">' + cards + "</div>" : "") +
     freshness();

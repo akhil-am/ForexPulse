@@ -14,6 +14,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 import bot_memory as mem
+import daily_bias
 import formatting as fmt
 from botlog import get_logger
 
@@ -308,35 +309,83 @@ DAY_HOURS = 20          # how far back "today" reaches, so an overnight release 
 
 def day_view(records, now=None):
     """
-    Today's view per asset: the most recent thing the bot said about it, and what set that.
+    Today's view per asset, read from the whole day.
 
-    Not an average of the day's alerts. A view is a reading of everything known so far, so the
-    newest one already answers the older ones - averaging a morning call against the afternoon's
-    revision of it would bury exactly the change the reader wants to see. Each asset keeps its own
-    latest, because one release can speak to gold and say nothing about oil.
+    The AI's reading of the day (daily_bias.py) when there is one for today: it weighs every release
+    and breaking story, so a minor headline landing last cannot overwrite the day's main driver -
+    which is what "newest alert wins" did on 14 Dec, when a Gaza alert's "oil flat" replaced twenty
+    Iran-Hormuz calls of "oil up". Without one (no AI, or nothing written yet today) the same calls
+    are tallied instead (tally_view), so the slide is never set by a single side story.
     """
-    since = (now or datetime.now(timezone.utc)) - timedelta(hours=DAY_HOURS)
-    views, newest = {}, None
-    for record in sorted(records, key=lambda r: r["t"]):
-        if record.get("backfill") or datetime.fromisoformat(record["t"]) < since:
-            continue
-        said = mem.parse_conclusion(record.get("view") or "")
-        bias = record.get("bias") or {}
-        for key, _, asset in mem.CARDS:
-            if asset not in bias:
+    now = now or datetime.now(timezone.utc)
+    since = (now - timedelta(hours=DAY_HOURS)).isoformat()
+    today = [r for r in records if not r.get("backfill") and r.get("t", "") >= since and r.get("bias")]
+    if not today:
+        return None
+    ai = daily_bias.load()
+    if ai and ai.get("built", "") >= since and len(ai.get("bias") or {}) == 4:
+        made = f"today's {_count(ai.get('alerts'), 'alert')}" + (
+            f" and {_count(ai.get('releases'), 'release')}" if ai.get("releases") else "")
+        views = {asset: {"bias": way, "strength": (ai.get("strength") or {}).get(asset, "normal"),
+                         "text": (ai.get("views") or {}).get(asset, ""), "from": made, "t": ai["built"]}
+                 for asset, way in ai["bias"].items()}
+        return {"window": "today", "set_by": made, "t": ai["built"], "views": views, "source": "ai",
+                "driver": {"title": ai.get("theme") or "Today so far", "kind": "day",
+                           "surprise": None, "story": ai.get("story") or "", "t": ai["built"]}}
+    return tally_view(today)
+
+
+def _count(n, word):
+    n = int(n or 0)
+    return f"{n} {word}{'' if n == 1 else 's'}"
+
+
+SCORE_WEIGHT = 7            # a release (no score) counts like a strong headline
+FORCE_WEIGHT = {"slight": 0.5, "normal": 1.0, "strong": 1.5}
+HALF_LIFE = 6               # hours: a call this old counts half
+
+
+def tally_view(today, now=None):
+    """
+    The fallback day view: every call today weighed by score, how strongly it was put and how recent
+    it is. A breaking alert's "flat" on an asset is left out - it means the headline does not touch
+    that asset, not that the day is flat; a release's "flat" is a real reading and counts against both ways.
+    """
+    now = now or datetime.now(timezone.utc)
+    views = {}
+    for _, _, asset in mem.CARDS:
+        up = down = total = 0.0
+        votes, best = 0, None
+        for record in today:
+            way = (record.get("bias") or {}).get(asset)
+            if way is None or (way == "flat" and record.get("kind") != "scheduled"):
                 continue
-            views[asset] = {
-                "bias": bias[asset],
-                "strength": (record.get("strength") or {}).get(asset, "normal"),
-                "text": mem._split_label(said.get(key, ""))[1],
-                "from": record.get("title", ""),
-                "t": record["t"],
-            }
-            newest = record
+            age = (now - datetime.fromisoformat(record["t"])).total_seconds() / 3600
+            weight = (int(record.get("score") or SCORE_WEIGHT) / 10) \
+                * FORCE_WEIGHT.get((record.get("strength") or {}).get(asset), 1.0) * 0.5 ** (age / HALF_LIFE)
+            total += weight
+            votes += 1
+            if way == "up":
+                up += weight
+            elif way == "down":
+                down += weight
+            if way != "flat" and (best is None or weight > best[0]):
+                best = (weight, record)
+        if not votes:
+            continue
+        lean = (up - down) / total
+        bias = "up" if lean >= 0.25 else "down" if lean <= -0.25 else "flat"
+        strength = "strong" if abs(lean) >= 0.7 else "normal" if abs(lean) >= 0.45 else "slight"
+        text = f"{votes} calls today, weighted {'mostly up' if bias == 'up' else 'mostly down' if bias == 'down' else 'mixed'}"
+        if best and bias != "flat":
+            text += f"; strongest: {mem._clip(best[1]['title'], 60)}"
+        views[asset] = {"bias": bias, "strength": strength if bias != "flat" else "normal", "text": text,
+                        "from": f"today's {_count(len(today), 'call')}", "t": today[-1]["t"]}
     if not views:
         return None
-    return {"window": "today", "set_by": (newest or {}).get("title"), "t": (newest or {}).get("t"),
-            "views": views, "driver": driver(newest)}
+    lead = max(today, key=lambda r: (int(r.get("score") or SCORE_WEIGHT), r["t"]))
+    return {"window": "today", "set_by": f"today's {_count(len(today), 'call')}", "t": today[-1]["t"],
+            "views": views, "driver": driver(lead), "source": "tally"}
 
 
 def driver(record):
