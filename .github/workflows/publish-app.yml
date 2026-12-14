@@ -54,8 +54,10 @@ jobs:
           EIA_API_KEY: ${{ secrets.EIA_API_KEY }}
           CFTC_APP_TOKEN: ${{ secrets.CFTC_APP_TOKEN }}
           LIVE_QUOTES_URL: ${{ vars.LIVE_QUOTES_URL }}   # the quote Worker, for near-live prices in the app
-          CURRENCIES: ${{ vars.CURRENCIES }}
-          EXTRA_KEYWORDS: ${{ vars.EXTRA_KEYWORDS }}
+          # the same lists as every other workflow. These used to read repo variables that were never
+          # created, so GitHub passed an empty string, which filtered out every event: the empty calendar.
+          CURRENCIES: "USD,EUR,GBP,JPY,CNY"
+          EXTRA_KEYWORDS: "Crude Oil Inventories,OPEC,Unemployment Claims,ISM,PMI,FOMC Meeting Minutes,Fed Chair"
         run: python app_data.py
 
       - name: Commit it
