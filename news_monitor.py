@@ -648,6 +648,22 @@ def _check_watch(state):
     return ready
 
 
+def _one_per_story(picked):
+    """
+    One analysis per story per run, even when a waiting headline and a new one land on the same story
+    (as on 14 Dec: the held "Iran shoots down US drone" and the new "Iran launches retaliatory strike").
+    The strongest goes, the newest of equals; the others are handed to it as updates.
+    """
+    best = {}
+    for entry in sorted(picked, key=lambda e: (int(e[1].get("score") or 0), e[2]["pub"]), reverse=True):
+        story = entry[0]
+        if story["id"] in best:
+            _add_update(story, entry[2], int(entry[1].get("score") or 0), pending=True)
+        else:
+            best[story["id"]] = entry
+    return list(best.values())
+
+
 def _send(state, picked):
     """
     Analyse up to MAX_ALERTS; the rest wait for the next run (about 10 minutes), never dropped.
@@ -756,7 +772,7 @@ def scan_headlines(state):
         except Exception as error:
             _record_ai_failure(state, error)
     # after scoring, so a new 7 is checked against the market in the same run; re-checking costs no AI
-    picked += _check_watch(state)
+    picked = _one_per_story(picked + _check_watch(state))
     if picked:
         _send(state, picked)
     elif items:
