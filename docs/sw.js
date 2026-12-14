@@ -10,9 +10,11 @@
  *
  * Bump VERSION whenever the page changes, so old caches are thrown away on the next visit.
  */
-const VERSION = "fp-26";
+const VERSION = "fp-27";
 const SHELL = `shell-${VERSION}`;
 const DATA = `data-${VERSION}`;
+const PENDING = "pending-alerts";   // alerts that arrived inside a notification; kept across updates
+const PENDING_KEEP = 20;
 const PRECACHE = ["./", "./index.html", "./manifest.webmanifest", "./icon.svg", "./icon-192.png"];
 
 self.addEventListener("install", (event) => {
@@ -31,7 +33,7 @@ self.addEventListener("install", (event) => {
 self.addEventListener("activate", (event) => {
   event.waitUntil(
     caches.keys()
-      .then((keys) => Promise.all(keys.filter((k) => k !== SHELL && k !== DATA).map((k) => caches.delete(k))))
+      .then((keys) => Promise.all(keys.filter((k) => k !== SHELL && k !== DATA && k !== PENDING).map((k) => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });
@@ -80,6 +82,19 @@ self.addEventListener("fetch", (event) => {
 
 /* A notification from the bot. push.py sends {title, body, url, tag}. Every push must show
    something: iPhone withdraws the permission from an app that receives pushes silently. */
+/* An alert that came inside its notification is kept here, so the app can show it the moment the
+   notification is tapped - before the data file with it has been published. The newest few are
+   kept; the app removes each one once the published copy has arrived. */
+async function keepPending(alert) {
+  const cache = await caches.open(PENDING);
+  await cache.put(new Request(`pending/${encodeURIComponent(alert.id)}`),
+                  new Response(JSON.stringify(alert), { headers: { "Content-Type": "application/json" } }));
+  const keys = await cache.keys();
+  await Promise.all(keys.slice(0, Math.max(0, keys.length - PENDING_KEEP)).map((key) => cache.delete(key)));
+  const open = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
+  open.forEach((client) => client.postMessage({ pending: alert }));
+}
+
 self.addEventListener("push", (event) => {
   let note = {};
   try {
@@ -87,6 +102,7 @@ self.addEventListener("push", (event) => {
   } catch (error) {
     note = { body: event.data ? event.data.text() : "" };
   }
+  if (note.alert && note.alert.id) event.waitUntil(keepPending(note.alert).catch(() => {}));
   event.waitUntil(self.registration.showNotification(note.title || "ForexPulse", {
     body: note.body || "",
     icon: "icon-192.png",

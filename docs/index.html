@@ -297,9 +297,10 @@ nav span{font-size:10px;font-weight:600}
 <script>
 "use strict";
 var DATA = null, FAILED = false;
+var PENDING = {};       // alerts that arrived inside a notification, before the data file had them
 /* Shown in the footer so you can tell at a glance which build your phone is actually running.
    Bump it whenever this file changes; if the footer still shows the old one, you are on a cache. */
-var BUILD = "b26";
+var BUILD = "b27";
 
 function esc(s){ return String(s == null ? "" : s).replace(/[&<>"]/g, function(c){
   return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]; }); }
@@ -405,7 +406,10 @@ var SHORT = { "Gold":"Gold", "Nasdaq":"Nasdaq", "Oil (WTI)":"Oil", "DXY":"Dollar
 function viewLines(text){
   var out = {};
   String(text || "").split("\n").forEach(function(line){
-    var m = line.match(/^\s*([A-Za-z()\s]+?)\s*:\s*(bullish|bearish|neutral)[^-—]*[-—]\s*(.+)$/i);
+    // "GOLD: Slightly bearish bias - reason": the graded words (slightly, strongly) and stray markdown
+    // around the label are allowed, or every graded call loses its reason
+    var m = line.replace(/\*\*/g, "")
+      .match(/^\s*([A-Za-z()\s]+?)\s*:\s*(?:(?:slightly|strongly|mildly)\s+)?(bullish|bearish|neutral)[^-—]*[-—]\s*(.+)$/i);
     if (m) out[m[1].trim().toUpperCase()] = { word: m[2].toUpperCase(), text: m[3].trim() };
   });
   return out;
@@ -927,12 +931,16 @@ function screenRecap(period){
 function screenAlert(id){
   var match = (DATA.alerts || []).filter(function(x){ return x.id === id; });
   var back = '<a class="back" href="#today"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>Today</a>';
-  if (!match.length) {
+  /* Not published yet, but it came inside the notification: show that copy now, and keep checking
+     for the published one, which adds the prices at the time and, later, how it turned out. */
+  var early = !match.length && PENDING[id];
+  if (early) stillPublishing("alert:" + id);
+  if (!match.length && !early) {
     return back + (justSent(id) && stillPublishing("alert:" + id)
       ? '<div class="empty">Just released.<br>The analysis is being published, and this page fills in by itself in a minute or two.</div>'
       : '<div class="empty">That alert is no longer in the feed.</div>');
   }
-  var a = match[0];
+  var a = match[0] || early;
 
   var rows = [["Actual", a.actual], ["Forecast", a.forecast], ["Previous", a.previous], ["Surprise", a.surprise]]
     .filter(function(r){ return r[1] != null && r[1] !== ""; })
@@ -981,6 +989,8 @@ function screenAlert(id){
     (rows ? '<div class="list" style="margin-top:13px">' + rows + "</div>" : "") +
     (cards ? '<div class="stack" style="margin-top:13px">' + cards + "</div>"
            : '<div class="empty" style="margin-top:13px">No view was recorded for this alert.</div>') +
+    (early ? '<p class="instruments">Delivered with the notification. Prices at the time and how it turned out ' +
+      "appear here in a minute or two, once the full alert is published.</p>" : "") +
     (a.late ? '<p class="instruments" style="color:var(--warn)">The analysis arrived late, after the market had ' +
       "already started moving, so it is not counted in the track record.</p>" : "") +
     (react ? '<div class="sec">MARKETS AT THE TIME</div><div class="list">' + react + "</div>" : "") +
@@ -1413,10 +1423,29 @@ function stillPublishing(key){
   return true;
 }
 
+/* The alerts the background worker kept from notifications. Once the published data has one, its
+   kept copy is dropped; anything a day old goes too. */
+function readPending(){
+  if (!("caches" in window)) return Promise.resolve();
+  return caches.open("pending-alerts").then(function(cache){
+    return cache.keys().then(function(keys){
+      return Promise.all(keys.map(function(key){
+        return cache.match(key).then(function(r){ return r && r.json(); }).then(function(a){
+          var published = DATA && (DATA.alerts || []).some(function(x){ return a && x.id === a.id; });
+          var old = !a || !a.t || Date.now() - Date.parse(a.t) > 24 * 3600 * 1000;
+          if (published || old) { delete PENDING[a && a.id]; return cache.delete(key); }
+          PENDING[a.id] = a;
+        }).catch(function(){ return cache.delete(key); });
+      }));
+    });
+  }).catch(function(){});
+}
+
 function load(){
   return fetch("data/app.json?t=" + Date.now(), { cache: "no-store" })
     .then(function(r){ if (!r.ok) throw new Error(r.status); return r.json(); })
-    .then(function(json){ DATA = json; FAILED = false; render(); pollLive(); })
+    .then(function(json){ DATA = json; FAILED = false; return readPending(); })
+    .then(function(){ if (!FAILED) { render(); pollLive(); } })
     .catch(function(){ FAILED = true; if (!DATA) render(); });   // keep the last good data if we have it
 }
 
@@ -1634,6 +1663,10 @@ if ("serviceWorker" in navigator) {
   var SWAPPED = false;
   // a tapped notification, with the app already open: the worker hands over the screen to show
   navigator.serviceWorker.addEventListener("message", function(event){
+    if (event.data && event.data.pending && event.data.pending.id) {   // an alert just arrived with its notification
+      PENDING[event.data.pending.id] = event.data.pending;
+      if (DATA && ALERT_ID === event.data.pending.id) render();
+    }
     if (event.data && typeof event.data.go === "string") { closeSheet(); go(event.data.go || "today"); }
   });
   navigator.serviceWorker.addEventListener("controllerchange", function(){
@@ -1660,7 +1693,9 @@ setInterval(tick, 1000);
 setInterval(load, 300000);
 setInterval(pollLive, POLL_SECONDS * 1000);
 pushCheck();
-go(location.hash || "today");      // a notification can open the app straight at one alert
+// a notification can open the app straight at one alert; one that came with its alert shows at once
+readPending().then(function(){ if (DATA) render(); });
+go(location.hash || "today");
 load();
 </script>
 </body>

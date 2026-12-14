@@ -297,6 +297,29 @@ def log_alert(kind, rec):
     _save(path, sorted(seeded + live, key=lambda r: r["t"]))
 
 
+def find(record_id):
+    """One logged alert by its id, or None."""
+    return next((r for r in _records() if r["id"] == record_id), None)
+
+
+def card(record):
+    """
+    An alert in the shape the app shows it, to travel inside the web push notification.
+
+    The app's data file is published a minute or two after an alert goes out, so a tapped
+    notification used to open on "Just released, fills in by itself". With the alert inside the
+    notification, the phone already has it: the app shows it at once, and the published copy (with
+    prices and, later, how it turned out) replaces it when it lands.
+    """
+    if not record:
+        return None
+    keep = ("id", "t", "kind", "title", "actual", "forecast", "previous", "surprise", "confidence", "late")
+    out = {k: record.get(k) for k in keep if record.get(k) not in (None, "")}
+    out.update({"bias": record.get("bias") or {}, "strength": record.get("strength") or {},
+                "view": record.get("view") or ""})
+    return out
+
+
 def attach_view(record_id, text):
     """
     Give an alert the analysis it went out without. True if the alert was found.

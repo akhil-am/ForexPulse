@@ -44,7 +44,9 @@ GEMINI_KEY = os.environ["GEMINI_API_KEY"]
 RECIPIENTS = list(dict.fromkeys([TG_CHAT] + [c.strip() for c in os.environ.get("TELEGRAM_CHAT_IDS", "").split(",") if c.strip()]))
 
 # Red events of these currencies are analysed (US data plus other central banks that move the dollar and gold)
-CURRENCIES = {c.strip().upper() for c in os.environ.get("CURRENCIES", "USD").split(",")}
+# `or`, not a default: a workflow that passes an undefined repo variable sets this to "", which would
+# otherwise keep only events with no country - i.e. none. That is how the app's calendar went empty.
+CURRENCIES = {c.strip().upper() for c in (os.environ.get("CURRENCIES") or "USD").split(",") if c.strip()}
 # Optional: also analyse non-red events whose title contains these words
 EXTRA_KEYWORDS = [k.strip().lower() for k in os.environ.get("EXTRA_KEYWORDS", "").split(",") if k.strip()]
 
@@ -597,7 +599,8 @@ def _post_release_step(group, minutes_since):
             note = f"<i>AI conclusion unavailable right now ({fmt.esc(error)}). It will follow here if the AI recovers within 90 minutes.</i>"
             _send_release_message(title, group, values, sources, snapshot, note, [], statement_block)
             alert_id = _log_to_history(group.events, values, snapshot, "", group.id)
-            push.send(group.name, note="numbers are out, analysis to follow", alert_id=alert_id)
+            push.send(group.name, note="numbers are out, analysis to follow", alert_id=alert_id,
+                      alert=mem.card(mem.find(alert_id)))
             record["basic"] = True
             record["alert_id"] = alert_id              # so the late analysis can find its alert again
         return
@@ -608,11 +611,11 @@ def _post_release_step(group, minutes_since):
         # the app's copy of this alert has been empty since release; fill it, then say so
         if record.get("alert_id") and mem.attach_view(record["alert_id"], text):
             push.send(group.name, bias=mem.parse_bias(text), note="analysis is in",
-                      alert_id=record["alert_id"], level="normal")
+                      alert_id=record["alert_id"], level="normal", alert=mem.card(mem.find(record["alert_id"])))
     else:
         _send_release_message(title, group, values, sources, snapshot, mem.render_conclusion(text), used, statement_block)
         alert_id = _log_to_history(group.events, values, snapshot, text, group.id)
-        push.send(group.name, bias=mem.parse_bias(text), alert_id=alert_id)
+        push.send(group.name, bias=mem.parse_bias(text), alert_id=alert_id, alert=mem.card(mem.find(alert_id)))
     _send_chart(group)
     record["post"] = True
     _send_month_recap(group)

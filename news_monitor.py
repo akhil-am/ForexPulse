@@ -374,7 +374,7 @@ def _send_breaking_alert(state, info, headline):
     record = mem.make_record("breaking", headline["title"], now_utc(), snapshot, text,
                              source=headline["source"], score=info["score"])
     mem.log_alert("breaking", record)
-    push.send(headline["title"], bias=record.get("bias"), kind="breaking", alert_id=record["id"])
+    push.send(headline["title"], bias=record.get("bias"), kind="breaking", alert_id=record["id"], alert=mem.card(record))
     state["topics"].append({"topic": info.get("topic", headline["title"][:40]), "t": now_utc().isoformat()})
 
 

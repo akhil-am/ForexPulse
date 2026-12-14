@@ -13,6 +13,7 @@ Two ways to the phone, both optional and both used when both are set up:
 Neither set up means nothing is sent and nothing is logged as wrong. Never fatal: a push that fails
 is logged and the alert goes out regardless.
 """
+import json
 import os
 import re
 
@@ -56,13 +57,35 @@ def summary(bias):
     return "  ".join(parts)
 
 
-def send(title, bias=None, note="", kind="scheduled", alert_id=None, link=None, level=None):
+PAYLOAD_BUDGET = 3600      # bytes of JSON; a web push body is capped at 4096 once encrypted
+
+
+def _carrying(shown, alert):
+    """
+    The web push message with the alert itself inside, so the app can show it before the data file
+    is published. The analysis is shortened if it has to be; if even that does not fit, the message
+    goes without it and the app waits for the publish as before. ntfy never carries it.
+    """
+    if not alert:
+        return shown
+    alert = dict(alert)
+    view = alert.get("view") or ""
+    for keep in (len(view), 300, 120, 0):
+        alert["view"] = view[:keep]
+        message = {**shown, "alert": alert}
+        if len(json.dumps(message, ensure_ascii=False).encode()) <= PAYLOAD_BUDGET:
+            return message
+    return shown
+
+
+def send(title, bias=None, note="", kind="scheduled", alert_id=None, link=None, level=None, alert=None):
     """
     Push one notification to every channel that is set up. True if any of them took it.
 
     `note` is an optional short sentence under the headline. `alert_id` makes the notification open
     the app at that alert; `link` opens any other screen instead ("brief/<id>"). `level` overrides
     the urgency worked out from the title, for a heads-up that should not ring like the release.
+    `alert` (from bot_memory.card) travels inside the web push, so the app can show it at once.
     """
     if not (TOPIC or (VAPID_KEY and SUBSCRIPTIONS)):
         return False
@@ -75,7 +98,7 @@ def send(title, bias=None, note="", kind="scheduled", alert_id=None, link=None, 
         # one tag per alert: the late "analysis is in" replaces "numbers are out" instead of stacking
         "tag": path or "forexpulse",
     }
-    sent = [_web(shown, level), _ntfy(shown, level, kind)]
+    sent = [_web(_carrying(shown, alert), level), _ntfy(shown, level, kind)]
     if any(sent):
         log.info("pushed (%s): %s", level, shown["title"][:60])
     return any(sent)
