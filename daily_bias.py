@@ -7,12 +7,20 @@ news is not like that: an alert on a side story ("Israeli strikes in Gaza") says
 that headline does not move oil, and on 14 Dec it overwrote twenty Iran-Hormuz calls that all said
 oil up. The day's picture was decided by whichever minor headline landed last.
 
-Now the day is read as a whole: the day's releases, the strongest breaking stories with the calls
-the bot made on each, how often each asset was called which way, and how prices actually moved, go
-to one short AI call that writes the day's bias in the alert format. It is rebuilt only when
-something new has landed, at most every REBUILD minutes (a release rebuilds it at once), on the
-cheaper scoring model and without web search: it reasons over the bot's own record, so it has
-nothing to look up and nothing to invent.
+So the day is read as a whole, by one AI call on the analysis model. The first version gave it only
+the day's alerts, and on 14 Dec it called gold bullish and oil strongly bullish on fifty war headlines
+- while two independent reads with the wider picture (ChatGPT's and Claude's) both had gold bearish
+and oil only slightly bullish: the Fed had just hiked, WTI was down 7% on the week, and gold fell
+after most of the war headlines. The model was not wrong; it was blind. Now it is given:
+  - the backdrop: the last week's releases (the Fed decision, CPI) and the stored week/month verdicts;
+  - the trend: each asset's 1, 5 and 20-day change;
+  - the market's verdict on the news: how each asset actually moved after each story's headlines;
+  - the day's releases and strongest stories with the bot's call on each;
+and rules that make prices outrank headlines. It answers in the alert format plus THEME and CHECK
+(do prices confirm the headlines?). No web search: it reasons over data the bot already holds.
+
+Every view is logged and graded at 1h/4h/24h like an alert (fill_grades), so the Record tab can say
+whether the day view is actually right, not just plausible.
 
 Written by news_monitor.py only (one writer per state file). Read by app_data.py. When the AI is
 unavailable the app falls back to a weighted tally of the same calls (app_data.tally_view).
@@ -21,17 +29,28 @@ import json
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
+import yfinance as yf
+
 import bot_memory as mem
+import rolls
 from botlog import get_logger
 
 log = get_logger("daybias")
 
 STORE = Path("daily_bias.json")
+LOG = Path("daily_bias_log.json")  # every view, with prices at the time and what happened after: graded
+LOG_DAYS = 120
+VERSION = 2                      # bumped when the prompt changes, so a stored view is rebuilt on the new one
+BACKDROP_DAYS = 7                # releases this far back set the backdrop (the Fed, CPI, jobs)
+BACKDROP_MAX = 20
+TREND_SYMBOLS = {"Gold": "GC=F", "Nasdaq": "NQ=F", "Oil (WTI)": "CL=F", "DXY": "DX-Y.NYB", "US10Y": "^TNX"}
+TREND_DAYS = (1, 5, 20)
+GRADED = ("Gold", "Nasdaq", "Oil (WTI)", "DXY")
 DAY_HOURS = 20                   # the same "today" the app uses, so an overnight release still counts
 REBUILD = timedelta(minutes=30)  # breaking news rebuilds the day at most this often; a release, at once
 TOP_STORIES = 14                 # breaking stories listed in full, strongest first
 IST = timezone(timedelta(hours=5, minutes=30))
-SHORT = {"Gold": "Gold", "Nasdaq": "Nasdaq", "Oil (WTI)": "Oil", "DXY": "Dollar"}
+SHORT = {"Gold": "Gold", "Nasdaq": "Nasdaq", "Oil (WTI)": "Oil", "DXY": "Dollar", "US10Y": "US 10-year yield"}
 FORCE = {"slight": "slightly ", "strong": "strongly ", "normal": ""}
 
 
@@ -72,11 +91,41 @@ def stories(records, dated=False):
         more = f" ({len(members)} alerts on this story, latest {_when(latest, dated)})" if len(members) > 1 else ""
         line = (f"{_when(best, dated)} IST [{best.get('score') or '?'}/10] {mem._clip(best['title'], 110)}{more}"
                 f" - latest call: {_calls(latest)}")
+        after = reaction(members)
+        if after:
+            line += f" | market after {'these headlines' if len(members) > 1 else 'it'}: {after}"
         story = latest.get("story") or ""
         if story:
             line += f". Read: {mem._clip(story, 160)}"
         out.append((int(best.get("score") or 0), line))
     return sorted(out, key=lambda pair: -pair[0])
+
+
+def _summed(records):
+    """Each asset's moves after these headlines, added up: {asset: (sum %, how many measured)}."""
+    total = {}
+    for record in records:
+        for asset in GRADED:
+            move = (record.get("reaction") or {}).get(asset)
+            if isinstance(move, (int, float)):
+                done = total.get(asset, (0.0, 0))
+                total[asset] = (done[0] + move, done[1] + 1)
+    return total
+
+
+def reaction(records):
+    """How each asset moved between each headline and its alert, summed: the market's own verdict on the story."""
+    return ", ".join(f"{SHORT[a]} {v:+.2f}%" for a, (v, n) in _summed(records).items() if n)
+
+
+def news_verdict(records):
+    """The same, over every breaking headline today."""
+    breaking = [r for r in records if r.get("kind") != "scheduled"]
+    summed = _summed(breaking)
+    if not summed:
+        return ""
+    return f"after all {len(breaking)} breaking headlines today, summed: " + ", ".join(
+        f"{SHORT[a]} {v:+.2f}%" for a, (v, n) in summed.items() if n)
 
 
 def releases(records):
@@ -110,7 +159,60 @@ def moves(snapshot):
                      if name in SHORT and isinstance(v, dict) and v.get("chg_24h_pct") is not None)
 
 
-def prompt(records, snapshot, previous):
+def backdrop(all_records, now):
+    """The last week's releases (the Fed, CPI, jobs) and the stored week/month verdicts: the setting the day happens in."""
+    since = (now - timedelta(days=BACKDROP_DAYS)).isoformat()
+    week = sorted((r for r in all_records if r.get("kind") == "scheduled" and not r.get("backfill")
+                   and r.get("t", "") >= since), key=lambda r: r["t"])[-BACKDROP_MAX:]
+    lines = releases(week)
+    for name, path in (("Week", "weekly_recap.json"), ("Month", "monthly_recap.json")):
+        try:
+            recap = json.loads(Path(path).read_text())
+        except Exception:
+            continue
+        verdict = ", ".join(f"{label.title()} {way}" for label, way in (recap.get("bias") or {}).items())
+        data = " | ".join(recap.get("data") or [])[:400]
+        lines.append(f"{name} in review ({recap.get('window', '')}, written {str(recap.get('built', ''))[:10]}): "
+                     f"{data}" + (f" Verdict: {verdict}." if verdict else ""))
+    return lines
+
+
+def trend(fetch=None):
+    """
+    Each asset's 1, 5 and 20-day change from daily closes, with the yield in basis points.
+
+    The futures are Yahoo's front-month series: a change whose span covers a contract switch is
+    marked, because part of it may be the switch rather than the market.
+    """
+    fetch = fetch or (lambda symbol: yf.Ticker(symbol).history(period="3mo", interval="1d")["Close"].dropna())
+    lines = []
+    for name, symbol in TREND_SYMBOLS.items():
+        try:
+            close = fetch(symbol)
+            if close is None or len(close) < 2:
+                continue
+            last, last_day = float(close.iloc[-1]), close.index[-1].date()
+            parts = []
+            for days in TREND_DAYS:
+                if len(close) <= days:
+                    continue
+                then, then_day = float(close.iloc[-1 - days]), close.index[-1 - days].date()
+                if name == "US10Y":
+                    change = f"{(last - then) * 100:+.0f}bp"
+                else:
+                    change = f"{(last / then - 1) * 100:+.2f}%"
+                spans = symbol in rolls.ROLLING and any(
+                    start <= last_day and end >= then_day
+                    for day in (last_day, then_day) for start, end, _, _ in rolls.windows(symbol, day))
+                parts.append(f"{days} day{'s' if days > 1 else ''} {change}" + (" (spans a contract switch)" if spans else ""))
+            level = f"{last:.3f}%" if name == "US10Y" else f"{last:,.2f}"
+            lines.append(f"{SHORT[name]} {level}: " + ", ".join(parts))
+        except Exception as error:
+            log.info("no trend for %s: %s", name, str(error)[:80])
+    return lines
+
+
+def prompt(records, snapshot, previous, setting=(), trend_lines=()):
     news = stories(records, dated=True)       # the window runs back into yesterday evening
     listed = [line for _, line in news[:TOP_STORIES]]
     left = len(news) - len(listed)
@@ -120,37 +222,49 @@ def prompt(records, snapshot, previous):
         before = (f"\nYOUR DAY VIEW AT {datetime.fromisoformat(previous['built']).astimezone(IST):%H:%M} IST:\n"
                   + "\n".join(line for line in previous["text"].splitlines()
                               if line.split(":")[0].strip().upper() in ("NASDAQ", "GOLD", "OIL", "DOLLAR", "STORY")) + "\n")
-    return f"""You are the desk's senior market strategist. Write TODAY'S overall bias for Nasdaq 100 futures, gold, WTI oil
-and the US dollar index, from everything below: the bot's alerts of the last {DAY_HOURS} hours and the calls it made.
+    return f"""You are the desk's senior cross-asset strategist. Write TODAY'S overall bias for Nasdaq 100 futures, gold,
+WTI oil and the US dollar index, from everything below.
+
+THE BACKDROP (last {BACKDROP_DAYS} days of releases with the bot's call on each, then the stored week and month reviews):
+{chr(10).join(setting) or "none logged"}
+
+THE TREND (daily closes; the latest day is still trading):
+{chr(10).join(trend_lines) or "unavailable"}
+PRICES, 24-HOUR CHANGE NOW: {moves(snapshot) or "unavailable"}
 
 RELEASES TODAY:
 {chr(10).join(data) or "none"}
 
-BREAKING STORIES TODAY, strongest first{f" ({left} smaller ones not listed)" if left > 0 else ""}:
+BREAKING STORIES TODAY, strongest first{f" ({left} smaller ones not listed)" if left > 0 else ""}. "market after" is how each
+asset moved between each headline and the bot's alert on it, summed over the story - the market's own verdict:
 {chr(10).join(listed) or "none"}
-
+THE MARKET'S VERDICT ON ALL TODAY'S NEWS: {news_verdict(records) or "not measured"}
 HOW OFTEN EACH ASSET WAS CALLED WHICH WAY TODAY (every alert counted once): {tally(records) or "none"}
-PRICES, 24-HOUR CHANGE NOW: {moves(snapshot) or "unavailable"}
 {before}
 HOW TO JUDGE:
-- Weigh by importance, not by count or by what came last. A headline that does not touch an asset says nothing
-  about it: its "flat" means "no effect", not "the day is flat". A later minor story never overrides the day's main driver.
-- The day's main driver (the story or release that matters most for these four) sets the tone; say what it is.
-- If the prices disagree with the calls, say so in CONFIDENCE and lean on what is confirmed.
-- Use only the information above; invent no facts, numbers or events.
+- Prices outrank headlines. If an asset barely moved, or moved the other way, after a theme's headlines, or its trend
+  runs against the theme, that theme is not today's driver for that asset - say what is.
+- New or continuation? Something already reported in earlier days or already in the trend is largely priced; only a
+  genuinely new step (a new target, a confirmed supply loss, a policy change) moves the day.
+- Gold, the dollar and Nasdaq answer first to rates and the Fed; geopolitics moves them only when the prices show it.
+  Oil answers to supply actually lost, not to threats, while the trend and inventories say supply is ample.
+- Weigh by importance, never by count or by what came last. A headline that does not touch an asset says nothing
+  about it: its "flat" call means "no effect", not "the day is flat".
+- Use only the information above; invent no facts, numbers or events. Say where the news is unverified.
 
-OUTPUT FORMAT. Reply with ONLY these ten lines, plain text, no markdown, nothing before or after:
+OUTPUT FORMAT. Reply with ONLY these eleven lines, plain text, no markdown, nothing before or after:
 THEME: <the day's main driver in 8 words at most, written as a headline>
 NASDAQ: <Slightly bearish|Bearish|Strongly bearish|Neutral|Slightly bullish|Bullish|Strongly bullish> bias - <one sentence, 20 words at most: why, today>
 GOLD: <one of the same seven> bias - <one sentence, 20 words at most>
 OIL: <one of the same seven> bias - <one sentence, 20 words at most>
 DOLLAR: <one of the same seven> bias - <one sentence, 20 words at most>
-STORY: <2 short sentences: what today has been about, and why it matters for these four>
-OUTLOOK: <one sentence: how the rest of the day leans>
+STORY: <2 short sentences: what today is really about, and why it matters for these four>
+OUTLOOK: <one sentence: how the rest of the day leans, naming any release still to come>
 CHANGED: <one short sentence against your earlier day view above, or 'First view today'>
 CONFIDENCE: <Low|Medium|High> - <10 words at most>
 WATCH: <one short line: the one development that would flip today's view>
-Pick the strength honestly: 'strongly' only when the day points one way with little against it. Neutral means
+CHECK: <one sentence with numbers: do today's prices confirm or contradict the headlines?>
+Pick the strength honestly: 'strongly' only when the day, the trend and the prices all point one way. Neutral means
 genuinely two-sided."""
 
 
@@ -166,7 +280,8 @@ def due(records, stored, now):
     """True when something new has landed since the stored view, and it is time to read the day again."""
     if not records:
         return False
-    if not stored or stored.get("built", "") < (now - timedelta(hours=DAY_HOURS)).isoformat():
+    if not stored or stored.get("built", "") < (now - timedelta(hours=DAY_HOURS)).isoformat() \
+            or stored.get("version") != VERSION:
         return True
     newer = [r for r in records if r["t"] > stored.get("covers", "")]
     if not newer:
@@ -176,14 +291,20 @@ def due(records, stored, now):
     return now - datetime.fromisoformat(stored["built"]) >= REBUILD
 
 
-def theme(text):
-    for line in (text or "").splitlines():
-        if line.strip().upper().startswith("THEME:"):
-            return line.split(":", 1)[1].strip().strip("*").strip() or None
+def line(text, label):
+    """One labelled line of the answer that the alert parser does not read (THEME, CHECK)."""
+    for row in (text or "").splitlines():
+        row = row.strip().lstrip("*").strip()
+        if row.upper().startswith(label + ":"):
+            return row.split(":", 1)[1].strip().strip("*").strip() or None
     return None
 
 
-def refresh(records, ask, snapshot_fn, now=None):
+def theme(text):
+    return line(text, "THEME")
+
+
+def refresh(records, ask, snapshot_fn, now=None, trend_fn=None):
     """Rebuild the day's bias when due. Returns True if the file changed. Never raises."""
     now = now or datetime.now(timezone.utc)
     try:
@@ -196,14 +317,16 @@ def refresh(records, ask, snapshot_fn, now=None):
         except Exception as error:
             log.warning("no prices for the day view: %s", str(error)[:80])
             snapshot = {}
-        previous = stored if stored and stored.get("built", "") >= (now - timedelta(hours=DAY_HOURS)).isoformat() else None
-        text = mem.ensure_format(ask(prompt(today, snapshot, previous)), ask)
+        previous = stored if stored and stored.get("built", "") >= (now - timedelta(hours=DAY_HOURS)).isoformat() \
+            and stored.get("version") == VERSION else None
+        text = mem.ensure_format(ask(prompt(today, snapshot, previous, backdrop(records, now), (trend_fn or trend)())), ask)
         bias = mem.parse_bias(text)
         if len(bias) < 4:
             log.warning("day view unreadable (%s); keeping the last one", ", ".join(mem.unreadable(text)) or "empty")
             return False
         said = mem.parse_conclusion(text)
         payload = {
+            "version": VERSION,
             "built": now.isoformat(timespec="seconds"),
             "covers": today[-1]["t"],                 # the newest alert this view has read
             "alerts": sum(r.get("kind") != "scheduled" for r in today),
@@ -214,12 +337,76 @@ def refresh(records, ask, snapshot_fn, now=None):
             "views": {asset: mem._split_label(said.get(key, ""))[1] for key, _, asset in mem.CARDS if key in said},
             "story": said.get("STORY"),
             "confidence": mem.confidence(text),
+            "check": line(text, "CHECK"),
             "text": text,
         }
         STORE.write_text(json.dumps(payload, indent=1))
+        _log_view(payload, snapshot)
         log.info("day view rebuilt from %d alerts and %d releases: %s", payload["alerts"], payload["releases"],
                  ", ".join(f"{SHORT[a]} {w}" for a, w in bias.items()))
         return True
     except Exception as error:
         log.warning("day view not rebuilt: %s", str(error)[:200])
+        return False
+
+
+# ---------------------------------------------------------------- the track record
+def _load_log():
+    try:
+        stored = json.loads(LOG.read_text())
+        return stored if isinstance(stored, list) else []
+    except Exception:
+        return []
+
+
+def _log_view(payload, snapshot):
+    """Keep the view with the prices it was written at, so it can be graded like an alert."""
+    ref = {a: snapshot[a]["now"] for a in GRADED
+           if isinstance(snapshot.get(a), dict) and isinstance(snapshot[a].get("now"), (int, float))}
+    entry = {"id": f"day|{payload['built']}", "t": payload["built"], "title": payload.get("theme") or "Day view",
+             "bias": payload["bias"], "strength": payload.get("strength") or {},
+             "confidence": payload.get("confidence"), "ref": ref, "out": {}}
+    cutoff = (datetime.fromisoformat(payload["built"]) - timedelta(days=LOG_DAYS)).isoformat()
+    kept = [e for e in _load_log() if e.get("t", "") >= cutoff and e.get("id") != entry["id"]]
+    LOG.write_text(json.dumps(kept + [entry], indent=1))
+
+
+def fill_grades(now=None, reader=None):
+    """
+    Measure what each asset did 1h, 4h and 24h after each day view, as the alerts are measured
+    (contract switches taken out). Grades are worked out when read (app_data), against the same
+    flat bands as the alerts. Returns True if the log changed. Never raises.
+    """
+    now = now or datetime.now(timezone.utc)
+    try:
+        entries = _load_log()
+        todo = [e for e in entries if e.get("ref") and any(
+            h not in (e.get("out") or {}) and datetime.fromisoformat(e["t"]) + timedelta(minutes=m) <= now
+            for h, m in mem.HORIZONS.items())]
+        if not todo:
+            return False
+        px_at, rolled = reader or mem.price_reader()
+        changed = False
+        for entry in todo:
+            t = datetime.fromisoformat(entry["t"])
+            out = entry.setdefault("out", {})
+            for h, minutes in mem.HORIZONS.items():
+                due_at = t + timedelta(minutes=minutes)
+                if h in out or now < due_at:
+                    continue
+                res = {}
+                for asset, ref in entry["ref"].items():
+                    symbol = mem.TRACKED[asset]
+                    price = px_at(symbol, due_at)
+                    if ref and price:
+                        res[asset] = round((price / rolled(symbol, t, due_at) / ref - 1) * 100, 2)
+                if res:
+                    out[h], changed = res, True
+                elif now > due_at + timedelta(days=2):
+                    out[h], changed = {"na": True}, True   # market shut or no data: stop retrying
+        if changed:
+            LOG.write_text(json.dumps(entries, indent=1))
+        return changed
+    except Exception as error:
+        log.warning("day view grading skipped: %s", str(error)[:200])
         return False
