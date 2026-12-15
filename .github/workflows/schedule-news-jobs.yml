@@ -35,6 +35,16 @@ jobs:
 
       - name: Notify on failure
         if: failure()
+        env:
+          VAPID_PRIVATE_KEY: ${{ secrets.VAPID_PRIVATE_KEY }}
+          WEB_PUSH_SUBSCRIPTION: ${{ secrets.WEB_PUSH_SUBSCRIPTION }}
+          APP_URL: ${{ vars.APP_URL || 'https://akhil-am.github.io/ForexPulse/' }}
+          TELEGRAM: ${{ vars.TELEGRAM }}
         run: |
-          curl -s "https://api.telegram.org/bot${{ secrets.TELEGRAM_BOT_TOKEN }}/sendMessage" \
-            -d chat_id="${{ secrets.TELEGRAM_CHAT_ID }}" -d text="Warning: ${{ github.workflow }} failed. Check the Actions tab."
+          # to the app first; to Telegram as well only when the backup channel is switched on
+          pip install -q cryptography || true
+          python push.py --failed "${{ github.workflow }}" || true
+          case "${TELEGRAM,,}" in on|1|true|yes)
+            curl -s "https://api.telegram.org/bot${{ secrets.TELEGRAM_BOT_TOKEN }}/sendMessage" \
+              -d chat_id="${{ secrets.TELEGRAM_CHAT_ID }}" -d text="Warning: ${{ github.workflow }} failed. Check the Actions tab." ;;
+          esac

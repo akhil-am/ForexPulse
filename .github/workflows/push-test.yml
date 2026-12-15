@@ -1,8 +1,8 @@
 name: Test Phone Notification
 
 # Run this by hand after setting up notifications, or whenever you want to be sure they still
-# arrive. It sends one notification down every channel that is set up, and fails (red) if none of
-# them took it - so a broken setup shows up here rather than on the night of a release.
+# arrive. It sends one web push to the app, and fails (red) if it did not go - so a broken setup
+# shows up here rather than on the night of a release.
 
 on:
   workflow_dispatch:
@@ -29,6 +29,5 @@ jobs:
         env:
           VAPID_PRIVATE_KEY: ${{ secrets.VAPID_PRIVATE_KEY }}
           WEB_PUSH_SUBSCRIPTION: ${{ secrets.WEB_PUSH_SUBSCRIPTION }}
-          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
           APP_URL: ${{ vars.APP_URL || 'https://akhil-am.github.io/ForexPulse/' }}
         run: python push.py
