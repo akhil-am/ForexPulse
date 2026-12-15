@@ -366,14 +366,42 @@ def day_view(records, now=None):
     if ai and ai.get("built", "") >= since and len(ai.get("bias") or {}) == 4:
         made = f"today's {_count(ai.get('alerts'), 'alert')}" + (
             f" and {_count(ai.get('releases'), 'release')}" if ai.get("releases") else "")
+        paths = day_paths(ai, since)
         views = {asset: {"bias": way, "strength": (ai.get("strength") or {}).get(asset, "normal"),
-                         "text": (ai.get("views") or {}).get(asset, ""), "from": made, "t": ai["built"]}
+                         "text": (ai.get("views") or {}).get(asset, ""), "from": made, "t": ai["built"],
+                         "path": paths.get(asset, [])}
                  for asset, way in ai["bias"].items()}
         return {"window": "today", "set_by": made, "t": ai["built"], "views": views, "source": "ai",
                 "check": ai.get("check"), "confidence": ai.get("confidence"),
                 "driver": {"title": ai.get("theme") or "Today so far", "kind": "day",
                            "surprise": None, "story": ai.get("story") or "", "t": ai["built"]}}
     return tally_view(today)
+
+
+def day_paths(ai, since):
+    """
+    How each asset's day call got to where it is: every logged day view inside today's window,
+    oldest first, kept only where the call changed (direction or strength). The app reads it to say
+    "was Neutral, turned 7:11 pm" and to draw the day as a strip. The current view closes the path
+    even if logging it failed, so the path always ends on what the slide shows.
+    """
+    built = ai["built"]
+    entries = sorted((e for e in daily_bias._load_log() if since <= e.get("t", "") <= built),
+                     key=lambda e: e["t"])
+    entries.append({"t": built, "bias": ai["bias"], "strength": ai.get("strength") or {}})
+    paths = {}
+    for asset in ai["bias"]:
+        steps = []
+        for entry in entries:
+            way = (entry.get("bias") or {}).get(asset)
+            if not way:
+                continue
+            force = "normal" if way == "flat" else (entry.get("strength") or {}).get(asset, "normal")
+            if steps and steps[-1]["bias"] == way and steps[-1]["strength"] == force:
+                continue
+            steps.append({"t": entry["t"], "bias": way, "strength": force})
+        paths[asset] = steps
+    return paths
 
 
 def _count(n, word):
