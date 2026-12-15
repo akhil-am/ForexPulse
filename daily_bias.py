@@ -40,7 +40,7 @@ log = get_logger("daybias")
 STORE = Path("daily_bias.json")
 LOG = Path("daily_bias_log.json")  # every view, with prices at the time and what happened after: graded
 LOG_DAYS = 120
-VERSION = 3                      # bumped when the prompt changes, so a stored view is rebuilt on the new one
+VERSION = 4                      # bumped when the prompt changes, so a stored view is rebuilt on the new one
 BACKDROP_DAYS = 7                # releases this far back set the backdrop (the Fed, CPI, jobs)
 BACKDROP_MAX = 20
 TREND_SYMBOLS = {"Gold": "GC=F", "Nasdaq": "NQ=F", "Oil (WTI)": "CL=F", "DXY": "DX-Y.NYB", "US10Y": "^TNX"}
@@ -276,15 +276,22 @@ asset moved between each headline and the bot's alert on it, summed over the sto
 THE MARKET'S VERDICT ON ALL TODAY'S NEWS: {news_verdict(records) or "not measured"}
 HOW OFTEN EACH ASSET WAS CALLED WHICH WAY TODAY (every alert counted once): {tally(records) or "none"}
 {before}
-HOW TO JUDGE:
-- Prices outrank headlines. If an asset barely moved, or moved the other way, after a theme's headlines, or its trend
-  runs against the theme, that theme is not today's driver for that asset - say what is.
+HOW TO JUDGE (rules about evidence, not about markets: they hold whatever is driving the day):
+- Find the driver from what moved. Line up each asset's moves (24 hours, the trend, after each story) with the
+  dollar, the 10-year yield, the releases and the stories. The driver is whatever lines up with the moves today -
+  it can be rates, the dollar, war, oil supply, growth or trade, and it can change from day to day.
+- Every reason you give must be shown by the data above. Name a yield, dollar, supply or inventory effect only if
+  the data shows it, and in the direction it shows (say "yields fell" if they fell). If the data does not cover a
+  factor, do not use it as a reason.
+- Prices outrank headlines. If an asset barely moved, or moved the other way, after a theme's headlines, that theme
+  is not today's driver for that asset.
 - New or continuation? Something already reported in earlier days or already in the trend is largely priced; only a
-  genuinely new step (a new target, a confirmed supply loss, a policy change) moves the day.
-- Gold, the dollar and Nasdaq answer first to rates and the Fed; geopolitics moves them only when the prices show it.
-  Oil answers to supply actually lost, not to threats, while the trend and inventories say supply is ample.
+  genuinely new step (a new target, a confirmed supply loss, a ceasefire, a policy change) moves the day.
 - Weigh by importance, never by count or by what came last. A headline that does not touch an asset says nothing
   about it: its "flat" call means "no effect", not "the day is flat".
+- Strength and confidence: "strongly" and High confidence only when the moves, the trend and the driver all agree
+  AND no high-impact release in the next 12 hours could reverse it. With such a release ahead, name it in WATCH and
+  keep the strength at most "normal" for the assets it moves.
 - Use only the information above; invent no facts, numbers or events. Say where the news is unverified.
 
 OUTPUT FORMAT. Reply with ONLY these eleven lines, plain text, no markdown, nothing before or after:
