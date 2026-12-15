@@ -869,9 +869,11 @@ def main():
     changed = scan_headlines(state) or changed
     changed = scan_price_shocks(state) or changed
     # the day as a whole, read again when something new has landed (releases included: this is the
-    # one writer of daily_bias.json, and it picks a release up on its next run)
-    daily_bias.refresh(mem._records(), lambda prompt: gemini_client.generate(prompt, role="score", grounded=False, timeout=90),
-                       price_snapshot)
+    # one writer of daily_bias.json, and it picks a release up on its next run). The analysis model:
+    # weighing four markets against a day of news, a trend and a backdrop is reasoning, not sorting.
+    daily_bias.refresh(mem._records(), lambda prompt: gemini_client.generate(prompt, role="analysis", grounded=False,
+                                                                             timeout=120), price_snapshot)
+    daily_bias.fill_grades()    # how the day views turned out, for the Record tab
 
     if changed:
         save_state(state)

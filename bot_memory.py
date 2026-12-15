@@ -436,13 +436,12 @@ def graded_outcomes():
     return regraded(_records(), _load(OUTCOMES, {}))[0]
 
 
-def fill_outcomes():
-    """Record what the assets did 1h/4h/24h after each alert. Returns True if anything was saved."""
-    now = datetime.now(timezone.utc)
-    outs = _load(OUTCOMES, {})
-    bands = flat_bands(outs)
-    cutoff = (now - timedelta(days=7)).isoformat()
-    recs = [r for r in _records() if r["t"] >= cutoff and not r.get("backfill")]
+def price_reader():
+    """
+    (px_at, rolled): the price of a symbol at a moment (None if no trade within 45 minutes before),
+    and the contract-switch factor between two moments (1.0 when none). Prices are read once per
+    symbol per run. Shared by the alert grading here and the day-view grading in daily_bias.
+    """
     cache = {}
 
     def series(sym):
@@ -469,6 +468,18 @@ def fill_outcomes():
         if sym not in switches:
             switches[sym] = rolls.jumps(sym, series(sym)) if sym in rolls.ROLLING else []
         return rolls.factor(sym, None, start, end, found=switches[sym]) if switches[sym] else 1.0
+
+    return px_at, rolled
+
+
+def fill_outcomes():
+    """Record what the assets did 1h/4h/24h after each alert. Returns True if anything was saved."""
+    now = datetime.now(timezone.utc)
+    outs = _load(OUTCOMES, {})
+    bands = flat_bands(outs)
+    cutoff = (now - timedelta(days=7)).isoformat()
+    recs = [r for r in _records() if r["t"] >= cutoff and not r.get("backfill")]
+    px_at, rolled = price_reader()
 
     changed = False
     for r in recs:

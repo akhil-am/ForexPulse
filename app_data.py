@@ -43,7 +43,7 @@ def prices():
         if item.get("now") is None:
             continue
         out[name] = {"label": fmt.LABELS.get(name, name), "now": item["now"],
-                     "pct": item.get("change_pct"), "unit": "bp" if name == "US10Y" else "%"}
+                     "pct": item.get("chg_24h_pct"), "unit": "bp" if name == "US10Y" else "%"}
     return out
 
 
@@ -194,13 +194,51 @@ def record(records, outcomes, bands=None):
     views = {"all": {h: _summary(c) for h, c in calls.items()}}
     for kind in KINDS:
         views[kind] = {h: _summary([call for call in c if call["kind"] == kind]) for h, c in calls.items()}
+    # the day view is scored on its own: it is a reading of the whole day, not an alert, so it stays
+    # out of "all" and gets its own pill
+    days = {h: day_calls(window, h, bands.get(h)) for h in mem.HORIZONS}
+    kinds = dict(KINDS)
+    if any(days.values()):
+        views["day"] = {h: _summary(c) for h, c in days.items()}
+        kinds["day"] = "Day view"
     return {
-        "days": RECORD_DAYS, "default": "4h", "kinds": KINDS, "few": FEW_CALLS,
+        "days": RECORD_DAYS, "default": "4h", "kinds": kinds, "few": FEW_CALLS,
         "bands": {h: {SHORT.get(a, a): v for a, v in b.items()} for h, b in bands.items()},
         "views": views,
         "horizons": views["all"],          # what a page from before the split reads
-        **_listed(calls),
+        **_listed({h: sorted(calls[h] + days[h], key=lambda call: call["t"]) for h in calls}),
     }
+
+
+REPEAT_GAP = timedelta(hours=4)   # a day view repeating the last one within this long is not a new call
+
+
+def day_calls(since, horizon="4h", bands=None):
+    """
+    Every graded day-view call in the window, oldest first, in the same shape as an alert's.
+
+    The view is rebuilt whenever news lands, often with the same calls. Counting each rebuild would
+    score one opinion many times over, so a view that repeats the last counted one within REPEAT_GAP
+    is left out; a change of any call, or a view standing for more than REPEAT_GAP, counts again.
+    """
+    calls, last = [], None
+    for entry in sorted(daily_bias._load_log(), key=lambda e: e["t"]):
+        if entry["t"] < since:
+            continue
+        when = datetime.fromisoformat(entry["t"])
+        if last and entry.get("bias") == last.get("bias") and when - datetime.fromisoformat(last["t"]) < REPEAT_GAP:
+            continue
+        last = entry
+        moved = (entry.get("out") or {}).get(horizon) or {}
+        if moved.get("na"):
+            continue
+        for asset, grade in mem._grade(entry.get("bias") or {}, moved, bands).items():
+            calls.append({"id": entry["id"], "t": entry["t"], "kind": "day", "asset": asset,
+                          "title": "Day view: " + (entry.get("title") or ""), "grade": grade, "move": moved.get(asset),
+                          "bias": (entry.get("bias") or {}).get(asset),
+                          "strength": (entry.get("strength") or {}).get(asset) or "normal",
+                          "band": (bands or {}).get(asset, mem.FLAT_BAND), "confidence": entry.get("confidence")})
+    return calls
 
 
 def _listed(calls):
@@ -330,6 +368,7 @@ def day_view(records, now=None):
                          "text": (ai.get("views") or {}).get(asset, ""), "from": made, "t": ai["built"]}
                  for asset, way in ai["bias"].items()}
         return {"window": "today", "set_by": made, "t": ai["built"], "views": views, "source": "ai",
+                "check": ai.get("check"), "confidence": ai.get("confidence"),
                 "driver": {"title": ai.get("theme") or "Today so far", "kind": "day",
                            "surprise": None, "story": ai.get("story") or "", "t": ai["built"]}}
     return tally_view(today)
