@@ -244,7 +244,51 @@ def still_to_come(now):
     return lines
 
 
-def prompt(records, snapshot, previous, setting=(), trend_lines=(), coming=None):
+REVIEW_HORIZON = "4h"          # judged on the move 4 hours after each view: long enough to mean something
+REVIEW_MIN = 3                 # at least this many graded views on an asset before it is ever raised
+REVIEW_AGAINST = 2 / 3         # and the market went the other way after at least this share of them
+
+
+def review(now, bands=None):
+    """
+    Calls the market has kept going against: the day view's own results, fed back to it.
+
+    Deliberately narrow, so a call that is working is never touched: an asset is raised only when
+    at least REVIEW_MIN of today's views on it have been graded at REVIEW_HORIZON and the market
+    moved clearly the other way (beyond its flat band) after at least two thirds of them. Every
+    other asset gets no line at all, so its prompt is exactly what it was. The line asks for the
+    reason to be re-checked against the data, not for the call to be flipped.
+    """
+    since = (now - timedelta(hours=DAY_HOURS)).isoformat()
+    bands = bands or {}
+    lines = []
+    for asset in GRADED:
+        graded, against, moves = 0, 0, []
+        called = None
+        for entry in _load_log():
+            if entry.get("t", "") < since:
+                continue
+            way = (entry.get("bias") or {}).get(asset)
+            move = ((entry.get("out") or {}).get(REVIEW_HORIZON) or {}).get(asset)
+            if way not in ("up", "down") or not isinstance(move, (int, float)):
+                continue
+            graded += 1
+            band = bands.get(asset, mem.FLAT_BAND)
+            if (way == "up" and move < -band) or (way == "down" and move > band):
+                against += 1
+            called = way
+            moves.append(f"{move:+.2f}%")
+        if graded >= REVIEW_MIN and against / graded >= REVIEW_AGAINST:
+            lines.append(f"- {SHORT[asset]}: you called it {called} in {graded} views today; {REVIEW_HORIZON} later it had "
+                         f"moved the other way after {against} of them ({', '.join(moves[-6:])}).")
+    if not lines:
+        return ""
+    return ("\nYOUR CALLS THE MARKET HAS KEPT GOING AGAINST TODAY:\n" + "\n".join(lines) +
+            "\nRe-check the reason for these calls against the data above. Keep a call if the data still supports it; "
+            "change it if not. This says nothing about your other calls.\n")
+
+
+def prompt(records, snapshot, previous, setting=(), trend_lines=(), coming=None, feedback=""):
     news = stories(records, dated=True)       # the window runs back into yesterday evening
     listed = [line for _, line in news[:TOP_STORIES]]
     left = len(news) - len(listed)
@@ -275,7 +319,7 @@ asset moved between each headline and the bot's alert on it, summed over the sto
 {chr(10).join(listed) or "none"}
 THE MARKET'S VERDICT ON ALL TODAY'S NEWS: {news_verdict(records) or "not measured"}
 HOW OFTEN EACH ASSET WAS CALLED WHICH WAY TODAY (every alert counted once): {tally(records) or "none"}
-{before}
+{before}{feedback}
 HOW TO JUDGE (rules about evidence, not about markets: they hold whatever is driving the day):
 - Find the driver from what moved. Line up each asset's moves (24 hours, the trend, after each story) with the
   dollar, the 10-year yield, the releases and the stories. The driver is whatever lines up with the moves today -
@@ -361,8 +405,12 @@ def refresh(records, ask, snapshot_fn, now=None, trend_fn=None):
             snapshot = {}
         previous = stored if stored and stored.get("built", "") >= (now - timedelta(hours=DAY_HOURS)).isoformat() \
             and stored.get("version") == VERSION else None
+        try:
+            bands = mem.flat_bands(mem._load(mem.OUTCOMES, {})).get(REVIEW_HORIZON) or {}
+        except Exception:
+            bands = {}
         text = mem.ensure_format(ask(prompt(today, snapshot, previous, backdrop(records, now), (trend_fn or trend)(),
-                                            still_to_come(now))), ask)
+                                            still_to_come(now), review(now, bands))), ask)
         bias = mem.parse_bias(text)
         if len(bias) < 4:
             log.warning("day view unreadable (%s); keeping the last one", ", ".join(mem.unreadable(text)) or "empty")
