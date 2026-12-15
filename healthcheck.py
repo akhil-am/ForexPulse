@@ -38,7 +38,11 @@ IST = ZoneInfo("Asia/Kolkata")
 OK, WARN, FAIL = "ok", "warn", "fail"
 ICONS = {OK: "✅", WARN: "⚠️", FAIL: "❌"}
 
-REQUIRED_SECRETS = ("TELEGRAM_BOT_TOKEN", "TELEGRAM_CHAT_ID", "GEMINI_API_KEY", "CRONJOB_API_KEY", "GH_DISPATCH_TOKEN", "FRED_API_KEY")
+# Telegram is the backup channel, switched by the repo variable TELEGRAM; its secrets are needed only when it is on.
+TELEGRAM_ON = (os.environ.get("TELEGRAM") or "").strip().lower() in ("on", "1", "true", "yes")
+REQUIRED_SECRETS = ("GEMINI_API_KEY", "CRONJOB_API_KEY", "GH_DISPATCH_TOKEN", "FRED_API_KEY",
+                    "VAPID_PRIVATE_KEY", "WEB_PUSH_SUBSCRIPTION") + (
+                    ("TELEGRAM_BOT_TOKEN", "TELEGRAM_CHAT_ID") if TELEGRAM_ON else ())
 OPTIONAL_SECRETS = ("EIA_API_KEY", "FINNHUB_API_KEY", "TWELVEDATA_API_KEY", "FMP_API_KEY", "TELEGRAM_CHAT_IDS")
 MONITOR_MAX_SILENCE = timedelta(minutes=35)     # the monitor should start every 10 minutes
 RELEASE_LOOKAHEAD = 3                           # how many upcoming release times to show
@@ -76,6 +80,8 @@ def telegram_api(path, **params):
 
 
 def check_telegram():
+    if not TELEGRAM_ON:
+        return Check("Telegram", OK, "switched off (backup). Set the repo variable TELEGRAM to on to use it")
     token, chat = os.environ["TELEGRAM_BOT_TOKEN"], os.environ["TELEGRAM_CHAT_ID"]
     bot = telegram_api(f"bot{token}/getMe")
     if not bot.get("ok"):
@@ -308,6 +314,20 @@ def build_report(results, now):
     return mask_secrets("\n".join(lines))
 
 
+def send_report(results, report):
+    """The report reaches the phone through the app's push; Telegram, when switched on, gets the full text too."""
+    problems = [r for r in results if r.status != OK]
+    title = (f"Health check: {len(problems)} item{'s' if len(problems) != 1 else ''} "
+             f"{'need' if len(problems) != 1 else 'needs'} attention") if problems else "Health check: all working"
+    note = "; ".join(f"{r.name}: {r.detail}" for r in problems)[:380] or "Everything an alert needs is working"
+    try:
+        push.send(title, note=mask_secrets(note), link="today", level="normal")
+    except Exception as error:
+        log.warning("could not push the report: %s", mask_secrets(error)[:120])
+    if TELEGRAM_ON:
+        send_telegram(report)
+
+
 def send_telegram(text):
     token = os.environ.get("TELEGRAM_BOT_TOKEN", "")
     chats = [os.environ.get("TELEGRAM_CHAT_ID", "")] + os.environ.get("TELEGRAM_CHAT_IDS", "").split(",")
@@ -325,7 +345,7 @@ def main():
         level = {OK: log.info, WARN: log.warning, FAIL: log.error}[result.status]
         level("%s: %s", result.name, result.detail)
     if any(r.status != OK for r in results) or os.environ.get("HEALTH_ALWAYS_SEND") == "1":
-        send_telegram(report)
+        send_report(results, report)
     return 1 if any(r.status == FAIL for r in results) else 0
 
 

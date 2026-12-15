@@ -36,12 +36,15 @@ FEED = "https://nfs.faireconomy.media/ff_calendar_thisweek.json"
 FEED_NEXT = "https://nfs.faireconomy.media/ff_calendar_nextweek.json"
 STATE_FILE = Path("news_state.json")
 
-TG_TOKEN = os.environ["TELEGRAM_BOT_TOKEN"]
-TG_CHAT = os.environ["TELEGRAM_CHAT_ID"]
+# Telegram is the backup channel, off unless the repo variable TELEGRAM is "on" (or 1/true/yes). The
+# phone gets its notifications from the app's web push; Telegram, when on, carries the same few.
+TELEGRAM_ON = (os.environ.get("TELEGRAM") or "").strip().lower() in ("on", "1", "true", "yes")
+TG_TOKEN = os.environ.get("TELEGRAM_BOT_TOKEN", "")
+TG_CHAT = os.environ.get("TELEGRAM_CHAT_ID", "")
 GEMINI_KEY = os.environ["GEMINI_API_KEY"]
 
 # Everyone who receives alerts: the main chat plus optional friends (comma-separated secret TELEGRAM_CHAT_IDS)
-RECIPIENTS = list(dict.fromkeys([TG_CHAT] + [c.strip() for c in os.environ.get("TELEGRAM_CHAT_IDS", "").split(",") if c.strip()]))
+RECIPIENTS = list(dict.fromkeys([c for c in [TG_CHAT] if c] + [c.strip() for c in os.environ.get("TELEGRAM_CHAT_IDS", "").split(",") if c.strip()]))
 
 # Red events of these currencies are analysed (US data plus other central banks that move the dollar and gold)
 # `or`, not a default: a workflow that passes an undefined repo variable sets this to "", which would
@@ -109,12 +112,20 @@ def post_to_telegram(path, tries=3, **kwargs):
             time.sleep(2 * attempt)
 
 
-def telegram(text, chat_ids=None, html=False):
-    """Send to every recipient. html=True uses Telegram HTML; if Telegram rejects the layout it is resent as plain text."""
+def telegram(text, chat_ids=None, html=False, silent=False):
+    """
+    Send to every recipient. html=True uses Telegram HTML; if Telegram rejects the layout it is resent
+    as plain text. silent=True delivers it without a sound or banner: it is in the chat, it does not ring.
+    """
+    if not (TELEGRAM_ON and TG_TOKEN):
+        log.info("telegram is switched off; not sent (it is in the app)")
+        return
     for chat in (chat_ids or RECIPIENTS):
         try:
             for part in _chunks(text):
                 payload = {"chat_id": chat, "text": part, "disable_web_page_preview": True}
+                if silent:
+                    payload["disable_notification"] = True
                 if html:
                     payload["parse_mode"] = "HTML"
                 r = post_to_telegram("sendMessage", json=payload, timeout=30)
@@ -130,6 +141,8 @@ def telegram(text, chat_ids=None, html=False):
 
 
 def telegram_photo(path, caption="", chat_ids=None):
+    if not (TELEGRAM_ON and TG_TOKEN):
+        return
     for chat in (chat_ids or RECIPIENTS):
         try:
             with open(path, "rb") as f:

@@ -1,6 +1,6 @@
 # ForexPulse News Impact Bot
 
-Telegram alerts that explain how high-impact news affects **Gold, Nasdaq, Oil and the US Dollar** (with the US 10Y yield).
+An app with phone alerts that explain how high-impact news affects **Gold, Nasdaq, Oil and the US Dollar** (with the US 10Y yield).
 The bot remembers past events and uses them in every new analysis. It runs free on GitHub Actions, with cron-job.org as the clock.
 Macro interpretation only, not financial advice.
 
@@ -9,11 +9,12 @@ Macro interpretation only, not financial advice.
 |---|---|
 | Scheduled releases | Reads the ForexFactory calendar. One pre-release brief (about 10 min before) and one post-release analysis per release time, covering every event at that time |
 | Breaking news | Free RSS and Google News headlines, scored 1-10 by AI and grouped into stories. A new story at 8+ alerts at once; a 7 alerts once the market reacts (at once when markets are shut); later headlines on a story alert only when they add a new fact, otherwise they are listed under the alert and fed to the next analysis. Sharp price moves trigger an alert with a chart |
+| Notifications | Few and important: through the app's web push. Every scheduled high-impact release notifies. Breaking news notifies only for a 10, a new story at 9, or a story the market moves hard on within the hour; one story at most every 6 hours, and apart from 10s at most 3 a day. Everything else is analysed and waits in the app. Telegram is a backup channel, off unless the repo variable `TELEGRAM` is `on`, and then carries only what notifies |
 | Alert content | Event list with forecast, previous and actual, key prices, a conclusion card for Nasdaq, Gold, Oil and the Dollar, outlook, what changed, confidence, what to watch, and the data sources used |
 | Memory | About 3 years of backfilled reactions plus live alerts, graded after 1, 4 and 24 hours |
 | Data sources | Yahoo Finance, FRED, CFTC, GDELT, Twelve Data, Finnhub, FMP and EIA, validated and shown on a status dashboard |
 | Weekly digest | Sunday summary of how the bot's views performed (the week-ahead preview is optional) |
-| Telegram commands | `/today` `/week` `/prices` `/gold` `/nasdaq` `/oil` `/dollar` `/history CPI` `/digest` `/sources` (answered within about 10 minutes) |
+| Telegram commands (when Telegram is on) | `/today` `/week` `/prices` `/gold` `/nasdaq` `/oil` `/dollar` `/history CPI` `/digest` `/sources` (answered within about 10 minutes) |
 | Dashboard | `docs/index.html` on GitHub Pages: source status, hit rates, past reactions |
 
 ## How it fits together
@@ -50,7 +51,8 @@ More detail: `guides/ARCHITECTURE.md`.
 ### Secrets
 | Name | Needed for |
 |---|---|
-| `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID` | Sending alerts |
+| `VAPID_PRIVATE_KEY`, `WEB_PUSH_SUBSCRIPTION` | Phone notifications through the app (the bell in the app gives the subscription) |
+| `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID` | Only when the Telegram backup is switched on |
 | `GEMINI_API_KEY` | Analysis and scoring |
 | `FRED_API_KEY` | Macro data and the backfill |
 | `CRONJOB_API_KEY`, `GH_DISPATCH_TOKEN` | Creating the exact-time timers |
@@ -58,7 +60,7 @@ More detail: `guides/ARCHITECTURE.md`.
 | `TELEGRAM_CHAT_IDS` | Optional: friends' chat IDs, comma-separated |
 | `CFTC_APP_TOKEN` | Optional: higher CFTC rate limit |
 
-Optional repository variables: `GEMINI_GROUNDING=0` (turn off live web search to save quota), `GEMINI_MODEL` (pin one model), `SEND_WEEK_AHEAD=1`.
+Optional repository variables: `TELEGRAM=on` (switch on the Telegram backup channel; off when unset), `GEMINI_GROUNDING=0` (turn off live web search to save quota), `GEMINI_MODEL` (pin one model), `SEND_WEEK_AHEAD=1`.
 
 ## Principles
 - A failed data source is reported as unavailable. Data is never invented or silently replaced.

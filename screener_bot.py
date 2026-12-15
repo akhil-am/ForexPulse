@@ -32,6 +32,8 @@ PASSWORD = os.environ.get("SCREENER_PASSWORD", "")
 TOKEN = os.environ.get("TELEGRAM_BOT_TOKEN", "")
 CHAT_ID = os.environ.get("TELEGRAM_CHAT_ID", "")
 DRY_RUN = os.environ.get("DRY_RUN") == "1"
+# Telegram is a backup channel, off unless the repo variable TELEGRAM is "on" (or 1/true/yes).
+TELEGRAM_ON = (os.environ.get("TELEGRAM") or "").strip().lower() in ("on", "1", "true", "yes")
 MAX_PAGES = int(os.environ.get("MAX_PAGES", "10"))   # result pages to read
 MAX_SHOW = int(os.environ.get("MAX_SHOW", "100"))    # companies to list
 MAX_COLS = int(os.environ.get("MAX_COLS", "6"))      # data columns per company
@@ -355,6 +357,10 @@ def send(text):
     """Returns True if at least one chat received it."""
     if DRY_RUN:
         print(text)
+        return True
+    if not TELEGRAM_ON:
+        # counted as delivered, so the list is saved exactly as before; it is in the app's Stocks tab
+        print("Telegram is switched off: not sent (the list is in the app)")
         return True
     if not TOKEN or not CHAT_ID:
         sys.exit("Missing TELEGRAM_BOT_TOKEN or TELEGRAM_CHAT_ID")
@@ -863,6 +869,8 @@ def send_charts(companies):
     batches = [data[i:i + CHART_PER_IMAGE] for i in range(0, len(data), CHART_PER_IMAGE)]
     chats = [c.strip() for c in CHAT_ID.split(",") if c.strip()]
     for n, batch in enumerate(batches, 1):
+        if not (TELEGRAM_ON or DRY_RUN):
+            continue        # the chart images only go to Telegram; the day's move and volume above are kept
         png = make_grid_png(batch)
         caption = f"📈 Daily candles · last 30 days ({n}/{len(batches)})"
         if DRY_RUN:

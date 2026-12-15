@@ -20,6 +20,8 @@ FEED_URL = "https://nfs.faireconomy.media/ff_calendar_thisweek.json"
 TOKEN = os.environ.get("TELEGRAM_BOT_TOKEN", "")
 CHAT_ID = os.environ.get("TELEGRAM_CHAT_ID", "")
 DRY_RUN = os.environ.get("DRY_RUN") == "1"
+# Telegram is a backup channel, off unless the repo variable TELEGRAM is "on" (or 1/true/yes).
+TELEGRAM_ON = (os.environ.get("TELEGRAM") or "").strip().lower() in ("on", "1", "true", "yes")
 
 
 def fetch_events():
@@ -183,6 +185,9 @@ def build_message(today, holidays, high, medium):
 def send(text):
     if DRY_RUN:
         print(text)
+        return
+    if not TELEGRAM_ON:
+        print("Telegram is switched off: not sent (the calendar is in the app)")
         return
     if not TOKEN or not CHAT_ID:
         sys.exit("Missing TELEGRAM_BOT_TOKEN or TELEGRAM_CHAT_ID")

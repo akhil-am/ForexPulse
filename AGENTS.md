@@ -3,7 +3,7 @@
 Guidance for AI coding agents working on this repository. People: see `README.md`.
 
 ## Project
-A Python bot run by GitHub Actions. It sends Telegram analysis of how news affects Gold, Nasdaq, Oil and the Dollar (DXY, US10Y).
+A Python bot run by GitHub Actions. It sends analysis of how news affects Gold, Nasdaq, Oil and the Dollar (DXY, US10Y) to an app, with few phone notifications (web push). Telegram is a backup channel behind the repo variable `TELEGRAM` (off unless `on`).
 The repository is public and must stay free to run: no paid services, no always-on server.
 
 ## Commands
@@ -49,7 +49,8 @@ Entry points are the workflows' `run:` lines: `news_analysis.py`, `news_monitor.
 ## Conventions
 - Python 3.12 with `requests` and `yfinance`; no heavy frameworks. Small functions with docstrings; constants at the top of each module.
 - Status values: CONNECTED, DELAYED, FAILED, API KEY REQUIRED, UNAVAILABLE. A source counts as CONNECTED only after a real successful call.
-- Workflows that commit files run `git pull --rebase` before pushing and send a Telegram warning on failure.
+- Workflows that commit files run `git pull --rebase` before pushing, and on failure push a warning to the app (and Telegram when it is on).
+- Notifications are scarce on purpose (the ring rules in `news_monitor.py`). Anything new that wants to reach the phone goes through `push.send` and must justify the interruption; the app is where everything else goes.
 
 ## Items to confirm with a real `providers.check` run
 CFTC dataset IDs and field names, EIA series IDs, FMP `/stable` endpoints, Stooq backup symbols, FRED series `PPIFIS` and `PPICPE`, and the plan limits of Twelve Data, Finnhub and FMP. A wrong item appears as UNAVAILABLE with the reason; fix it from the log, never by guessing values.

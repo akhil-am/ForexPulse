@@ -5,13 +5,12 @@ The app holds the detail; this is the nudge that gets you to it. A short line on
 for an FOMC decision at half past midnight, silent for the weekly oil number. Tapping it opens the
 app at that alert or brief.
 
-Two ways to the phone, both optional and both used when both are set up:
-  - web push, straight to the ForexPulse app on the home screen (VAPID_PRIVATE_KEY and
-    WEB_PUSH_SUBSCRIPTION). No other app needed, and tapping opens ForexPulse itself;
-  - ntfy (NTFY_TOPIC), through the ntfy app. Kept as the fallback while web push proves itself.
+One way to the phone: web push, straight to the ForexPulse app on the home screen
+(VAPID_PRIVATE_KEY and WEB_PUSH_SUBSCRIPTION). No other app needed, and tapping opens ForexPulse
+itself. (ntfy, the earlier fallback, was removed on 15 Dec 2026 so each alert rings once.)
 
-Neither set up means nothing is sent and nothing is logged as wrong. Never fatal: a push that fails
-is logged and the alert goes out regardless.
+Not set up means nothing is sent and nothing is logged as wrong. Never fatal: a push that fails is
+logged and the alert goes out regardless.
 """
 import json
 import os
@@ -24,8 +23,6 @@ from botlog import get_logger
 
 log = get_logger("push")
 
-SERVER = os.getenv("NTFY_SERVER", "https://ntfy.sh").rstrip("/")
-TOPIC = (os.getenv("NTFY_TOPIC") or "").strip()
 APP_URL = (os.getenv("APP_URL") or "").strip()       # the GitHub Pages address, for the tap action
 VAPID_KEY = (os.getenv("VAPID_PRIVATE_KEY") or "").strip()
 SUBSCRIPTIONS = os.getenv("WEB_PUSH_SUBSCRIPTION") or ""
@@ -38,7 +35,6 @@ LOUD = re.compile(r"fomc|federal funds|rate statement|press conference|powell|\b
 # Routine weekly numbers: delivered, but they should not make a sound.
 QUIET = re.compile(r"crude|oil invent|natural gas|claims|api weekly", re.I)
 
-NTFY_PRIORITY = {"loud": 4, "normal": 3, "quiet": 2}         # ntfy: 2 low, 3 default, 4 high
 WEB_URGENCY = {"loud": "high", "normal": "normal", "quiet": "low"}
 ARROW = {"up": "▲", "down": "▼", "flat": "▬"}
 SHORT = {"Gold": "Gold", "Nasdaq": "Nasdaq", "Oil (WTI)": "Oil", "DXY": "Dollar", "US10Y": "10Y"}
@@ -64,7 +60,7 @@ def _carrying(shown, alert):
     """
     The web push message with the alert itself inside, so the app can show it before the data file
     is published. The analysis is shortened if it has to be; if even that does not fit, the message
-    goes without it and the app waits for the publish as before. ntfy never carries it.
+    goes without it and the app waits for the publish as before.
     """
     if not alert:
         return shown
@@ -80,14 +76,14 @@ def _carrying(shown, alert):
 
 def send(title, bias=None, note="", kind="scheduled", alert_id=None, link=None, level=None, alert=None):
     """
-    Push one notification to every channel that is set up. True if any of them took it.
+    Push one notification to the app on each subscribed phone. True if one took it.
 
     `note` is an optional short sentence under the headline. `alert_id` makes the notification open
     the app at that alert; `link` opens any other screen instead ("brief/<id>"). `level` overrides
     the urgency worked out from the title, for a heads-up that should not ring like the release.
     `alert` (from bot_memory.card) travels inside the web push, so the app can show it at once.
     """
-    if not (TOPIC or (VAPID_KEY and SUBSCRIPTIONS)):
+    if not (VAPID_KEY and SUBSCRIPTIONS):
         return False
     level = level or urgency(title, kind)
     path = link or (f"alert/{requests.utils.quote(alert_id, safe='')}" if alert_id else "")
@@ -98,10 +94,10 @@ def send(title, bias=None, note="", kind="scheduled", alert_id=None, link=None, 
         # one tag per alert: the late "analysis is in" replaces "numbers are out" instead of stacking
         "tag": path or "forexpulse",
     }
-    sent = [_web(_carrying(shown, alert), level), _ntfy(shown, level, kind)]
-    if any(sent):
+    sent = _web(_carrying(shown, alert), level)
+    if sent:
         log.info("pushed (%s): %s", level, shown["title"][:60])
-    return any(sent)
+    return sent
 
 
 def _web(shown, level):
@@ -127,29 +123,6 @@ def _web(shown, level):
     return delivered
 
 
-def _ntfy(shown, level, kind):
-    """
-    One message through ntfy. True if it was accepted.
-
-    Published as JSON, not with ntfy's header form. Headers only carry Latin-1, so a headline with
-    a curly apostrophe or an em dash - most of them - raised an encoding error before the request
-    was made, and the notification simply never went.
-    """
-    if not TOPIC:
-        return False
-    message = {"topic": TOPIC, "title": shown["title"], "message": shown["body"],
-               "priority": NTFY_PRIORITY[level],
-               "tags": ["chart_with_upwards_trend" if kind == "scheduled" else "rotating_light"]}
-    if shown["url"]:
-        message["click"] = shown["url"]
-    try:
-        requests.post(SERVER, json=message, timeout=TIMEOUT).raise_for_status()
-        return True
-    except Exception as error:
-        log.warning("ntfy push failed: %s", str(error)[:120])
-        return False
-
-
 def reachable():
     """Used by the health check: (ok, message)."""
     channels = []
@@ -159,19 +132,17 @@ def reachable():
             channels.append(f"web push to {len(webpush.subscriptions(SUBSCRIPTIONS))} device(s)")
         except Exception as error:
             return False, f"web push is set up wrongly: {str(error)[:100]}"
-    if TOPIC:
-        try:
-            requests.get(f"{SERVER}/{TOPIC}/json?poll=1", timeout=TIMEOUT).raise_for_status()
-            channels.append("ntfy")
-        except Exception as error:
-            return False, f"ntfy: {str(error)[:100]}"
     return True, (" and ".join(channels) if channels else "not set up: no phone notifications will be sent")
 
 
 if __name__ == "__main__":
-    # The "Test Phone Notification" workflow runs this: one push down every channel that is set up,
-    # and a red run if none of them took it, so a broken setup shows up before a real release does.
+    # The "Test Phone Notification" workflow runs this: one push, and a red run if it did not go,
+    # so a broken setup shows up before a real release does. "--failed <workflow>" is what a
+    # workflow's failure step runs instead, so a failed run reaches the phone without Telegram.
     import sys
+    if len(sys.argv) > 2 and sys.argv[1] == "--failed":
+        send(f"{sys.argv[2]} failed", note="Open GitHub Actions to see why", link="today", level="normal")
+        sys.exit(0)
     ok, state = reachable()
     log.info("channels: %s", state)
     sent = ok and send("ForexPulse is connected", note="Alerts will arrive here. Tap to open the app.",

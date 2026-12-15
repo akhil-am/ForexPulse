@@ -36,8 +36,8 @@ import rolls
 import push
 from botlog import get_logger
 from providers import hub as data_hub
-from news_analysis import (IST, RECIPIENTS, SYSTEM_RULES, TG_TOKEN, fmt_prices, gemini, gemini_view, load_events,
-                           now_utc, price_snapshot, telegram, telegram_photo)
+from news_analysis import (IST, RECIPIENTS, SYSTEM_RULES, TELEGRAM_ON, TG_TOKEN, fmt_prices, gemini, gemini_view,
+                           load_events, now_utc, price_snapshot, telegram, telegram_photo)
 
 log = get_logger("monitor")
 
@@ -107,10 +107,11 @@ def load_state():
             st = json.loads(STATE_FILE.read_text())
             st.setdefault("seen", {}), st.setdefault("topics", []), st.setdefault("shock", {})
             st.setdefault("stories", []), st.setdefault("watch", [])
+            st.setdefault("rings", []), st.setdefault("ring_watch", [])
             return st
         except Exception:
             pass
-    return {"seen": {}, "topics": [], "shock": {}, "stories": [], "watch": []}
+    return {"seen": {}, "topics": [], "shock": {}, "stories": [], "watch": [], "rings": [], "ring_watch": []}
 
 
 def save_state(st):
@@ -119,6 +120,7 @@ def save_state(st):
     st["topics"] = [t for t in st["topics"] if t["t"] >= cutoff]
     open_since = (now_utc() - STORY_OPEN).isoformat()
     st["stories"] = [story for story in st.get("stories", []) if story.get("last_t", "") >= open_since]
+    st["rings"] = [ring for ring in st.get("rings", []) if ring["t"] >= cutoff]
     STATE_FILE.write_text(json.dumps(st, indent=1))
 
 
@@ -163,6 +165,8 @@ def answer(cmd, arg):
 
 
 def handle_commands(state):
+    if not (TELEGRAM_ON and TG_TOKEN):      # commands arrive through Telegram, so they sleep with it
+        return False
     allowed = {str(c) for c in RECIPIENTS}
     try:
         r = requests.get(f"https://api.telegram.org/bot{TG_TOKEN}/getUpdates",
@@ -503,7 +507,7 @@ def story_block(story, confirmed=None):
 
 
 # ---------------------------------------------------------------- market confirmation
-def market_check(published):
+def market_check(published, closes=None):
     """
     Has the market reacted since a headline? Returns (state, moves).
 
@@ -519,7 +523,12 @@ def market_check(published):
     moves, fresh, readable = {}, False, False
     for name, (symbol, _) in CONFIRM_MOVE.items():
         try:
-            close = yf.Ticker(symbol).history(period="2d", interval="1m")["Close"].dropna()
+            if closes is not None and symbol in closes:
+                close = closes[symbol]
+            else:
+                close = yf.Ticker(symbol).history(period="2d", interval="1m")["Close"].dropna()
+                if closes is not None:
+                    closes[symbol] = close        # read once per run when several headlines are checked
             if close.empty:
                 continue
             readable = True
@@ -693,6 +702,88 @@ def _check_watch(state):
     return ready
 
 
+# ---------------------------------------------------------------- phone notifications
+# Every alert is analysed and goes to the app as before; only a few make the phone ring. On 14 Dec
+# 115 breaking alerts each rang the phone (Telegram, web push and ntfy). Now breaking news rings only
+# when it is truly big or the market is visibly moving on it:
+#   - a 10 (a new war front, Hormuz shut, an unscheduled Fed move) rings at once;
+#   - a new story at 9 rings at once;
+#   - any other alerted story rings later if the market moves hard on it within the hour
+#     (RING_MOVE times the confirmation move, net of the trend before it);
+#   - one story rings at most every RING_GAP (a 10: every RING_TEN_GAP), and apart from 10s no more
+#     than RING_PER_DAY times a day. Scheduled releases are not touched: they ring as before.
+# A quiet alert is analysed and goes to the app as before; nothing is lost but the sound. Telegram,
+# the backup channel, carries only what rings.
+RING_TEN_GAP = timedelta(hours=2)
+RING_GAP = timedelta(hours=6)
+RING_PER_DAY = 3
+RING_MOVE = 2.0
+RING_WATCH = timedelta(minutes=60)
+
+
+def _rang_today(state):
+    """Rings for breaking news today (IST), 10s not counted."""
+    today = now_utc().astimezone(IST).date()
+    return sum(1 for ring in state["rings"]
+               if ring.get("why") != "10" and datetime.fromisoformat(ring["t"]).astimezone(IST).date() == today)
+
+
+def _may_ring(state, story, value):
+    if value >= 10:     # a 10 rings even if the story rang for something smaller; only another 10 holds it back
+        last = story.get("rang10_t")
+        return not last or now_utc() - datetime.fromisoformat(last) >= RING_TEN_GAP
+    last = story.get("rang_t")
+    since = now_utc() - datetime.fromisoformat(last) if last else None
+    if since is not None and since < RING_GAP:
+        return False
+    return _rang_today(state) < RING_PER_DAY
+
+
+def _rang(state, story, why):
+    story["rang_t"] = _iso(now_utc())
+    if why == "10":
+        story["rang10_t"] = story["rang_t"]
+    state["rings"].append({"t": _iso(now_utc()), "story": story.get("id"), "why": why})
+
+
+def _watch_for_ring(state, story, headline, record):
+    """Keep an alerted story that did not ring, to ring later if the market moves hard on it."""
+    for entry in state["ring_watch"]:
+        if entry["story"] == story["id"]:
+            entry.update({"record_id": record["id"], "title": headline["title"], "bias": record.get("bias")})
+            return
+    state["ring_watch"].append({"story": story["id"], "record_id": record["id"], "title": headline["title"],
+                                "bias": record.get("bias"), "pub": headline["pub"].astimezone(timezone.utc).isoformat(),
+                                "until": _iso(now_utc() + RING_WATCH)})
+
+
+def _check_rings(state):
+    """Ring for alerted stories the market is now moving hard on. Prices are read once for all of them."""
+    if not state["ring_watch"]:
+        return False
+    stories = {story["id"]: story for story in state["stories"]}
+    closes, keep, changed = {}, [], False
+    for entry in state["ring_watch"]:
+        story = stories.get(entry["story"])
+        if story is None or _iso(now_utc()) >= entry["until"]:
+            changed = True
+            continue
+        verdict, moves = market_check(datetime.fromisoformat(entry["pub"]), closes)
+        strong = {n: m for n, m in moves.items() if abs(m) >= RING_MOVE * CONFIRM_MOVE[n][1]} if verdict == "confirmed" else {}
+        if strong and _may_ring(state, story, 0):
+            moved = ", ".join(f"{n} {m:+.2f}%" for n, m in strong.items())
+            push.send(entry["title"], bias=entry.get("bias"), kind="breaking", alert_id=entry["record_id"],
+                      note=f"market moving: {moved} since the headline")
+            _rang(state, story, "move")
+            log.info("rang for '%s': %s", entry["title"][:60], moved)
+            changed = True
+            continue
+        keep.append(entry)
+    changed = changed or len(keep) != len(state["ring_watch"])
+    state["ring_watch"] = keep
+    return changed
+
+
 def _one_per_story(picked):
     """
     One analysis per story per run, even when a waiting headline and a new one land on the same story
@@ -771,13 +862,16 @@ def _analyse(story, info, headline, confirmed):
 def _send_breaking_alert(state, story, info, headline, confirmed, analysis):
     snapshot, used, text = analysis
     followed = story.get("status") == "alerted"
-    telegram(fmt.compose(
-        f"🚨 <b>BREAKING {info['score']}/10</b>{' · UPDATE' if followed else ''} · {fmt.esc(headline['source'])} · "
-        f"{headline['pub'].astimezone(IST):%H:%M} IST",
-        f"{fmt.esc(headline['title'])}\n{fmt.esc(headline['link'])}",
-        fmt.price_block(snapshot, mem.CORE, "MARKETS · move since headline", "since_event_pct"),
-        mem.render_conclusion(text), data_hub.attribution(used)), html=True)
-    send_chart(headline["pub"], "Last 6h, dashed line = headline time")
+    value = int(info.get("score") or 0)
+    ring = (value >= 10 or (value >= 9 and not followed)) and _may_ring(state, story, value)
+    if ring:   # Telegram is the backup channel: it carries only what rings the phone
+        telegram(fmt.compose(
+            f"🚨 <b>BREAKING {info['score']}/10</b>{' · UPDATE' if followed else ''} · {fmt.esc(headline['source'])} · "
+            f"{headline['pub'].astimezone(IST):%H:%M} IST",
+            f"{fmt.esc(headline['title'])}\n{fmt.esc(headline['link'])}",
+            fmt.price_block(snapshot, mem.CORE, "MARKETS · move since headline", "since_event_pct"),
+            mem.render_conclusion(text), data_hub.attribution(used)), html=True)
+        send_chart(headline["pub"], "Last 6h, dashed line = headline time")
     extra = {"source": headline["source"], "score": info["score"], "story_id": story["id"]}
     if followed and story.get("record_id"):
         extra["follows"] = story["record_id"]
@@ -788,7 +882,12 @@ def _send_breaking_alert(state, story, info, headline, confirmed, analysis):
         extra["updates"] = carried
     record = mem.make_record("breaking", headline["title"], now_utc(), snapshot, text, **extra)
     mem.log_alert("breaking", record)
-    push.send(headline["title"], bias=record.get("bias"), kind="breaking", alert_id=record["id"], alert=mem.card(record))
+    if ring:
+        push.send(headline["title"], bias=record.get("bias"), kind="breaking", alert_id=record["id"], alert=mem.card(record))
+        _rang(state, story, "10" if value >= 10 else "new")
+    else:
+        log.info("'%s' analysed quietly: in the app, no notification", headline["title"][:60])
+        _watch_for_ring(state, story, headline, record)
     told = (story.get("told") or []) + [{"t": _iso(headline["pub"]), "title": headline["title"]}]
     story.update({"status": "alerted", "record_id": record["id"], "title": headline["title"], "alerted_t": _iso(now_utc()),
                   "last_t": _iso(now_utc()), "score": max(story.get("score", 0), int(info["score"])), "updates": carried,
@@ -801,8 +900,11 @@ def _record_ai_failure(state, error):
     state["fails"] = state.get("fails", 0) + 1
     if state["fails"] == 3:
         try:
-            telegram("Warning: the news monitor's AI step failed 3 runs in a row (possible Gemini quota or key issue). "
-                     f"Last error: {str(error)[:150]}", chat_ids=[RECIPIENTS[0]])
+            push.send("ForexPulse: the AI step is failing", link="today", level="normal",
+                      note=f"3 runs in a row (Gemini quota, spend cap or key?). {str(error)[:120]}")
+            if RECIPIENTS:
+                telegram("Warning: the news monitor's AI step failed 3 runs in a row (possible Gemini quota or key issue). "
+                         f"Last error: {str(error)[:150]}", chat_ids=[RECIPIENTS[0]])
         except Exception:
             log.warning("could not send the failure warning")
 
@@ -819,7 +921,8 @@ def _ai_budget_left(state):
 def scan_headlines(state):
     """Score new headlines and alert on the market-moving ones. Returns True if the saved state changed."""
     state.setdefault("stories", []), state.setdefault("watch", [])
-    changed = bool(state["watch"])
+    state.setdefault("rings", []), state.setdefault("ring_watch", [])
+    changed = bool(state["watch"]) or bool(state["ring_watch"])
     picked = []
     if not _ai_budget_left(state):
         log.info("today's AI budget for headline scoring (%d calls) is used up; resuming tomorrow", AI_BUDGET_PER_DAY)
@@ -845,6 +948,7 @@ def scan_headlines(state):
         _send(state, picked)
     elif items:
         log.info("nothing to analyse this run (normal on quiet news)")
+    changed = _check_rings(state) or changed
     return changed or bool(picked)
 
 
@@ -861,13 +965,21 @@ def scan_price_shocks(state):
         context, used, _ = data_hub.context()
         history = mem.history_block("breaking", "price shock " + " ".join(name for name, _ in hits))
         text = gemini_view(shock_prompt(moves, snapshot, history, context))
-        telegram(fmt.compose(
-            f"⚡ <b>PRICE SHOCK</b> · {now_utc().astimezone(IST):%H:%M} IST\n{fmt.esc(moves)}",
-            fmt.price_block(snapshot, mem.CORE, "MARKETS · move in the last 15 minutes", "since_event_pct"),
-            mem.render_conclusion(text), data_hub.attribution(used)), html=True)
-        send_chart(fifteen_minutes_ago, "Last 6h, dashed line = 15 min ago")
-        mem.log_alert("breaking", mem.make_record("breaking", "Price shock: " + moves.replace("\n", "; "),
-                                                   now_utc(), snapshot, text, source="price"))
+        state.setdefault("rings", [])
+        ring = _rang_today(state) < RING_PER_DAY     # a sharp move is worth a ring, within the day's budget
+        if ring:
+            telegram(fmt.compose(
+                f"⚡ <b>PRICE SHOCK</b> · {now_utc().astimezone(IST):%H:%M} IST\n{fmt.esc(moves)}",
+                fmt.price_block(snapshot, mem.CORE, "MARKETS · move in the last 15 minutes", "since_event_pct"),
+                mem.render_conclusion(text), data_hub.attribution(used)), html=True)
+            send_chart(fifteen_minutes_ago, "Last 6h, dashed line = 15 min ago")
+        record = mem.make_record("breaking", "Price shock: " + moves.replace("\n", "; "), now_utc(), snapshot, text,
+                                 source="price")
+        mem.log_alert("breaking", record)      # logged exactly as before; only the sound depends on the ring
+        if ring:
+            push.send("Price shock: " + moves.replace("\n", "; "), bias=record.get("bias"), kind="breaking",
+                      alert_id=record["id"], alert=mem.card(record))
+            state["rings"].append({"t": _iso(now_utc()), "story": None, "why": "shock"})
         for name, _ in hits:
             state["shock"][name] = now_utc().isoformat()
         return True
