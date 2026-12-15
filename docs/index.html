@@ -182,8 +182,8 @@ h1,h2,h3,p{margin:0}
 .turnbtn[aria-expanded="true"] svg{transform:rotate(180deg)}
 .tu{color:var(--upText)}.td{color:var(--down)}.tf{color:var(--flat)}
 .turnbox{margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}
-.strip{position:relative;height:10px;border-radius:5px;background:var(--line);overflow:hidden}
-.strip i{position:absolute;top:0;bottom:0;min-width:3px;box-shadow:inset -1px 0 0 var(--card)}
+.daystrip{position:relative;height:10px;border-radius:5px;background:var(--line);overflow:hidden}
+.daystrip i{position:absolute;top:0;bottom:0;min-width:3px;box-shadow:inset -1px 0 0 var(--card)}
 .stripends{display:flex;justify-content:space-between;margin-top:4px;font-size:10.5px;color:var(--faint);font-variant-numeric:tabular-nums}
 .turnrow{display:grid;grid-template-columns:60px minmax(0,1fr);gap:8px;margin-top:5px;font-size:12px;color:var(--faint)}
 .turnrow span:first-child{color:var(--mute);font-variant-numeric:tabular-nums}
@@ -316,7 +316,7 @@ var DATA = null, FAILED = false;
 var PENDING = {};       // alerts that arrived inside a notification, before the data file had them
 /* Shown in the footer so you can tell at a glance which build your phone is actually running.
    Bump it whenever this file changes; if the footer still shows the old one, you are on a cache. */
-var BUILD = "b34";
+var BUILD = "b35";
 
 function esc(s){ return String(s == null ? "" : s).replace(/[&<>"]/g, function(c){
   return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]; }); }
@@ -734,7 +734,7 @@ function dayTurns(name, path){
   }).join("") : '<div class="turnrow"><span>' + esc(timeOf(path[0].t)) + "</span><span>Held " +
     '<b class="t' + tone(last) + '">' + esc(callWord(path[0].bias, path[0].strength)) + "</b> all day</span></div>";
   var box = '<div class="turnbox"' + (open ? "" : " hidden") + '>' +
-    '<div class="strip" role="img" aria-label="' + esc(name + " through the day: " +
+    '<div class="daystrip" role="img" aria-label="' + esc(name + " through the day: " +
       (turned.length ? count : "no change")) + '">' + bars + "</div>" +
     '<div class="stripends"><span>' + esc(timeOf(path[0].t)) + "</span><span>" + esc(timeOf(end)) + "</span></div>" +
     rows + "</div>";
