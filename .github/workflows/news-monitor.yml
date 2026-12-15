@@ -62,6 +62,10 @@ jobs:
             exit 0
           fi
           git commit -m "Update news monitor state"
+          # Leave every file this job does not own as it was. The shared data hub also touches
+          # gold_basis.json (owned by the news-impact job) and an uncommitted change there made
+          # every pull below fail on 15 Dec ("cannot pull with rebase: You have unstaged changes").
+          git checkout -- .
           for attempt in 1 2 3; do
             if git pull --rebase origin "$branch" && git push origin "HEAD:$branch"; then exit 0; fi
             echo "Push attempt $attempt failed; retrying"
