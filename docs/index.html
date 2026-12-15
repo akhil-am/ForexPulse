@@ -302,7 +302,7 @@ var DATA = null, FAILED = false;
 var PENDING = {};       // alerts that arrived inside a notification, before the data file had them
 /* Shown in the footer so you can tell at a glance which build your phone is actually running.
    Bump it whenever this file changes; if the footer still shows the old one, you are on a cache. */
-var BUILD = "b31";
+var BUILD = "b32";
 
 function esc(s){ return String(s == null ? "" : s).replace(/[&<>"]/g, function(c){
   return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]; }); }
@@ -684,10 +684,13 @@ function biasBlock(){
   var b = DATA.bias || {}, slides = [], labels = [];
   if (b.day) {
     labels.push("DAY");
+    /* the day view says whether today's prices back the headlines: the line that keeps it honest */
     slides.push(Object.keys(b.day.views).map(function(k){
       var v = b.day.views[k];
       return biasCard(SHORT[k] || k, v.bias, v.strength, v.text);
-    }).join(""));
+    }).join("") +
+    (b.day.check ? '<p class="instruments" style="margin:8px 2px 0"><b style="color:var(--mute)">Prices vs headlines:</b> ' +
+      esc(b.day.check) + (b.day.confidence ? " · " + esc(b.day.confidence) + " confidence" : "") + "</p>" : ""));
   }
   if (b.week && b.week.views) { labels.push("WEEK"); slides.push(recapSlide(b.week, "week")); }
   if (b.month && b.month.views) { labels.push("MONTH"); slides.push(recapSlide(b.month, "month")); }
@@ -1185,7 +1188,7 @@ function screenRecord(){
   return head + pickers +
     '<div class="card" style="padding:16px 18px"><div class="big">' + o.pct + "<small>%</small></div>" +
     '<div class="sub" style="margin-top:4px">' + o.hits + " of " + o.total + " calls correct, " +
-      esc(HORIZON) + " after " + (KIND === "breaking" ? "the headline" : KIND === "scheduled" ? "release" : "the alert") + "</div>" +
+      esc(HORIZON) + " after " + (KIND === "breaking" ? "the headline" : KIND === "scheduled" ? "release" : KIND === "day" ? "the view" : "the alert") + "</div>" +
     range + spark + "</div>" +
     (quality ? '<div class="sec">IS THAT ANY GOOD?</div><div class="list">' + quality + "</div>" +
       '<p class="foot" style="text-align:left;margin-top:8px">A bot that called everything flat would score the ' +
@@ -1206,7 +1209,8 @@ function screenRecordAsset(){
   var back = '<a class="back" href="#record">' + BACK_ICON + "Track record</a>";
   var row = (v.r.by_asset || []).filter(function(a){ return a.name === name; })[0];
   var called = v.all.called || [], rows = ((v.all.calls || {})[HORIZON] || []).filter(function(c){
-    return c[1] === name && (KIND === "all" || (called[c[0]] || {}).kind === KIND);
+    var kind = (called[c[0]] || {}).kind;
+    return c[1] === name && (KIND === "all" ? kind !== "day" : kind === KIND);
   });
   var band = ((v.all.bands || {})[HORIZON] || {})[name];
   var head = back + '<div class="top"><h1 class="title">' + esc(name) + '</h1><span class="sub">' +
