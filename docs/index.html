@@ -173,6 +173,20 @@ h1,h2,h3,p{margin:0}
 .biasname{font-size:16px;font-weight:700}
 .verdict{font-size:11.5px;font-weight:700;letter-spacing:.04em}
 .verdict.u{color:var(--upText)}.verdict.d{color:var(--down)}.verdict.f{color:var(--flat)}
+/* the Day card says where its call came from; a tap opens the day as a strip */
+.turnbtn{display:block;width:100%;padding:0;margin:0;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.turnline{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:3px;font-size:12px;color:var(--mute)}
+.turnline b{font-weight:600}
+.turnline .n{flex:0 0 auto;display:flex;align-items:center;gap:5px;color:var(--faint)}
+.turnline svg{transition:transform .2s}
+.turnbtn[aria-expanded="true"] svg{transform:rotate(180deg)}
+.tu{color:var(--upText)}.td{color:var(--down)}.tf{color:var(--flat)}
+.turnbox{margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}
+.strip{position:relative;height:10px;border-radius:5px;background:var(--line);overflow:hidden}
+.strip i{position:absolute;top:0;bottom:0;min-width:3px;box-shadow:inset -1px 0 0 var(--card)}
+.stripends{display:flex;justify-content:space-between;margin-top:4px;font-size:10.5px;color:var(--faint);font-variant-numeric:tabular-nums}
+.turnrow{display:grid;grid-template-columns:60px minmax(0,1fr);gap:8px;margin-top:5px;font-size:12px;color:var(--faint)}
+.turnrow span:first-child{color:var(--mute);font-variant-numeric:tabular-nums}
 
 .list{background:var(--card);border-radius:12px;padding:3px 15px}
 .item{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
@@ -302,7 +316,7 @@ var DATA = null, FAILED = false;
 var PENDING = {};       // alerts that arrived inside a notification, before the data file had them
 /* Shown in the footer so you can tell at a glance which build your phone is actually running.
    Bump it whenever this file changes; if the footer still shows the old one, you are on a cache. */
-var BUILD = "b33";
+var BUILD = "b34";
 
 function esc(s){ return String(s == null ? "" : s).replace(/[&<>"]/g, function(c){
   return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]; }); }
@@ -652,14 +666,79 @@ function tileAsset(key){
 
 /* ── bias slides ───────────────────────────────────────────────────────────────────────────── */
 
-function biasCard(name, way, force, text){
+function biasCard(name, way, force, text, path){
   var c = BIAS[way] || "f";
   var edge = c === "u" ? "var(--up)" : c === "d" ? "var(--down)" : "var(--flat)";
   var tint = c === "u" ? "rgba(74,222,128,.07)" : c === "d" ? "rgba(251,113,133,.07)" : "rgba(231,181,106,.07)";
+  var top = '<div class="biastop"><span class="biasname">' + esc(name) + "</span>" +
+    '<span class="verdict ' + c + '">' + esc(verdict(way, force)) + "</span></div>";
+  var turns = path && path.length ? dayTurns(name, path) : null;
   return '<div style="border-left:3px solid ' + edge + ';border-radius:0 11px 11px 0;background:' + tint +
-    ';padding:9px 12px"><div class="biastop"><span class="biasname">' + esc(name) + "</span>" +
-    '<span class="verdict ' + c + '">' + esc(verdict(way, force)) + "</span></div>" +
-    (text ? '<p class="rowtext" style="margin-top:3px;font-size:13px">' + esc(text) + "</p>" : "") + "</div>";
+    ';padding:9px 12px">' +
+    (turns ? '<button class="turnbtn" data-dayturn="' + esc(name) + '" aria-expanded="' + turns.open + '">' +
+      top.replace(/<div/g, "<span").replace(/<\/div>/g, "</span>") + turns.line + "</button>" : top) +
+    (text ? '<p class="rowtext" style="margin-top:' + (turns ? 5 : 3) + 'px;font-size:13px">' + esc(text) + "</p>" : "") +
+    (turns ? turns.box : "") + "</div>";
+}
+
+/* ── where a day call came from ────────────────────────────────────────────────────────────────
+   The day view changes through the day, and a call that turned an hour ago reads differently from
+   one that has held since morning. path = the day's calls, oldest first, one step per change. A
+   turn is a change of direction; a change of strength alone is "firmer" or "softer", not a turn. */
+var DAY_OPEN = null;                                   // the Day card whose strip is open, kept across redraws
+var FORCE_RANK = { slight: 1, normal: 2, strong: 3 };
+var STRIP_ALPHA = { slight: .5, normal: .85, strong: 1 };
+
+function callWord(way, force){
+  var v = verdict(way, force).toLowerCase();
+  return v.charAt(0).toUpperCase() + v.slice(1);
+}
+
+function dayTurns(name, path){
+  var n = path.length, last = path[n - 1], tone = function(s){ return BIAS[s.bias] || "f"; };
+  var from = n - 1;                                    // where the current direction began
+  while (from > 0 && tone(path[from - 1]) === tone(last)) from--;
+  var before = from > 0 ? path[from - 1] : null;
+  var turned = [];
+  for (var k = 1; k < n; k++) if (tone(path[k]) !== tone(path[k - 1])) turned.push(k);
+
+  var shift = "";                                      // a strength change after the direction was set
+  if (from < n - 1) {
+    var firmer = (FORCE_RANK[last.strength] || 2) > (FORCE_RANK[path[n - 2].strength] || 2);
+    shift = '<span style="color:var(--faint)"> · ' + (firmer ? "firmer" : "softer") + " since " + esc(timeOf(last.t)) + "</span>";
+  }
+  var said = before
+    ? '← was <b class="t' + tone(before) + '">' + esc(callWord(before.bias, before.strength)) +
+      "</b> · turned <b style=\"color:var(--text)\">" + esc(timeOf(path[from].t)) + "</b>"
+    : "since " + esc(timeOf(path[from].t));
+  var count = turned.length ? turned.length + (turned.length === 1 ? " turn" : " turns") : "steady";
+  var open = DAY_OPEN === name;
+  var line = '<span class="turnline"><span>' + said + shift + '</span><span class="n">' + count +
+    '<svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5 6 7.5 9 4.5" fill="none" ' +
+    'stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span></span>';
+
+  /* the strip runs from the day's first call to the latest data, each call as wide as it held */
+  var start = d(path[0].t).getTime();
+  var end = Math.max(d(last.t).getTime(), DATA && DATA.built ? d(DATA.built).getTime() : 0, start + 1);
+  var span = end - start, colour = { u: "var(--up)", d: "var(--down)", f: "var(--flat)" };
+  var bars = path.map(function(s, i){
+    var a = d(s.t).getTime(), b = i + 1 < n ? d(path[i + 1].t).getTime() : end;
+    return '<i style="left:' + ((a - start) / span * 100).toFixed(2) + "%;width:" + ((b - a) / span * 100).toFixed(2) +
+      "%;background:" + colour[tone(s)] + ";opacity:" + (STRIP_ALPHA[s.strength] || .85) + '"></i>';
+  }).join("");
+  var rows = turned.length ? turned.map(function(k){
+    var was = path[k - 1], now = path[k];
+    return '<div class="turnrow"><span>' + esc(timeOf(now.t)) + '</span><span><span class="t' + tone(was) + '">' +
+      esc(callWord(was.bias, was.strength)) + '</span> → <b class="t' + tone(now) + '">' +
+      esc(callWord(now.bias, now.strength)) + "</b></span></div>";
+  }).join("") : '<div class="turnrow"><span>' + esc(timeOf(path[0].t)) + "</span><span>Held " +
+    '<b class="t' + tone(last) + '">' + esc(callWord(path[0].bias, path[0].strength)) + "</b> all day</span></div>";
+  var box = '<div class="turnbox"' + (open ? "" : " hidden") + '>' +
+    '<div class="strip" role="img" aria-label="' + esc(name + " through the day: " +
+      (turned.length ? count : "no change")) + '">' + bars + "</div>" +
+    '<div class="stripends"><span>' + esc(timeOf(path[0].t)) + "</span><span>" + esc(timeOf(end)) + "</span></div>" +
+    rows + "</div>";
+  return { line: line, box: box, open: open };
 }
 
 /** One slide from a recap file (week or month), whose views are keyed GOLD/NASDAQ/OIL. */
@@ -687,7 +766,7 @@ function biasBlock(){
     /* the day view says whether today's prices back the headlines: the line that keeps it honest */
     slides.push(Object.keys(b.day.views).map(function(k){
       var v = b.day.views[k];
-      return biasCard(SHORT[k] || k, v.bias, v.strength, v.text);
+      return biasCard(SHORT[k] || k, v.bias, v.strength, v.text, v.path);
     }).join("") +
     (b.day.check ? '<p class="instruments" style="margin:8px 2px 0"><b style="color:var(--mute)">Prices vs headlines:</b> ' +
       esc(b.day.check) + (b.day.confidence ? " · " + esc(b.day.confidence) + " confidence" : "") + "</p>" : ""));
@@ -1454,6 +1533,23 @@ document.addEventListener("click", function(event){
      hands it back to the market. Tapping the one already open closes it, so the tile is never a
      trap you can only leave by finding the arrow. */
   if (event.target.id === "notedmore") { NOTED_OPEN = true; render(); return; }
+
+  /* a Day card opens or closes its strip in place: no redraw, so the slides stay where they are */
+  var turn = closestWith(event.target, "data-dayturn");
+  if (turn) {
+    var name = turn.getAttribute("data-dayturn"), box = turn.parentNode.querySelector(".turnbox");
+    var opening = DAY_OPEN !== name;
+    var shut = document.querySelectorAll("[data-dayturn]");
+    for (var i = 0; i < shut.length; i++) {
+      shut[i].setAttribute("aria-expanded", "false");
+      var other = shut[i].parentNode.querySelector(".turnbox");
+      if (other) other.hidden = true;
+    }
+    DAY_OPEN = opening ? name : null;
+    turn.setAttribute("aria-expanded", String(opening));
+    if (box) box.hidden = !opening;
+    return;
+  }
 
   var tile = closestWith(event.target, "data-tile");
   if (tile) {
