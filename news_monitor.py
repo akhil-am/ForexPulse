@@ -246,6 +246,26 @@ def open_stories(state, now=None):
                   key=lambda st: st["last_t"], reverse=True)
 
 
+TOLD = 4    # headlines already reported per open story that the scorer is shown
+
+
+def _story_line(story):
+    """
+    An open story as the scorer sees it: its label and the last few headlines already reported on it.
+
+    It used to see only the latest headline, so the same event reported again by another outlet
+    ("Trump signs trade deal with India", five times on 15 Dec) looked new and was alerted again.
+    """
+    seen = [(t["t"], t["title"]) for t in story.get("told") or []]
+    seen += [(u["t"], u["title"]) for u in story.get("updates") or []]
+    if story.get("title") and story["title"] not in [title for _, title in seen]:
+        seen.append((story.get("alerted_t") or story.get("last_t") or "", story["title"]))
+    recent = sorted(seen, key=lambda pair: pair[0])[-TOLD:]
+    told = " | ".join(f"{datetime.fromisoformat(t).astimezone(IST):%H:%M} {title.rsplit(' - ', 1)[0][:80]}" if t
+                      else title.rsplit(" - ", 1)[0][:80] for t, title in recent)
+    return f"{story['id']}: {story['topic']} - already reported: {told}"
+
+
 def score(items, state):
     """
     Score the new headlines, link each to an open story, and say whether it adds a new fact.
@@ -255,8 +275,7 @@ def score(items, state):
     is the expensive part of the bill.
     """
     stories = open_stories(state)
-    listed = "\n".join(f"{st['id']}: {st['topic']} - latest: {st['title'].rsplit(' - ', 1)[0][:90]}"
-                       for st in stories) or "none"
+    listed = "\n".join(_story_line(st) for st in stories) or "none"
     lines = "\n".join(f"{i}. [{it['source']}] {it['title']}" for i, it in enumerate(items))
     prompt = f"""You triage breaking news for a trader of Gold, Nasdaq 100 futures, WTI oil and the US dollar (DXY).
 Score each headline 1-10 for how much it will move THOSE FOUR by itself in the next hours. Most headlines,
@@ -283,7 +302,9 @@ incident: link every headline that is part of the same conflict, negotiation or 
 For linked headlines set "new_fact": true only for a NEW kind of development: a new target or front, a first strike
 by a new party, an official decision, a confirmed hit on oil or shipping supply, a ceasefire or talks breaking down
 or agreed. Set it false for more strikes of the kind already reported, denials, claims, reactions, commentary,
-recaps and repeats from other outlets.
+recaps and repeats from other outlets. Compare with the headlines already reported under the story: the same event
+told again - another outlet, a new detail, the formal signing of a deal already announced, a ceasefire already
+reported being confirmed - is not a new fact.
 
 Headlines:
 {lines}
@@ -768,8 +789,10 @@ def _send_breaking_alert(state, story, info, headline, confirmed, analysis):
     record = mem.make_record("breaking", headline["title"], now_utc(), snapshot, text, **extra)
     mem.log_alert("breaking", record)
     push.send(headline["title"], bias=record.get("bias"), kind="breaking", alert_id=record["id"], alert=mem.card(record))
+    told = (story.get("told") or []) + [{"t": _iso(headline["pub"]), "title": headline["title"]}]
     story.update({"status": "alerted", "record_id": record["id"], "title": headline["title"], "alerted_t": _iso(now_utc()),
-                  "last_t": _iso(now_utc()), "score": max(story.get("score", 0), int(info["score"])), "updates": carried})
+                  "last_t": _iso(now_utc()), "score": max(story.get("score", 0), int(info["score"])), "updates": carried,
+                  "told": told[-TOLD:]})
 
 
 def _record_ai_failure(state, error):

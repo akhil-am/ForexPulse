@@ -56,6 +56,8 @@ def one_alert(record, outcomes):
         "t": record["t"],
         "kind": record.get("kind", "scheduled"),
         "title": record.get("title", ""),
+        "score": record.get("score"),            # breaking news only: how market-moving the headline was judged
+        "story_id": record.get("story_id"),      # alerts on the same story share it; the Today list folds them
         "actual": record.get("actual"),
         "forecast": record.get("forecast"),
         "previous": record.get("previous"),

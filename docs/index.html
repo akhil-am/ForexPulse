@@ -302,7 +302,7 @@ var DATA = null, FAILED = false;
 var PENDING = {};       // alerts that arrived inside a notification, before the data file had them
 /* Shown in the footer so you can tell at a glance which build your phone is actually running.
    Bump it whenever this file changes; if the footer still shows the old one, you are on a cache. */
-var BUILD = "b32";
+var BUILD = "b33";
 
 function esc(s){ return String(s == null ? "" : s).replace(/[&<>"]/g, function(c){
   return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]; }); }
@@ -786,8 +786,8 @@ function screenToday(){
 
   var all = DATA.alerts || [];
   var today = all.filter(function(a){ return dayKey(a.t) === todayKey(); });
-  var shown = today.length ? today : all.slice(0, 6);
-  var feed = shown.length ? '<div class="stack">' + shown.map(alertRow).join("") + "</div>"
+  var top = today.length ? topStories(today) : all.slice(0, TODAY_ROWS).map(function(a){ return { a:a, more:0 }; });
+  var feed = top.length ? '<div class="stack">' + top.map(function(r){ return alertRow(r.a, r.more); }).join("") + "</div>"
     : '<div class="empty">No alerts yet.<br>They appear here as the bot sends them.</div>';
 
   return '<div class="top"><h1 class="title">ForexPulse</h1><span class="right"><span class="sub" id="stamp">' +
@@ -797,7 +797,8 @@ function screenToday(){
     '<p class="instruments">Front-month futures · gold COMEX, Nasdaq 100, WTI. ' +
     'Tap one for its own day.</p></div>' +
     eventsBlock() + biasBlock() +
-    '<div class="sec">' + (today.length ? "TODAY" : "RECENT") +
+    '<div class="sec">' + (today.length ? '<span style="font-weight:600;letter-spacing:.06em;color:inherit">TODAY ' +
+      "<span>· top " + top.length + " of " + today.length + "</span></span>" : "RECENT") +
       '<a href="#history" style="color:var(--accent);font-weight:600">See all ›</a></div>' + feed +
     notedBlock() + freshness();
 }
@@ -813,7 +814,32 @@ function notedBlock(){
       (all.length - open.length) + " more</button>" : "");
 }
 
-function alertRow(a){
+/* Today shows the day's most important stories, not every alert: a busy war morning sent fifty.
+   Alerts on one story fold into one row (its latest alert, with a count), releases always make the
+   cut, then the strongest breaking stories; the rows are listed newest first. Everything else is a
+   tap away under "See all". */
+var TODAY_ROWS = 5;
+var RELEASE_WEIGHT = 11;   // a scheduled release outranks any headline score (1-10)
+
+function topStories(today){
+  var groups = {}, order = [];
+  today.forEach(function(a){
+    var key = a.kind === "scheduled" ? a.id : (a.story_id || a.id);
+    if (!groups[key]) { groups[key] = []; order.push(key); }
+    groups[key].push(a);
+  });
+  var rows = order.map(function(key){
+    var list = groups[key].slice().sort(function(x, y){ return x.t < y.t ? 1 : -1; });
+    var weight = Math.max.apply(null, list.map(function(a){
+      return a.kind === "scheduled" ? RELEASE_WEIGHT : Number(a.score || 0);
+    }));
+    return { a:list[0], more:list.length - 1, weight:weight };
+  });
+  rows.sort(function(x, y){ return y.weight - x.weight || (x.a.t < y.a.t ? 1 : -1); });
+  return rows.slice(0, TODAY_ROWS).sort(function(x, y){ return x.a.t < y.a.t ? 1 : -1; });
+}
+
+function alertRow(a, more){
   /* a double arrow for a strong call, a hollow one for a slight one: the row stays scannable and
      still says how hard each view was pressed */
   var MARKS = { u:{ slight:"△", normal:"▲", strong:"▲▲" }, d:{ slight:"▽", normal:"▼", strong:"▼▼" }, f:{} };
@@ -828,7 +854,9 @@ function alertRow(a){
     '<div class="rowtop"><span class="rowtitle">' + esc(a.title) + "</span>" +
     '<span class="rowtime">' + stamp(a.t) + "</span></div>" +
     (blurb ? '<p class="rowtext">' + esc(blurb) + "</p>" : "") +
-    (chips ? '<div class="chips">' + chips + "</div>" : "") + "</a>";
+    (chips ? '<div class="chips">' + chips + "</div>" : "") +
+    (more ? '<p class="sub" style="margin-top:8px;font-size:12px">+' + more + " more on this story today</p>" : "") +
+    "</a>";
 }
 
 /* ---------- history ---------- */
