@@ -40,7 +40,7 @@ log = get_logger("daybias")
 STORE = Path("daily_bias.json")
 LOG = Path("daily_bias_log.json")  # every view, with prices at the time and what happened after: graded
 LOG_DAYS = 120
-VERSION = 2                      # bumped when the prompt changes, so a stored view is rebuilt on the new one
+VERSION = 3                      # bumped when the prompt changes, so a stored view is rebuilt on the new one
 BACKDROP_DAYS = 7                # releases this far back set the backdrop (the Fed, CPI, jobs)
 BACKDROP_MAX = 20
 TREND_SYMBOLS = {"Gold": "GC=F", "Nasdaq": "NQ=F", "Oil (WTI)": "CL=F", "DXY": "DX-Y.NYB", "US10Y": "^TNX"}
@@ -212,7 +212,39 @@ def trend(fetch=None):
     return lines
 
 
-def prompt(records, snapshot, previous, setting=(), trend_lines=()):
+APP_DATA = Path("docs/data/app.json")
+AHEAD = timedelta(hours=24)
+
+
+def still_to_come(now):
+    """
+    The high-impact releases due in the next 24 hours, from the calendar the app already publishes.
+
+    Read from the app's data file rather than fetched again: ForexFactory limits how often its feed
+    may be read, and the app job already reads it every run. None when the calendar is unknown, so
+    the prompt can say so instead of letting the model claim a quiet day - on 15 Dec the first view
+    said "no economic releases scheduled today" with US PPI due at 19:00 IST, because it was never told.
+    """
+    try:
+        items = json.loads(APP_DATA.read_text()).get("upcoming")
+    except Exception:
+        return None
+    if not isinstance(items, list):
+        return None
+    lines = []
+    for item in items:
+        try:
+            when = datetime.fromisoformat(item["t"])
+        except Exception:
+            continue
+        if now < when <= now + AHEAD:
+            figures = ", ".join(f"{k} {item[k]}" for k in ("forecast", "previous") if item.get(k))
+            lines.append(f"{when.astimezone(IST):%d %b %H:%M} IST {item.get('title', '')} ({item.get('country', '')})"
+                         + (f": {figures}" if figures else ""))
+    return lines
+
+
+def prompt(records, snapshot, previous, setting=(), trend_lines=(), coming=None):
     news = stories(records, dated=True)       # the window runs back into yesterday evening
     listed = [line for _, line in news[:TOP_STORIES]]
     left = len(news) - len(listed)
@@ -234,6 +266,9 @@ PRICES, 24-HOUR CHANGE NOW: {moves(snapshot) or "unavailable"}
 
 RELEASES TODAY:
 {chr(10).join(data) or "none"}
+
+STILL TO COME, NEXT 24 HOURS (high impact):
+{chr(10).join(coming) if coming else "none scheduled" if coming is not None else "calendar unavailable - do not say there are no releases"}
 
 BREAKING STORIES TODAY, strongest first{f" ({left} smaller ones not listed)" if left > 0 else ""}. "market after" is how each
 asset moved between each headline and the bot's alert on it, summed over the story - the market's own verdict:
@@ -259,7 +294,7 @@ GOLD: <one of the same seven> bias - <one sentence, 20 words at most>
 OIL: <one of the same seven> bias - <one sentence, 20 words at most>
 DOLLAR: <one of the same seven> bias - <one sentence, 20 words at most>
 STORY: <2 short sentences: what today is really about, and why it matters for these four>
-OUTLOOK: <one sentence: how the rest of the day leans, naming any release still to come>
+OUTLOOK: <one sentence: how the rest of the day leans, naming the release still to come that matters most, if any>
 CHANGED: <one short sentence against your earlier day view above, or 'First view today'>
 CONFIDENCE: <Low|Medium|High> - <10 words at most>
 WATCH: <one short line: the one development that would flip today's view>
@@ -319,7 +354,8 @@ def refresh(records, ask, snapshot_fn, now=None, trend_fn=None):
             snapshot = {}
         previous = stored if stored and stored.get("built", "") >= (now - timedelta(hours=DAY_HOURS)).isoformat() \
             and stored.get("version") == VERSION else None
-        text = mem.ensure_format(ask(prompt(today, snapshot, previous, backdrop(records, now), (trend_fn or trend)())), ask)
+        text = mem.ensure_format(ask(prompt(today, snapshot, previous, backdrop(records, now), (trend_fn or trend)(),
+                                            still_to_come(now))), ask)
         bias = mem.parse_bias(text)
         if len(bias) < 4:
             log.warning("day view unreadable (%s); keeping the last one", ", ".join(mem.unreadable(text)) or "empty")
