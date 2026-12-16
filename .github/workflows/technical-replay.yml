@@ -1,0 +1,42 @@
+name: Technical replay
+
+# Replays the technical event engine over recent real gold candles (B37, B38 and the live rules) with no
+# future data and no Gemini calls, and reports detection lag, false warnings and reads per day.
+# Run it by hand from the Actions tab. It commits nothing; the report is attached to the run.
+on:
+  workflow_dispatch:
+    inputs:
+      days:
+        description: "Days to replay, ending now (at most 25)"
+        required: false
+        default: "20"
+
+jobs:
+  replay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements-news.txt
+
+      - run: pip install -r requirements-news.txt
+
+      - name: Replay
+        run: |
+          python chart_replay.py --days "${{ github.event.inputs.days || '20' }}"
+          {
+            echo "## Technical replay (no future candles, no Gemini calls)"
+            echo '```json'
+            cat replay_report.json
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: replay-report
+          path: replay_report.json

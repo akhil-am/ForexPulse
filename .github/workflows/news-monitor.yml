@@ -15,7 +15,7 @@ concurrency:
 jobs:
   monitor:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 8           # the technical read of gold may add up to a minute; it is skipped when time runs short
     steps:
       - uses: actions/checkout@v4
 
@@ -38,6 +38,13 @@ jobs:
           APP_URL: ${{ vars.APP_URL || 'https://akhil-am.github.io/ForexPulse/' }}   # where tapping one opens
           GEMINI_GROUNDING: ${{ vars.GEMINI_GROUNDING }}   # optional repo variable: set to 0 to save quota
           GEMINI_MODEL: ${{ vars.GEMINI_MODEL }}   # optional repo variable: pin a model
+          GEMINI_BUDGET_DAY: ${{ vars.GEMINI_BUDGET_DAY }}   # optional repo variables, in rupees: none set = tracking only
+          GEMINI_BUDGET_MONTH: ${{ vars.GEMINI_BUDGET_MONTH }}
+          GEMINI_BUDGET_WARN: ${{ vars.GEMINI_BUDGET_WARN }}   # share of a budget that counts as warning (default 0.8)
+          GEMINI_BUDGET_HARD: ${{ vars.GEMINI_BUDGET_HARD }}   # on = no Gemini call once a budget is used up (default off)
+          TECH_HEARTBEAT_MINUTES: ${{ vars.TECH_HEARTBEAT_MINUTES }}   # technical view: full reassessment at least this often (default 180)
+          TECH_READS_FUSE: ${{ vars.TECH_READS_FUSE }}   # technical view: safety fuse, reads per day (default 96)
+          TECH_MACRO: ${{ vars.TECH_MACRO }}   # technical view: 0 = do not show it the Market Bias view (default shown)
           FRED_API_KEY: ${{ secrets.FRED_API_KEY }}
           TWELVEDATA_API_KEY: ${{ secrets.TWELVEDATA_API_KEY }}
           FINNHUB_API_KEY: ${{ secrets.FINNHUB_API_KEY }}
@@ -54,9 +61,10 @@ jobs:
           git config user.name "github-actions"
           git config user.email "actions@github.com"
           branch="${GITHUB_REF_NAME:-main}"
-          for file in news_seen.json history_breaking.json outcomes.json news_log.json rates_shadow.json daily_bias.json daily_bias_log.json; do
+          for file in news_seen.json history_breaking.json outcomes.json news_log.json rates_shadow.json daily_bias.json daily_bias_log.json chart_read.json chart_read_log.json chart_watch.json chart_ledger.jsonl usage/news_monitor.json; do
             if [ -f "$file" ]; then git add "$file"; fi
           done
+          if [ -d market_state ]; then git add market_state; fi
           if git diff --cached --quiet; then
             echo "No state changes to save."
             exit 0

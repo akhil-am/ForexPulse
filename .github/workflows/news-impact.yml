@@ -36,6 +36,10 @@ jobs:
           APP_URL: ${{ vars.APP_URL || 'https://akhil-am.github.io/ForexPulse/' }}   # where tapping one opens
           GEMINI_GROUNDING: ${{ vars.GEMINI_GROUNDING }}   # optional repo variable: set to 0 to save quota
           GEMINI_MODEL: ${{ vars.GEMINI_MODEL }}   # optional repo variable: pin a model
+          GEMINI_BUDGET_DAY: ${{ vars.GEMINI_BUDGET_DAY }}   # optional repo variables, in rupees: none set = tracking only
+          GEMINI_BUDGET_MONTH: ${{ vars.GEMINI_BUDGET_MONTH }}
+          GEMINI_BUDGET_WARN: ${{ vars.GEMINI_BUDGET_WARN }}   # share of a budget that counts as warning (default 0.8)
+          GEMINI_BUDGET_HARD: ${{ vars.GEMINI_BUDGET_HARD }}   # on = no Gemini call once a budget is used up (default off)
           SEND_RECAP: ${{ vars.SEND_RECAP }}   # set this repo variable to 1 and run manually for the month in review
           SEND_WEEK_RECAP: ${{ vars.SEND_WEEK_RECAP }}   # the same for the week in review, for the Friday evening run
           FRED_API_KEY: ${{ secrets.FRED_API_KEY }}
@@ -53,7 +57,7 @@ jobs:
           git config user.name "github-actions"
           git config user.email "actions@github.com"
           branch="${GITHUB_REF_NAME:-main}"
-          for file in news_state.json fed_statements.json briefs.json monthly_recap.json weekly_recap.json gold_basis.json history_scheduled.json; do
+          for file in news_state.json fed_statements.json briefs.json monthly_recap.json weekly_recap.json gold_basis.json history_scheduled.json usage/news_analysis.json; do
             if [ -f "$file" ]; then git add "$file"; fi
           done
           if git diff --cached --quiet; then
