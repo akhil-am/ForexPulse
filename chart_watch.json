@@ -1,13 +1,84 @@
 {
- "last_check": "2026-12-16T18:41:22+00:00",
+ "last_check": "2026-12-16T18:51:10+00:00",
  "material": [
   "no earlier read to compare with"
  ],
- "checked": "2026-12-16T18:15:00+00:00",
+ "checked": "2026-12-16T18:30:00+00:00",
  "early_kinds": [
-  "pending near"
+  "compression at area",
+  "deep pullback",
+  "momentum fading",
+  "no new extreme"
  ],
  "carry": [
+  {
+   "key": "fade-20261216T1800",
+   "tier": "early",
+   "kind": "momentum fading",
+   "what": "15m push down smaller or less efficient (3.8 -> 1.6 ATR, eff 0.32 -> 1.0)",
+   "dir": null,
+   "range_pos": null,
+   "weakens": "down",
+   "t": "2026-12-16T18:00:00+00:00",
+   "bar": 15,
+   "level": null,
+   "strength": null,
+   "near": true,
+   "atr": 17.125703030282878,
+   "market": "GOLD",
+   "first_seen": "2026-12-16T18:51:10+00:00"
+  },
+  {
+   "key": "no-new-low-20261216T1830",
+   "tier": "early",
+   "kind": "no new extreme",
+   "what": "15m made a higher low 3,634.2 in a 1H downtrend",
+   "dir": null,
+   "range_pos": null,
+   "weakens": "down",
+   "t": "2026-12-16T18:30:00+00:00",
+   "bar": 15,
+   "level": 3634.2,
+   "strength": null,
+   "near": true,
+   "atr": 17.125703030282878,
+   "market": "GOLD",
+   "first_seen": "2026-12-16T18:51:10+00:00"
+  },
+  {
+   "key": "pullback-20261216T1800",
+   "tier": "early",
+   "kind": "deep pullback",
+   "what": "15m pullback against the 1H trend is 62% of the leg before",
+   "dir": "up",
+   "range_pos": null,
+   "weakens": null,
+   "t": "2026-12-16T18:30:00+00:00",
+   "bar": 15,
+   "level": null,
+   "strength": null,
+   "near": true,
+   "atr": 17.125703030282878,
+   "market": "GOLD",
+   "first_seen": "2026-12-16T18:51:10+00:00"
+  },
+  {
+   "key": "compress-GOLD-1H-FVG-bear-20261216T1500Z",
+   "tier": "early",
+   "kind": "compression at area",
+   "what": "15m compressing at the 1H bear FVG 3,648.7-3,654.1",
+   "dir": null,
+   "range_pos": null,
+   "weakens": null,
+   "t": "2026-12-16T18:30:00+00:00",
+   "bar": 15,
+   "level": 3651.4,
+   "strength": null,
+   "near": true,
+   "atr": 17.125703030282878,
+   "market": "GOLD",
+   "first_seen": "2026-12-16T18:51:10+00:00"
+  },
   {
    "key": "pending-near-2026-12-16T18:21:43+00:00-15m close below 3,634.7 to confirm deman",
    "tier": "early",
@@ -23,19 +94,40 @@
    "near": true,
    "atr": 17.125703030282878,
    "market": "GOLD",
-   "first_seen": "2026-12-16T18:31:32+00:00"
+   "first_seen": "2026-12-16T18:31:32+00:00",
+   "carried": true
   }
  ],
  "avoided": {
   "2026-12-16": {
-   "early sign not yet confirmed": 29,
+   "early sign not yet confirmed": 30,
    "no new candle since the last check": 15,
-   "same development at an area just read": 19,
+   "same development at an area just read": 20,
    "waiting for the minimum gap (kept for the next check)": 1,
    "no material change since the last read": 1
   }
  },
  "open": [
+  {
+   "what": "15m push down smaller or less efficient (3.8 -> 1.6 ATR, eff 0.32 -> 1.0)",
+   "tier": "early",
+   "first_seen": "2026-12-16T18:51:10+00:00"
+  },
+  {
+   "what": "15m made a higher low 3,634.2 in a 1H downtrend",
+   "tier": "early",
+   "first_seen": "2026-12-16T18:51:10+00:00"
+  },
+  {
+   "what": "15m pullback against the 1H trend is 62% of the leg before",
+   "tier": "early",
+   "first_seen": "2026-12-16T18:51:10+00:00"
+  },
+  {
+   "what": "15m compressing at the 1H bear FVG 3,648.7-3,654.1",
+   "tier": "early",
+   "first_seen": "2026-12-16T18:51:10+00:00"
+  },
   {
    "what": "price is at the pending level 3,634.7 (15m close below 3,634.7 to confirm demand breakdown)",
    "tier": "early",

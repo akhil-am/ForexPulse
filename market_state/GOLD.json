@@ -2,9 +2,9 @@
  "asset": "Gold",
  "symbol": "GC=F",
  "source": "bridge GC=F 1h/15m, completed candles",
- "updated": "2026-12-16T18:41:22+00:00",
- "last_candle": "2026-12-16T18:15:00+00:00",
- "price": 3638.699951171875,
+ "updated": "2026-12-16T18:51:10+00:00",
+ "last_candle": "2026-12-16T18:30:00+00:00",
+ "price": 3643.800048828125,
  "zones": {
   "GOLD-1H-FVG-bear-20261210T1500Z": {
    "tf": "1H",
@@ -1562,10 +1562,10 @@
    "trend": "down",
    "swings": [
     "higher high",
-    "lower low"
+    "higher low"
    ],
    "swing_high": 3649.5,
-   "swing_low": 3632.699951171875,
+   "swing_low": 3634.199951171875,
    "last_event": {
     "kind": "BOS",
     "dir": "down",
@@ -1591,9 +1591,9 @@
    "tf": "4H",
    "kind": "IFVG",
    "side": "bull",
-   "lo": 3591.942380091514,
-   "hi": 3640.522952783725,
-   "failed": "2026-11-27T11:00:00+00:00",
+   "lo": 3644.699951171875,
+   "hi": 3652.39990234375,
+   "failed": "2026-12-02T07:00:00+00:00",
    "retested": true
   }
  ],
@@ -1924,7 +1924,7 @@
   }
  ],
  "measures_now": {
-  "t": "2026-12-16T18:41:22+00:00",
+  "t": "2026-12-16T18:51:10+00:00",
   "leg_1h": {
    "dir": "down",
    "atr": 3.2,
@@ -1932,16 +1932,16 @@
    "vol": 1.0
   },
   "leg_15m": {
-   "dir": "up",
-   "atr": 1.5,
-   "eff": 0.17,
-   "vol": 0.5
+   "dir": "down",
+   "atr": 1.6,
+   "eff": 1.0,
+   "vol": 0.8
   },
   "effort": {
    "vol": 0.5,
-   "body": 0.4,
-   "progress": 0.2,
-   "per_vol": 0.17
+   "body": 0.6,
+   "progress": 0.6,
+   "per_vol": 0.64
   },
   "regime": {
    "1H": "trending",
@@ -1951,8 +1951,8 @@
   "pressure_tests": 0
  },
  "freshness": {
-  "last_candle_end": "2026-12-16T18:30+00:00",
-  "age_minutes": 11,
+  "last_candle_end": "2026-12-16T18:45+00:00",
+  "age_minutes": 6,
   "missing_24h": 0,
   "duplicates": 0,
   "volume": true,
@@ -3773,12 +3773,13 @@
    "status": "open",
    "thesis": "T20261216-1651-1H",
    "revision": 0,
-   "bars": 6,
-   "checked_to": "2026-12-16T18:15:00+00:00",
+   "bars": 7,
+   "checked_to": "2026-12-16T18:30:00+00:00",
    "best": 0.05,
    "touch": "2026-12-16T18:00:00+00:00",
    "touch_after": [
-    3638.300048828125
+    3638.300048828125,
+    3643.800048828125
    ]
   },
   {
@@ -3805,7 +3806,10 @@
    "invalidation_direction": "above",
    "status": "open",
    "thesis": "T20261216-1651-1H",
-   "revision": 1
+   "revision": 1,
+   "bars": 1,
+   "checked_to": "2026-12-16T18:30:00+00:00",
+   "best": 0.01
   },
   {
    "id": "2026-12-16T18:21:43+00:00-1",
@@ -3831,30 +3835,15 @@
    "invalidation_direction": "below",
    "status": "open",
    "thesis": null,
-   "revision": null
+   "revision": null,
+   "bars": 1,
+   "checked_to": "2026-12-16T18:30:00+00:00",
+   "touch": "2026-12-16T18:30:00+00:00",
+   "touch_after": [],
+   "best": 0.44
   }
  ],
  "narrative": [
-  {
-   "key": "read-2026-12-16T12:33:21+00:00",
-   "t": "2026-12-16T12:33:21+00:00",
-   "text": "AI read: Bearish Slight, emerging opposing pressure, thesis T20261216-0931-15m weakened, Bears deteriorating - primary: Compression resolves lower, taking London low 3,666.9 and driving into 3,662.3 liquidity cluster"
-  },
-  {
-   "key": "exp-2026-12-16T10:31:39+00:00-0-expired-False-False",
-   "t": "2026-12-16T12:45:00+00:00",
-   "text": "expectation primary bearish 15m (read 4:01 pm): \"Price completes corrective retest towards 1H bear FVG 3,686.9-3,695.2, rejects, and extends lower through London low 3,667.7\"; neither objective nor invalidation within it"
-  },
-  {
-   "key": "fade-20261216T1200",
-   "t": "2026-12-16T12:51:26+00:00",
-   "text": "[early] 15m push down smaller or less efficient (2.8 -> 1.5 ATR, eff 0.87 -> 0.29)"
-  },
-  {
-   "key": "no-new-low-20261216T1230",
-   "t": "2026-12-16T12:51:26+00:00",
-   "text": "[early] 15m made a higher low 3,672.9 in a 1H downtrend"
-  },
   {
    "key": "exp-2026-12-16T11:03:07+00:00-0-open-True-True",
    "t": "2026-12-16T12:51:26+00:00",
@@ -4134,6 +4123,26 @@
    "key": "pending-near-2026-12-16T18:21:43+00:00-15m close below 3,634.7 to confirm deman",
    "t": "2026-12-16T18:31:32+00:00",
    "text": "[early] price is at the pending level 3,634.7 (15m close below 3,634.7 to confirm demand breakdown)"
+  },
+  {
+   "key": "fade-20261216T1800",
+   "t": "2026-12-16T18:51:10+00:00",
+   "text": "[early] 15m push down smaller or less efficient (3.8 -> 1.6 ATR, eff 0.32 -> 1.0)"
+  },
+  {
+   "key": "no-new-low-20261216T1830",
+   "t": "2026-12-16T18:51:10+00:00",
+   "text": "[early] 15m made a higher low 3,634.2 in a 1H downtrend"
+  },
+  {
+   "key": "pullback-20261216T1800",
+   "t": "2026-12-16T18:51:10+00:00",
+   "text": "[early] 15m pullback against the 1H trend is 62% of the leg before"
+  },
+  {
+   "key": "compress-GOLD-1H-FVG-bear-20261216T1500Z",
+   "t": "2026-12-16T18:51:10+00:00",
+   "text": "[early] 15m compressing at the 1H bear FVG 3,648.7-3,654.1"
   }
  ],
  "theses": [
