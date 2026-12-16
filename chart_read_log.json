@@ -1679,7 +1679,11 @@
   "ref": {
    "Gold": 3638.1
   },
-  "out": {},
+  "out": {
+   "1h": {
+    "Gold": 0.54
+   }
+  },
   "review": {
    "scenarios": {
     "2026-12-16T18:21:43+00:00-0": {
@@ -1765,7 +1769,7 @@
     "2026-12-16T19:01:56+00:00-0": {
      "role": "primary",
      "dir": "down",
-     "status": "open",
+     "status": "invalidated",
      "area": null,
      "stalled": false
     },
@@ -1778,5 +1782,65 @@
     }
    }
   }
+ },
+ {
+  "id": "chart|2026-12-16T19:31:26+00:00",
+  "t": "2026-12-16T19:31:26+00:00",
+  "day": "day|2026-12-16T18:21:20+00:00",
+  "trigger": "GOLD pending condition met: 15m close above 3,657.2 bear OB proximal edge; GOLD the primary scenario was invalidated (invalidated by a 15m close 3,657.9 above 3,657.2 at 1:00 am); GOLD swept last week's low 3,662.3 and closed back (RVOL 0.8) (inside a 15m range)",
+  "tier": "significant technical event",
+  "strategy": "3",
+  "bias": {
+   "Gold": "flat"
+  },
+  "strength": {
+   "Gold": "normal"
+  },
+  "assessment": {
+   "Gold": {
+    "structure": "Bearish",
+    "pressure": "Bullish",
+    "stage": "emerging opposing pressure",
+    "regime": "correcting",
+    "evidence": "moderate",
+    "control": "Neither",
+    "control_trend": "deteriorating",
+    "momentum": "moderate",
+    "efficiency": "stable",
+    "opposing": "emerging",
+    "vulnerability": "moderate",
+    "continuation": "weak"
+   }
+  },
+  "usage": {
+   "prompt": 15597,
+   "cached": 0,
+   "answer": 811,
+   "thinking": 790,
+   "seconds": 10.1
+  },
+  "data_age": {
+   "Gold": 1
+  },
+  "timing": {
+   "data_age_min": 1,
+   "detected_after_close_min": 1,
+   "waited_min": 0,
+   "gemini_s": 10.1
+  },
+  "thesis": {
+   "Gold": {
+    "id": "T20261216-1931-15m",
+    "verdict": "new"
+   }
+  },
+  "flags": {
+   "Gold": []
+  },
+  "rejected": [],
+  "ref": {
+   "Gold": 3657.9
+  },
+  "out": {}
  }
 ]
