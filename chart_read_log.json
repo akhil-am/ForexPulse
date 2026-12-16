@@ -70,7 +70,7 @@
      "role": "primary",
      "dir": "down",
      "status": "open",
-     "area": null,
+     "area": "observed",
      "stalled": false
     }
    }
@@ -217,11 +217,71 @@
     "2026-12-16T06:11:17+00:00-0": {
      "role": "primary",
      "dir": "down",
-     "status": "open",
+     "status": "fulfilled",
      "area": null,
      "stalled": false
     }
    }
   }
+ },
+ {
+  "id": "chart|2026-12-16T06:32:57+00:00",
+  "t": "2026-12-16T06:32:57+00:00",
+  "day": "day|2026-12-16T06:32:38+00:00",
+  "trigger": "GOLD the primary scenario reached its objective (reached its objective 3,701.6 in the 15m candle to 12:00 pm): what follows decides; GOLD price is at the pending level 3,701.6 (15m close below Asia low)",
+  "tier": "significant technical event",
+  "strategy": "3",
+  "bias": {
+   "Gold": "flat"
+  },
+  "strength": {
+   "Gold": "normal"
+  },
+  "assessment": {
+   "Gold": {
+    "structure": "Bullish",
+    "pressure": "Bearish",
+    "stage": "emerging opposing pressure",
+    "regime": "consolidating",
+    "evidence": "moderate",
+    "control": "Bears",
+    "control_trend": "deteriorating",
+    "momentum": "weak",
+    "efficiency": "deteriorating",
+    "opposing": "emerging",
+    "vulnerability": "moderate",
+    "continuation": "poor"
+   }
+  },
+  "usage": {
+   "prompt": 15393,
+   "cached": 0,
+   "answer": 1415,
+   "thinking": 2139,
+   "seconds": 19.7
+  },
+  "data_age": {
+   "Gold": 2
+  },
+  "timing": {
+   "data_age_min": 2,
+   "detected_after_close_min": 0,
+   "waited_min": 0,
+   "gemini_s": 19.7
+  },
+  "thesis": {
+   "Gold": {
+    "id": "T20261216-0632-15m",
+    "verdict": "new"
+   }
+  },
+  "flags": {
+   "Gold": []
+  },
+  "rejected": [],
+  "ref": {
+   "Gold": 3701.6
+  },
+  "out": {}
  }
 ]
