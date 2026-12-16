@@ -390,7 +390,7 @@
      "role": "alternative",
      "dir": "down",
      "status": "open",
-     "area": null,
+     "area": "observed",
      "stalled": false
     }
    }
@@ -546,5 +546,67 @@
     }
    }
   }
+ },
+ {
+  "id": "chart|2026-12-16T09:03:13+00:00",
+  "t": "2026-12-16T09:03:13+00:00",
+  "day": "day|2026-12-16T09:02:53+00:00",
+  "trigger": "GOLD pending condition met: 15m close below today's London low; GOLD pending condition met: 1H close below protected low; GOLD closed through the respected 1H bull OB 3,688.6-3,701.8 (1H ranging: areas get crossed both ways)",
+  "tier": "significant technical event",
+  "strategy": "3",
+  "bias": {
+   "Gold": "down"
+  },
+  "strength": {
+   "Gold": "normal"
+  },
+  "assessment": {
+   "Gold": {
+    "structure": "Bearish",
+    "pressure": "Bearish",
+    "stage": "confirmed transition",
+    "regime": "trending",
+    "evidence": "strong",
+    "control": "Bears",
+    "control_trend": "strengthening",
+    "momentum": "strong",
+    "efficiency": "improving",
+    "opposing": "none",
+    "vulnerability": "low",
+    "continuation": "strong"
+   }
+  },
+  "usage": {
+   "prompt": 15679,
+   "cached": 0,
+   "answer": 1363,
+   "thinking": 2251,
+   "seconds": 24.4
+  },
+  "data_age": {
+   "Gold": 3
+  },
+  "timing": {
+   "data_age_min": 3,
+   "detected_after_close_min": 3,
+   "waited_min": 0,
+   "gemini_s": 24.4
+  },
+  "thesis": {
+   "Gold": {
+    "id": "T20261216-0832-15m",
+    "verdict": "strengthened"
+   }
+  },
+  "flags": {
+   "Gold": []
+  },
+  "rejected": [
+   "GOLD: scenario rejected - expects a rejection at a bear area that does not defend a bullish move: {\"role\": \"alternative\", \"direction\": \"Bullish\", \"path\": \"Pullback from 4H support retests the broken 3,696.9-3,706.2 bea"
+  ],
+  "ref": {
+   "Gold": 3685.8
+  },
+  "out": {}
  }
 ]
