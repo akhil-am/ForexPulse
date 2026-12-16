@@ -45,6 +45,10 @@ jobs:
           TECH_HEARTBEAT_MINUTES: ${{ vars.TECH_HEARTBEAT_MINUTES }}   # technical view: full reassessment at least this often (default 180)
           TECH_READS_FUSE: ${{ vars.TECH_READS_FUSE }}   # technical view: safety fuse, reads per day (default 96)
           TECH_MACRO: ${{ vars.TECH_MACRO }}   # technical view: 0 = do not show it the Market Bias view (default shown)
+          DAYVIEW_COOLDOWN_MINUTES: ${{ vars.DAYVIEW_COOLDOWN_MINUTES }}   # B44: routine news rebuilds Market Bias at most this often (default 120; 30 = before B44)
+          DAYVIEW_MATERIAL_BYPASS: ${{ vars.DAYVIEW_MATERIAL_BYPASS }}   # B44: off = material news waits for the cooldown too (default on)
+          SAME_STORY_COOLDOWN_MINUTES: ${{ vars.SAME_STORY_COOLDOWN_MINUTES }}   # B44: a story's routine follow-ups are analysed together after this (default 60; 30 = before B44)
+          STORY_MATERIAL_BYPASS: ${{ vars.STORY_MATERIAL_BYPASS }}   # B44: off = only a 10 skips the story's wait, as before (default on)
           FRED_API_KEY: ${{ secrets.FRED_API_KEY }}
           TWELVEDATA_API_KEY: ${{ secrets.TWELVEDATA_API_KEY }}
           FINNHUB_API_KEY: ${{ secrets.FINNHUB_API_KEY }}
