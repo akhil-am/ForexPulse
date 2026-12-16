@@ -392,7 +392,7 @@
     "2026-12-16T07:32:48+00:00-1": {
      "role": "alternative",
      "dir": "down",
-     "status": "open",
+     "status": "fulfilled",
      "area": "observed",
      "stalled": false
     }
@@ -474,7 +474,7 @@
     "2026-12-16T08:11:21+00:00-1": {
      "role": "alternative",
      "dir": "down",
-     "status": "open",
+     "status": "fulfilled",
      "area": null,
      "stalled": false
     }
@@ -547,7 +547,7 @@
     "2026-12-16T08:32:37+00:00-0": {
      "role": "primary",
      "dir": "down",
-     "status": "open",
+     "status": "fulfilled",
      "area": null,
      "stalled": false
     }
@@ -620,11 +620,73 @@
     "2026-12-16T09:03:13+00:00-0": {
      "role": "primary",
      "dir": "down",
-     "status": "open",
+     "status": "fulfilled",
      "area": null,
      "stalled": false
     }
    }
   }
+ },
+ {
+  "id": "chart|2026-12-16T09:31:44+00:00",
+  "t": "2026-12-16T09:31:44+00:00",
+  "day": "day|2026-12-16T09:11:22+00:00",
+  "trigger": "GOLD swept yesterday's low 3,673.3 and closed back (RVOL 1.4); GOLD swept equal lows 1H 3,673.3 and closed back (RVOL 1.4); GOLD the primary scenario reached its objective (reached its objective 3,673.3 in the 15m candle to 3:00 pm): what follows decides",
+  "tier": "significant technical event",
+  "strategy": "3",
+  "bias": {
+   "Gold": "down"
+  },
+  "strength": {
+   "Gold": "slight"
+  },
+  "assessment": {
+   "Gold": {
+    "structure": "Bearish",
+    "pressure": "Bearish",
+    "stage": "emerging opposing pressure",
+    "regime": "correcting",
+    "evidence": "moderate",
+    "control": "Bears",
+    "control_trend": "deteriorating",
+    "momentum": "moderate",
+    "efficiency": "deteriorating",
+    "opposing": "emerging",
+    "vulnerability": "moderate",
+    "continuation": "weak"
+   }
+  },
+  "usage": {
+   "prompt": 15716,
+   "cached": 0,
+   "answer": 1385,
+   "thinking": 3358,
+   "seconds": 37.6
+  },
+  "data_age": {
+   "Gold": 1
+  },
+  "timing": {
+   "data_age_min": 1,
+   "detected_after_close_min": 2,
+   "waited_min": 0,
+   "gemini_s": 37.6
+  },
+  "thesis": {
+   "Gold": {
+    "id": "T20261216-0931-15m",
+    "verdict": "new"
+   }
+  },
+  "flags": {
+   "Gold": []
+  },
+  "rejected": [
+   "GOLD: scenario rejected - expects a rejection at a bear area that does not defend a bullish move: {\"role\": \"alternative\", \"direction\": \"Bullish\", \"path\": \"Liquidity sweep at 3,673.3 fuels a deeper recovery back through"
+  ],
+  "ref": {
+   "Gold": 3680.5
+  },
+  "out": {}
  }
 ]
