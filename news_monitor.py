@@ -30,6 +30,7 @@ import yfinance as yf
 import assets
 import bot_memory as mem
 import chart_read
+import market_bridge
 import daily_bias
 import formatting as fmt
 import gemini_client
@@ -1190,6 +1191,7 @@ def main():
     # The day view in force is recorded with it, so the two can be compared.
     views = daily_bias._load_log()
     technical = lambda prompt, **extra: gemini_client.generate(prompt, role="analysis", grounded=False, timeout=60, **extra)
+    market_bridge.register(chart_read)   # MARKET_DATA=bridge: live futures candles for it (market_bridge.py)
     chart_read.watch(technical, price_snapshot, views[-1] if views else None, deadline=started + RUN_BUDGET)
     daily_bias.fill_grades()    # how the day views turned out, for the Record tab
     daily_bias.fill_grades(path=chart_read.LOG)
