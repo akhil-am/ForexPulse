@@ -2,9 +2,9 @@
  "asset": "Gold",
  "symbol": "GC=F",
  "source": "yahoo GC=F 1h/15m, completed candles",
- "updated": "2026-12-16T12:21:11+00:00",
- "last_candle": "2026-12-16T12:00:00+00:00",
- "price": 3678.800048828125,
+ "updated": "2026-12-16T12:33:21+00:00",
+ "last_candle": "2026-12-16T12:15:00+00:00",
+ "price": 3674.800048828125,
  "zones": {
   "GOLD-1H-FVG-bear-20261210T1500Z": {
    "tf": "1H",
@@ -1317,33 +1317,6 @@
  ],
  "measures": [
   {
-   "t": "2026-12-16T05:03:51+00:00",
-   "leg_1h": {
-    "dir": "up",
-    "atr": 3.3,
-    "eff": 0.85,
-    "vol": 2.2
-   },
-   "leg_15m": {
-    "dir": "down",
-    "atr": 2.4,
-    "eff": 1.0,
-    "vol": 0.5
-   },
-   "effort": {
-    "vol": 0.9,
-    "body": 1.2,
-    "progress": 3.5,
-    "per_vol": null
-   },
-   "regime": {
-    "1H": "consolidating",
-    "15m": "trending"
-   },
-   "flow": 1.0,
-   "pressure_tests": 0
-  },
-  {
    "t": "2026-12-16T05:41:15+00:00",
    "leg_1h": {
     "dir": "up",
@@ -1639,10 +1612,37 @@
    },
    "flow": 0.8,
    "pressure_tests": 0
+  },
+  {
+   "t": "2026-12-16T12:33:21+00:00",
+   "leg_1h": {
+    "dir": "down",
+    "atr": 3.2,
+    "eff": 0.67,
+    "vol": 1.0
+   },
+   "leg_15m": {
+    "dir": "up",
+    "atr": 2.2,
+    "eff": 1.0,
+    "vol": 0.8
+   },
+   "effort": {
+    "vol": 0.6,
+    "body": 0.9,
+    "progress": 0.2,
+    "per_vol": 0.19
+   },
+   "regime": {
+    "1H": "mixed",
+    "15m": "mixed"
+   },
+   "flow": 0.8,
+   "pressure_tests": 0
   }
  ],
  "measures_now": {
-  "t": "2026-12-16T12:21:11+00:00",
+  "t": "2026-12-16T12:33:21+00:00",
   "leg_1h": {
    "dir": "down",
    "atr": 3.2,
@@ -1657,20 +1657,20 @@
   },
   "effort": {
    "vol": 0.6,
-   "body": 1.4,
-   "progress": 0.5,
-   "per_vol": 0.75
+   "body": 0.9,
+   "progress": 0.2,
+   "per_vol": 0.19
   },
   "regime": {
    "1H": "mixed",
-   "15m": "consolidating"
+   "15m": "mixed"
   },
   "flow": 0.8,
   "pressure_tests": 0
  },
  "freshness": {
-  "last_candle_end": "2026-12-16T12:15+00:00",
-  "age_minutes": 6,
+  "last_candle_end": "2026-12-16T12:30+00:00",
+  "age_minutes": 3,
   "missing_24h": 0,
   "duplicates": 0,
   "volume": true,
@@ -1740,7 +1740,7 @@
    "lo": 3663.1001,
    "hi": 3679.5,
    "created": "2026-12-11T03:00:00+00:00",
-   "state": "touched 3x, 72% in"
+   "state": "touched 3x, 77% in"
   },
   "GOLD-1H-OB-bear-20261213T2300Z": {
    "tf": "1H",
@@ -1902,7 +1902,7 @@
    "lo": 3672.0,
    "hi": 3675.1001,
    "created": "2026-12-16T11:15:00+00:00",
-   "state": "fresh"
+   "state": "touched 1x, 71% in"
   },
   "GOLD-15m-OB-bear-20261215T2000Z": {
    "tf": "15m",
@@ -1969,12 +1969,12 @@
   }
  },
  "last_read": {
-  "t": "2026-12-16T11:51:18+00:00",
-  "trigger": "GOLD 15m push down smaller or less efficient (5.3 -> 2.8 ATR, eff 1.0 -> 0.87); GOLD 15m compressing at the 4H bull OB 3,661.9-3,685.0",
+  "t": "2026-12-16T12:33:21+00:00",
+  "trigger": "GOLD 1H regime reading consolidating -> mixed; GOLD swept yesterday's low 3,673.3 and closed back (RVOL 0.6) (inside a 15m range); GOLD the primary scenario made little progress toward its objective 3,662.3 in 6 hours",
   "call": "Bearish",
   "strength": "Slight",
-  "why": "1H structure remains bearish following breakdown through 3,690.5, but downward momentum is decelerating inside 4H support with repeated sweeps of 3,673.3. Invalidation sits above 3,689.0",
-  "changed": "15m down legs compressed; testing 15m bear OB",
+  "why": "1H structure is bearish below 3,690.5, but downward momentum is stalling with repeated sweeps of 3,673.3 inside 4H support. Invalidation sits above 3,684.7",
+  "changed": "Repeated sweep of 3,673.3 as downside momentum stalls into compression",
   "pending": [
    {
     "condition": "15m close below London low",
@@ -1984,7 +1984,7 @@
    },
    {
     "condition": "15m close above internal swing high",
-    "level": 3689.0,
+    "level": 3684.7,
     "direction": "above",
     "zone": null
    }
@@ -1995,19 +1995,19 @@
   "stage": "emerging opposing pressure",
   "regime": "consolidating",
   "evidence": "moderate",
-  "primary": "Rejection from 15m bear OB at 3,678.5-3,684.1 resumes downward pressure through London low 3,666.9 toward 3,662.3",
-  "alternative": "Absorption holds 4H support, breaking 3,689.0 to retest 3,707.0",
-  "changes_view": "A 15m close above swing high 3,689.0 invalidates bearish pressure",
-  "draw": "Equal lows and last week's low at 3,662.3",
+  "primary": "Controlled breakdown through 3,666.9 London low toward the key liquidity cluster at 3,662.3",
+  "alternative": "Absorption at 3,673.3 fuels a corrective bounce through 3,684.7 toward overhead supply at 3,696.9",
+  "changes_view": "A 15m close above swing high 3,884.7 would invalidate immediate bearish pressure",
+  "draw": "Liquidity cluster at 3,662.3",
   "evidence_for": [
    "1H structure bearish after CHoCH down through 3,690.5",
-   "15m structure trend down below 3,689.0 swing high",
-   "Supply intact at 1H bear OB 3,699.8-3,715.3"
+   "Price trading below broken 4H block 3,679.0-3,690.9",
+   "Overhead supply defended at 3,678.5-3,684.1"
   ],
   "evidence_against": [
-   "Downward legs contracted from 5.3 to 2.8 ATR",
-   "Repeated sweeps of 3,673.3 without downside extension",
-   "Price compressing inside 4H bullish order block"
+   "Repeated sweeps of 3,673.3 without downside acceptance",
+   "Down legs showing decreasing size and volume",
+   "15m consolidation with efficiency near zero"
   ],
   "control": "Bears",
   "control_trend": "deteriorating",
@@ -2016,69 +2016,14 @@
   "opposing": "emerging",
   "vulnerability": "moderate",
   "continuation": "weak",
-  "control_note": "Bears hold structural control, but downward momentum is deteriorating as repeated rejections at 3,673.3 generate consolidation",
+  "control_note": "Bears hold structural dominance, but continuation is poor as repeated absorption at 3,673.3 creates tight 15m compression",
   "thesis": {
    "id": "T20261216-0931-15m",
-   "verdict": "maintained",
+   "verdict": "weakened",
    "flags": []
   }
  },
  "reads": [
-  {
-   "t": "2026-12-16T05:03:51+00:00",
-   "trigger": "chart changed since the last read: no earlier read to compare with",
-   "call": "Neutral",
-   "strength": "Normal",
-   "why": "1H structure is bullish but price is correcting in discount, driven by 15m bearish breaks towards protected low 3,693.0 amidst overlapping support zones",
-   "changed": "First evaluation of session; 15m down trend active",
-   "pending": [
-    {
-     "condition": "15m close below inducement swing low",
-     "level": 3705.0,
-     "direction": "below",
-     "zone": null
-    },
-    {
-     "condition": "15m close above swing high shifting 15m character",
-     "level": 3714.7,
-     "direction": "above",
-     "zone": "GOLD-15m-FVG-bear-20261216T0000Z"
-    }
-   ],
-   "strategy": "3",
-   "structure": "Bullish",
-   "pressure": "Bearish",
-   "stage": "emerging opposing pressure",
-   "regime": "correcting",
-   "evidence": "moderate",
-   "primary": "Continuation of 15m corrective decline to sweep 3,705.0 inducement before testing 1H bullish order block 3,688.6-3,701.8",
-   "alternative": "Bulls defend 1H OB support, generating a 15m structure shift above 3,714.7 towards 3,724.5",
-   "changes_view": "15m close above 3,732.1 flips bias bullish; 1H close below 3,693.0 confirms bearish transition",
-   "draw": "Untaken 15m swing low at 3,705.0",
-   "evidence_for": [
-    "15m BOS down through 3,714.7",
-    "Recent bear FVGs respected on 15m",
-    "High-volume break below 3,723.7"
-   ],
-   "evidence_against": [
-    "1H trend is structurally bullish",
-    "Price sits in 1H discount at 24%",
-    "15m down legs showing reduced pace"
-   ],
-   "control": "Bears",
-   "control_trend": "deteriorating",
-   "momentum": "moderate",
-   "efficiency": "deteriorating",
-   "opposing": "emerging",
-   "vulnerability": "moderate",
-   "continuation": "moderate",
-   "control_note": "Bears control tactical momentum on 15m, though declining down-leg sizes indicate weakening push into 1H discount support",
-   "thesis": {
-    "id": "T20261216-0503-15m",
-    "verdict": "new",
-    "flags": []
-   }
-  },
   {
    "t": "2026-12-16T05:41:15+00:00",
    "trigger": "GOLD price is at the pending level 3,714.7 (15m close above swing high shifting 15m character); GOLD 15m made a lower high 3,725.7 in a 1H uptrend",
@@ -2626,6 +2571,61 @@
     "verdict": "maintained",
     "flags": []
    }
+  },
+  {
+   "t": "2026-12-16T12:33:21+00:00",
+   "trigger": "GOLD 1H regime reading consolidating -> mixed; GOLD swept yesterday's low 3,673.3 and closed back (RVOL 0.6) (inside a 15m range); GOLD the primary scenario made little progress toward its objective 3,662.3 in 6 hours",
+   "call": "Bearish",
+   "strength": "Slight",
+   "why": "1H structure is bearish below 3,690.5, but downward momentum is stalling with repeated sweeps of 3,673.3 inside 4H support. Invalidation sits above 3,684.7",
+   "changed": "Repeated sweep of 3,673.3 as downside momentum stalls into compression",
+   "pending": [
+    {
+     "condition": "15m close below London low",
+     "level": 3666.9,
+     "direction": "below",
+     "zone": null
+    },
+    {
+     "condition": "15m close above internal swing high",
+     "level": 3684.7,
+     "direction": "above",
+     "zone": null
+    }
+   ],
+   "strategy": "3",
+   "structure": "Bearish",
+   "pressure": "Bearish",
+   "stage": "emerging opposing pressure",
+   "regime": "consolidating",
+   "evidence": "moderate",
+   "primary": "Controlled breakdown through 3,666.9 London low toward the key liquidity cluster at 3,662.3",
+   "alternative": "Absorption at 3,673.3 fuels a corrective bounce through 3,684.7 toward overhead supply at 3,696.9",
+   "changes_view": "A 15m close above swing high 3,884.7 would invalidate immediate bearish pressure",
+   "draw": "Liquidity cluster at 3,662.3",
+   "evidence_for": [
+    "1H structure bearish after CHoCH down through 3,690.5",
+    "Price trading below broken 4H block 3,679.0-3,690.9",
+    "Overhead supply defended at 3,678.5-3,684.1"
+   ],
+   "evidence_against": [
+    "Repeated sweeps of 3,673.3 without downside acceptance",
+    "Down legs showing decreasing size and volume",
+    "15m consolidation with efficiency near zero"
+   ],
+   "control": "Bears",
+   "control_trend": "deteriorating",
+   "momentum": "weak",
+   "efficiency": "deteriorating",
+   "opposing": "emerging",
+   "vulnerability": "moderate",
+   "continuation": "weak",
+   "control_note": "Bears hold structural dominance, but continuation is poor as repeated absorption at 3,673.3 creates tight 15m compression",
+   "thesis": {
+    "id": "T20261216-0931-15m",
+    "verdict": "weakened",
+    "flags": []
+   }
   }
  ],
  "expectations": [
@@ -3058,8 +3058,8 @@
    "status": "open",
    "thesis": "T20261216-0931-15m",
    "revision": 1,
-   "bars": 6,
-   "checked_to": "2026-12-16T12:00:00+00:00",
+   "bars": 7,
+   "checked_to": "2026-12-16T12:15:00+00:00",
    "best": 0.61
   },
   {
@@ -3087,13 +3087,14 @@
    "status": "open",
    "thesis": "T20261216-0931-15m",
    "revision": 2,
-   "bars": 4,
-   "checked_to": "2026-12-16T12:00:00+00:00",
+   "bars": 5,
+   "checked_to": "2026-12-16T12:15:00+00:00",
    "best": 0.28,
    "touch": "2026-12-16T11:30:00+00:00",
    "touch_after": [
     3676.39990234375,
-    3678.800048828125
+    3678.800048828125,
+    3674.800048828125
    ],
    "stalled": "2026-12-16T12:15:00+00:00"
   },
@@ -3122,15 +3123,15 @@
    "status": "open",
    "thesis": null,
    "revision": null,
-   "bars": 4,
-   "checked_to": "2026-12-16T12:00:00+00:00",
+   "bars": 5,
+   "checked_to": "2026-12-16T12:15:00+00:00",
    "touch": "2026-12-16T11:15:00+00:00",
-   "touch_after": [
-    3681.5,
-    3676.39990234375,
-    3678.800048828125
-   ],
-   "best": 0.77
+   "best": 0.77,
+   "area_result": {
+    "t": "2026-12-16T11:15:00+00:00",
+    "verdict": "weaker than expected",
+    "word": "weak reaction"
+   }
   },
   {
    "id": "2026-12-16T11:51:18+00:00-1",
@@ -3157,24 +3158,16 @@
    "status": "open",
    "thesis": null,
    "revision": null,
-   "bars": 1,
-   "checked_to": "2026-12-16T12:00:00+00:00",
+   "bars": 2,
+   "checked_to": "2026-12-16T12:15:00+00:00",
    "touch": "2026-12-16T12:00:00+00:00",
-   "touch_after": [],
+   "touch_after": [
+    3674.800048828125
+   ],
    "best": 0.0
   }
  ],
  "narrative": [
-  {
-   "key": "fade-20261216T0515",
-   "t": "2026-12-16T06:01:58+00:00",
-   "text": "[early] 15m push up smaller or less efficient (1.6 -> 1.2 ATR, eff 0.93 -> 0.08)"
-  },
-  {
-   "key": "no-new-high-20261216T0545",
-   "t": "2026-12-16T06:01:58+00:00",
-   "text": "[early] 15m made a lower high 3,714.2 in a 1H uptrend"
-  },
   {
    "key": "read-2026-12-16T06:11:17+00:00",
    "t": "2026-12-16T06:11:17+00:00",
@@ -3464,6 +3457,16 @@
    "key": "exp-2026-12-16T11:03:07+00:00-0-open-False-True",
    "t": "2026-12-16T12:21:11+00:00",
    "text": "expectation primary bearish 15m (read 4:33 pm): \"Price pushes down from fresh 15m supply, breaking 3,667.7 towards the 3,662.3 liquidity cluster\"; stalled: 28% of the way to its objective at half its horizon"
+  },
+  {
+   "key": "exp-2026-12-16T11:03:07+00:00-1-open-True-False",
+   "t": "2026-12-16T12:33:21+00:00",
+   "text": "expectation alternative bullish 15m (read 4:33 pm): \"Absorption inside 4H bull OB spurs a bounce back through 3,678.5 toward 3,689.0\"; at its area expected rejection, got weak reaction - weaker than expected; open, 5 of "
+  },
+  {
+   "key": "read-2026-12-16T12:33:21+00:00",
+   "t": "2026-12-16T12:33:21+00:00",
+   "text": "AI read: Bearish Slight, emerging opposing pressure, thesis T20261216-0931-15m weakened, Bears deteriorating - primary: Compression resolves lower, taking London low 3,666.9 and driving into 3,662.3 liquidity cluster"
   }
  ],
  "theses": [
@@ -3776,10 +3779,10 @@
    "current": {
     "dir": "down",
     "horizon": "15m",
-    "path": "Price rejects from 15m bear OB 3,678.5-3,684.1 and extends downward through 3,666.9 toward the 3,662.3 liquidity cluster",
+    "path": "Compression resolves lower, taking London low 3,666.9 and driving into 3,662.3 liquidity cluster",
     "area": "GOLD-15m-OB-bear-20261216T0945Z",
     "objective": 3662.3,
-    "invalidation": 3689.0,
+    "invalidation": 3684.7,
     "invalidation_direction": "above",
     "expected_reaction": "continuation"
    },
@@ -3789,13 +3792,13 @@
     "stage": "emerging opposing pressure",
     "evidence_for": [
      "1H structure bearish after CHoCH down through 3,690.5",
-     "15m structure trend down below 3,689.0 swing high",
-     "Supply intact at 1H bear OB 3,699.8-3,715.3"
+     "Price trading below broken 4H block 3,679.0-3,690.9",
+     "Overhead supply defended at 3,678.5-3,684.1"
     ],
     "evidence_against": [
-     "Downward legs contracted from 5.3 to 2.8 ATR",
-     "Repeated sweeps of 3,673.3 without downside extension",
-     "Price compressing inside 4H bullish order block"
+     "Repeated sweeps of 3,673.3 without downside acceptance",
+     "Down legs showing decreasing size and volume",
+     "15m consolidation with efficiency near zero"
     ]
    },
    "original_expectation": "2026-12-16T09:31:44+00:00-0",
@@ -3837,6 +3840,14 @@
      "verdict": "maintained",
      "reason": "Active 15m thesis maintained as price remains below 3,689.0 invalidation and is testing 15m overhead supply",
      "path": "Price rejects from 15m bear OB 3,678.5-3,684.1 and extends downward through 3,666.9 toward the 3,662.3 liquidity cluster",
+     "changes": [],
+     "expectation": null
+    },
+    {
+     "t": "2026-12-16T12:33:21+00:00",
+     "verdict": "weakened",
+     "reason": "Downside progress has stalled at 28% of objective with downward leg volume contracting and repeated absorption at 3,673.3",
+     "path": "Compression resolves lower, taking London low 3,666.9 and driving into 3,662.3 liquidity cluster",
      "changes": [],
      "expectation": null
     }

@@ -1,67 +1,11 @@
 {
- "last_check": "2026-12-16T12:21:11+00:00",
+ "last_check": "2026-12-16T12:33:21+00:00",
  "material": [
   "no earlier read to compare with"
  ],
- "checked": "2026-12-16T12:00:00+00:00",
- "early_kinds": [
-  "objective not reached",
-  "regime change",
-  "sweep"
- ],
- "carry": [
-  {
-   "key": "sweep-yesterday's low-20261216T1200",
-   "tier": "early",
-   "kind": "sweep",
-   "what": "swept yesterday's low 3,673.3 and closed back (RVOL 0.6) (inside a 15m range)",
-   "dir": "up",
-   "range_pos": null,
-   "weakens": null,
-   "t": "2026-12-16T12:00:00+00:00",
-   "bar": 15,
-   "level": 3673.3,
-   "strength": 0.6,
-   "near": true,
-   "atr": 16.158319105566626,
-   "market": "GOLD",
-   "first_seen": "2026-12-16T12:21:11+00:00"
-  },
-  {
-   "key": "regime-1H-consolidating-mixed-20261216",
-   "tier": "early",
-   "kind": "regime change",
-   "what": "1H regime reading consolidating -> mixed",
-   "dir": null,
-   "range_pos": null,
-   "weakens": null,
-   "t": "2026-12-16T12:00:00+00:00",
-   "bar": 15,
-   "level": null,
-   "strength": null,
-   "near": true,
-   "atr": 16.158319105566626,
-   "market": "GOLD",
-   "first_seen": "2026-12-16T12:02:00+00:00"
-  },
-  {
-   "key": "expect-2026-12-16T11:03:07+00:00-0-stalled",
-   "tier": "early",
-   "kind": "objective not reached",
-   "what": "the primary scenario made little progress toward its objective 3,662.3 in 6 hours",
-   "dir": null,
-   "range_pos": null,
-   "weakens": "down",
-   "t": "2026-12-16T12:15:00+00:00",
-   "bar": 15,
-   "level": 3662.3,
-   "strength": null,
-   "near": true,
-   "atr": 16.158319105566626,
-   "market": "GOLD",
-   "first_seen": "2026-12-16T12:21:11+00:00"
-  }
- ],
+ "checked": "2026-12-16T12:15:00+00:00",
+ "early_kinds": [],
+ "carry": [],
  "avoided": {
   "2026-12-16": {
    "early sign not yet confirmed": 16,
@@ -69,31 +13,15 @@
    "same development at an area just read": 10
   }
  },
- "open": [
-  {
-   "what": "swept yesterday's low 3,673.3 and closed back (RVOL 0.6) (inside a 15m range)",
-   "tier": "early",
-   "first_seen": "2026-12-16T12:21:11+00:00"
-  },
-  {
-   "what": "1H regime reading consolidating -> mixed",
-   "tier": "early",
-   "first_seen": "2026-12-16T12:02:00+00:00"
-  },
-  {
-   "what": "the primary scenario made little progress toward its objective 3,662.3 in 6 hours",
-   "tier": "early",
-   "first_seen": "2026-12-16T12:21:11+00:00"
-  }
- ],
- "attempted": "2026-12-16T11:51:18+00:00",
+ "open": [],
+ "attempted": "2026-12-16T12:33:21+00:00",
  "api": {
   "day": "2026-12-16",
-  "calls": 12,
-  "prompt": 184276,
+  "calls": 13,
+  "prompt": 200463,
   "cached": 0,
-  "answer": 14295,
-  "thinking": 21673,
+  "answer": 15312,
+  "thinking": 22251,
   "seconds": [
    15.1,
    8.5,
@@ -106,7 +34,8 @@
    37.6,
    8.7,
    27.3,
-   22.1
+   22.1,
+   12.7
   ]
  },
  "seen": [
@@ -145,72 +74,13 @@
   "sweep-yesterday's low-20261216T1030",
   "fade-20261216T1100",
   "compress-GOLD-4H-OB-bull-20261202T1500Z",
-  "sweep-yesterday's low-20261216T1115"
+  "sweep-yesterday's low-20261216T1115",
+  "compress-GOLD-4H-OB-bull-20261202T1500Z",
+  "regime-1H-consolidating-mixed-20261216",
+  "sweep-yesterday's low-20261216T1200",
+  "expect-2026-12-16T11:03:07+00:00-0-stalled"
  ],
  "areas": [
-  {
-   "kind": "pending met",
-   "dir": null,
-   "level": 3688.7,
-   "strength": null,
-   "t": "2026-12-16T09:03:13+00:00",
-   "bar": 15,
-   "fp": "{\"external\": [], \"protected\": [\"high\", 3748.2], \"regime\": \"consolidating\", \"trend\": [\"down\", \"down\"], \"zones\": {\"GOLD-1H-FVG-bear-20261210T1500Z\": false, \"GOLD-1H-FVG-bear-20261214T0100Z\": true, \"GOLD-1H-OB-bear-20261209T2000Z\": true, \"GOLD-1H-OB-bear-20261210T1300Z\": false, \"GOLD-1H-OB-bear-20261210T1600Z\": true, \"GOLD-1H-OB-bear-20261213T2300Z\": false, \"GOLD-1H-OB-bull-20261211T0300Z\": true, \"GOLD-4H-FVG-bear-20261210T1500Z\": true, \"GOLD-4H-FVG-bear-20261215T2300Z\": false, \"GOLD-4H-FVG-bull-20261202T0700Z\": false, \"GOLD-4H-OB-bear-20261117T1100Z\": true, \"GOLD-4H-OB-bear-20261210T0300Z\": false, \"GOLD-4H-OB-bear-20261214T1100Z\": true, \"GOLD-4H-OB-bear-20261215T1500Z\": false, \"GOLD-4H-OB-bull-20261125T2300Z\": true, \"GOLD-4H-OB-bull-20261201T2300Z\": false, \"GOLD-4H-OB-bull-20261202T1500Z\": true, \"GOLD-4H-OB-bull-20261204T0300Z\": true, \"GOLD-4H-OB-bull-20261210T2300Z\": true, \"GOLD-4H-OB-bull-20261214T1900Z\": true}}"
-  },
-  {
-   "kind": "pending met",
-   "dir": null,
-   "level": 3693.0,
-   "strength": null,
-   "t": "2026-12-16T09:03:13+00:00",
-   "bar": 15,
-   "fp": "{\"external\": [], \"protected\": [\"high\", 3748.2], \"regime\": \"consolidating\", \"trend\": [\"down\", \"down\"], \"zones\": {\"GOLD-1H-FVG-bear-20261210T1500Z\": false, \"GOLD-1H-FVG-bear-20261214T0100Z\": true, \"GOLD-1H-OB-bear-20261209T2000Z\": true, \"GOLD-1H-OB-bear-20261210T1300Z\": false, \"GOLD-1H-OB-bear-20261210T1600Z\": true, \"GOLD-1H-OB-bear-20261213T2300Z\": false, \"GOLD-1H-OB-bull-20261211T0300Z\": true, \"GOLD-4H-FVG-bear-20261210T1500Z\": true, \"GOLD-4H-FVG-bear-20261215T2300Z\": false, \"GOLD-4H-FVG-bull-20261202T0700Z\": false, \"GOLD-4H-OB-bear-20261117T1100Z\": true, \"GOLD-4H-OB-bear-20261210T0300Z\": false, \"GOLD-4H-OB-bear-20261214T1100Z\": true, \"GOLD-4H-OB-bear-20261215T1500Z\": false, \"GOLD-4H-OB-bull-20261125T2300Z\": true, \"GOLD-4H-OB-bull-20261201T2300Z\": false, \"GOLD-4H-OB-bull-20261202T1500Z\": true, \"GOLD-4H-OB-bull-20261204T0300Z\": true, \"GOLD-4H-OB-bull-20261210T2300Z\": true, \"GOLD-4H-OB-bull-20261214T1900Z\": true}}"
-  },
-  {
-   "kind": "acceptance",
-   "dir": "down",
-   "level": 3695.2001,
-   "strength": null,
-   "t": "2026-12-16T09:03:13+00:00",
-   "bar": 15,
-   "fp": "{\"external\": [], \"protected\": [\"high\", 3748.2], \"regime\": \"consolidating\", \"trend\": [\"down\", \"down\"], \"zones\": {\"GOLD-1H-FVG-bear-20261210T1500Z\": false, \"GOLD-1H-FVG-bear-20261214T0100Z\": true, \"GOLD-1H-OB-bear-20261209T2000Z\": true, \"GOLD-1H-OB-bear-20261210T1300Z\": false, \"GOLD-1H-OB-bear-20261210T1600Z\": true, \"GOLD-1H-OB-bear-20261213T2300Z\": false, \"GOLD-1H-OB-bull-20261211T0300Z\": true, \"GOLD-4H-FVG-bear-20261210T1500Z\": true, \"GOLD-4H-FVG-bear-20261215T2300Z\": false, \"GOLD-4H-FVG-bull-20261202T0700Z\": false, \"GOLD-4H-OB-bear-20261117T1100Z\": true, \"GOLD-4H-OB-bear-20261210T0300Z\": false, \"GOLD-4H-OB-bear-20261214T1100Z\": true, \"GOLD-4H-OB-bear-20261215T1500Z\": false, \"GOLD-4H-OB-bull-20261125T2300Z\": true, \"GOLD-4H-OB-bull-20261201T2300Z\": false, \"GOLD-4H-OB-bull-20261202T1500Z\": true, \"GOLD-4H-OB-bull-20261204T0300Z\": true, \"GOLD-4H-OB-bull-20261210T2300Z\": true, \"GOLD-4H-OB-bull-20261214T1900Z\": true}}"
-  },
-  {
-   "kind": "acceptance",
-   "dir": "down",
-   "level": 3714.55,
-   "strength": null,
-   "t": "2026-12-16T09:03:13+00:00",
-   "bar": 15,
-   "fp": "{\"external\": [], \"protected\": [\"high\", 3748.2], \"regime\": \"consolidating\", \"trend\": [\"down\", \"down\"], \"zones\": {\"GOLD-1H-FVG-bear-20261210T1500Z\": false, \"GOLD-1H-FVG-bear-20261214T0100Z\": true, \"GOLD-1H-OB-bear-20261209T2000Z\": true, \"GOLD-1H-OB-bear-20261210T1300Z\": false, \"GOLD-1H-OB-bear-20261210T1600Z\": true, \"GOLD-1H-OB-bear-20261213T2300Z\": false, \"GOLD-1H-OB-bull-20261211T0300Z\": true, \"GOLD-4H-FVG-bear-20261210T1500Z\": true, \"GOLD-4H-FVG-bear-20261215T2300Z\": false, \"GOLD-4H-FVG-bull-20261202T0700Z\": false, \"GOLD-4H-OB-bear-20261117T1100Z\": true, \"GOLD-4H-OB-bear-20261210T0300Z\": false, \"GOLD-4H-OB-bear-20261214T1100Z\": true, \"GOLD-4H-OB-bear-20261215T1500Z\": false, \"GOLD-4H-OB-bull-20261125T2300Z\": true, \"GOLD-4H-OB-bull-20261201T2300Z\": false, \"GOLD-4H-OB-bull-20261202T1500Z\": true, \"GOLD-4H-OB-bull-20261204T0300Z\": true, \"GOLD-4H-OB-bull-20261210T2300Z\": true, \"GOLD-4H-OB-bull-20261214T1900Z\": true}}"
-  },
-  {
-   "kind": "sweep",
-   "dir": "up",
-   "level": 3673.3,
-   "strength": 1.4,
-   "t": "2026-12-16T09:31:44+00:00",
-   "bar": 15,
-   "fp": "{\"external\": [], \"protected\": [\"high\", 3748.2], \"regime\": \"consolidating\", \"trend\": [\"down\", \"down\"], \"zones\": {\"GOLD-1H-FVG-bear-20261210T1500Z\": false, \"GOLD-1H-FVG-bear-20261214T0100Z\": true, \"GOLD-1H-OB-bear-20261209T2000Z\": true, \"GOLD-1H-OB-bear-20261210T1300Z\": false, \"GOLD-1H-OB-bear-20261210T1600Z\": true, \"GOLD-1H-OB-bear-20261213T2300Z\": false, \"GOLD-1H-OB-bull-20261211T0300Z\": true, \"GOLD-4H-FVG-bear-20261210T1500Z\": true, \"GOLD-4H-FVG-bear-20261215T2300Z\": false, \"GOLD-4H-FVG-bull-20261202T0700Z\": false, \"GOLD-4H-OB-bear-20261117T1100Z\": true, \"GOLD-4H-OB-bear-20261210T0300Z\": false, \"GOLD-4H-OB-bear-20261214T1100Z\": true, \"GOLD-4H-OB-bear-20261215T1500Z\": false, \"GOLD-4H-OB-bull-20261125T2300Z\": true, \"GOLD-4H-OB-bull-20261201T2300Z\": false, \"GOLD-4H-OB-bull-20261202T1500Z\": true, \"GOLD-4H-OB-bull-20261204T0300Z\": true, \"GOLD-4H-OB-bull-20261210T2300Z\": true, \"GOLD-4H-OB-bull-20261214T1900Z\": true}}"
-  },
-  {
-   "kind": "sweep",
-   "dir": "up",
-   "level": 3673.3,
-   "strength": 1.4,
-   "t": "2026-12-16T09:31:44+00:00",
-   "bar": 15,
-   "fp": "{\"external\": [], \"protected\": [\"high\", 3748.2], \"regime\": \"consolidating\", \"trend\": [\"down\", \"down\"], \"zones\": {\"GOLD-1H-FVG-bear-20261210T1500Z\": false, \"GOLD-1H-FVG-bear-20261214T0100Z\": true, \"GOLD-1H-OB-bear-20261209T2000Z\": true, \"GOLD-1H-OB-bear-20261210T1300Z\": false, \"GOLD-1H-OB-bear-20261210T1600Z\": true, \"GOLD-1H-OB-bear-20261213T2300Z\": false, \"GOLD-1H-OB-bull-20261211T0300Z\": true, \"GOLD-4H-FVG-bear-20261210T1500Z\": true, \"GOLD-4H-FVG-bear-20261215T2300Z\": false, \"GOLD-4H-FVG-bull-20261202T0700Z\": false, \"GOLD-4H-OB-bear-20261117T1100Z\": true, \"GOLD-4H-OB-bear-20261210T0300Z\": false, \"GOLD-4H-OB-bear-20261214T1100Z\": true, \"GOLD-4H-OB-bear-20261215T1500Z\": false, \"GOLD-4H-OB-bull-20261125T2300Z\": true, \"GOLD-4H-OB-bull-20261201T2300Z\": false, \"GOLD-4H-OB-bull-20261202T1500Z\": true, \"GOLD-4H-OB-bull-20261204T0300Z\": true, \"GOLD-4H-OB-bull-20261210T2300Z\": true, \"GOLD-4H-OB-bull-20261214T1900Z\": true}}"
-  },
-  {
-   "kind": "objective reached",
-   "dir": null,
-   "level": 3673.3,
-   "strength": null,
-   "t": "2026-12-16T09:31:44+00:00",
-   "bar": 15,
-   "fp": "{\"external\": [], \"protected\": [\"high\", 3748.2], \"regime\": \"consolidating\", \"trend\": [\"down\", \"down\"], \"zones\": {\"GOLD-1H-FVG-bear-20261210T1500Z\": false, \"GOLD-1H-FVG-bear-20261214T0100Z\": true, \"GOLD-1H-OB-bear-20261209T2000Z\": true, \"GOLD-1H-OB-bear-20261210T1300Z\": false, \"GOLD-1H-OB-bear-20261210T1600Z\": true, \"GOLD-1H-OB-bear-20261213T2300Z\": false, \"GOLD-1H-OB-bull-20261211T0300Z\": true, \"GOLD-4H-FVG-bear-20261210T1500Z\": true, \"GOLD-4H-FVG-bear-20261215T2300Z\": false, \"GOLD-4H-FVG-bull-20261202T0700Z\": false, \"GOLD-4H-OB-bear-20261117T1100Z\": true, \"GOLD-4H-OB-bear-20261210T0300Z\": false, \"GOLD-4H-OB-bear-20261214T1100Z\": true, \"GOLD-4H-OB-bear-20261215T1500Z\": false, \"GOLD-4H-OB-bull-20261125T2300Z\": true, \"GOLD-4H-OB-bull-20261201T2300Z\": false, \"GOLD-4H-OB-bull-20261202T1500Z\": true, \"GOLD-4H-OB-bull-20261204T0300Z\": true, \"GOLD-4H-OB-bull-20261210T2300Z\": true, \"GOLD-4H-OB-bull-20261214T1900Z\": true}}"
-  },
   {
    "kind": "sweep",
    "dir": "up",
@@ -246,16 +116,34 @@
    "t": "2026-12-16T11:51:18+00:00",
    "bar": 15,
    "fp": "{\"external\": [], \"protected\": [\"high\", 3748.2], \"regime\": \"consolidating\", \"trend\": [\"down\", \"down\"], \"zones\": {\"GOLD-1H-FVG-bear-20261210T1500Z\": false, \"GOLD-1H-FVG-bear-20261214T0100Z\": true, \"GOLD-1H-FVG-bear-20261216T0800Z\": true, \"GOLD-1H-OB-bear-20261209T2000Z\": true, \"GOLD-1H-OB-bear-20261210T1300Z\": false, \"GOLD-1H-OB-bear-20261210T1600Z\": true, \"GOLD-1H-OB-bear-20261213T2300Z\": false, \"GOLD-1H-OB-bear-20261216T0300Z\": false, \"GOLD-1H-OB-bull-20261211T0300Z\": true, \"GOLD-4H-FVG-bear-20261210T1500Z\": true, \"GOLD-4H-FVG-bear-20261215T2300Z\": false, \"GOLD-4H-FVG-bull-20261202T0700Z\": false, \"GOLD-4H-OB-bear-20261117T1100Z\": true, \"GOLD-4H-OB-bear-20261210T0300Z\": false, \"GOLD-4H-OB-bear-20261214T1100Z\": true, \"GOLD-4H-OB-bear-20261215T1500Z\": true, \"GOLD-4H-OB-bull-20261125T2300Z\": true, \"GOLD-4H-OB-bull-20261201T2300Z\": false, \"GOLD-4H-OB-bull-20261202T1500Z\": true, \"GOLD-4H-OB-bull-20261204T0300Z\": true, \"GOLD-4H-OB-bull-20261210T2300Z\": true}}"
+  },
+  {
+   "kind": "sweep",
+   "dir": "up",
+   "level": 3673.3,
+   "strength": 0.6,
+   "t": "2026-12-16T12:33:21+00:00",
+   "bar": 15,
+   "fp": "{\"external\": [], \"protected\": [\"high\", 3748.2], \"regime\": \"mixed\", \"trend\": [\"down\", \"down\"], \"zones\": {\"GOLD-1H-FVG-bear-20261210T1500Z\": false, \"GOLD-1H-FVG-bear-20261214T0100Z\": true, \"GOLD-1H-FVG-bear-20261216T0800Z\": true, \"GOLD-1H-OB-bear-20261209T2000Z\": true, \"GOLD-1H-OB-bear-20261210T1300Z\": false, \"GOLD-1H-OB-bear-20261210T1600Z\": true, \"GOLD-1H-OB-bear-20261213T2300Z\": false, \"GOLD-1H-OB-bear-20261216T0300Z\": false, \"GOLD-1H-OB-bull-20261211T0300Z\": true, \"GOLD-4H-FVG-bear-20261210T1500Z\": true, \"GOLD-4H-FVG-bear-20261215T2300Z\": false, \"GOLD-4H-FVG-bull-20261202T0700Z\": false, \"GOLD-4H-OB-bear-20261117T1100Z\": true, \"GOLD-4H-OB-bear-20261210T0300Z\": false, \"GOLD-4H-OB-bear-20261214T1100Z\": true, \"GOLD-4H-OB-bear-20261215T1500Z\": true, \"GOLD-4H-OB-bull-20261125T2300Z\": true, \"GOLD-4H-OB-bull-20261201T2300Z\": false, \"GOLD-4H-OB-bull-20261202T1500Z\": true, \"GOLD-4H-OB-bull-20261204T0300Z\": true, \"GOLD-4H-OB-bull-20261210T2300Z\": true}}"
+  },
+  {
+   "kind": "objective not reached",
+   "dir": null,
+   "level": 3662.3,
+   "strength": null,
+   "t": "2026-12-16T12:33:21+00:00",
+   "bar": 15,
+   "fp": "{\"external\": [], \"protected\": [\"high\", 3748.2], \"regime\": \"mixed\", \"trend\": [\"down\", \"down\"], \"zones\": {\"GOLD-1H-FVG-bear-20261210T1500Z\": false, \"GOLD-1H-FVG-bear-20261214T0100Z\": true, \"GOLD-1H-FVG-bear-20261216T0800Z\": true, \"GOLD-1H-OB-bear-20261209T2000Z\": true, \"GOLD-1H-OB-bear-20261210T1300Z\": false, \"GOLD-1H-OB-bear-20261210T1600Z\": true, \"GOLD-1H-OB-bear-20261213T2300Z\": false, \"GOLD-1H-OB-bear-20261216T0300Z\": false, \"GOLD-1H-OB-bull-20261211T0300Z\": true, \"GOLD-4H-FVG-bear-20261210T1500Z\": true, \"GOLD-4H-FVG-bear-20261215T2300Z\": false, \"GOLD-4H-FVG-bull-20261202T0700Z\": false, \"GOLD-4H-OB-bear-20261117T1100Z\": true, \"GOLD-4H-OB-bear-20261210T0300Z\": false, \"GOLD-4H-OB-bear-20261214T1100Z\": true, \"GOLD-4H-OB-bear-20261215T1500Z\": true, \"GOLD-4H-OB-bull-20261125T2300Z\": true, \"GOLD-4H-OB-bull-20261201T2300Z\": false, \"GOLD-4H-OB-bull-20261202T1500Z\": true, \"GOLD-4H-OB-bull-20261204T0300Z\": true, \"GOLD-4H-OB-bull-20261210T2300Z\": true}}"
   }
  ],
  "read": {
-  "t": "2026-12-16T11:51:18+00:00",
+  "t": "2026-12-16T12:33:21+00:00",
   "fp": {
    "trend": [
     "down",
     "down"
    ],
-   "regime": "consolidating",
+   "regime": "mixed",
    "protected": [
     "high",
     3748.2
@@ -285,7 +173,7 @@
    },
    "external": []
   },
-  "price": 3681.5
+  "price": 3674.800048828125
  },
- "reads_since_rebuild": 0
+ "reads_since_rebuild": 1
 }
