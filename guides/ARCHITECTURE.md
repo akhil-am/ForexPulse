@@ -33,7 +33,7 @@
 | `history_scheduled.json` | news-impact, backfill | One record per released event (backfill rows marked `backfill: true`, never trimmed) |
 | `history_breaking.json` | news-monitor, backfill | Breaking/shock alerts and curated shocks |
 | `outcomes.json` | news-monitor | 1h/4h/24h moves and hit/miss per alert |
-| `news_seen.json` | news-monitor | Headline hashes, recent topics, shock cooldowns, Telegram offset, failure counter |
+| `news_seen.json` | news-monitor | Headline hashes, recent topics, shock cooldowns, Telegram offset, failure counter; open stories and held follow-ups; the `b44` block: first-run time and build, and per-day counters of analyses performed, held, released, folded and bypassed (by reason) and of day views rebuilt (by reason) or avoided |
 | `data_snapshot.json`, `source_status.json` | data-refresh | Public-domain data and provider status (no secrets) |
 | `fed_statements.json` | news-impact | The last 6 FOMC statements (public domain), so each new one can be compared with the previous |
 | `chart_read.json`, `chart_read_log.json` | news-monitor | The technical view of gold (chart only: structure, developing pressure and its stage, regime, scenarios), made when the event engine finds new evidence, when the chart changed materially, or at the heartbeat; with timing (data age, detection delay, wait, Gemini latency) and its 1h/4h/24h grades. Kept apart from the day view (`daily_bias.json`), which it never changes |

@@ -50,9 +50,18 @@ NOTED = 5                   # headlines from this score up to the threshold go i
 MAX_ALERTS = int(os.environ.get("MAX_ALERTS_PER_RUN", "2"))
 NEW_STORY_ALERT = 8         # a new story at this score alerts at once; at THRESHOLD it needs the market to confirm
 STORY_OPEN = timedelta(hours=6)     # a story stays open this long after its last headline
-STORY_GAP = timedelta(minutes=30)   # after an alert, a story's next developments are gathered for this long and
-                                    # analysed together (a 10 goes at once): one analysis with every fact in it,
-                                    # instead of one notification per strike on a busy war morning
+# After an alert, a story's routine developments are gathered for STORY_GAP and analysed together: one
+# analysis with every fact in it, instead of one per strike on a busy war morning. Material ones go at once
+# (B44, see _go_now): a 10, an escalation, de-escalation, contradiction, official confirmation, new figures
+# or a policy change (at 8 or 9 alike), a market already moving on it, or a third small detail.
+# Rollback to the pre-B44 behaviour: SAME_STORY_COOLDOWN_MINUTES=30 and STORY_MATERIAL_BYPASS=off.
+STORY_GAP = timedelta(minutes=int(os.environ.get("SAME_STORY_COOLDOWN_MINUTES", "") or 60))
+OLD_STORY_GAP = timedelta(minutes=30)   # the pre-B44 gap: still used for a development the scorer did not classify
+STORY_BYPASS = os.environ.get("STORY_MATERIAL_BYPASS", "on").strip().lower() != "off"
+MATERIAL_CHANGES = ("escalation", "de-escalation", "contradiction", "official", "figures", "policy")
+ROUTINE_CHANGES = ("repeat", "detail")
+CUMULATIVE_DETAILS = 3              # this many small new details held on one story are analysed without waiting
+B44 = "b44"                         # stamped once in news_seen.json with the first run, for the 22 Dec review
 TOO_LATE = timedelta(hours=2)       # a held headline older than this is noted, not analysed: the moment has passed
 WATCH_FOR = timedelta(minutes=60)   # how long a 7 waits for the market to confirm it
 SCORED_FROM = 4             # the scorer returns only headlines at or above this; the rest are background
@@ -124,7 +133,68 @@ def save_state(st):
     open_since = (now_utc() - STORY_OPEN).isoformat()
     st["stories"] = [story for story in st.get("stories", []) if story.get("last_t", "") >= open_since]
     st["rings"] = [ring for ring in st.get("rings", []) if ring["t"] >= cutoff]
+    if st.get("b44"):
+        keep_from = (now_utc() - timedelta(days=COUNT_DAYS)).astimezone(IST).strftime("%Y-%m-%d")
+        st["b44"]["days"] = {day: n for day, n in st["b44"].get("days", {}).items() if day >= keep_from}
     STATE_FILE.write_text(json.dumps(st, indent=1))
+
+
+# ---------------------------------------------------------------- B44 monitoring
+COUNT_DAYS = 30
+OLD_DAY_REBUILD = timedelta(minutes=30)    # the pre-B44 day-view cooldown, for the shadow count only
+
+
+def stamp(state):
+    """The B44 block of the state: when these rules first ran, and what they did each day (IST)."""
+    block = state.setdefault("b44", {})
+    if not block.get("since"):
+        block.update({"build": B44, "since": _iso(now_utc())})
+        log.info("B44 rules in force from now: story gap %d min (material bypass %s), day view cooldown %d min",
+                 STORY_GAP.total_seconds() // 60, "on" if STORY_BYPASS else "off",
+                 daily_bias.REBUILD.total_seconds() // 60)
+    block.setdefault("days", {})
+    return block
+
+
+def count(state, key, n=1):
+    """Add to today's B44 counter `key` (analyses performed, held, released, bypassed, day views rebuilt or not)."""
+    days = stamp(state)["days"]
+    today = days.setdefault(now_utc().astimezone(IST).strftime("%Y-%m-%d"), {})
+    today[key] = today.get(key, 0) + n
+
+
+def count_day_view(state, rebuilt, report):
+    """
+    The day view's B44 counters: rebuilt, and why (a release, the cooldown over, or material news, by kind);
+    or held for the cooldown. "day.avoided" counts the rebuilds the pre-B44 rule (every 30 minutes while new
+    alerts land) would have made meanwhile, on a shadow clock: an estimate, since those views were never built.
+    Returns True when a counter changed.
+    """
+    if not report:
+        return False                       # nothing new since the last view: nothing to count
+    block, now = stamp(state), now_utc()
+    if rebuilt:
+        kind = "material" if "material" in report else report[0]
+        count(state, f"day.rebuild:{kind}")
+        for reason in report[report.index("material") + 1:] if kind == "material" else []:
+            count(state, "day.bypass:" + reason.split(":")[0])
+        block["day_old_clock"] = _iso(now)
+        return True
+    if not report[0].startswith("waiting"):
+        count(state, "day.not_built")      # due, but the answer was unreadable or the call failed: kept the last
+        return True
+    clock = block.get("day_old_clock") or (daily_bias.load() or {}).get("built")
+    if not clock or now - datetime.fromisoformat(clock) >= OLD_DAY_REBUILD:
+        count(state, "day.avoided")
+        block["day_old_clock"] = _iso(now)
+        return True
+    return False
+
+
+def _change(info):
+    """The scorer's change class, or None when it gave none or an unknown one (then the pre-B44 gap applies)."""
+    change = str(info.get("change") or "").strip().lower()
+    return change if change in MATERIAL_CHANGES + ROUTINE_CHANGES else None
 
 
 # ---------------------------------------------------------------- Telegram commands
@@ -275,9 +345,10 @@ def _story_line(story):
 
 def score(items, state):
     """
-    Score the new headlines, link each to an open story, and say whether it adds a new fact.
+    Score the new headlines, link each to an open story, and say whether it adds a new fact and what
+    kind of change it is (B44: "change" decides whether a follow-up waits for the story's gap or goes now).
 
-    One call does all three, so following a story costs nothing extra. Only headlines scoring
+    One call does all of it, so following a story costs nothing extra. Only headlines scoring
     SCORED_FROM or more come back: listing every irrelevant one was most of the output, and output
     is the expensive part of the bill.
     """
@@ -312,13 +383,19 @@ or agreed. Set it false for more strikes of the kind already reported, denials, 
 recaps and repeats from other outlets. Compare with the headlines already reported under the story: the same event
 told again - another outlet, a new detail, the formal signing of a deal already announced, a ceasefire already
 reported being confirmed - is not a new fact.
+For linked headlines also set "change" to what it adds to the story, whatever new_fact says: "repeat" (the same
+event told again: reworded, another outlet, a recap, a reaction), "detail" (a small new detail that does not change
+the picture), "escalation", "de-escalation", "contradiction" (it denies, reverses or contradicts what was reported),
+"official" (an official decision or confirmation replacing reports or claims), "figures" (new numbers that size the
+event: barrels, rates, amounts, a tariff level) or "policy" (a change of government or central-bank policy).
+"change" never changes the score. For headlines not linked to a story set it to null.
 
 Headlines:
 {lines}
 
 Return ONLY a JSON array, listing ONLY headlines that score {SCORED_FROM} or more (leave the rest out). For a score of
 7 or more, "why" names the asset and how it moves it, in at most 8 words:
-[{{"id":0,"score":8,"topic":"short story label, max 6 words","story":null,"new_fact":false,"why":"oil: tankers hit near Hormuz"}}]"""
+[{{"id":0,"score":8,"topic":"short story label, max 6 words","story":null,"new_fact":false,"change":null,"why":"oil: tankers hit near Hormuz"}}]"""
     txt = gemini_client.generate(prompt, role="score", grounded=False, timeout=90)
     if "[" not in txt:
         return []
@@ -460,7 +537,7 @@ def _new_story(state, headline, value, topic, status):
     return story
 
 
-def _add_update(story, headline, value, note=None, pending=False):
+def _add_update(story, headline, value, note=None, pending=False, change=None):
     """
     A later headline on a story that does not get its own analysis.
 
@@ -472,6 +549,8 @@ def _add_update(story, headline, value, note=None, pending=False):
     update = {"t": _iso(headline["pub"]), "title": headline["title"], "source": headline.get("source"), "score": value}
     if note:
         update["note"] = note
+    if change:
+        update["change"] = change     # B44: what the scorer said it adds (repeat, detail, ...), for the review
     if any(u["title"] == update["title"] for u in story["updates"]):
         return
     if pending:
@@ -563,7 +642,7 @@ def _headline_from(entry):
             "pub": datetime.fromisoformat(entry["pub"])}
 
 
-def _watch(state, story, headline, value, escalation=False, force=False, tries=0, not_before=None):
+def _watch(state, story, headline, value, escalation=False, force=False, tries=0, not_before=None, info=None):
     entry = {"story": story["id"], "title": headline["title"], "source": headline.get("source"),
              "link": headline.get("link", ""), "pub": headline["pub"].astimezone(timezone.utc).isoformat(),
              "score": value, "escalation": escalation, "force": force,
@@ -572,6 +651,12 @@ def _watch(state, story, headline, value, escalation=False, force=False, tries=0
         entry["tries"] = tries
     if not_before:
         entry["not_before"] = not_before
+    held_t = (info or {}).get("held_t") or (_iso(now_utc()) if not_before else None)
+    if held_t:
+        entry["held_t"] = held_t            # when it was first held for its story's gap (B44)
+    for key in ("change", "new_fact"):      # B44: kept so a held or watched headline is judged as it was scored
+        if (info or {}).get(key) is not None:
+            entry[key] = info[key]
     state["watch"].append(entry)
 
 
@@ -615,6 +700,7 @@ def _classify(state, ranked):
     for value, info, headline in ranked:
         if value < SCORED_FROM:
             continue
+        info["change"] = _change(info)
         topic = str(info.get("topic") or headline["title"][:40])
         story = stories.get(str(info.get("story") or ""))
         if story is None:                      # two outlets on one new story in the same batch
@@ -627,11 +713,11 @@ def _classify(state, ranked):
             if story["status"] == "alerted" and fresh_fact and value >= NEW_STORY_ALERT:
                 now_sending.append((story, info, headline, None))
             elif story["status"] == "alerted" and fresh_fact and value >= THRESHOLD:
-                _watch(state, story, headline, value, escalation=True)
+                _watch(state, story, headline, value, escalation=True, info=info)
             elif story["status"] != "alerted" and value >= NEW_STORY_ALERT:
                 now_sending.append((story, info, headline, None))
             else:
-                updates.append((story, headline, value))
+                updates.append((story, headline, value, info.get("change")))
             continue
         if value >= NEW_STORY_ALERT:
             story = _new_story(state, headline, value, topic, "new")
@@ -648,41 +734,58 @@ def _classify(state, ranked):
     best = {}
     for entry in sorted(now_sending, key=lambda e: -int(e[1].get("score") or 0)):
         if entry[0]["id"] in best:
-            _add_update(entry[0], entry[2], int(entry[1].get("score") or 0), pending=True)
+            _add_update(entry[0], entry[2], int(entry[1].get("score") or 0), pending=True, change=entry[1].get("change"))
+            count(state, "story.folded")
         else:
             best[entry[0]["id"]] = entry
     # an update on a story analysed in this same run goes to that analysis and under its alert
-    for story, headline, value in updates:
-        _add_update(story, headline, value, pending=story["id"] in best)
+    for story, headline, value, change in updates:
+        _add_update(story, headline, value, pending=story["id"] in best, change=change)
+        count(state, f"story.update:{change or 'unclassified'}")
     return list(best.values())
 
 
 def _check_watch(state):
     """Headlines waiting for the market: [(story, info, headline, confirmed)] ready to analyse now."""
     stories = {story["id"]: story for story in state["stories"]}
-    ready, keep = [], []
+    ready, keep, closes = [], [], {}
     for entry in state["watch"]:
         story = stories.get(entry["story"])
         if story is None:
             continue
         headline = _headline_from(entry)
         info = {"score": entry["score"], "topic": story["topic"], "tries": entry.get("tries", 0)}
+        info.update({key: entry[key] for key in ("change", "new_fact", "held_t") if entry.get(key) is not None})
         if entry.get("force"):
-            if now_utc() - headline["pub"] > TOO_LATE:
+            held = entry.get("not_before")
+            # a headline held for its story's gap is judged late from the end of the gap, not from when it was
+            # published: the wait was ours, and a held development is analysed in the end, never dropped (B44)
+            late_from = max(headline["pub"], datetime.fromisoformat(held)) if held else headline["pub"]
+            if now_utc() - late_from > TOO_LATE:
                 log.info("'%s' waited too long to be worth an analysis; noted", entry["title"][:60])
+                count(state, "story.too_late")
                 if story.get("record_id"):
                     _add_update(story, headline, entry["score"], "held, then too old to analyse")
                 else:
                     _note([_news_entry(headline, entry["score"], story["topic"], "too old to analyse", story["id"])])
-            elif entry.get("not_before") and _iso(now_utc()) < entry["not_before"]:
-                keep.append(entry)
+            elif held and _iso(now_utc()) < held:
+                # held for the gap: it goes before the end if the market is already moving on it (B44; prices
+                # are read once per run for all held and watched headlines, no AI)
+                verdict, moves = market_check(headline["pub"], closes) if STORY_BYPASS else ("off", {})
+                if verdict == "confirmed":
+                    log.info("market moving on held '%s' (%s): analysed before the end of the gap", entry["title"][:60], moves)
+                    ready.append((story, info, headline, moves))
+                else:
+                    keep.append(entry)
             else:
+                if held:
+                    count(state, "story.released")      # the gap ended: analysed with no new headline needed
                 ready.append((story, info, headline, None))
             continue
         if story.get("record_id") != entry.get("after"):     # the story was analysed since: this is now an update
-            _add_update(story, headline, entry["score"])
+            _add_update(story, headline, entry["score"], change=entry.get("change"))
             continue
-        verdict, moves = market_check(headline["pub"])
+        verdict, moves = market_check(headline["pub"], closes)
         if verdict == "confirmed":
             log.info("market confirmed '%s': %s", entry["title"][:60], moves)
             ready.append((story, info, headline, moves))
@@ -694,7 +797,7 @@ def _check_watch(state):
             note = f"no clear market reaction within {int(WATCH_FOR.total_seconds() // 60)} min"
             log.info("'%s': %s, kept in the app and the memory, not analysed", entry["title"][:60], note)
             if entry.get("escalation"):
-                _add_update(story, headline, entry["score"], note)
+                _add_update(story, headline, entry["score"], note, change=entry.get("change"))
             else:
                 story["status"] = "noted"
                 _note([_news_entry(headline, entry["score"], story["topic"], note, story["id"])])
@@ -797,26 +900,69 @@ def _one_per_story(picked):
     for entry in sorted(picked, key=lambda e: (int(e[1].get("score") or 0), e[2]["pub"]), reverse=True):
         story = entry[0]
         if story["id"] in best:
-            _add_update(story, entry[2], int(entry[1].get("score") or 0), pending=True)
+            _add_update(story, entry[2], int(entry[1].get("score") or 0), pending=True, change=entry[1].get("change"))
         else:
             best[story["id"]] = entry
     return list(best.values())
 
 
+def _gap(info):
+    """How long a story's routine development waits after its last analysis: STORY_GAP, or the pre-B44 30 minutes
+    when the scorer did not say what kind of change it is (no slower than before when unsure)."""
+    return STORY_GAP if info.get("change") else min(OLD_STORY_GAP, STORY_GAP)
+
+
+def _go_now(state, story, info, confirmed):
+    """
+    Why a development on a story still inside its gap is analysed now (B44), or None to hold it for the gap.
+
+    Material: a 10; the market already moving on it; an escalation, de-escalation, contradiction, official
+    confirmation, new figures or a policy change, whatever its score (it has already passed the alert bar:
+    8+ with a new fact, or a 7 the market confirmed); or the third small detail held on the story, so small
+    steps that add up are not left waiting. Everything else joins the story's next analysis.
+    A 9 goes at once when it is genuinely new - one of the material changes above - not for its score alone: on
+    14-16 Dec, 36 of 152 follow-ups were 9s on stories already alerted (25 analyses on one Iran story), and a 9
+    that only repeats or adds a detail to an event already analysed is read best with the rest, at the gap's end.
+    """
+    value = int(info.get("score") or 0)
+    if value >= 10:
+        return "10"
+    if not STORY_BYPASS:
+        return None
+    if confirmed:
+        return "market reacting"
+    if info.get("change") in MATERIAL_CHANGES:
+        return info["change"]
+    if info.get("change") == "detail":
+        held = sum(1 for e in state["watch"]
+                   if e["story"] == story["id"] and e.get("not_before") and e.get("change") == "detail")
+        if held + 1 >= CUMULATIVE_DETAILS:
+            return "details adding up"
+    return None
+
+
 def _hold_recent(state, picked):
-    """Developments on a story alerted under STORY_GAP ago wait for the gap to end, unless they score 10."""
+    """Developments on a story alerted under its gap ago wait for the gap to end, unless they are material."""
     ready = []
     for story, info, headline, confirmed in picked:
         # alerts sent before this field existed carry their time in the record id: "breaking|<time>|<title>"
         last = story.get("alerted_t") or (story.get("record_id") or "||").split("|")[1] or None
-        if story.get("status") == "alerted" and last and int(info.get("score") or 0) < 10 \
-                and now_utc() < datetime.fromisoformat(last) + STORY_GAP:
-            log.info("'%s' joins %s's next analysis at %s UTC", headline["title"][:60], story["id"],
-                     (datetime.fromisoformat(last) + STORY_GAP).strftime("%H:%M"))
-            _watch(state, story, headline, int(info.get("score") or 0), force=True,
-                   not_before=_iso(datetime.fromisoformat(last) + STORY_GAP))
-        else:
-            ready.append((story, info, headline, confirmed))
+        # to the minute, as the held entry stores it, so a release at the end of the gap is not held again
+        until = datetime.fromisoformat(_iso(datetime.fromisoformat(last) + _gap(info))) \
+            if story.get("status") == "alerted" and last else None
+        if until and now_utc() < until:
+            why = _go_now(state, story, info, confirmed)
+            if why is None:
+                log.info("'%s' (%s) joins %s's next analysis at %s UTC", headline["title"][:60],
+                         info.get("change") or "unclassified", story["id"], until.strftime("%H:%M"))
+                _watch(state, story, headline, int(info.get("score") or 0), force=True, not_before=_iso(until), info=info)
+                if not info.get("held_t"):
+                    count(state, "story.held")
+                continue
+            log.info("'%s' goes now, inside %s's gap: %s", headline["title"][:60], story["id"], why)
+            info["why_now"] = why
+            count(state, f"story.bypass:{why}")
+        ready.append((story, info, headline, confirmed))
     return ready
 
 
@@ -830,15 +976,17 @@ def _send(state, picked):
         # anything this story was holding for its next analysis goes into this one
         for entry in [e for e in state["watch"] if e["story"] == story["id"] and e.get("not_before")]:
             state["watch"].remove(entry)
-            _add_update(story, _headline_from(entry), entry["score"], pending=True)
+            _add_update(story, _headline_from(entry), entry["score"], pending=True, change=entry.get("change"))
+            count(state, "story.folded")      # one analysis fewer: it is read inside this one
         try:
             analysis = _analyse(story, info, headline, confirmed)
             state["fails"] = 0
+            count(state, "story.analysed:" + ("follow-up" if story.get("status") == "alerted" else "new"))
         except Exception as error:
             _record_ai_failure(state, error)
             tries = int(info.get("tries") or 0) + 1
             if tries < 3:
-                _watch(state, story, headline, int(info.get("score") or 0), force=True, tries=tries)
+                _watch(state, story, headline, int(info.get("score") or 0), force=True, tries=tries, info=info)
             else:
                 _note([_news_entry(headline, int(info.get("score") or 0), story["topic"], "analysis failed", story["id"])])
             continue
@@ -848,7 +996,7 @@ def _send(state, picked):
             log.warning("could not deliver the alert: %s", str(error)[:200])
     for story, info, headline, _ in picked[MAX_ALERTS:]:
         log.info("more than %d alerts this run; '%s' goes out next run", MAX_ALERTS, headline["title"][:60])
-        _watch(state, story, headline, int(info.get("score") or 0), force=True)
+        _watch(state, story, headline, int(info.get("score") or 0), force=True, info=info)
 
 
 def _analyse(story, info, headline, confirmed):
@@ -880,6 +1028,9 @@ def _send_breaking_alert(state, story, info, headline, confirmed, analysis):
         extra["follows"] = story["record_id"]
     if confirmed:
         extra["confirmed"] = confirmed
+    for key in ("change", "why_now", "held_t"):   # B44: what kind of change, why it went inside the gap, when held
+        if info.get(key):
+            extra[key] = info[key]
     carried = [{k: v for k, v in u.items() if k != "pending"} for u in story.get("updates", []) if u.get("pending")]
     if carried:
         extra["updates"] = carried
@@ -946,7 +1097,10 @@ def scan_headlines(state):
         except Exception as error:
             _record_ai_failure(state, error)
     # after scoring, so a new 7 is checked against the market in the same run; re-checking costs no AI
-    picked = _one_per_story(picked + _check_watch(state))
+    waiting = picked + _check_watch(state)
+    picked = _one_per_story(waiting)
+    if len(waiting) > len(picked):
+        count(state, "story.folded", len(waiting) - len(picked))
     if picked:
         _send(state, picked)
     elif items:
@@ -999,6 +1153,9 @@ def main():
     started = time.monotonic()
     state = load_state()
     changed = handle_commands(state)
+    if not (state.get("b44") or {}).get("since"):
+        stamp(state)            # B44's first run: the deployment time and build, for the 22 Dec review
+        changed = True
     try:
         mem.fill_outcomes()  # grade past alerts that have reached 1h / 4h / 24h
     except Exception as error:
@@ -1014,7 +1171,9 @@ def main():
     # one writer of daily_bias.json, and it picks a release up on its next run). The analysis model:
     # weighing four markets against a day of news, a trend and a backdrop is reasoning, not sorting.
     analyse = lambda prompt, **extra: gemini_client.generate(prompt, role="analysis", grounded=False, timeout=120, **extra)
-    daily_bias.refresh(mem._records(), analyse, price_snapshot)
+    report = []
+    rebuilt = daily_bias.refresh(mem._records(), analyse, price_snapshot, report=report)
+    changed = count_day_view(state, rebuilt, report) or changed
     # the technical view of gold (chart_read.py), separate from the day view above and never shown to it:
     # the chart is checked every run (its facts kept current); Gemini reads it when the event engine finds
     # new evidence, when the chart has changed materially, or at the heartbeat. It runs last and only with

@@ -26,6 +26,7 @@ Written by news_monitor.py only (one writer per state file). Read by app_data.py
 unavailable the app falls back to a weighted tally of the same calls (app_data.tally_view).
 """
 import json
+import os
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
@@ -47,7 +48,13 @@ TREND_SYMBOLS = {"Gold": "GC=F", "Nasdaq": "NQ=F", "Oil (WTI)": "CL=F", "DXY": "
 TREND_DAYS = (1, 5, 20)
 GRADED = ("Gold", "Nasdaq", "Oil (WTI)", "DXY")
 DAY_HOURS = 20                   # the same "today" the app uses, so an overnight release still counts
-REBUILD = timedelta(minutes=30)  # breaking news rebuilds the day at most this often; a release, at once
+# Routine breaking news rebuilds the day at most every REBUILD; a release, and breaking news that is material
+# to the view (see material()), at once. Rollback to the pre-B44 behaviour: DAYVIEW_COOLDOWN_MINUTES=30 and
+# DAYVIEW_MATERIAL_BYPASS=off.
+REBUILD = timedelta(minutes=int(os.environ.get("DAYVIEW_COOLDOWN_MINUTES", "") or 120))
+MATERIAL_BYPASS = os.environ.get("DAYVIEW_MATERIAL_BYPASS", "on").strip().lower() != "off"
+MATERIAL_CHANGES = ("escalation", "de-escalation", "contradiction", "official", "figures", "policy")
+LEVEL = {"slight": 1, "normal": 2, "strong": 3}
 TOP_STORIES = 14                 # breaking stories listed in full, strongest first
 IST = timezone(timedelta(hours=5, minutes=30))
 SHORT = {"Gold": "Gold", "Nasdaq": "Nasdaq", "Oil (WTI)": "Oil", "DXY": "Dollar", "US10Y": "US 10-year yield"}
@@ -362,19 +369,91 @@ def load():
         return None
 
 
-def due(records, stored, now):
-    """True when something new has landed since the stored view, and it is time to read the day again."""
+def _lean(record, asset):
+    """A call as a signed strength: +3 strongly bullish ... -3 strongly bearish, 0 flat or no call."""
+    way = ((record or {}).get("bias") or {}).get(asset)
+    if way not in ("up", "down"):
+        return 0
+    return (1 if way == "up" else -1) * LEVEL.get(((record or {}).get("strength") or {}).get(asset), 2)
+
+
+def material(newer, stored, records):
+    """
+    Why the breaking news since the stored view cannot wait for the cooldown (B44); [] when it can.
+
+    Read from what the new alerts already say - their calls and the scorer's change class - so deciding
+    costs no AI call. Material:
+      - an escalation, de-escalation, contradiction, official confirmation, new figures or a policy change;
+      - a call against the day view on an asset (bullish against bearish), unless the view has already read
+        that same call from that story and kept its own (a long story repeating itself is not news to it);
+      - a strong call on an asset the view has as neutral, or a call two steps stronger than the view's own,
+        new from that story;
+      - a 10, or a 9 on a story the view has not yet seen at 9.
+    "If unsure, reassess": an alert with no story to compare with counts as new, and a view with no call on
+    an asset is treated as neutral there.
+    """
+    reasons = []
+    covered = [r for r in records if r["t"] <= stored.get("covers", "")]
+    for record in newer:
+        if record.get("kind") == "scheduled":
+            continue
+        what = mem._clip(record.get("title") or "", 60)
+        if record.get("change") in MATERIAL_CHANGES:
+            reasons.append(f"{record['change']}: {what}")
+        story = record.get("story_id")
+        before = [r for r in covered if story and r.get("story_id") == story]
+        prev = before[-1] if before else None
+        for asset in GRADED:
+            mine, view = _lean(record, asset), _lean(stored, asset)
+            theirs = _lean(prev, asset) if prev else None
+            new_from_story = theirs is None or abs(mine) > abs(theirs) or mine * theirs <= 0
+            if mine * view < 0 and new_from_story:
+                reasons.append(f"against the day view on {SHORT[asset]}: {what}")
+            elif view == 0 and abs(mine) == 3 and new_from_story:
+                reasons.append(f"strong call on {SHORT[asset]}, neutral in the day view: {what}")
+            elif mine * view > 0 and abs(mine) - abs(view) >= 2 and new_from_story:
+                reasons.append(f"much stronger on {SHORT[asset]} than the day view: {what}")
+        score = _score(record)
+        if score >= 10 or (score >= 9 and not any(_score(r) >= 9 for r in before)):
+            reasons.append(f"{score}/10 headline: {what}")
+    return reasons
+
+
+def _score(record):
+    try:
+        return int(record.get("score") or 0)
+    except (TypeError, ValueError):
+        return 0
+
+
+def due(records, stored, now, why=None):
+    """
+    True when something new has landed since the stored view, and it is time to read the day again.
+    `why`, when given, is filled with the reasons (for the B44 counters and the review).
+    """
+    why = [] if why is None else why
     if not records:
         return False
     if not stored or stored.get("built", "") < (now - timedelta(hours=DAY_HOURS)).isoformat() \
             or stored.get("version") != VERSION:
+        why.append("new day view")
         return True
     newer = [r for r in records if r["t"] > stored.get("covers", "")]
     if not newer:
         return False
     if any(r.get("kind") == "scheduled" for r in newer):
+        why.append("release")
         return True                       # a release changes the day: no waiting
-    return now - datetime.fromisoformat(stored["built"]) >= REBUILD
+    if now - datetime.fromisoformat(stored["built"]) >= REBUILD:
+        why.append("cooldown over")
+        return True
+    if MATERIAL_BYPASS:
+        found = material(newer, stored, records)
+        if found:
+            why.extend(["material"] + found)
+            return True
+    why.append(f"waiting: {len(newer)} alert{'s' if len(newer) > 1 else ''} for the next view")
+    return False
 
 
 def line(text, label):
@@ -390,13 +469,17 @@ def theme(text):
     return line(text, "THEME")
 
 
-def refresh(records, ask, snapshot_fn, now=None, trend_fn=None):
-    """Rebuild the day's bias when due. Returns True if the file changed. Never raises."""
+def refresh(records, ask, snapshot_fn, now=None, trend_fn=None, report=None):
+    """
+    Rebuild the day's bias when due. Returns True if the file changed. Never raises.
+    `report`, when given (a list), gets the reasons it was or was not rebuilt, for the B44 counters.
+    """
     now = now or datetime.now(timezone.utc)
     try:
         today = window(records, now)
         stored = load()
-        if not due(today, stored, now):
+        why = report if report is not None else []
+        if not due(today, stored, now, why):
             return False
         try:
             snapshot = snapshot_fn(now)
@@ -429,6 +512,7 @@ def refresh(records, ask, snapshot_fn, now=None, trend_fn=None):
             "story": said.get("STORY"),
             "confidence": mem.confidence(text),
             "check": line(text, "CHECK"),
+            "why": [w for w in why if not w.startswith("waiting")][:6],   # B44: what prompted this rebuild
             "text": text,
         }
         STORE.write_text(json.dumps(payload, indent=1))
