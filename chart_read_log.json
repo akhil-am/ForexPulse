@@ -1335,7 +1335,11 @@
   "ref": {
    "Gold": 3662.4
   },
-  "out": {}
+  "out": {
+   "1h": {
+    "Gold": -0.65
+   }
+  }
  },
  {
   "id": "chart|2026-12-16T15:33:49+00:00",
@@ -1414,5 +1418,67 @@
     }
    }
   }
+ },
+ {
+  "id": "chart|2026-12-16T16:12:22+00:00",
+  "t": "2026-12-16T16:12:22+00:00",
+  "day": "day|2026-12-16T16:12:03+00:00",
+  "trigger": "GOLD rejected from the 15m bear FVG 3,653.3-3,657.2 (+1.2 ATR away); GOLD pending condition met: 15m close below 3,644.6 swing low; GOLD price is at the pending level 3,644.6 (15m close below 3,644.6 swing low)",
+  "tier": "significant technical event",
+  "strategy": "3",
+  "bias": {
+   "Gold": "down"
+  },
+  "strength": {
+   "Gold": "normal"
+  },
+  "assessment": {
+   "Gold": {
+    "structure": "Bearish",
+    "pressure": "Bearish",
+    "stage": "established",
+    "regime": "trending",
+    "evidence": "strong",
+    "control": "Bears",
+    "control_trend": "steady",
+    "momentum": "moderate",
+    "efficiency": "improving",
+    "opposing": "none",
+    "vulnerability": "low",
+    "continuation": "strong"
+   }
+  },
+  "usage": {
+   "prompt": 15740,
+   "cached": 0,
+   "answer": 785,
+   "thinking": 572,
+   "seconds": 11.9
+  },
+  "data_age": {
+   "Gold": 12
+  },
+  "timing": {
+   "data_age_min": 12,
+   "detected_after_close_min": 42,
+   "waited_min": 0,
+   "gemini_s": 11.9
+  },
+  "thesis": {
+   "Gold": {
+    "id": "T20261216-1332-1H",
+    "verdict": "strengthened"
+   }
+  },
+  "flags": {
+   "Gold": [
+    "cites 3,644.6, which is not in the facts"
+   ]
+  },
+  "rejected": [],
+  "ref": {
+   "Gold": 3637.4
+  },
+  "out": {}
  }
 ]
