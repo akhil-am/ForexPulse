@@ -701,7 +701,11 @@
   "ref": {
    "Gold": 3680.5
   },
-  "out": {},
+  "out": {
+   "1h": {
+    "Gold": -0.18
+   }
+  },
   "review": {
    "scenarios": {
     "2026-12-16T09:31:44+00:00-0": {
@@ -713,5 +717,67 @@
     }
    }
   }
+ },
+ {
+  "id": "chart|2026-12-16T10:31:39+00:00",
+  "t": "2026-12-16T10:31:39+00:00",
+  "day": "day|2026-12-16T10:12:16+00:00",
+  "trigger": "GOLD swept yesterday's low 3,673.3 and closed back (RVOL 1.4)",
+  "tier": "significant technical event",
+  "strategy": "3",
+  "bias": {
+   "Gold": "down"
+  },
+  "strength": {
+   "Gold": "slight"
+  },
+  "assessment": {
+   "Gold": {
+    "structure": "Bearish",
+    "pressure": "Bearish",
+    "stage": "emerging opposing pressure",
+    "regime": "correcting",
+    "evidence": "moderate",
+    "control": "Bears",
+    "control_trend": "deteriorating",
+    "momentum": "moderate",
+    "efficiency": "deteriorating",
+    "opposing": "emerging",
+    "vulnerability": "moderate",
+    "continuation": "weak"
+   }
+  },
+  "usage": {
+   "prompt": 15554,
+   "cached": 0,
+   "answer": 777,
+   "thinking": 431,
+   "seconds": 8.7
+  },
+  "data_age": {
+   "Gold": 1
+  },
+  "timing": {
+   "data_age_min": 1,
+   "detected_after_close_min": 2,
+   "waited_min": 0,
+   "gemini_s": 8.7
+  },
+  "thesis": {
+   "Gold": {
+    "id": "T20261216-0931-15m",
+    "verdict": "maintained"
+   }
+  },
+  "flags": {
+   "Gold": []
+  },
+  "rejected": [
+   "GOLD: scenario rejected - expects acceptance through a bull area that would support the move, not stand in its way: {\"role\": \"alternative\", \"direction\": \"Bullish\", \"path\": \"Absorption at 1H bull OB forces an internal reversal, reclaimin"
+  ],
+  "ref": {
+   "Gold": 3674.0
+  },
+  "out": {}
  }
 ]
