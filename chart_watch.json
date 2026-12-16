@@ -1,19 +1,68 @@
 {
- "last_check": "2026-12-16T12:41:21+00:00",
+ "last_check": "2026-12-16T12:51:26+00:00",
  "material": [
   "no earlier read to compare with"
  ],
- "checked": "2026-12-16T12:15:00+00:00",
- "early_kinds": [],
- "carry": [],
+ "checked": "2026-12-16T12:30:00+00:00",
+ "early_kinds": [
+  "momentum fading",
+  "no new extreme"
+ ],
+ "carry": [
+  {
+   "key": "fade-20261216T1200",
+   "tier": "early",
+   "kind": "momentum fading",
+   "what": "15m push down smaller or less efficient (2.8 -> 1.5 ATR, eff 0.87 -> 0.29)",
+   "dir": null,
+   "range_pos": null,
+   "weakens": "down",
+   "t": "2026-12-16T12:00:00+00:00",
+   "bar": 15,
+   "level": null,
+   "strength": null,
+   "near": true,
+   "atr": 16.158318032762114,
+   "market": "GOLD",
+   "first_seen": "2026-12-16T12:51:26+00:00"
+  },
+  {
+   "key": "no-new-low-20261216T1230",
+   "tier": "early",
+   "kind": "no new extreme",
+   "what": "15m made a higher low 3,672.9 in a 1H downtrend",
+   "dir": null,
+   "range_pos": null,
+   "weakens": "down",
+   "t": "2026-12-16T12:30:00+00:00",
+   "bar": 15,
+   "level": 3672.8999,
+   "strength": null,
+   "near": true,
+   "atr": 16.158318032762114,
+   "market": "GOLD",
+   "first_seen": "2026-12-16T12:51:26+00:00"
+  }
+ ],
  "avoided": {
   "2026-12-16": {
-   "early sign not yet confirmed": 16,
+   "early sign not yet confirmed": 17,
    "no new candle since the last check": 11,
    "same development at an area just read": 10
   }
  },
- "open": [],
+ "open": [
+  {
+   "what": "15m push down smaller or less efficient (2.8 -> 1.5 ATR, eff 0.87 -> 0.29)",
+   "tier": "early",
+   "first_seen": "2026-12-16T12:51:26+00:00"
+  },
+  {
+   "what": "15m made a higher low 3,672.9 in a 1H downtrend",
+   "tier": "early",
+   "first_seen": "2026-12-16T12:51:26+00:00"
+  }
+ ],
  "attempted": "2026-12-16T12:33:21+00:00",
  "api": {
   "day": "2026-12-16",
