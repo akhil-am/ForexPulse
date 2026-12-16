@@ -250,6 +250,12 @@
      "area": null,
      "stalled": false
     }
+   },
+   "stage": {
+    "stage": "emerging opposing pressure",
+    "pressure": "Bearish",
+    "verdict": "confirmed: 1H structure turned",
+    "checked": "2026-12-16T18:21:43+00:00"
    }
   }
  },
@@ -1279,6 +1285,9 @@
   "out": {
    "1h": {
     "Gold": -0.02
+   },
+   "4h": {
+    "Gold": -0.56
    }
   },
   "review": {
@@ -1521,7 +1530,7 @@
     "2026-12-16T16:12:22+00:00-1": {
      "role": "alternative",
      "dir": "up",
-     "status": "open",
+     "status": "expired",
      "area": "as expected",
      "stalled": false
     }
@@ -1602,5 +1611,65 @@
     }
    }
   }
+ },
+ {
+  "id": "chart|2026-12-16T18:21:43+00:00",
+  "t": "2026-12-16T18:21:43+00:00",
+  "day": "day|2026-12-16T18:21:20+00:00",
+  "trigger": "GOLD price is at the pending level 3,634.7 (15m close below 3,634.7); GOLD 15m compressing at the 4H bull OB 3,578.8-3,634.7; GOLD 15m push down smaller or less efficient (4.9 -> 3.8 ATR, eff 1.0 -> 0.32)",
+  "tier": "early warning",
+  "strategy": "3",
+  "bias": {
+   "Gold": "down"
+  },
+  "strength": {
+   "Gold": "slight"
+  },
+  "assessment": {
+   "Gold": {
+    "structure": "Bearish",
+    "pressure": "Bearish",
+    "stage": "developing weakness",
+    "regime": "compressing",
+    "evidence": "moderate",
+    "control": "Bears",
+    "control_trend": "deteriorating",
+    "momentum": "weak",
+    "efficiency": "deteriorating",
+    "opposing": "none",
+    "vulnerability": "moderate",
+    "continuation": "weak"
+   }
+  },
+  "usage": {
+   "prompt": 15561,
+   "cached": 0,
+   "answer": 1397,
+   "thinking": 759,
+   "seconds": 13.6
+  },
+  "data_age": {
+   "Gold": 6
+  },
+  "timing": {
+   "data_age_min": 6,
+   "detected_after_close_min": 7,
+   "waited_min": 0,
+   "gemini_s": 13.6
+  },
+  "thesis": {
+   "Gold": {
+    "id": "T20261216-1651-1H",
+    "verdict": "weakened"
+   }
+  },
+  "flags": {
+   "Gold": []
+  },
+  "rejected": [],
+  "ref": {
+   "Gold": 3638.1
+  },
+  "out": {}
  }
 ]
