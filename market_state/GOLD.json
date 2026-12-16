@@ -2,9 +2,9 @@
  "asset": "Gold",
  "symbol": "GC=F",
  "source": "yahoo GC=F 1h/15m, completed candles",
- "updated": "2026-12-16T14:12:09+00:00",
- "last_candle": "2026-12-16T13:45:00+00:00",
- "price": 3660.89990234375,
+ "updated": "2026-12-16T14:22:30+00:00",
+ "last_candle": "2026-12-16T14:00:00+00:00",
+ "price": 3657.800048828125,
  "zones": {
   "GOLD-1H-FVG-bear-20261210T1500Z": {
    "tf": "1H",
@@ -1312,10 +1312,10 @@
    "trend": "down",
    "swings": [
     "lower high",
-    "higher low"
+    "lower low"
    ],
    "swing_high": 3681.89990234375,
-   "swing_low": 3672.89990234375,
+   "swing_low": 3644.60009765625,
    "last_event": {
     "kind": "BOS",
     "dir": "down",
@@ -1674,7 +1674,7 @@
   }
  ],
  "measures_now": {
-  "t": "2026-12-16T14:12:09+00:00",
+  "t": "2026-12-16T14:22:30+00:00",
   "leg_1h": {
    "dir": "down",
    "atr": 3.2,
@@ -1682,27 +1682,27 @@
    "vol": 1.0
   },
   "leg_15m": {
-   "dir": "up",
-   "atr": 1.1,
-   "eff": 0.08,
-   "vol": 0.9
+   "dir": "down",
+   "atr": 4.9,
+   "eff": 1.0,
+   "vol": 5.6
   },
   "effort": {
-   "vol": 2.2,
-   "body": 1.2,
-   "progress": 2.0,
-   "per_vol": 1.04
+   "vol": 2.7,
+   "body": 1.1,
+   "progress": 2.7,
+   "per_vol": null
   },
   "regime": {
    "1H": "mixed",
    "15m": "consolidating"
   },
-  "flow": 4.7,
+  "flow": 3.3,
   "pressure_tests": 0
  },
  "freshness": {
-  "last_candle_end": "2026-12-16T14:00+00:00",
-  "age_minutes": 12,
+  "last_candle_end": "2026-12-16T14:15+00:00",
+  "age_minutes": 7,
   "missing_24h": 0,
   "duplicates": 0,
   "volume": true,
@@ -3252,8 +3252,8 @@
    "status": "open",
    "thesis": "T20261216-1332-1H",
    "revision": 0,
-   "bars": 1,
-   "checked_to": "2026-12-16T13:45:00+00:00",
+   "bars": 2,
+   "checked_to": "2026-12-16T14:00:00+00:00",
    "best": 0.17
   },
   {
@@ -3281,8 +3281,8 @@
    "status": "open",
    "thesis": null,
    "revision": null,
-   "bars": 1,
-   "checked_to": "2026-12-16T13:45:00+00:00",
+   "bars": 2,
+   "checked_to": "2026-12-16T14:00:00+00:00",
    "best": 0.25
   },
   {
@@ -3313,11 +3313,6 @@
   }
  ],
  "narrative": [
-  {
-   "key": "pending-2026-12-16T08:11:21+00:00-15m close below 1H protected low",
-   "t": "2026-12-16T08:32:37+00:00",
-   "text": "[significant] pending condition met: 15m close below 1H protected low"
-  },
   {
    "key": "read-2026-12-16T08:32:37+00:00",
    "t": "2026-12-16T08:32:37+00:00",
@@ -3612,6 +3607,11 @@
    "key": "read-2026-12-16T14:12:09+00:00",
    "t": "2026-12-16T14:12:09+00:00",
    "text": "AI read: Bearish Normal, established, thesis T20261216-1332-1H maintained, Bears steady - primary: Rejection from 15m supply 3,668.1-3,677.6 drives price lower through 3,653.9 towards fresh 4H demand at 3,635.0"
+  },
+  {
+   "key": "pending-near-2026-12-16T14:12:09+00:00-15m close below equal lows",
+   "t": "2026-12-16T14:22:30+00:00",
+   "text": "[early] price is at the pending level 3,653.9 (15m close below equal lows)"
   }
  ],
  "theses": [
@@ -4139,9 +4139,9 @@
    "kind": "low",
    "t": "2026-12-16T13:00:00+00:00",
    "outcome": "accepted",
-   "away": -0.2,
-   "closes_beyond": 4,
-   "bars": 3
+   "away": -0.6,
+   "closes_beyond": 5,
+   "bars": 4
   },
   {
    "name": "today's London low",
@@ -4149,9 +4149,9 @@
    "kind": "low",
    "t": "2026-12-16T13:00:00+00:00",
    "outcome": "accepted",
-   "away": -0.8,
-   "closes_beyond": 4,
-   "bars": 3
+   "away": -1.2,
+   "closes_beyond": 5,
+   "bars": 4
   }
  ]
 }
