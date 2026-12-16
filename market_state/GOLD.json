@@ -2,9 +2,9 @@
  "asset": "Gold",
  "symbol": "GC=F",
  "source": "bridge GC=F 1h/15m, completed candles",
- "updated": "2026-12-16T17:31:40+00:00",
+ "updated": "2026-12-16T17:41:27+00:00",
  "last_candle": "2026-12-16T17:15:00+00:00",
- "price": 3643.800048828125,
+ "price": 3641.5,
  "zones": {
   "GOLD-1H-FVG-bear-20261210T1500Z": {
    "tf": "1H",
@@ -146,7 +146,7 @@
    "first_seen": "2026-12-16T04:02:12+00:00",
    "state": "touched 4x, 73% in",
    "displacement": false,
-   "rvol": 1.7,
+   "rvol": 1.5,
    "history": [
     [
      "2026-12-16T04:02:12+00:00",
@@ -344,7 +344,7 @@
    "first_seen": "2026-12-16T04:02:12+00:00",
    "state": "touched 4x, 100% in, far edge swept",
    "displacement": false,
-   "rvol": 2.6,
+   "rvol": 2.5,
    "history": [
     [
      "2026-12-16T04:02:12+00:00",
@@ -366,7 +366,7 @@
    "first_seen": "2026-12-16T15:21:25+00:00",
    "state": "touched 2x, 100% in, far edge swept",
    "displacement": true,
-   "rvol": 3.3,
+   "rvol": 3.1,
    "history": [
     [
      "2026-12-16T15:21:25+00:00",
@@ -560,13 +560,17 @@
    "hi": 3642.8999,
    "created": "2026-12-16T16:45:00+00:00",
    "first_seen": "2026-12-16T17:21:17+00:00",
-   "state": "fresh",
+   "state": "touched 1x, 42% in",
    "displacement": false,
    "rvol": 0.7,
    "history": [
     [
      "2026-12-16T17:21:17+00:00",
      "fresh"
+    ],
+    [
+     "2026-12-16T17:41:27+00:00",
+     "touched 1x, 42% in"
     ]
    ]
   },
@@ -756,7 +760,7 @@
    "hi": 3648.2,
    "created": "2026-12-16T16:15:00+00:00",
    "first_seen": "2026-12-16T17:21:17+00:00",
-   "state": "touched 1x, 36% in",
+   "state": "touched 1x, 48% in",
    "displacement": false,
    "rvol": 0.7,
    "history": [
@@ -767,6 +771,10 @@
     [
      "2026-12-16T17:31:40+00:00",
      "touched 1x, 36% in"
+    ],
+    [
+     "2026-12-16T17:41:27+00:00",
+     "touched 1x, 48% in"
     ]
    ]
   }
@@ -1557,9 +1565,9 @@
    "tf": "4H",
    "kind": "IFVG",
    "side": "bull",
-   "lo": 3644.699951171875,
-   "hi": 3652.39990234375,
-   "failed": "2026-12-02T07:00:00+00:00",
+   "lo": 3591.942380091514,
+   "hi": 3640.522952783725,
+   "failed": "2026-11-27T11:00:00+00:00",
    "retested": true
   }
  ],
@@ -1890,11 +1898,11 @@
   }
  ],
  "measures_now": {
-  "t": "2026-12-16T17:31:40+00:00",
+  "t": "2026-12-16T17:41:27+00:00",
   "leg_1h": {
    "dir": "down",
    "atr": 3.2,
-   "eff": 0.66,
+   "eff": 0.67,
    "vol": 1.0
   },
   "leg_15m": {
@@ -1906,8 +1914,8 @@
   "effort": {
    "vol": 0.5,
    "body": 0.9,
-   "progress": 0.6,
-   "per_vol": 1.39
+   "progress": 0.8,
+   "per_vol": 1.78
   },
   "regime": {
    "1H": "trending",
@@ -1918,7 +1926,7 @@
  },
  "freshness": {
   "last_candle_end": "2026-12-16T17:30+00:00",
-  "age_minutes": 1,
+  "age_minutes": 11,
   "missing_24h": 0,
   "duplicates": 0,
   "volume": true,
@@ -4631,7 +4639,7 @@
    "kind": "low",
    "t": "2026-12-16T09:15:00+00:00",
    "outcome": "rejected",
-   "away": -0.0,
+   "away": -0.1,
    "closes_beyond": 1,
    "bars": 4
   },
@@ -4651,7 +4659,7 @@
    "kind": "low",
    "t": "2026-12-16T13:00:00+00:00",
    "outcome": "accepted",
-   "away": -1.5,
+   "away": -1.6,
    "closes_beyond": 5,
    "bars": 4
   }
