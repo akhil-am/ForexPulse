@@ -442,9 +442,9 @@ def refresh(records, ask, snapshot_fn, now=None, trend_fn=None):
 
 
 # ---------------------------------------------------------------- the track record
-def _load_log():
+def _load_log(path=None):
     try:
-        stored = json.loads(LOG.read_text())
+        stored = json.loads((path or LOG).read_text())
         return stored if isinstance(stored, list) else []
     except Exception:
         return []
@@ -462,15 +462,17 @@ def _log_view(payload, snapshot):
     LOG.write_text(json.dumps(kept + [entry], indent=1))
 
 
-def fill_grades(now=None, reader=None):
+def fill_grades(now=None, reader=None, path=None):
     """
     Measure what each asset did 1h, 4h and 24h after each day view, as the alerts are measured
     (contract switches taken out). Grades are worked out when read (app_data), against the same
-    flat bands as the alerts. Returns True if the log changed. Never raises.
+    flat bands as the alerts. `path` grades another log of the same shape (the chart-read trial's).
+    Returns True if the log changed. Never raises.
     """
     now = now or datetime.now(timezone.utc)
+    path = path or LOG
     try:
-        entries = _load_log()
+        entries = _load_log(path)
         todo = [e for e in entries if e.get("ref") and any(
             h not in (e.get("out") or {}) and datetime.fromisoformat(e["t"]) + timedelta(minutes=m) <= now
             for h, m in mem.HORIZONS.items())]
@@ -496,7 +498,7 @@ def fill_grades(now=None, reader=None):
                 elif now > due_at + timedelta(days=2):
                     out[h], changed = {"na": True}, True   # market shut or no data: stop retrying
         if changed:
-            LOG.write_text(json.dumps(entries, indent=1))
+            path.write_text(json.dumps(entries, indent=1))
         return changed
     except Exception as error:
         log.warning("day view grading skipped: %s", str(error)[:200])

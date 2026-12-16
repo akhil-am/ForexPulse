@@ -15,6 +15,7 @@ import time
 
 import requests
 
+import gemini_usage
 from botlog import get_logger
 
 log = get_logger("gemini")
@@ -133,10 +134,54 @@ def _answer_text(response):
     return "".join(part.get("text", "") for part in parts).strip()
 
 
-def generate(prompt, role="analysis", grounded=True, timeout=120):
-    """Return the model's answer. Raises RuntimeError, with the reason for every model tried, if none can answer."""
+def _searches(response):
+    """How many Google Search queries grounding ran for this answer (0 when not grounded)."""
+    try:
+        meta = response.json()["candidates"][0].get("groundingMetadata") or {}
+        return len(meta.get("webSearchQueries") or [])
+    except (ValueError, KeyError, IndexError, TypeError):
+        return 0
+
+
+def _log_usage(response, model, label, seconds):
+    """Token use and response time of one call, including how much came from Gemini's implicit cache (billed at a discount)."""
+    try:
+        usage = response.json().get("usageMetadata", {}) or {}
+    except ValueError:
+        return {}
+    used = {"prompt": usage.get("promptTokenCount"), "cached": usage.get("cachedContentTokenCount", 0),
+            "answer": usage.get("candidatesTokenCount"), "thinking": usage.get("thoughtsTokenCount", 0),
+            "seconds": round(seconds, 1)}
+    log.info("Gemini %s (%s): %s prompt tokens (%s cached), %s answer, %s thinking, %.1fs", label, model,
+             used["prompt"], used["cached"], used["answer"], used["thinking"], seconds)
+    return used
+
+
+def generate(prompt, role="analysis", grounded=True, timeout=120, system=None, schema=None, usage=None):
+    """
+    Return the model's answer. Raises RuntimeError, with the reason for every model tried, if none can answer.
+
+    Optional, for callers that want them: `system` is a fixed instruction sent ahead of the prompt - kept
+    identical across calls it is served from Gemini's implicit cache once it is 4,096 tokens or more;
+    `schema` asks for JSON in that shape; `usage` (a dict) receives the call's token counts.
+    Every call is recorded in the usage ledger (gemini_usage.py) with its estimated cost.
+    """
     if os.environ.get("GEMINI_GROUNDING", "1").strip() == "0":
         grounded = False
+    gemini_usage.check_hard()   # only when a hard budget is configured and used up; raises with the reason
+    try:
+        return _generate(prompt, role, grounded, timeout, system, schema, usage)
+    except Exception:
+        if not _last["recorded"]:   # an answer that came back but was blocked or empty is already recorded (it is billed)
+            gemini_usage.record(_last["model"], {}, _last["grounded"], _last["attempts"], ok=False)
+        raise
+
+
+_last = {"model": None, "grounded": False, "attempts": 0, "recorded": False}
+
+
+def _generate(prompt, role, grounded, timeout, system, schema, usage):
+    _last.update(model=None, grounded=grounded, attempts=0, recorded=False)
 
     skipped, problems, already_waited = set(_bad), [], set()
 
@@ -151,12 +196,23 @@ def generate(prompt, role="analysis", grounded=True, timeout=120):
             break   # nothing left to try
 
         body = {"contents": [{"parts": [{"text": prompt}]}]}
+        if system:
+            body["systemInstruction"] = {"parts": [{"text": system}]}
+        if schema:
+            body["generationConfig"] = {"responseMimeType": "application/json", "responseSchema": schema}
         if grounded:
             body["tools"] = [{"google_search": {}}]   # live web context
+        started = time.monotonic()
+        _last.update(model=model, grounded=grounded, attempts=_last["attempts"] + 1)
         response = requests.post(f"{BASE}/models/{model}:generateContent", headers=_headers(), json=body, timeout=timeout)
         status = response.status_code
 
         if status == 200:
+            used = _log_usage(response, model, role, time.monotonic() - started)
+            gemini_usage.record(model, used, grounded, _last["attempts"], searches=_searches(response) if grounded else 0)
+            _last["recorded"] = True
+            if usage is not None:
+                usage.update(used, model=model)
             return _answer_text(response)
 
         if status == 404:                                   # retired or unavailable

@@ -1,0 +1,14 @@
+{
+ "note": "Gemini prices used for ESTIMATED cost, in US dollars per 1 million tokens. Actual billing is in Google AI Studio. Edit this file when Google changes prices; the first matching row whose 'from' date has passed is used (more specific 'match' wins).",
+ "usd_inr": 86.0,
+ "usd_inr_note": "Rupee rate for display only - an assumption, update it to your card's rate.",
+ "cached_share": 0.10,
+ "cached_note": "Cached input tokens are billed at 10% of the input price (90% off) on Gemini 3.x Flash - Gemini API caching docs, checked 15 Dec 2026.",
+ "thinking_note": "Thinking tokens are billed at the output price.",
+ "grounding_note": "Google Search grounding: counted (searches per call) but not priced here; 5,000 free searches a month noted 15 Dec 2026.",
+ "models": [
+  {"match": "flash-lite", "from": "2026-01-01", "input": 0.30, "output": 2.50, "source": "Gemini API pricing as noted 15 Dec 2026"},
+  {"match": "flash", "from": "2026-01-01", "input": 0.75, "output": 3.75, "source": "Gemini 3.8 Flash list price, noted 15 Dec 2026"},
+  {"match": "flash", "from": "2027-01-01", "input": 1.50, "output": 7.50, "source": "Gemini 3.8 Flash price from 1 Jan 2027 (Forkast, 6 Nov 2026)"}
+ ]
+}

@@ -18,6 +18,7 @@ import hashlib
 import json
 import os
 import re
+import time
 import xml.etree.ElementTree as ET
 from datetime import datetime, timedelta, timezone
 from email.utils import parsedate_to_datetime
@@ -27,9 +28,11 @@ import requests
 import yfinance as yf
 
 import bot_memory as mem
+import chart_read
 import daily_bias
 import formatting as fmt
 import gemini_client
+import gemini_usage
 import playbook
 import rates
 import rolls
@@ -989,7 +992,11 @@ def scan_price_shocks(state):
 
 
 # ---------------------------------------------------------------- entry point
+RUN_BUDGET = 6 * 60      # seconds this script may use; the job allows 8 minutes including setup
+
+
 def main():
+    started = time.monotonic()
     state = load_state()
     changed = handle_commands(state)
     try:
@@ -1006,14 +1013,28 @@ def main():
     # the day as a whole, read again when something new has landed (releases included: this is the
     # one writer of daily_bias.json, and it picks a release up on its next run). The analysis model:
     # weighing four markets against a day of news, a trend and a backdrop is reasoning, not sorting.
-    daily_bias.refresh(mem._records(), lambda prompt: gemini_client.generate(prompt, role="analysis", grounded=False,
-                                                                             timeout=120), price_snapshot)
+    analyse = lambda prompt, **extra: gemini_client.generate(prompt, role="analysis", grounded=False, timeout=120, **extra)
+    daily_bias.refresh(mem._records(), analyse, price_snapshot)
+    # the technical view of gold (chart_read.py), separate from the day view above and never shown to it:
+    # the chart is checked every run (its facts kept current); Gemini reads it when the event engine finds
+    # new evidence, when the chart has changed materially, or at the heartbeat. It runs last and only with
+    # time to spare, so it can never hold up the work above.
+    # The day view in force is recorded with it, so the two can be compared.
+    views = daily_bias._load_log()
+    technical = lambda prompt, **extra: gemini_client.generate(prompt, role="analysis", grounded=False, timeout=60, **extra)
+    chart_read.watch(technical, price_snapshot, views[-1] if views else None, deadline=started + RUN_BUDGET)
     daily_bias.fill_grades()    # how the day views turned out, for the Record tab
+    daily_bias.fill_grades(path=chart_read.LOG)
 
     if changed:
         save_state(state)
     else:
         log.info("Nothing new.")
+    try:
+        today = gemini_usage.summary()["today"]
+        log.info("Gemini today (estimated, all jobs): Rs %s in %d calls", today["inr"], today["calls"])
+    except Exception as error:
+        log.warning("usage summary failed: %s", str(error)[:100])
 
 
 if __name__ == "__main__":

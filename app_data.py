@@ -14,8 +14,10 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 import bot_memory as mem
+import chart_read
 import daily_bias
 import formatting as fmt
+import gemini_usage
 from botlog import get_logger
 
 log = get_logger("appdata")
@@ -531,6 +533,156 @@ def sources():
              "error": (p.get("errors") or [None])[-1]} for p in providers]
 
 
+WORD = {"up": "Bullish", "down": "Bearish", "flat": "Neutral"}
+FLIP = {"Bullish": "Bearish", "Bearish": "Bullish"}
+
+
+def combined(macro, tech):
+    """
+    How the technical evidence bears on the macro view, worked out from the two stored views - no extra AI
+    call. The views stay independent; this only says whether the chart strengthens, partly supports,
+    temporarily contradicts or contradicts the macro direction, and lists what conflicts.
+    """
+    if not tech:
+        return None
+    way = WORD.get((macro or {}).get("bias"))
+    structure, pressure, stage = tech.get("structure"), tech.get("pressure"), tech.get("stage") or ""
+    against = tech.get("evidence_against") or []
+    if not way:
+        verdict, text = "technical only", "No macro view today: the chart stands alone."
+    elif way == "Neutral":
+        call = WORD.get(tech.get("bias"), "Neutral")
+        verdict = "technical leads" if call != "Neutral" else "no direction"
+        text = ("The macro view is neutral; the chart leans " + call.lower() + "." if call != "Neutral"
+                else "Neither view has a direction.")
+    elif structure == way and pressure == way:
+        verdict, text = "strengthens", f"The chart supports the {way.lower()} macro view: 1H structure and 15M pressure agree."
+    elif structure == way and pressure == FLIP[way]:
+        verdict = "contradicts" if stage in ("potential transition", "confirmed transition") else "temporarily contradicts"
+        text = (f"1H structure still agrees with the {way.lower()} macro view, but 15M pressure is {pressure.lower()} "
+                f"({stage}) - " + ("the structure is at risk." if verdict == "contradicts" else "a pullback against it so far."))
+    elif structure == FLIP[way] and pressure == way:
+        verdict, text = "partly supports", (f"1H structure is against the {way.lower()} macro view, but 15M pressure is turning "
+                                            f"its way ({stage}).")
+    elif structure == FLIP[way]:
+        verdict, text = "contradicts", (f"The chart contradicts the {way.lower()} macro view: 1H structure is "
+                                        f"{structure.lower()} and 15M pressure is {(pressure or 'neutral').lower()}.")
+    else:
+        verdict, text = "no technical confirmation", (f"1H structure is {(structure or 'unclear').lower()} and 15M pressure "
+                                                      f"{(pressure or 'neutral').lower()}: no technical confirmation of the "
+                                                      f"{way.lower()} macro view yet.")
+    return {"macro": way, "verdict": verdict, "text": text, "conflicts": against[:3]}
+
+
+def technical(day=None, now=None):
+    """
+    The technical view (chart_read.py): its own call per market, kept apart from the macro view, with the
+    combined reading of the two. A market left out was shut or unreadable at the last read. None when
+    there has been no read in the last day.
+    """
+    now = now or datetime.now(timezone.utc)
+    stored = chart_read.load()
+    if not stored or stored.get("built", "") < (now - timedelta(hours=DAY_HOURS)).isoformat():
+        return None
+    views = stored.get("calls") or {}
+    macro = (day or {}).get("views") or {}
+    watch = chart_read.load_watch()
+    down = watch.get("ai_down") or {}
+    return {"t": stored["built"], "trigger": stored.get("trigger"), "tier": stored.get("tier"),
+            "strategy": stored.get("strategy"), "freshness": stored.get("freshness") or {},
+            "views": views, "combined": {a: combined(macro.get(a), v) for a, v in views.items()},
+            # what the chart check has seen since that AI read (code observations, not an AI view)
+            "checked": watch.get("last_check"), "since": watch.get("open") or [],
+            "ai_down": down.get("since"), "timing": stored.get("timing"),
+            "expectations": expectations(stored["built"]), "self_check": self_check(), "thesis": thesis()}
+
+
+def thesis():
+    """The active market theses (at most one per horizon), or the latest one if none is active."""
+    theses = chart_read.load_state("Gold").get("theses") or []
+    if not theses:
+        return []
+    active = [t for t in theses if t["status"] == "active"] or theses[-1:]
+    out = []
+    for t in sorted(active, key=lambda t: ["15m", "1H", "4H"].index(t.get("horizon")) if t.get("horizon") in ("15m", "1H", "4H") else 9):
+        last = (t.get("revisions") or [{}])[-1]
+        out.append({"id": t["id"], "dir": t["dir"], "horizon": t.get("horizon"), "origin": t["origin"], "status": t["status"],
+                    "verdict": last.get("verdict"), "reason": last.get("reason"), "revisions": len(t.get("revisions") or []),
+                    "changes": last.get("changes") or [], "outcome": t.get("outcome"),
+                    "original": (t.get("original_outcome") or {}).get("status") or "open"})
+    return out
+
+
+def expectations(built):
+    """What code found when it checked the scenarios of the reads against price: the view in force first,
+    then the latest resolved ones from earlier reads."""
+    state = chart_read.load_state("Gold")
+    rows = []
+    for x in state.get("expectations") or []:
+        if x.get("status") == "updated" and not x.get("area_result"):
+            continue
+        rows.append({"made": x["made"], "current": x["made"] == built, "role": x["role"], "dir": x["dir"],
+                     "path": x["path"], "status": "stalled" if x.get("stalled") and x.get("status") == "open" else x.get("status"),
+                     "text": chart_read.expectation_line(x)})
+    return sorted(rows, key=lambda x: (not x["current"], x["made"]), reverse=False)[:6]
+
+
+def self_check(days=30):
+    """
+    The technical view checked against itself, kept apart from direction hits, from the evaluation ledger
+    (chart_read.read_ledger: every scenario and thesis in full, not just what memory keeps):
+      - original thesis assessments and material revisions, each as right / wrong / unresolved / pending;
+      - other scenarios (alternatives) - "not activated" when price never reached their area;
+      - area reactions against the expected ones; theses by how they ended; invalidations moved further away;
+      - early warnings confirmed by a 1H structure change within 12 hours, or not (from the read log);
+      - reads with a flagged or rejected part.
+    Unresolved and not activated are not counted as wrong. None until something has resolved.
+    """
+    cutoff = (datetime.now(timezone.utc) - timedelta(days=days)).isoformat()
+    exps, theses = chart_read.read_ledger(since=cutoff)
+    tally = lambda items, key: {k: sum(1 for i in items if key(i) == k) for k in sorted({key(i) for i in items})}
+    rows = list(exps.values())
+    originals = [exps[t["original_expectation"]] for t in theses.values() if t.get("original_expectation") in exps]
+    revised = [x for x in rows if x.get("thesis") and (x.get("revision") or 0) > 0]
+    stage, flagged, reads = {}, 0, 0
+    for entry in chart_read._load_log():
+        if entry.get("t", "") < cutoff:
+            continue
+        reads += 1
+        flagged += bool(any((entry.get("flags") or {}).values()) or entry.get("rejected"))
+        verdict = ((entry.get("review") or {}).get("stage") or {}).get("verdict")
+        if verdict:
+            stage[verdict] = stage.get(verdict, 0) + 1
+    done = lambda xs: [x for x in xs if chart_read.assessment_result(x) != "pending"]
+    out = {"days": days,
+           "theses_original": tally(done(originals), chart_read.assessment_result),
+           "theses_revised": tally(done(revised), chart_read.assessment_result),
+           "other_scenarios": tally(done([x for x in rows if not x.get("thesis")]), chart_read.assessment_result),
+           "areas": tally([x for x in rows if x.get("area_result")], lambda x: x["area_result"]["verdict"]),
+           "theses": tally([t for t in theses.values() if t["status"] != "active"], lambda t: t["status"]),
+           "loosened": {"invalidations moved further away": sum(1 for t in theses.values()
+                                                                for u in t.get("revisions") or [] if u.get("loosened"))},
+           "warnings": stage,
+           "consistency": {"reads": reads, "with a flagged or rejected part": flagged}}
+    if not any(out[k] for k in ("theses_original", "theses_revised", "other_scenarios", "areas", "theses", "warnings")):
+        return None
+    return out
+
+
+def usage():
+    """Estimated Gemini spend, today and this month, by purpose (gemini_usage.py). None before any is recorded."""
+    try:
+        s = gemini_usage.summary()
+    except Exception as error:
+        log.warning("usage summary failed: %s", str(error)[:120])
+        return None
+    if not s["month"]["calls"]:
+        return None
+    keep = lambda t: {"inr": t["inr"], "calls": t["calls"], "cache_share": t["cache_share"],
+                      "by_purpose": [{"name": k, "calls": v["calls"], "inr": v["inr"]} for k, v in t["by_purpose"].items()]}
+    return {"today": keep(s["today"]), "month": keep(s["month"]), "budget": s["budget"], "usd_inr": s["usd_inr"]}
+
+
 def build():
     records = mem._records()
     # every call graded against each asset's own flat band, the same way the prompts see them
@@ -551,6 +703,8 @@ def build():
         "screener": screener(),
         "sources": sources(),
     }
+    data["technical"] = technical((data["bias"] or {}).get("day"))
+    data["usage"] = usage()
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(json.dumps(data, separators=(",", ":")))
     log.info("wrote %s (%d alerts, %d upcoming, %.1f kB)",

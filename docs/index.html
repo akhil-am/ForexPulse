@@ -187,6 +187,13 @@ h1,h2,h3,p{margin:0}
 .stripends{display:flex;justify-content:space-between;margin-top:4px;font-size:10.5px;color:var(--faint);font-variant-numeric:tabular-nums}
 .turnrow{display:grid;grid-template-columns:60px minmax(0,1fr);gap:8px;margin-top:5px;font-size:12px;color:var(--faint)}
 .turnrow span:first-child{color:var(--mute);font-variant-numeric:tabular-nums}
+/* the technical view: its own card, apart from the macro view */
+.techline{display:block;margin-top:3px;font-size:12px;line-height:1.45;color:var(--mute)}
+.techline .warn{color:var(--warn);font-weight:600}
+.techbox{margin-top:9px;padding-top:9px;border-top:1px solid var(--line)}
+.techrow{display:grid;grid-template-columns:86px minmax(0,1fr);gap:8px;margin-top:5px;font-size:12px;line-height:1.45}
+.techrow span:first-child{color:var(--faint);font-weight:600}
+.techrow span:last-child{color:var(--dim)}
 
 .list{background:var(--card);border-radius:12px;padding:3px 15px}
 .item{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
@@ -316,7 +323,7 @@ var DATA = null, FAILED = false;
 var PENDING = {};       // alerts that arrived inside a notification, before the data file had them
 /* Shown in the footer so you can tell at a glance which build your phone is actually running.
    Bump it whenever this file changes; if the footer still shows the old one, you are on a cache. */
-var BUILD = "b35";
+var BUILD = "b43";
 
 function esc(s){ return String(s == null ? "" : s).replace(/[&<>"]/g, function(c){
   return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]; }); }
@@ -681,6 +688,119 @@ function biasCard(name, way, force, text, path){
     (turns ? turns.box : "") + "</div>";
 }
 
+/* ── the technical view ────────────────────────────────────────────────────────────────────────
+   Gemini's chart-only view (chart_read.py), made without seeing the macro view so neither pulls the
+   other. Structure and developing pressure are separate judgments; an early-warning stage is
+   highlighted, because a turn usually shows there before the structure breaks. Tap a market for the
+   scenarios, what would change the view, and whether it agrees with the macro view. */
+var TECH_OPEN = null;
+var EARLY = { "developing weakness": 1, "emerging opposing pressure": 1, "potential transition": 1, "confirmed transition": 1 };
+var CALL_WORD = { up: "Bullish", down: "Bearish", flat: "Neutral" };
+
+function techRow(key, v, macro, both){
+  var name = SHORT[key] || key, c = BIAS[v.bias] || "f", open = TECH_OPEN === name;
+  var edge = c === "u" ? "var(--up)" : c === "d" ? "var(--down)" : "var(--flat)";
+  var tint = c === "u" ? "rgba(74,222,128,.07)" : c === "d" ? "rgba(251,113,133,.07)" : "rgba(231,181,106,.07)";
+  var stage = v.stage || "";
+  var line = '<span class="techline">1H ' + esc(v.structure || "?") + " · 15M " + esc(v.pressure || "?") + " pressure" +
+    (stage ? ' · <span class="' + (EARLY[stage] ? "warn" : "") + '">' + esc(stage) + "</span>" : "") +
+    (v.regime ? " · " + esc(v.regime) : "") + "</span>";
+  /* control judged in parts (B41): which side, gaining or losing it, and how the parts disagree */
+  if (v.control) line += '<span class="techline">' + esc(v.control === "Neither" ? "Neither side in control" : v.control + " in control") +
+    " · " + '<span class="' + (v.control_trend === "deteriorating" ? "warn" : "") + '">' + esc(v.control_trend || "") + "</span>" +
+    " · momentum " + esc(v.momentum || "?") + " · opposing " + esc(v.opposing || "?") + " · vulnerability " +
+    '<span class="' + (v.vulnerability === "high" ? "warn" : "") + '">' + esc(v.vulnerability || "?") + "</span></span>";
+  var WAYW = {up: "bullish", down: "bearish", flat: "neutral"};
+  var scen = (v.scenarios || []).map(function(sc){
+    var bits = [sc.path];
+    if (sc.expected_reaction) bits.push("expects " + sc.expected_reaction + (sc.area ? " at its area" : ""));
+    if (sc.objective != null) bits.push("objective " + num(sc.objective, 1));
+    if (sc.invalidation != null) bits.push("void on a 15m close " + sc.invalidation_direction + " " + num(sc.invalidation, 1));
+    if (sc.strengthens) bits.push("stronger if " + sc.strengthens);
+    if (sc.weakens) bits.push("weaker if " + sc.weakens);
+    return [sc.role.charAt(0).toUpperCase() + sc.role.slice(1) + " (" + (WAYW[sc.dir] || sc.dir) + ")", bits.join(" · ")];
+  });
+  var rows = (scen.length ? scen : [["Scenario", v.primary], ["Alternative", v.alternative]]).concat([
+              ["Control", v.control_note], ["Efficiency", v.efficiency], ["Continuation", v.continuation],
+              ["Would change", v.changes_view],
+              ["Draw", v.draw], ["Waiting for", (v.pending || []).map(function(p){ return p.condition; }).join("; ")],
+              ["Watch next", (v.watch_next || []).join("; ")],
+              ["For continuation", v.case_continuation], ["For reversal", v.case_reversal], ["For a range", v.case_range],
+              ["Not known", v.unknowns], ["Evidence", v.evidence], ["Since last", v.changed]]);
+  rows.push(["Evidence for", (v.evidence_for || []).join("; ")]);
+  rows.push(["Against", (v.evidence_against || []).join("; ")]);
+  if (both && both.macro) rows.push(["Market Bias", both.macro]);
+  if (v.macro_relation && v.macro_relation !== "no macro view")      /* Gemini's reading of the relation, beside code's verdict */
+    rows.push(["AI on Market Bias", v.macro_relation + (v.macro_note ? ": " + v.macro_note : "")]);
+  var box = '<div class="techbox"' + (open ? "" : " hidden") + ">" + rows.filter(function(r){ return r[1]; }).map(function(r){
+    return '<div class="techrow"><span>' + esc(r[0]) + "</span><span>" + esc(r[1]) + "</span></div>"; }).join("") + "</div>";
+  return '<div style="border-left:3px solid ' + edge + ';border-radius:0 11px 11px 0;background:' + tint + ';padding:9px 12px">' +
+    '<button class="turnbtn" data-tech="' + esc(name) + '" aria-expanded="' + open + '">' +
+    '<span class="biastop"><span class="biasname">' + esc(name) + '</span><span class="verdict ' + c + '">' +
+    esc(verdict(v.bias, v.strength)) + "</span></span>" + line + "</button>" +
+    (v.line ? '<p class="rowtext" style="margin-top:5px;font-size:13px">' + esc(v.line) + "</p>" : "") +
+    (both && both.text ? '<p class="techline" style="margin-top:6px"><b style="color:var(--dim)">With Market Bias: ' +
+      esc(both.verdict) + ".</b> " + esc(both.text) + "</p>" : "") + box + "</div>";
+}
+
+function techBlock(){
+  var t = DATA.technical;
+  if (!t || !t.views) return "";
+  var macro = ((DATA.bias || {}).day || {}).views || {};
+  var order = ["Gold"];                                  // the technical view covers gold only
+  var rows = order.map(function(k){
+    return t.views[k] ? techRow(k, t.views[k], macro[k], (t.combined || {})[k])
+      : '<div class="card" style="padding:9px 12px;color:var(--mute);font-size:13px">' + esc(SHORT[k] || k) +
+        " · no read: market shut or no data</div>";
+  }).join("");
+  var stamp = function(iso){ return dayKey(iso) === todayKey() ? timeOf(iso) : dayOf(iso) + " " + timeOf(iso); };
+  var when = "AI " + stamp(t.t);
+  /* the AI view is only as new as its last read; the chart is checked every run. Between reads, what code has
+     seen since is listed as code observations - never presented as a new AI view. */
+  var since = (t.since || []).map(function(e){
+    return '<span class="techline">· ' + esc(e.what) + ' <span style="color:var(--faint)">(' + esc(e.tier) + ", " +
+      esc(timeOf(e.first_seen)) + ")</span></span>";
+  }).join("");
+  var after = "";
+  (t.thesis || []).forEach(function(th){
+    after += '<span class="techline"><b>' + esc(th.horizon || "") + " thesis</b> " +
+      (th.status === "active" ? "since " + esc(stamp(th.origin)) : esc(th.status)) +
+      " (" + esc({up: "bullish", down: "bearish", flat: "neutral"}[th.dir] || th.dir) + "): " +
+      '<span class="' + (th.verdict === "weakened" || th.verdict === "replaced" || th.status === "invalidated" ? "warn" : "") + '">' +
+      esc(th.status === "active" ? th.verdict : (th.outcome || th.status)) + "</span>" +
+      (th.changes && th.changes.length ? " (" + esc(th.changes.join(", ")) + " revised)" : "") +
+      (th.reason && th.status === "active" ? " - " + esc(th.reason) : "") +
+      (th.original && th.original !== "open" ? " · original assessment " + esc(th.original) : "") + "</span>";
+  });
+  var exps = (t.expectations || []).filter(function(x){ return x.current || x.status !== "open"; }).slice(0, 4);
+  if (exps.length) after += '<span class="techline" style="color:var(--dim);font-weight:600">Expectations, checked by code</span>' +
+    exps.map(function(x){
+      var cls = x.status === "invalidated" || x.status === "stalled" ? "warn" : "";
+      return '<span class="techline">· <span class="' + cls + '">' + esc(x.status || "open") + "</span> - " + esc(x.text) + "</span>";
+    }).join("");
+  if (t.ai_down) after += '<span class="techline"><span class="warn">AI unavailable since ' + esc(stamp(t.ai_down)) +
+    "</span> · the view below is the last AI read; chart monitoring continues.</span>";
+  if (since) after += '<span class="techline" style="color:var(--dim);font-weight:600">Seen by code since the AI read' +
+    (t.checked ? " · checked " + esc(timeOf(t.checked)) : "") + "</span>" + since;
+  else if (t.checked && t.checked > t.t) after += '<span class="techline">Chart checked ' + esc(timeOf(t.checked)) +
+    ": nothing new since the AI read.</span>";
+  return '<div class="card" style="margin-top:12px;padding:0;overflow:hidden">' +
+    '<div style="display:flex;align-items:center;justify-content:space-between;padding:14px 14px 10px">' +
+    '<div style="display:flex;align-items:center;gap:8px"><h2 style="margin:0;font-size:14px;font-weight:700">Technical View</h2>' +
+    '<span class="when">GOLD · 1H · 15M</span></div><span class="sub" style="font-size:12px">' + esc(when) + "</span></div>" +
+    '<div style="display:flex;flex-direction:column;gap:7px;padding:0 14px">' + rows + "</div>" +
+    (after ? '<div style="padding:8px 16px 0">' + after + "</div>" : "") +
+    '<p class="instruments" style="margin:10px 16px 0">Chart only: structure, liquidity and volume from COMEX gold futures, ' +
+    "about 10 minutes behind. Read from the chart alone; the Market Bias view is shown to it only to say how the two relate. Tap for scenarios." +
+    (function(){
+      var f = (t.freshness || {}).Gold;
+      return f && f.age_minutes != null ? " Data at the read: last candle " + f.age_minutes + " min old" +
+        (f.missing_24h ? ", " + f.missing_24h + " missing in 24h" : "") + "." : "";
+    })() +
+    (t.trigger ? " Last read (" + esc(t.tier || "read") + "): " + esc(t.trigger) + "." : "") + "</p>" +
+    '<div style="height:12px"></div></div>';
+}
+
 /* ── where a day call came from ────────────────────────────────────────────────────────────────
    The day view changes through the day, and a call that turned an hour ago reads differently from
    one that has held since morning. path = the day's calls, oldest first, one step per change. A
@@ -875,7 +995,7 @@ function screenToday(){
     '<div style="margin-top:12px">' + strip + tenYear +
     '<p class="instruments">Front-month futures · gold COMEX, Nasdaq 100, WTI. ' +
     'Tap one for its own day.</p></div>' +
-    eventsBlock() + biasBlock() +
+    eventsBlock() + biasBlock() + techBlock() +
     '<div class="sec">' + (today.length ? '<span style="font-weight:600;letter-spacing:.06em;color:inherit">TODAY ' +
       "<span>· top " + top.length + " of " + today.length + "</span></span>" : "RECENT") +
       '<a href="#history" style="color:var(--accent);font-weight:600">See all ›</a></div>' + feed +
@@ -1225,7 +1345,7 @@ function screenRecord(){
 
   if (!o.total) return head + pickers +
     '<div class="empty">Nothing graded at ' + esc(HORIZON) + (KIND === "all" ? "" : " for this kind of alert") +
-    " yet.<br>Calls are scored once that long has passed since the alert.</div>";
+    " yet.<br>Calls are scored once that long has passed since the alert.</div>" + spendBlock();
 
   var spark = (r.rolling || []).length > 1
     ? '<div class="spark">' + r.rolling.map(function(p){
@@ -1307,7 +1427,49 @@ function screenRecord(){
     (confidence ? '<div class="sec">BY STATED CONFIDENCE</div><div class="list">' + confidence + "</div>" : "") +
     (events ? '<div class="sec">BY EVENT</div><div class="list">' + events + "</div>" : "") +
     (srcs ? '<div class="sec">DATA SOURCES</div><div class="list">' + srcs + "</div>" : "") +
-    freshness();
+    selfCheckBlock() + spendBlock() + freshness();
+}
+
+/* Gemini spend, estimated from each call's token counts and list prices: which parts of ForexPulse use the most.
+   The bill in Google AI Studio is the real figure. */
+/* The technical view checked against itself: scenarios, area reactions and early warnings - apart from
+   whether the direction was right, because a well-founded view can still meet a bad outcome. */
+function selfCheckBlock(){
+  var c = ((DATA.technical || {}).self_check);
+  if (!c) return "";
+  var row = function(k, n){ return '<div class="item"><span class="ikey">' + esc(k.charAt(0).toUpperCase() + k.slice(1)) +
+    '</span><span class="ival">' + n + "</span></div>"; };
+  var part = function(title, obj){
+    var keys = Object.keys(obj || {});
+    return keys.length ? '<div class="sec">' + title + '</div><div class="list">' + keys.sort().map(function(k){ return row(k, obj[k]); }).join("") + "</div>" : "";
+  };
+  return part("TECHNICAL SELF-CHECK · ORIGINAL THESES", c.theses_original) + part("REVISED THESES", c.theses_revised) +
+    part("OTHER SCENARIOS", c.other_scenarios) + part("THESES ENDED (BY CODE)", c.theses) +
+    part("AREA REACTIONS VS EXPECTED", c.areas) + part("EARLY WARNINGS AFTER 12H", c.warnings) +
+    part("MOVED GOALPOSTS", c.loosened) + part("ANSWER CONSISTENCY", c.consistency) +
+    '<p class="foot" style="text-align:left;margin-top:8px">Last ' + c.days + " days, checked by code against later prices. " +
+    "Separate from direction hits: a well-founded view can still meet a bad outcome. Unresolved and not activated are not errors.</p>";
+}
+
+function spendBlock(){
+  var u = DATA.usage;
+  if (!u || !u.month) return "";
+  var rupees = function(x){ return "₹" + (x >= 100 ? Math.round(x) : x.toFixed(x >= 10 ? 1 : 2)); };
+  var row = function(name, t){
+    return '<div class="item"><span class="ikey">' + esc(name) + '</span><span class="ival">' + rupees(t.inr) +
+      " <em>· " + t.calls + (t.calls === 1 ? " call" : " calls") + "</em></span></div>";
+  };
+  var parts = (u.month.by_purpose || []).slice(0, 7).map(function(p){
+    return row(p.name.charAt(0).toUpperCase() + p.name.slice(1), p);
+  }).join("");
+  var b = u.budget || {};
+  var budget = b.set ? " Budget: " + esc(b.state) + (b.month_limit ? " · month " + rupees(b.month_inr) + " of " + rupees(b.month_limit) : "") +
+    (b.day_limit ? " · today " + rupees(b.day_inr) + " of " + rupees(b.day_limit) : "") + "." : " No budget set: tracking only.";
+  var cache = u.month.cache_share != null ? " " + Math.round(u.month.cache_share * 100) + "% of input came from Gemini's cache." : "";
+  return '<div class="sec">GEMINI SPEND · ESTIMATED</div><div class="list">' + row("Today", u.today) + row("This month", u.month) +
+    "</div>" + (parts ? '<div class="sec">THIS MONTH BY PURPOSE</div><div class="list">' + parts + "</div>" : "") +
+    '<p class="foot" style="text-align:left;margin-top:8px">From token counts and list prices at ₹' + esc(String(u.usd_inr)) +
+    " per dollar; your Google AI Studio bill is the real figure." + cache + budget + "</p>";
 }
 
 /** One asset's calls, newest first: what was called, what it did, and whether that counted. */
@@ -1533,6 +1695,23 @@ document.addEventListener("click", function(event){
      hands it back to the market. Tapping the one already open closes it, so the tile is never a
      trap you can only leave by finding the arrow. */
   if (event.target.id === "notedmore") { NOTED_OPEN = true; render(); return; }
+
+  /* a technical row opens or closes its details in place */
+  var techTap = closestWith(event.target, "data-tech");
+  if (techTap) {
+    var tname = techTap.getAttribute("data-tech"), tbox = techTap.parentNode.querySelector(".techbox");
+    var topen = TECH_OPEN !== tname;
+    var others = document.querySelectorAll("[data-tech]");
+    for (var ti = 0; ti < others.length; ti++) {
+      others[ti].setAttribute("aria-expanded", "false");
+      var ob = others[ti].parentNode.querySelector(".techbox");
+      if (ob) ob.hidden = true;
+    }
+    TECH_OPEN = topen ? tname : null;
+    techTap.setAttribute("aria-expanded", String(topen));
+    if (tbox) tbox.hidden = !topen;
+    return;
+  }
 
   /* a Day card opens or closes its strip in place: no redraw, so the slides stay where they are */
   var turn = closestWith(event.target, "data-dayturn");
