@@ -2,9 +2,9 @@
  "asset": "Gold",
  "symbol": "GC=F",
  "source": "yahoo GC=F 1h/15m, completed candles",
- "updated": "2026-12-16T06:52:28+00:00",
- "last_candle": "2026-12-16T06:30:00+00:00",
- "price": 3700.699951171875,
+ "updated": "2026-12-16T07:03:58+00:00",
+ "last_candle": "2026-12-16T06:45:00+00:00",
+ "price": 3700.5,
  "zones": {
   "GOLD-1H-FVG-bear-20261210T1500Z": {
    "tf": "1H",
@@ -244,6 +244,24 @@
     ]
    ]
   },
+  "GOLD-4H-FVG-bear-20261215T2300Z": {
+   "tf": "4H",
+   "kind": "FVG",
+   "side": "bear",
+   "lo": 3715.3,
+   "hi": 3723.7,
+   "created": "2026-12-15T23:00:00+00:00",
+   "first_seen": "2026-12-16T07:03:58+00:00",
+   "state": "fresh",
+   "displacement": false,
+   "rvol": 0.7,
+   "history": [
+    [
+     "2026-12-16T07:03:58+00:00",
+     "fresh"
+    ]
+   ]
+  },
   "GOLD-4H-OB-bear-20261117T1100Z": {
    "tf": "4H",
    "kind": "OB",
@@ -254,7 +272,7 @@
    "first_seen": "2026-12-16T04:02:12+00:00",
    "state": "touched 1x, 28% in",
    "displacement": true,
-   "rvol": 1.7,
+   "rvol": 2.0,
    "history": [
     [
      "2026-12-16T04:02:12+00:00",
@@ -419,6 +437,24 @@
     [
      "2026-12-16T06:21:17+00:00",
      "touched 1x, 3% in"
+    ]
+   ]
+  },
+  "GOLD-4H-OB-bear-20261215T1500Z": {
+   "tf": "4H",
+   "kind": "OB",
+   "side": "bear",
+   "lo": 3705.0,
+   "hi": 3748.2,
+   "created": "2026-12-15T15:00:00+00:00",
+   "first_seen": "2026-12-16T07:03:58+00:00",
+   "state": "fresh",
+   "displacement": false,
+   "rvol": 0.7,
+   "history": [
+    [
+     "2026-12-16T07:03:58+00:00",
+     "fresh"
     ]
    ]
   },
@@ -1001,12 +1037,6 @@
    "level": 3673.3,
    "kind": "low",
    "status": "untaken"
-  },
-  "GOLD-EQH-4H-20261117T1500Z": {
-   "name": "equal highs 4H",
-   "level": 3924.7498,
-   "kind": "high",
-   "status": "untaken"
   }
  },
  "structure": {
@@ -1196,7 +1226,7 @@
   }
  ],
  "measures_now": {
-  "t": "2026-12-16T06:52:28+00:00",
+  "t": "2026-12-16T07:03:58+00:00",
   "leg_1h": {
    "dir": "down",
    "atr": 3.2,
@@ -1210,9 +1240,9 @@
    "vol": 0.5
   },
   "effort": {
-   "vol": 0.9,
-   "body": 0.7,
-   "progress": 0.7,
+   "vol": 1.0,
+   "body": 0.8,
+   "progress": 1.1,
    "per_vol": null
   },
   "regime": {
@@ -1223,14 +1253,14 @@
   "pressure_tests": 1
  },
  "freshness": {
-  "last_candle_end": "2026-12-16T06:45+00:00",
-  "age_minutes": 7,
+  "last_candle_end": "2026-12-16T07:00+00:00",
+  "age_minutes": 3,
   "missing_24h": 0,
   "duplicates": 0,
   "volume": true,
   "rolled": true,
   "roll_window": false,
-  "session": "Asia"
+  "session": "London"
  },
  "read_zones": {
   "GOLD-1H-FVG-bear-20261210T1500Z": {
@@ -1777,8 +1807,8 @@
    "status": "open",
    "thesis": "T20261216-0503-15m",
    "revision": 0,
-   "bars": 6,
-   "checked_to": "2026-12-16T06:30:00+00:00",
+   "bars": 7,
+   "checked_to": "2026-12-16T06:45:00+00:00",
    "touch": "2026-12-16T05:15:00+00:00",
    "best": 0.77,
    "area_result": {
@@ -1812,15 +1842,15 @@
    "status": "open",
    "thesis": null,
    "revision": null,
-   "bars": 4,
-   "checked_to": "2026-12-16T06:30:00+00:00",
+   "bars": 5,
+   "checked_to": "2026-12-16T06:45:00+00:00",
    "touch": "2026-12-16T05:45:00+00:00",
-   "touch_after": [
-    3704.10009765625,
-    3701.60009765625,
-    3700.699951171875
-   ],
-   "best": 0.0
+   "best": 0.0,
+   "area_result": {
+    "t": "2026-12-16T05:45:00+00:00",
+    "verdict": "observed",
+    "word": "weak reaction"
+   }
   },
   {
    "id": "2026-12-16T06:11:17+00:00-0",
@@ -1879,7 +1909,12 @@
    "invalidation_direction": "below",
    "status": "open",
    "thesis": "T20261216-0632-15m",
-   "revision": 0
+   "revision": 0,
+   "bars": 1,
+   "checked_to": "2026-12-16T06:45:00+00:00",
+   "touch": "2026-12-16T06:45:00+00:00",
+   "touch_after": [],
+   "best": 0.13
   },
   {
    "id": "2026-12-16T06:32:57+00:00-1",
@@ -1905,7 +1940,10 @@
    "invalidation_direction": "above",
    "status": "open",
    "thesis": null,
-   "revision": null
+   "revision": null,
+   "bars": 1,
+   "checked_to": "2026-12-16T06:45:00+00:00",
+   "best": 0.32
   }
  ],
  "narrative": [
@@ -2003,6 +2041,11 @@
    "key": "read-2026-12-16T06:32:57+00:00",
    "t": "2026-12-16T06:32:57+00:00",
    "text": "AI read: Neutral Normal, emerging opposing pressure, thesis T20261216-0632-15m new, Bears deteriorating - primary: Price finds absorption in 1H bull OB 3,688.6-3,701.8 and rotates toward 15m supply at 3,714.0"
+  },
+  {
+   "key": "exp-2026-12-16T05:41:15+00:00-0-open-True-False",
+   "t": "2026-12-16T07:03:58+00:00",
+   "text": "expectation alternative bullish 1H (read 11:11 am): \"Absorption inside discount support launches 15m reversal through 3,725.7 towards yesterday's high 3,748.2\"; at its area expected continuation, got weak reaction - obse"
   }
  ],
  "theses": [
