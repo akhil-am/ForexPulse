@@ -2,9 +2,9 @@
  "asset": "Gold",
  "symbol": "GC=F",
  "source": "yahoo GC=F 1h/15m, completed candles",
- "updated": "2026-12-16T15:33:49+00:00",
- "last_candle": "2026-12-16T15:15:00+00:00",
- "price": 3651.10009765625,
+ "updated": "2026-12-16T15:52:33+00:00",
+ "last_candle": "2026-12-16T15:30:00+00:00",
+ "price": 3645.39990234375,
  "zones": {
   "GOLD-1H-FVG-bear-20261210T1500Z": {
    "tf": "1H",
@@ -128,7 +128,7 @@
    "first_seen": "2026-12-16T04:02:12+00:00",
    "state": "touched 4x, 73% in",
    "displacement": false,
-   "rvol": 1.7,
+   "rvol": 1.5,
    "history": [
     [
      "2026-12-16T04:02:12+00:00",
@@ -308,7 +308,7 @@
    "first_seen": "2026-12-16T04:02:12+00:00",
    "state": "touched 4x, 100% in, far edge swept",
    "displacement": false,
-   "rvol": 2.6,
+   "rvol": 2.5,
    "history": [
     [
      "2026-12-16T04:02:12+00:00",
@@ -330,7 +330,7 @@
    "first_seen": "2026-12-16T15:21:25+00:00",
    "state": "touched 2x, 100% in, far edge swept",
    "displacement": true,
-   "rvol": 3.3,
+   "rvol": 3.1,
    "history": [
     [
      "2026-12-16T15:21:25+00:00",
@@ -502,13 +502,17 @@
    "hi": 3657.2,
    "created": "2026-12-16T15:00:00+00:00",
    "first_seen": "2026-12-16T15:33:49+00:00",
-   "state": "fresh",
+   "state": "touched 1x, 62% in",
    "displacement": true,
    "rvol": 3.5,
    "history": [
     [
      "2026-12-16T15:33:49+00:00",
      "fresh"
+    ],
+    [
+     "2026-12-16T15:52:33+00:00",
+     "touched 1x, 62% in"
     ]
    ]
   },
@@ -1810,11 +1814,11 @@
   }
  ],
  "measures_now": {
-  "t": "2026-12-16T15:33:49+00:00",
+  "t": "2026-12-16T15:52:33+00:00",
   "leg_1h": {
    "dir": "down",
    "atr": 3.2,
-   "eff": 0.66,
+   "eff": 0.67,
    "vol": 1.0
   },
   "leg_15m": {
@@ -1824,21 +1828,21 @@
    "vol": 2.3
   },
   "effort": {
-   "vol": 3.6,
+   "vol": 2.4,
    "body": 1.5,
-   "progress": 0.9,
-   "per_vol": 0.13
+   "progress": 1.1,
+   "per_vol": 0.16
   },
   "regime": {
    "1H": "trending",
    "15m": "consolidating"
   },
-  "flow": 3.4,
+  "flow": 2.4,
   "pressure_tests": 0
  },
  "freshness": {
-  "last_candle_end": "2026-12-16T15:30+00:00",
-  "age_minutes": 3,
+  "last_candle_end": "2026-12-16T15:45+00:00",
+  "age_minutes": 7,
   "missing_24h": 0,
   "duplicates": 0,
   "volume": true,
@@ -3423,15 +3427,15 @@
    "status": "open",
    "thesis": "T20261216-1332-1H",
    "revision": 0,
-   "bars": 7,
-   "checked_to": "2026-12-16T15:15:00+00:00",
-   "best": 0.6,
+   "bars": 8,
+   "checked_to": "2026-12-16T15:30:00+00:00",
+   "best": 0.65,
    "touch": "2026-12-16T14:30:00+00:00",
-   "touch_after": [
-    3662.39990234375,
-    3650.89990234375,
-    3651.10009765625
-   ]
+   "area_result": {
+    "t": "2026-12-16T14:30:00+00:00",
+    "verdict": "as expected",
+    "word": "strong rejection"
+   }
   },
   {
    "id": "2026-12-16T13:32:56+00:00-1",
@@ -3494,15 +3498,15 @@
    "status": "open",
    "thesis": "T20261216-1332-1H",
    "revision": 1,
-   "bars": 5,
-   "checked_to": "2026-12-16T15:15:00+00:00",
-   "best": 0.62,
+   "bars": 6,
+   "checked_to": "2026-12-16T15:30:00+00:00",
+   "best": 0.68,
    "touch": "2026-12-16T14:30:00+00:00",
-   "touch_after": [
-    3662.39990234375,
-    3650.89990234375,
-    3651.10009765625
-   ]
+   "area_result": {
+    "t": "2026-12-16T14:30:00+00:00",
+    "verdict": "observed",
+    "word": "strong rejection"
+   }
   },
   {
    "id": "2026-12-16T15:33:49+00:00-0",
@@ -3552,21 +3556,6 @@
   }
  ],
  "narrative": [
-  {
-   "key": "exp-2026-12-16T08:32:37+00:00-0-fulfilled-False-False",
-   "t": "2026-12-16T09:30:00+00:00",
-   "text": "expectation primary bearish 15m (read 2:02 pm): \"Acceptance below 3,693.0 continues lower through London low 3,688.7 toward discount liquidity at 3,673.3\"; reached its objective 3,673.3 in the 15m candle to 3:00 pm"
-  },
-  {
-   "key": "exp-2026-12-16T09:03:13+00:00-0-fulfilled-False-False",
-   "t": "2026-12-16T09:30:00+00:00",
-   "text": "expectation primary bearish 15m (read 2:33 pm): \"Bearish momentum drives price through the London low towards the liquidity cluster at 3,673.3\"; reached its objective 3,673.3 in the 15m candle to 3:00 pm; the area visit "
-  },
-  {
-   "key": "thesis-T20261216-0832-15m-fulfilled",
-   "t": "2026-12-16T09:30:00+00:00",
-   "text": "thesis T20261216-0832-15m fulfilled: reached its objective 3,673.3 in the 15m candle to 3:00 pm"
-  },
   {
    "key": "sweep-yesterday's low-20261216T0915",
    "t": "2026-12-16T09:31:44+00:00",
@@ -3851,6 +3840,21 @@
    "key": "read-2026-12-16T15:33:49+00:00",
    "t": "2026-12-16T15:33:49+00:00",
    "text": "AI read: Bearish Normal, established, thesis T20261216-1332-1H strengthened, Bears strengthening - primary: Price holds below 3,657.2 and extends downward through 3,644.6 towards 3,635.0 demand"
+  },
+  {
+   "key": "pending-near-2026-12-16T15:33:49+00:00-15m close below 3,644.6 swing low",
+   "t": "2026-12-16T15:52:33+00:00",
+   "text": "[early] price is at the pending level 3,644.6 (15m close below 3,644.6 swing low)"
+  },
+  {
+   "key": "exp-2026-12-16T13:32:56+00:00-0-open-True-False",
+   "t": "2026-12-16T15:52:33+00:00",
+   "text": "expectation primary bearish 1H (read 7:02 pm): \"Corrective retest into 15m bear FVG 3,668.1-3,677.6 rejects and resumes downward expansion below 3,653.9 towards deeper 4H demand\"; at its area expected rejection, got stro"
+  },
+  {
+   "key": "exp-2026-12-16T14:12:09+00:00-0-open-True-False",
+   "t": "2026-12-16T15:52:33+00:00",
+   "text": "expectation primary bearish 1H (read 7:42 pm): \"Rejection from 15m supply 3,668.1-3,677.6 drives price lower through 3,653.9 towards fresh 4H demand at 3,635.0\"; at its area expected continuation, got strong rejection - "
   }
  ],
  "theses": [
@@ -4387,7 +4391,7 @@
    "kind": "low",
    "t": "2026-12-16T09:15:00+00:00",
    "outcome": "rejected",
-   "away": -0.0,
+   "away": -0.1,
    "closes_beyond": 1,
    "bars": 4
   },
@@ -4407,7 +4411,7 @@
    "kind": "low",
    "t": "2026-12-16T13:00:00+00:00",
    "outcome": "accepted",
-   "away": -1.5,
+   "away": -1.6,
    "closes_beyond": 5,
    "bars": 4
   }
