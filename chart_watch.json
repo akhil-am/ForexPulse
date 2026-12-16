@@ -1,20 +1,92 @@
 {
- "last_check": "2026-12-16T15:12:25+00:00",
+ "last_check": "2026-12-16T15:21:25+00:00",
  "material": [
   "no earlier read to compare with"
  ],
- "checked": "2026-12-16T14:45:00+00:00",
- "early_kinds": [],
- "carry": [],
+ "checked": "2026-12-16T15:00:00+00:00",
+ "early_kinds": [
+  "continuation",
+  "displacement",
+  "pending near"
+ ],
+ "carry": [
+  {
+   "key": "15m-BOS-down-20261216T1500",
+   "tier": "early",
+   "kind": "continuation",
+   "what": "15m BOS down with the 1H trend",
+   "dir": "down",
+   "range_pos": null,
+   "weakens": null,
+   "t": "2026-12-16T15:00:00+00:00",
+   "bar": 15,
+   "level": 3654.1001,
+   "strength": null,
+   "near": true,
+   "atr": 16.899698391920506,
+   "market": "GOLD",
+   "first_seen": "2026-12-16T15:21:25+00:00"
+  },
+  {
+   "key": "disp-bear-20261216T1500",
+   "tier": "early",
+   "kind": "displacement",
+   "what": "15m bear displacement on RVOL 2.7",
+   "dir": "down",
+   "range_pos": null,
+   "weakens": null,
+   "t": "2026-12-16T15:00:00+00:00",
+   "bar": 15,
+   "level": 3650.8999,
+   "strength": 2.7,
+   "near": false,
+   "atr": 16.899698391920506,
+   "market": "GOLD",
+   "first_seen": "2026-12-16T15:21:25+00:00"
+  },
+  {
+   "key": "pending-near-2026-12-16T15:04:02+00:00-15m close below 3,654.1 swing low",
+   "tier": "early",
+   "kind": "pending near",
+   "what": "price is at the pending level 3,654.1 (15m close below 3,654.1 swing low)",
+   "dir": null,
+   "range_pos": null,
+   "weakens": null,
+   "t": "2026-12-16T15:00:00+00:00",
+   "bar": 15,
+   "level": 3654.1,
+   "strength": null,
+   "near": true,
+   "atr": 16.899698391920506,
+   "market": "GOLD",
+   "first_seen": "2026-12-16T15:21:25+00:00"
+  }
+ ],
  "avoided": {
   "2026-12-16": {
-   "early sign not yet confirmed": 20,
+   "early sign not yet confirmed": 21,
    "no new candle since the last check": 12,
    "same development at an area just read": 17,
    "waiting for the minimum gap (kept for the next check)": 1
   }
  },
- "open": [],
+ "open": [
+  {
+   "what": "15m BOS down with the 1H trend",
+   "tier": "early",
+   "first_seen": "2026-12-16T15:21:25+00:00"
+  },
+  {
+   "what": "15m bear displacement on RVOL 2.7",
+   "tier": "early",
+   "first_seen": "2026-12-16T15:21:25+00:00"
+  },
+  {
+   "what": "price is at the pending level 3,654.1 (15m close below 3,654.1 swing low)",
+   "tier": "early",
+   "first_seen": "2026-12-16T15:21:25+00:00"
+  }
+ ],
  "attempted": "2026-12-16T15:04:02+00:00",
  "api": {
   "day": "2026-12-16",
