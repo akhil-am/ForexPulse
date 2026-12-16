@@ -1958,7 +1958,11 @@
   "ref": {
    "Gold": 3665.4
   },
-  "out": {},
+  "out": {
+   "1h": {
+    "Gold": 0.23
+   }
+  },
   "review": {
    "scenarios": {
     "2026-12-16T20:21:16+00:00-0": {
@@ -2059,5 +2063,67 @@
     }
    }
   }
+ },
+ {
+  "id": "chart|2026-12-16T21:21:19+00:00",
+  "t": "2026-12-16T21:21:19+00:00",
+  "day": "day|2026-12-16T18:21:20+00:00",
+  "trigger": "GOLD swept yesterday's low 3,673.3 and closed back (RVOL 0.6); GOLD swept yesterday's low 3,673.3 and closed back (RVOL 0.4) (inside a 15m range); GOLD 1H regime reading mixed -> consolidating",
+  "tier": "significant technical event",
+  "strategy": "3",
+  "bias": {
+   "Gold": "flat"
+  },
+  "strength": {
+   "Gold": "normal"
+  },
+  "assessment": {
+   "Gold": {
+    "structure": "Bearish",
+    "pressure": "Bullish",
+    "stage": "emerging opposing pressure",
+    "regime": "consolidating",
+    "evidence": "moderate",
+    "control": "Neither",
+    "control_trend": "steady",
+    "momentum": "weak",
+    "efficiency": "deteriorating",
+    "opposing": "emerging",
+    "vulnerability": "moderate",
+    "continuation": "weak"
+   }
+  },
+  "usage": {
+   "prompt": 15931,
+   "cached": 0,
+   "answer": 1697,
+   "thinking": 735,
+   "seconds": 16.0
+  },
+  "data_age": {
+   "Gold": 6
+  },
+  "timing": {
+   "data_age_min": 6,
+   "detected_after_close_min": 2,
+   "waited_min": 19,
+   "gemini_s": 16.0
+  },
+  "thesis": {
+   "Gold": {
+    "id": "T20261216-2121-15m",
+    "verdict": "new"
+   }
+  },
+  "flags": {
+   "Gold": [
+    "cites 3,654.1, which is not in the facts"
+   ]
+  },
+  "rejected": [],
+  "ref": {
+   "Gold": 3674.0
+  },
+  "out": {}
  }
 ]
