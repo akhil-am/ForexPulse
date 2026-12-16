@@ -323,7 +323,7 @@ var DATA = null, FAILED = false;
 var PENDING = {};       // alerts that arrived inside a notification, before the data file had them
 /* Shown in the footer so you can tell at a glance which build your phone is actually running.
    Bump it whenever this file changes; if the footer still shows the old one, you are on a cache. */
-var BUILD = "b47";
+var BUILD = "b48";
 
 function esc(s){ return String(s == null ? "" : s).replace(/[&<>"]/g, function(c){
   return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]; }); }
@@ -472,7 +472,10 @@ var LIVE = null, LIVE_AT = 0, LIVE_PRINT = 0;
    quotes reach Yahoo about 10 minutes late, so the old 5-minute limit called a trading market
    "closed" all day. 25 minutes clears that delay and still catches a real stop - the weekend, or
    the daily one-hour break. */
-var POLL_SECONDS = 10, LIVE_STALE_SECONDS = 45, TRADING_SECONDS = 25 * 60;
+/* b48: every second while a market is trading (gold and oil come from a live futures feed), every 30 s
+   when everything is shut, and not at all while the app is hidden. One request at a time. */
+var POLL_SECONDS = 1, POLL_CLOSED_SECONDS = 30, LIVE_STALE_SECONDS = 45, TRADING_SECONDS = 25 * 60;
+var LIVE_BUSY = false;
 
 /** Minutes the newest print is behind the clock - the exchange delay on free quotes. */
 function behindMinutes(){ return LIVE_PRINT ? Math.max(0, Math.round((Date.now() - LIVE_PRINT) / 60000)) : 0; }
@@ -537,8 +540,9 @@ function watchSlides(){
 }
 
 function pollLive(){
-  if (!DATA || !DATA.live || document.hidden) return;
-  fetch(DATA.live, { cache: "no-store" })
+  if (!DATA || !DATA.live || document.hidden || LIVE_BUSY) return Promise.resolve();
+  LIVE_BUSY = true;
+  return fetch(DATA.live, { cache: "no-store" })
     .then(function(r){ if (!r.ok) throw new Error(r.status); return r.json(); })
     .then(function(json){
       if (json && json.prices && Object.keys(json.prices).length) {
@@ -552,7 +556,15 @@ function pollLive(){
         paintQuotes();
       }
     })
-    .catch(function(){ /* keep the committed prices; paintQuotes drops the live flag once stale */ });
+    .catch(function(){ /* keep the committed prices; paintQuotes drops the live flag once stale */ })
+    .then(function(){ LIVE_BUSY = false; });
+}
+
+/* The next poll is timed from the end of this one, so a slow answer never stacks requests up, and the
+   pace follows the market: isTrading() is only known once a poll has come back. */
+function liveLoop(){
+  var wait = document.hidden ? 5 : (!LIVE || isTrading()) ? POLL_SECONDS : POLL_CLOSED_SECONDS;
+  setTimeout(function(){ pollLive().then(liveLoop, liveLoop); }, wait * 1000);
 }
 
 function freshnessText(){
@@ -2084,7 +2096,7 @@ document.addEventListener("visibilitychange", function(){ if (!document.hidden) 
 document.addEventListener("keydown", function(event){ if (event.key === "Escape") closeSheet(); });
 setInterval(tick, 1000);
 setInterval(load, 300000);
-setInterval(pollLive, POLL_SECONDS * 1000);
+liveLoop();
 pushCheck();
 // a notification can open the app straight at one alert; one that came with its alert shows at once
 readPending().then(function(){ if (DATA) render(); });

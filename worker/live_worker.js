@@ -21,7 +21,7 @@
 
 // Bumped whenever this file changes, and returned in every response, so "is the new code actually
 // deployed?" is answered by opening the URL rather than by reading the numbers and guessing.
-const VERSION = "w12";
+const VERSION = "w13";
 
 // The same symbols the bot grades, so the app's live numbers and its alerts always agree.
 const SYMBOLS = {
@@ -32,7 +32,11 @@ const SYMBOLS = {
   "US10Y": "^TNX",
 };
 
-const CACHE_SECONDS = 5;
+// w13: the app polls every second while markets are open. The live bridge is re-read at most once a
+// second; Yahoo - 10-15 minutes delayed anyway - only every 20 seconds, and its parsed answers are kept
+// in this Worker's memory too, so a request costs almost no CPU (the free plan allows 10 ms each).
+const CACHE_SECONDS = 1;          // the response, and the bridge snapshot
+const YAHOO_SECONDS = 20;         // Yahoo charts: delayed data, no gain in asking more often
 const YAHOO = "https://query1.finance.yahoo.com/v8/finance/chart/";
 
 // ---------------------------------------------------------------- the NinjaTrader bridge (w11)
@@ -143,7 +147,7 @@ async function chart(symbol, interval, range) {
   const url = `${YAHOO}${encodeURIComponent(symbol)}?interval=${interval}&range=${range}&includePrePost=true`;
   const response = await fetch(url, {
     headers: { "User-Agent": "Mozilla/5.0", "Accept": "application/json" },
-    cf: { cacheTtl: CACHE_SECONDS, cacheEverything: true },
+    cf: { cacheTtl: YAHOO_SECONDS, cacheEverything: true },
   });
   if (!response.ok) throw new Error(`${symbol}: HTTP ${response.status}`);
   return (((await response.json()).chart || {}).result || [{}])[0];
@@ -165,6 +169,20 @@ async function sessionBars(symbol, first) {
   if (!real.length) return real;
   const until = real[real.length - 1].at;
   return until ? real.filter((p) => p.at && until - p.at < SESSION_MS) : real;
+}
+
+/**
+ * quote() remembered for YAHOO_SECONDS in this Worker's memory (one isolate serves many requests), the
+ * promise itself so simultaneous requests share one fetch. A failure is not remembered.
+ */
+const MEMO = new Map();
+function quoteCached(symbol) {
+  const hit = MEMO.get(symbol);
+  if (hit && Date.now() - hit.at < YAHOO_SECONDS * 1000) return hit.value;
+  const value = quote(symbol);
+  MEMO.set(symbol, { at: Date.now(), value });
+  value.catch(() => MEMO.delete(symbol));
+  return value;
 }
 
 /** One asset: the last traded level, when it traded, and the move against the previous close. */
@@ -273,7 +291,7 @@ function bridgeBar(bars, asset) {
 async function liveQuote(found) {
   const symbol = yahooContract(found.root, found.bar.contract);
   if (!symbol) return null;
-  const base = await quote(symbol).catch(() => null);
+  const base = await quoteCached(symbol).catch(() => null);
   if (!base) return null;
   const now = found.bar.close;
   const before = base.before;
@@ -325,7 +343,7 @@ async function dailyCloses(symbol) {
   const url = `${YAHOO}${encodeURIComponent(symbol)}?interval=1d&range=7d`;
   const response = await fetch(url, {
     headers: { "User-Agent": "Mozilla/5.0", "Accept": "application/json" },
-    cf: { cacheTtl: CACHE_SECONDS, cacheEverything: true },
+    cf: { cacheTtl: YAHOO_SECONDS, cacheEverything: true },
   });
   if (!response.ok) throw new Error(`${symbol}: HTTP ${response.status}`);
   const result = (((await response.json()).chart || {}).result || [{}])[0];
@@ -388,7 +406,7 @@ export default {
 
     const names = Object.keys(SYMBOLS);
     const [results, snap] = await Promise.all([
-      Promise.allSettled(names.map((name) => quote(SYMBOLS[name]))),
+      Promise.allSettled(names.map((name) => quoteCached(SYMBOLS[name]))),
       bridgeSnapshot(env),
     ]);
 
