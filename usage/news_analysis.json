@@ -3,16 +3,16 @@
  "days": {
   "2026-12-16": {
    "pre-release analysis": {
-    "calls": 2,
+    "calls": 3,
     "failed": 0,
-    "prompt": 8142,
+    "prompt": 12228,
     "cached": 0,
-    "answer": 426,
-    "thinking": 3138,
+    "answer": 638,
+    "thinking": 4601,
     "searches": 0,
     "retries": 0,
-    "usd": 0.019472,
-    "seconds": 25.8
+    "usd": 0.028818,
+    "seconds": 38.3
    },
    "post-release analysis": {
     "calls": 1,
@@ -49,6 +49,18 @@
     "retries": 0,
     "usd": 0.011381,
     "seconds": 18.9
+   },
+   "actual value lookup": {
+    "calls": 2,
+    "failed": 0,
+    "prompt": 1465,
+    "cached": 745,
+    "answer": 2,
+    "thinking": 1617,
+    "searches": 0,
+    "retries": 0,
+    "usd": 0.006667,
+    "seconds": 27.2
    }
   }
  },
@@ -132,6 +144,54 @@
    "searches": 0,
    "attempts": 1,
    "usd": 0.008893
+  },
+  {
+   "t": "2026-12-16T08:17:48+00:00",
+   "day": "2026-12-16",
+   "purpose": "actual value lookup",
+   "model": "gemini-3.8-flash",
+   "ok": true,
+   "prompt": 621,
+   "cached": 248,
+   "answer": 1,
+   "thinking": 755,
+   "seconds": 11.3,
+   "grounded": true,
+   "searches": 0,
+   "attempts": 1,
+   "usd": 0.003133
+  },
+  {
+   "t": "2026-12-16T08:18:04+00:00",
+   "day": "2026-12-16",
+   "purpose": "actual value lookup",
+   "model": "gemini-3.8-flash",
+   "ok": true,
+   "prompt": 844,
+   "cached": 497,
+   "answer": 1,
+   "thinking": 862,
+   "seconds": 15.9,
+   "grounded": true,
+   "searches": 0,
+   "attempts": 1,
+   "usd": 0.003534
+  },
+  {
+   "t": "2026-12-16T08:18:48+00:00",
+   "day": "2026-12-16",
+   "purpose": "pre-release analysis",
+   "model": "gemini-3.8-flash",
+   "ok": true,
+   "prompt": 4086,
+   "cached": 0,
+   "answer": 212,
+   "thinking": 1463,
+   "seconds": 12.5,
+   "grounded": true,
+   "searches": 0,
+   "attempts": 1,
+   "usd": 0.009346
   }
  ]
 }
