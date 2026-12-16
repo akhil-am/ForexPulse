@@ -1,19 +1,18 @@
 {
- "generated_at": "2026-12-16T08:35:11.042889+00:00",
+ "generated_at": "2026-12-16T21:05:29.553926+00:00",
  "providers": [
   {
    "name": "Yahoo Finance",
    "status": "CONNECTED",
    "mode": "delayed",
-   "last_success": "2026-12-16T08:32:19.162909+00:00",
-   "latest_data": "2026-12-16T08:20:00+00:00",
+   "last_success": "2026-12-16T21:02:32.035866+00:00",
+   "latest_data": "2026-12-16T20:50:00+00:00",
    "errors": [],
    "rate_limit": null,
    "key_env": null,
    "key_present": true,
    "availability": {
     "Gold": "ok",
-    "Nasdaq": "ok",
     "DXY": "ok",
     "US10Y": "ok",
     "Oil (WTI)": "ok"
@@ -25,8 +24,8 @@
    "name": "FRED",
    "status": "CONNECTED",
    "mode": "historical",
-   "last_success": "2026-12-16T08:32:26.062495+00:00",
-   "latest_data": "2026-12-15T00:00:00+00:00",
+   "last_success": "2026-12-16T21:02:39.100075+00:00",
+   "latest_data": "2026-12-16T00:00:00+00:00",
    "errors": [],
    "rate_limit": null,
    "key_env": "FRED_API_KEY",
@@ -56,8 +55,8 @@
    "name": "CFTC COT",
    "status": "CONNECTED",
    "mode": "historical",
-   "last_success": "2026-12-16T08:32:22.634640+00:00",
-   "latest_data": "2026-12-08T00:00:00+00:00",
+   "last_success": "2026-12-16T21:02:33.373609+00:00",
+   "latest_data": "2026-12-14T00:00:00+00:00",
    "errors": [],
    "rate_limit": null,
    "key_env": null,
@@ -75,12 +74,12 @@
   },
   {
    "name": "GDELT",
-   "status": "CONNECTED",
-   "mode": "delayed",
-   "last_success": "2026-12-16T08:34:24.159654+00:00",
-   "latest_data": "2026-12-16T07:30:00+00:00",
+   "status": "FAILED",
+   "mode": "unknown",
+   "last_success": null,
+   "latest_data": null,
    "errors": [
-    "tone:tech_nasdaq: GDELT: time budget reached, skipped",
+    "tone:monetary_policy: GDELT: time budget reached, skipped",
     "tone:oil_energy: GDELT: time budget reached, skipped",
     "tone:geopolitics: GDELT: time budget reached, skipped"
    ],
@@ -88,14 +87,12 @@
    "key_env": null,
    "key_present": true,
    "availability": {
-    "articles:gold": "rate",
+    "articles:gold": "empty",
     "articles:monetary_policy": "rate",
-    "articles:tech_nasdaq": "ok",
-    "articles:oil_energy": "rate",
-    "articles:geopolitics": "timeout",
-    "tone:gold": "timeout",
+    "articles:oil_energy": "empty",
+    "articles:geopolitics": "rate",
+    "tone:gold": "rate",
     "tone:monetary_policy": "timeout",
-    "tone:tech_nasdaq": "timeout",
     "tone:oil_energy": "timeout",
     "tone:geopolitics": "timeout"
    },
@@ -105,36 +102,29 @@
   {
    "name": "Twelve Data",
    "status": "DELAYED",
-   "mode": "delayed",
-   "last_success": "2026-12-16T08:32:18.236586+00:00",
-   "latest_data": "2026-12-16T00:00:00+00:00",
+   "mode": "live",
+   "last_success": "2026-12-16T21:02:30.934997+00:00",
+   "latest_data": "2026-12-17T00:00:00+00:00",
    "errors": [],
-   "rate_limit": "0 remaining",
+   "rate_limit": "5 remaining",
    "key_env": "TWELVEDATA_API_KEY",
    "key_present": true,
    "availability": {
     "Gold spot (XAU/USD)": "ok",
-    "Nasdaq-100 ETF (QQQ)": "ok",
     "EUR/USD": "ok",
     "Gold history (daily, 30d)": "ok"
    },
    "stale": [
     {
      "endpoint": "Gold spot (XAU/USD)",
-     "latest": "2026-12-15T20:00:00+00:00",
-     "age_h": 12.6,
+     "latest": "2026-12-16T20:00:00+00:00",
+     "age_h": 1.1,
      "max_age_h": 0.5
     },
     {
-     "endpoint": "Nasdaq-100 ETF (QQQ)",
-     "latest": "2026-12-15T14:30:00+00:00",
-     "age_h": 18.1,
-     "max_age_h": 18
-    },
-    {
      "endpoint": "EUR/USD",
-     "latest": "2026-12-15T20:00:00+00:00",
-     "age_h": 12.6,
+     "latest": "2026-12-16T20:00:00+00:00",
+     "age_h": 1.1,
      "max_age_h": 0.5
     }
    ],

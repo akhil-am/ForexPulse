@@ -1,19 +1,18 @@
 {
- "taken_at": "2026-12-16T08:35:11.043240+00:00",
+ "taken_at": "2026-12-16T21:05:29.554149+00:00",
  "providers": [
   {
    "name": "Yahoo Finance",
    "status": "CONNECTED",
    "mode": "delayed",
-   "last_success": "2026-12-16T08:32:19.162909+00:00",
-   "latest_data": "2026-12-16T08:20:00+00:00",
+   "last_success": "2026-12-16T21:02:32.035866+00:00",
+   "latest_data": "2026-12-16T20:50:00+00:00",
    "errors": [],
    "rate_limit": null,
    "key_env": null,
    "key_present": true,
    "availability": {
     "Gold": "ok",
-    "Nasdaq": "ok",
     "DXY": "ok",
     "US10Y": "ok",
     "Oil (WTI)": "ok"
@@ -25,8 +24,8 @@
    "name": "FRED",
    "status": "CONNECTED",
    "mode": "historical",
-   "last_success": "2026-12-16T08:32:26.062495+00:00",
-   "latest_data": "2026-12-15T00:00:00+00:00",
+   "last_success": "2026-12-16T21:02:39.100075+00:00",
+   "latest_data": "2026-12-16T00:00:00+00:00",
    "errors": [],
    "rate_limit": null,
    "key_env": "FRED_API_KEY",
@@ -56,8 +55,8 @@
    "name": "CFTC COT",
    "status": "CONNECTED",
    "mode": "historical",
-   "last_success": "2026-12-16T08:32:22.634640+00:00",
-   "latest_data": "2026-12-08T00:00:00+00:00",
+   "last_success": "2026-12-16T21:02:33.373609+00:00",
+   "latest_data": "2026-12-14T00:00:00+00:00",
    "errors": [],
    "rate_limit": null,
    "key_env": null,
@@ -75,12 +74,12 @@
   },
   {
    "name": "GDELT",
-   "status": "CONNECTED",
-   "mode": "delayed",
-   "last_success": "2026-12-16T08:34:24.159654+00:00",
-   "latest_data": "2026-12-16T07:30:00+00:00",
+   "status": "FAILED",
+   "mode": "unknown",
+   "last_success": null,
+   "latest_data": null,
    "errors": [
-    "tone:tech_nasdaq: GDELT: time budget reached, skipped",
+    "tone:monetary_policy: GDELT: time budget reached, skipped",
     "tone:oil_energy: GDELT: time budget reached, skipped",
     "tone:geopolitics: GDELT: time budget reached, skipped"
    ],
@@ -88,14 +87,12 @@
    "key_env": null,
    "key_present": true,
    "availability": {
-    "articles:gold": "rate",
+    "articles:gold": "empty",
     "articles:monetary_policy": "rate",
-    "articles:tech_nasdaq": "ok",
-    "articles:oil_energy": "rate",
-    "articles:geopolitics": "timeout",
-    "tone:gold": "timeout",
+    "articles:oil_energy": "empty",
+    "articles:geopolitics": "rate",
+    "tone:gold": "rate",
     "tone:monetary_policy": "timeout",
-    "tone:tech_nasdaq": "timeout",
     "tone:oil_energy": "timeout",
     "tone:geopolitics": "timeout"
    },
@@ -105,36 +102,29 @@
   {
    "name": "Twelve Data",
    "status": "DELAYED",
-   "mode": "delayed",
-   "last_success": "2026-12-16T08:32:18.236586+00:00",
-   "latest_data": "2026-12-16T00:00:00+00:00",
+   "mode": "live",
+   "last_success": "2026-12-16T21:02:30.934997+00:00",
+   "latest_data": "2026-12-17T00:00:00+00:00",
    "errors": [],
-   "rate_limit": "0 remaining",
+   "rate_limit": "5 remaining",
    "key_env": "TWELVEDATA_API_KEY",
    "key_present": true,
    "availability": {
     "Gold spot (XAU/USD)": "ok",
-    "Nasdaq-100 ETF (QQQ)": "ok",
     "EUR/USD": "ok",
     "Gold history (daily, 30d)": "ok"
    },
    "stale": [
     {
      "endpoint": "Gold spot (XAU/USD)",
-     "latest": "2026-12-15T20:00:00+00:00",
-     "age_h": 12.6,
+     "latest": "2026-12-16T20:00:00+00:00",
+     "age_h": 1.1,
      "max_age_h": 0.5
     },
     {
-     "endpoint": "Nasdaq-100 ETF (QQQ)",
-     "latest": "2026-12-15T14:30:00+00:00",
-     "age_h": 18.1,
-     "max_age_h": 18
-    },
-    {
      "endpoint": "EUR/USD",
-     "latest": "2026-12-15T20:00:00+00:00",
-     "age_h": 12.6,
+     "latest": "2026-12-16T20:00:00+00:00",
+     "age_h": 1.1,
      "max_age_h": 0.5
     }
    ],
@@ -229,7 +219,7 @@
    "series": "DFEDTARU",
    "value": 4.25,
    "prev": 4.25,
-   "date": "2026-12-15",
+   "date": "2026-12-16",
    "unit": "%"
   },
   "CPI YoY": {
@@ -299,32 +289,31 @@
   "St. Louis Fed financial stress index": {
    "label": "St. Louis Fed financial stress index",
    "series": "STLFSI4",
-   "value": -0.452,
-   "prev": -0.142,
-   "date": "2026-12-04",
+   "value": -0.224,
+   "prev": -0.452,
+   "date": "2026-12-11",
    "unit": ""
   },
   "Chicago Fed NFCI": {
    "label": "Chicago Fed NFCI",
    "series": "NFCI",
-   "value": -0.422,
-   "prev": -0.423,
-   "date": "2026-12-04",
+   "value": -0.433,
+   "prev": -0.429,
+   "date": "2026-12-11",
    "unit": ""
   }
  },
  "CFTC COT": {
   "Gold": {
-   "report_date": "2026-12-08",
-   "open_interest": 352525.0,
+   "report_date": "2026-12-14",
+   "open_interest": 364820.0,
    "noncommercial": {
-    "long": 210058.0,
-    "short": 49798.0,
-    "net": 160260.0,
-    "net_chg_1w": 9022.0,
-    "net_chg_4w": -29847.0,
+    "long": 216801.0,
+    "short": 49088.0,
+    "net": 167713.0,
+    "net_chg_1w": 7453.0,
+    "net_chg_4w": 1581.0,
     "trend_12w": [
-     225853.0,
      218632.0,
      210335.0,
      207879.0,
@@ -335,18 +324,18 @@
      166132.0,
      157349.0,
      151238.0,
-     160260.0
+     160260.0,
+     167713.0
     ],
-    "pct_rank_52w": 9
+    "pct_rank_52w": 16
    },
    "commercial": {
-    "long": 50115.0,
-    "short": 231378.0,
-    "net": -181263.0,
-    "net_chg_1w": -9673.0,
-    "net_chg_4w": 36259.0,
+    "long": 49912.0,
+    "short": 239305.0,
+    "net": -189393.0,
+    "net_chg_1w": -8130.0,
+    "net_chg_4w": 4357.0,
     "trend_12w": [
-     -262903.0,
      -250967.0,
      -244527.0,
      -242531.0,
@@ -357,18 +346,18 @@
      -193750.0,
      -180800.0,
      -171590.0,
-     -181263.0
+     -181263.0,
+     -189393.0
     ],
-    "pct_rank_52w": 92
+    "pct_rank_52w": 86
    },
    "managed_money": {
-    "long": 124338.0,
-    "short": 25487.0,
-    "net": 98851.0,
-    "net_chg_1w": 6557.0,
-    "net_chg_4w": -13490.0,
+    "long": 132002.0,
+    "short": 24373.0,
+    "net": 107629.0,
+    "net_chg_1w": 8778.0,
+    "net_chg_4w": 4687.0,
     "trend_12w": [
-     127389.0,
      120318.0,
      110987.0,
      107089.0,
@@ -379,18 +368,18 @@
      102942.0,
      101411.0,
      92294.0,
-     98851.0
+     98851.0,
+     107629.0
     ],
-    "pct_rank_52w": 17
+    "pct_rank_52w": 33
    },
    "producers": {
-    "long": 12946.0,
-    "short": 12425.0,
-    "net": 521.0,
-    "net_chg_1w": 1066.0,
-    "net_chg_4w": 11402.0,
+    "long": 12828.0,
+    "short": 13549.0,
+    "net": -721.0,
+    "net_chg_1w": -1242.0,
+    "net_chg_4w": 3870.0,
     "trend_12w": [
-     -26777.0,
      -21263.0,
      -19501.0,
      -18437.0,
@@ -401,22 +390,22 @@
      -4591.0,
      -7121.0,
      -545.0,
-     521.0
+     521.0,
+     -721.0
     ],
-    "pct_rank_52w": 100
+    "pct_rank_52w": 98
    }
   },
   "WTI crude": {
-   "report_date": "2026-12-08",
-   "open_interest": 1859819.0,
+   "report_date": "2026-12-14",
+   "open_interest": 1846367.0,
    "noncommercial": {
-    "long": 287787.0,
-    "short": 245877.0,
-    "net": 41910.0,
-    "net_chg_1w": 320.0,
-    "net_chg_4w": -32072.0,
+    "long": 287115.0,
+    "short": 255107.0,
+    "net": 32008.0,
+    "net_chg_1w": -9902.0,
+    "net_chg_4w": -31128.0,
     "trend_12w": [
-     141106.0,
      109463.0,
      99060.0,
      100343.0,
@@ -427,18 +416,18 @@
      63136.0,
      52435.0,
      41590.0,
-     41910.0
+     41910.0,
+     32008.0
     ],
     "pct_rank_52w": 0
    },
    "commercial": {
-    "long": 932690.0,
-    "short": 991269.0,
-    "net": -58579.0,
-    "net_chg_1w": -2664.0,
-    "net_chg_4w": 42434.0,
+    "long": 944919.0,
+    "short": 984627.0,
+    "net": -39708.0,
+    "net_chg_1w": 18871.0,
+    "net_chg_4w": 43814.0,
     "trend_12w": [
-     -169889.0,
      -142618.0,
      -126458.0,
      -125335.0,
@@ -449,18 +438,18 @@
      -83522.0,
      -76248.0,
      -55915.0,
-     -58579.0
+     -58579.0,
+     -39708.0
     ],
-    "pct_rank_52w": 99
+    "pct_rank_52w": 100
    },
    "managed_money": {
-    "long": 140388.0,
-    "short": 146308.0,
-    "net": -5920.0,
-    "net_chg_1w": -17882.0,
-    "net_chg_4w": -31634.0,
+    "long": 140312.0,
+    "short": 147987.0,
+    "net": -7675.0,
+    "net_chg_1w": -1755.0,
+    "net_chg_4w": -23489.0,
     "trend_12w": [
-     101828.0,
      79592.0,
      53598.0,
      40574.0,
@@ -471,18 +460,18 @@
      15814.0,
      11914.0,
      11962.0,
-     -5920.0
+     -5920.0,
+     -7675.0
     ],
     "pct_rank_52w": 0
    },
    "producers": {
-    "long": 667215.0,
-    "short": 281766.0,
-    "net": 385449.0,
-    "net_chg_1w": -3237.0,
-    "net_chg_4w": 16861.0,
+    "long": 660817.0,
+    "short": 273517.0,
+    "net": 387300.0,
+    "net_chg_1w": 1851.0,
+    "net_chg_4w": 2073.0,
     "trend_12w": [
-     302900.0,
      319539.0,
      335010.0,
      353143.0,
@@ -493,22 +482,22 @@
      385227.0,
      380687.0,
      388686.0,
-     385449.0
+     385449.0,
+     387300.0
     ],
-    "pct_rank_52w": 95
+    "pct_rank_52w": 96
    }
   },
   "Nasdaq-100 mini": {
-   "report_date": "2026-12-08",
-   "open_interest": 293296.0,
+   "report_date": "2026-12-14",
+   "open_interest": 305816.0,
    "noncommercial": {
-    "long": 72744.0,
-    "short": 44817.0,
-    "net": 27927.0,
-    "net_chg_1w": 12166.0,
-    "net_chg_4w": -1204.0,
+    "long": 72654.0,
+    "short": 55223.0,
+    "net": 17431.0,
+    "net_chg_1w": -10496.0,
+    "net_chg_4w": 13126.0,
     "trend_12w": [
-     56150.0,
      51247.0,
      58123.0,
      48523.0,
@@ -519,18 +508,18 @@
      4305.0,
      14429.0,
      15761.0,
-     27927.0
+     27927.0,
+     17431.0
     ],
-    "pct_rank_52w": 69
+    "pct_rank_52w": 58
    },
    "commercial": {
-    "long": 166147.0,
-    "short": 213870.0,
-    "net": -47723.0,
-    "net_chg_1w": -7482.0,
-    "net_chg_4w": 2092.0,
+    "long": 173290.0,
+    "short": 209089.0,
+    "net": -35799.0,
+    "net_chg_1w": 11924.0,
+    "net_chg_4w": -4932.0,
     "trend_12w": [
-     -65763.0,
      -61591.0,
      -68446.0,
      -59827.0,
@@ -541,18 +530,18 @@
      -30867.0,
      -41354.0,
      -40241.0,
-     -47723.0
+     -47723.0,
+     -35799.0
     ],
-    "pct_rank_52w": 24
+    "pct_rank_52w": 38
    },
    "leveraged_funds": {
-    "long": 49340.0,
-    "short": 50170.0,
-    "net": -830.0,
-    "net_chg_1w": 17231.0,
-    "net_chg_4w": -14797.0,
+    "long": 51381.0,
+    "short": 54554.0,
+    "net": -3173.0,
+    "net_chg_1w": -2343.0,
+    "net_chg_4w": 7755.0,
     "trend_12w": [
-     -30683.0,
      -24723.0,
      -19212.0,
      -11593.0,
@@ -563,18 +552,18 @@
      -10928.0,
      -8937.0,
      -18061.0,
-     -830.0
+     -830.0,
+     -3173.0
     ],
-    "pct_rank_52w": 86
+    "pct_rank_52w": 83
    },
    "asset_managers": {
-    "long": 114430.0,
-    "short": 32786.0,
-    "net": 81644.0,
-    "net_chg_1w": -770.0,
-    "net_chg_4w": 8859.0,
+    "long": 112414.0,
+    "short": 33554.0,
+    "net": 78860.0,
+    "net_chg_1w": -2784.0,
+    "net_chg_4w": -4040.0,
     "trend_12w": [
-     72220.0,
      69744.0,
      73798.0,
      75323.0,
@@ -585,13 +574,11 @@
      82900.0,
      86470.0,
      82414.0,
-     81644.0
+     81644.0,
+     78860.0
     ],
-    "pct_rank_52w": 75
+    "pct_rank_52w": 68
    }
   }
- },
- "GDELT": {
-  "trend": {}
  }
 }
