@@ -57,6 +57,8 @@ jobs:
           TELEGRAM_CHAT_IDS: ${{ secrets.TELEGRAM_CHAT_IDS }}
           CURRENCIES: "USD,EUR,GBP,JPY,CNY"
           TRACK_NASDAQ: ${{ vars.TRACK_NASDAQ }}   # on = follow Nasdaq too (unset or off = Gold, Oil, Dollar only; assets.py)
+          MARKET_DATA: ${{ vars.MARKET_DATA }}   # technical view candles: bridge = live futures from the NinjaTrader bridge (Yahoo fills in and is the fallback); unset = Yahoo only
+          BRIDGE_READ_KEY: ${{ secrets.BRIDGE_READ_KEY }}   # read key for the bridge (a secret, never a variable)
           EXTRA_KEYWORDS: "Crude Oil Inventories,OPEC,Unemployment Claims,ISM,PMI,FOMC Meeting Minutes,Fed Chair"
           ALERT_THRESHOLD: "7"
         run: python news_monitor.py
