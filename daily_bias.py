@@ -1,5 +1,6 @@
 """
-The day's bias: what everything that happened today adds up to for Nasdaq, Gold, Oil and the Dollar.
+The day's bias: what everything that happened today adds up to for Gold, Oil and the Dollar (and Nasdaq while
+TRACK_NASDAQ is on, see assets.py).
 
 The app's DAY slide and market tile used to show whatever the latest alert said. A view on a data
 release is a reading of everything known so far, so for releases "newest wins" was sound. Breaking
@@ -32,6 +33,7 @@ from pathlib import Path
 
 import yfinance as yf
 
+import assets
 import bot_memory as mem
 import rolls
 from botlog import get_logger
@@ -41,12 +43,15 @@ log = get_logger("daybias")
 STORE = Path("daily_bias.json")
 LOG = Path("daily_bias_log.json")  # every view, with prices at the time and what happened after: graded
 LOG_DAYS = 120
-VERSION = 4                      # bumped when the prompt changes, so a stored view is rebuilt on the new one
+# bumped when the prompt changes, so a stored view is rebuilt on the new one; switching Nasdaq off or on
+# changes the prompt too, so it rebuilds then as well
+VERSION = 4 if assets.NASDAQ else 5
 BACKDROP_DAYS = 7                # releases this far back set the backdrop (the Fed, CPI, jobs)
 BACKDROP_MAX = 20
-TREND_SYMBOLS = {"Gold": "GC=F", "Nasdaq": "NQ=F", "Oil (WTI)": "CL=F", "DXY": "DX-Y.NYB", "US10Y": "^TNX"}
+TREND_SYMBOLS = {name: symbol for name, symbol in {"Gold": "GC=F", "Nasdaq": "NQ=F", "Oil (WTI)": "CL=F",
+                                                   "DXY": "DX-Y.NYB", "US10Y": "^TNX"}.items() if assets.on(name)}
 TREND_DAYS = (1, 5, 20)
-GRADED = ("Gold", "Nasdaq", "Oil (WTI)", "DXY")
+GRADED = tuple(assets.keep(["Gold", "Nasdaq", "Oil (WTI)", "DXY"]))
 DAY_HOURS = 20                   # the same "today" the app uses, so an overnight release still counts
 # Routine breaking news rebuilds the day at most every REBUILD; a release, and breaking news that is material
 # to the view (see material()), at once. Rollback to the pre-B44 behaviour: DAYVIEW_COOLDOWN_MINUTES=30 and
@@ -58,6 +63,18 @@ LEVEL = {"slight": 1, "normal": 2, "strong": 3}
 TOP_STORIES = 14                 # breaking stories listed in full, strongest first
 IST = timezone(timedelta(hours=5, minutes=30))
 SHORT = {"Gold": "Gold", "Nasdaq": "Nasdaq", "Oil (WTI)": "Oil", "DXY": "Dollar", "US10Y": "US 10-year yield"}
+# the followed markets, for the prompt (assets.py: Nasdaq only while TRACK_NASDAQ is on)
+MARKETS = "Nasdaq 100 futures, gold,\nWTI oil and the US dollar index" if assets.NASDAQ else "gold, WTI oil and the US dollar index"
+_LABELS7 = "<Slightly bearish|Bearish|Strongly bearish|Neutral|Slightly bullish|Bullish|Strongly bullish>"
+_RESTS = [(key, rest) for key, rest in (("NASDAQ", "- <one sentence, 20 words at most: why, today>"),
+                                        ("GOLD", "- <one sentence, 20 words at most>"),
+                                        ("OIL", "- <one sentence, 20 words at most>"),
+                                        ("DOLLAR", "- <one sentence, 20 words at most>")) if assets.on(key)]
+VIEW_LINES = "\n".join(f"{key}: {_LABELS7 if i == 0 else '<one of the same seven>'} bias "
+                       f"{'- <one sentence, 20 words at most: why, today>' if i == 0 else rest}"
+                       for i, (key, rest) in enumerate(_RESTS))
+N_LINES = {10: "ten", 11: "eleven"}.get(len(_RESTS) + 7, str(len(_RESTS) + 7))
+N_ASSETS = {3: "three", 4: "four"}.get(len(_RESTS), str(len(_RESTS)))
 FORCE = {"slight": "slightly ", "strong": "strongly ", "normal": ""}
 
 
@@ -71,7 +88,7 @@ def window(records, now):
 def _calls(record):
     strength = record.get("strength") or {}
     return ", ".join(f"{SHORT.get(a, a)} {FORCE.get(strength.get(a), '')}{w}"
-                     for a, w in (record.get("bias") or {}).items())
+                     for a, w in (record.get("bias") or {}).items() if assets.on(a))
 
 
 def _when(record, dated=False):
@@ -157,13 +174,13 @@ def tally(records):
             row = counts.setdefault(asset, {"up": 0, "down": 0, "flat": 0})
             row[way] = row.get(way, 0) + 1
     return "; ".join(f"{SHORT.get(a, a)} up {c['up']}, down {c['down']}, flat {c['flat']}"
-                     for a, c in counts.items() if a in SHORT)
+                     for a, c in counts.items() if a in SHORT and assets.on(a))
 
 
 def moves(snapshot):
     return ", ".join(f"{SHORT.get(name, name)} {v['chg_24h_pct']:+.2f}%"
                      for name, v in (snapshot or {}).items()
-                     if name in SHORT and isinstance(v, dict) and v.get("chg_24h_pct") is not None)
+                     if name in SHORT and assets.on(name) and isinstance(v, dict) and v.get("chg_24h_pct") is not None)
 
 
 def backdrop(all_records, now):
@@ -177,7 +194,7 @@ def backdrop(all_records, now):
             recap = json.loads(Path(path).read_text())
         except Exception:
             continue
-        verdict = ", ".join(f"{label.title()} {way}" for label, way in (recap.get("bias") or {}).items())
+        verdict = ", ".join(f"{label.title()} {way}" for label, way in (recap.get("bias") or {}).items() if assets.on(label))
         data = " | ".join(recap.get("data") or [])[:400]
         lines.append(f"{name} in review ({recap.get('window', '')}, written {str(recap.get('built', ''))[:10]}): "
                      f"{data}" + (f" Verdict: {verdict}." if verdict else ""))
@@ -304,9 +321,8 @@ def prompt(records, snapshot, previous, setting=(), trend_lines=(), coming=None,
     if previous and previous.get("text"):
         before = (f"\nYOUR DAY VIEW AT {datetime.fromisoformat(previous['built']).astimezone(IST):%H:%M} IST:\n"
                   + "\n".join(line for line in previous["text"].splitlines()
-                              if line.split(":")[0].strip().upper() in ("NASDAQ", "GOLD", "OIL", "DOLLAR", "STORY")) + "\n")
-    return f"""You are the desk's senior cross-asset strategist. Write TODAY'S overall bias for Nasdaq 100 futures, gold,
-WTI oil and the US dollar index, from everything below.
+                              if line.split(":")[0].strip().upper() in assets.keep(["NASDAQ", "GOLD", "OIL", "DOLLAR"]) + ["STORY"]) + "\n")
+    return f"""You are the desk's senior cross-asset strategist. Write TODAY'S overall bias for {MARKETS}, from everything below.
 
 THE BACKDROP (last {BACKDROP_DAYS} days of releases with the bot's call on each, then the stored week and month reviews):
 {chr(10).join(setting) or "none logged"}
@@ -345,13 +361,10 @@ HOW TO JUDGE (rules about evidence, not about markets: they hold whatever is dri
   keep the strength at most "normal" for the assets it moves.
 - Use only the information above; invent no facts, numbers or events. Say where the news is unverified.
 
-OUTPUT FORMAT. Reply with ONLY these eleven lines, plain text, no markdown, nothing before or after:
+OUTPUT FORMAT. Reply with ONLY these {N_LINES} lines, plain text, no markdown, nothing before or after:
 THEME: <the day's main driver in 8 words at most, written as a headline>
-NASDAQ: <Slightly bearish|Bearish|Strongly bearish|Neutral|Slightly bullish|Bullish|Strongly bullish> bias - <one sentence, 20 words at most: why, today>
-GOLD: <one of the same seven> bias - <one sentence, 20 words at most>
-OIL: <one of the same seven> bias - <one sentence, 20 words at most>
-DOLLAR: <one of the same seven> bias - <one sentence, 20 words at most>
-STORY: <2 short sentences: what today is really about, and why it matters for these four>
+{VIEW_LINES}
+STORY: <2 short sentences: what today is really about, and why it matters for these {N_ASSETS}>
 OUTLOOK: <one sentence: how the rest of the day leans, naming the release still to come that matters most, if any>
 CHANGED: <one short sentence against your earlier day view above, or 'First view today'>
 CONFIDENCE: <Low|Medium|High> - <10 words at most>
@@ -495,7 +508,7 @@ def refresh(records, ask, snapshot_fn, now=None, trend_fn=None, report=None):
         text = mem.ensure_format(ask(prompt(today, snapshot, previous, backdrop(records, now), (trend_fn or trend)(),
                                             still_to_come(now), review(now, bands))), ask)
         bias = mem.parse_bias(text)
-        if len(bias) < 4:
+        if len(bias) < len(GRADED):
             log.warning("day view unreadable (%s); keeping the last one", ", ".join(mem.unreadable(text)) or "empty")
             return False
         said = mem.parse_conclusion(text)

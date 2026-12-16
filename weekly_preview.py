@@ -5,6 +5,7 @@ Nasdaq, Gold, Oil, Dollar) when SEND_WEEK_AHEAD=1. Run by weekly.yml. week_text(
 import os
 from datetime import timedelta
 
+import assets
 import bot_memory as mem
 import formatting as fmt
 from botlog import get_logger
@@ -46,7 +47,7 @@ def send_week_ahead():
         ctx, used, _ = data_hub.context()
         prompt = f"""{SYSTEM_RULES}
 
-Week-ahead outlook for a trader of Nasdaq, Gold, Oil and the Dollar. Events in the next 7 days (IST):
+Week-ahead outlook for a trader of {assets.listing(('Nasdaq', 'Gold', 'Oil', 'the Dollar'))}. Events in the next 7 days (IST):
 {text}
 
 Current market:

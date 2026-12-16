@@ -18,6 +18,7 @@ from pathlib import Path
 
 import yfinance as yf
 
+import assets
 import rolls
 
 from botlog import get_logger
@@ -36,22 +37,31 @@ FLAT_FLOOR = 0.03    # never narrower than this, so a dead-quiet spell cannot ma
 BAND_SAMPLES = 40    # moves needed before an asset gets its own band. 12 was far too few: a single
                      # volatile Fed week set gold's 4h band at 1.1% and every correct call missed
 
-CORE = ["Gold", "Nasdaq", "Oil (WTI)", "DXY", "US10Y"]  # shown in alerts and graded; US10Y moves are in basis points
-TRACKED = {
+# Shown in alerts and graded; US10Y moves are in basis points. Nasdaq only while TRACK_NASDAQ is on (assets.py).
+CORE = assets.keep(["Gold", "Nasdaq", "Oil (WTI)", "DXY", "US10Y"])
+TRACKED = {name: symbol for name, symbol in {
     "Gold": "GC=F", "Nasdaq": "NQ=F", "Oil (WTI)": "CL=F", "DXY": "DX-Y.NYB", "US10Y": "^TNX",
     # extra context, stored but not graded
     "S&P 500": "ES=F", "Dow": "YM=F", "Silver": "SI=F", "Copper": "HG=F", "Nat Gas": "NG=F",
     "Bitcoin": "BTC-USD", "USDJPY": "JPY=X", "EURUSD": "EURUSD=X", "VIX": "^VIX",
-}
+}.items() if assets.on(name)}
 ASSET_ORDER = CORE
 
+# the asset lines of the answer, in order; the first carries the full list of the seven labels
+_VIEW_LINES = [(key, rest) for key, rest in (
+    ("NASDAQ", "- <one sentence, 20 words at most: the single driver>"),
+    ("GOLD", "- <one sentence, 20 words at most>"),
+    ("OIL", "- <one sentence, 20 words at most>"),
+    ("DOLLAR", "- <one sentence, 20 words at most, on the US dollar index (DXY)>"),
+) if assets.on(key)]
+_LABELS7 = "<Slightly bearish|Bearish|Strongly bearish|Neutral|Slightly bullish|Bullish|Strongly bullish>"
+_FIRST_RESTS = {"GOLD": "- <one sentence, 20 words at most: the single driver>"}
+_N_LINES = {8: "eight", 9: "nine"}.get(len(_VIEW_LINES) + 5, str(len(_VIEW_LINES) + 5))
+
 BIAS_INSTR = (
-    "OUTPUT FORMAT. Reply with ONLY these nine lines, plain text, no markdown, nothing before or after:\n"
-    "NASDAQ: <Slightly bearish|Bearish|Strongly bearish|Neutral|Slightly bullish|Bullish|Strongly bullish> bias "
-    "- <one sentence, 20 words at most: the single driver>\n"
-    "GOLD: <one of the same seven> bias - <one sentence, 20 words at most>\n"
-    "OIL: <one of the same seven> bias - <one sentence, 20 words at most>\n"
-    "DOLLAR: <one of the same seven> bias - <one sentence, 20 words at most, on the US dollar index (DXY)>\n"
+    f"OUTPUT FORMAT. Reply with ONLY these {_N_LINES} lines, plain text, no markdown, nothing before or after:\n"
+    + "".join(f"{key}: {_LABELS7 if i == 0 else '<one of the same seven>'} bias "
+              f"{_FIRST_RESTS.get(key, rest) if i == 0 else rest}\n" for i, (key, rest) in enumerate(_VIEW_LINES)) +
     "STORY: <2 short sentences: what happened, and why it matters now>\n"
     "OUTLOOK: <one sentence: the 1-7 day lean>\n"
     "CHANGED: <one short sentence against the last similar alert, or 'First alert on this topic'>\n"
@@ -79,10 +89,12 @@ def _save(path, data):
 
 
 def _records():
+    """Every logged alert, for reading. Without Nasdaq's calls while it is switched off (assets.strip): the
+    files keep them, and every write here loads the file itself, never this."""
     recs = []
     for p in FILES.values():
         recs += _load(p, [])
-    return recs
+    return assets.strip(recs)
 
 
 # ---------------------------------------------------------------- parsing helpers
@@ -111,15 +123,16 @@ def _v(k, v):
     return f"{k} {v:+.1f}bp" if k == "US10Y" else f"{k} {v:+.2f}%"
 
 
-CONC_KEYS = ["NASDAQ", "GOLD", "OIL", "DOLLAR", "STORY", "OUTLOOK", "CHANGED", "CONFIDENCE", "WATCH"]
-CARDS = [("NASDAQ", "Nasdaq", "Nasdaq"), ("GOLD", "Gold", "Gold"), ("OIL", "Oil", "Oil (WTI)"), ("DOLLAR", "Dollar (DXY)", "DXY")]
+CONC_KEYS = assets.keep(["NASDAQ", "GOLD", "OIL", "DOLLAR"]) + ["STORY", "OUTLOOK", "CHANGED", "CONFIDENCE", "WATCH"]
+CARDS = [card for card in (("NASDAQ", "Nasdaq", "Nasdaq"), ("GOLD", "Gold", "Gold"), ("OIL", "Oil", "Oil (WTI)"),
+                           ("DOLLAR", "Dollar (DXY)", "DXY")) if assets.on(card[0])]
 SECTIONS = [("STORY", "Story"), ("OUTLOOK", "Outlook (1-7 days)"), ("CHANGED", "What changed"), ("CONFIDENCE", "Confidence"), ("WATCH", "Watch")]
 
 
 def parse_conclusion(text):
     """Split the structured answer into {NASDAQ, GOLD, OIL, DOLLAR, STORY, OUTLOOK, CHANGED, CONFIDENCE, WATCH}."""
     out = {}
-    alt = "|".join(CONC_KEYS + ["BIAS"])
+    alt = "|".join(CONC_KEYS + ["BIAS", "NASDAQ"])    # a stray NASDAQ line never runs into the line above it
     for key in CONC_KEYS:
         m = re.search(rf"^\s*\**{key}\**\s*:\s*(.+?)(?=^\s*\**(?:{alt})\**\s*:|\Z)", text or "", re.I | re.S | re.M)
         if m:
@@ -145,11 +158,12 @@ def parse_bias(text):
     line = re.search(r"BIAS:\s*(.*)", text or "", re.I)  # legacy single-line format
     if line:
         names = {"gold": "Gold", "nasdaq": "Nasdaq", "oil": "Oil (WTI)", "dollar": "DXY"}
-        return {names[a.lower()]: d.lower() for a, d in re.findall(r"(gold|nasdaq|oil|dollar)\s*[=:]\s*(up|down|flat)", line.group(1), re.I)}
+        return {names[a.lower()]: d.lower() for a, d in re.findall(r"(gold|nasdaq|oil|dollar)\s*[=:]\s*(up|down|flat)", line.group(1), re.I)
+                if assets.on(names[a.lower()])}
     return {}
 
 
-VIEW_KEYS = ["NASDAQ", "GOLD", "OIL", "DOLLAR"]
+VIEW_KEYS = assets.keep(["NASDAQ", "GOLD", "OIL", "DOLLAR"])
 REFORMAT = ("The market analysis below did not follow the required format, so its calls cannot be read. Rewrite it "
             "into the format exactly. Keep its views, strengths and reasons word for word where you can; add no new "
             "facts or views. Leave out any line the analysis gives you nothing for, rather than inventing it.\n\n"
@@ -696,7 +710,7 @@ MIN_CASES = 3               # fewer past cases than this and a pattern is not st
 MATCH_WORDS = 2             # a past headline must share this many words with the new one to count as similar
 RECORD_DAYS = 90
 ANCHOR_RUN = 4              # this many same-way calls in a row on one asset earns a warning
-CALL_ASSETS = ["Gold", "Nasdaq", "Oil (WTI)", "DXY"]
+CALL_ASSETS = assets.keep(["Gold", "Nasdaq", "Oil (WTI)", "DXY"])
 _SHORT = {"Oil (WTI)": "Oil", "DXY": "Dollar", "US10Y": "10Y"}
 _BUCKETS = (("above forecast", "ABOVE forecast"), ("in line", "IN LINE"), ("below forecast", "BELOW forecast"))
 _VS_PREV = {"higher": "HIGHER than previous", "lower": "LOWER than previous", "unchanged": "UNCHANGED from previous"}
@@ -711,7 +725,7 @@ def _move(asset, value):
 
 
 def _lean(recs, key):
-    """'Gold -0.4% (down 10/14) · Nasdaq ...' - average daily-close move and how often it went that way."""
+    """'Gold -0.4% (down 10/14) · Oil ...' - average daily-close move and how often it went that way."""
     rows = [(r.get("daily") or {}).get(key) for r in recs]
     rows = [row for row in rows if row]
     parts = []
@@ -732,7 +746,7 @@ def _release_lines(title, surprise=None, vs_prev=None):
     """Section A for one scheduled release: what followed each kind of result, or the one that just happened."""
     past = [r for r in _scheduled_match(title) if (r.get("daily") or {}).get("day0")]
     if len(past) < MIN_CASES:
-        return [(1, f"{title}: under {MIN_CASES} logged releases - search how the last 3 moved Gold, Nasdaq and Oil.")]
+        return [(1, f"{title}: under {MIN_CASES} logged releases - search how the last 3 moved {assets.listing(('Gold', 'Nasdaq', 'Oil'))}.")]
     lines = []
     if surprise is None and vs_prev is None:                 # before the release: every outcome, so the brief can map each
         for key, label in _BUCKETS:
@@ -838,7 +852,7 @@ def _recap(which, now):
         built = datetime.fromisoformat(data["built"])
     except Exception:
         return None
-    return data if now - built <= (MONTH_FRESH if which == "month" else WEEK_FRESH) else None
+    return assets.strip(data) if now - built <= (MONTH_FRESH if which == "month" else WEEK_FRESH) else None
 
 
 def _story_lines(now=None):

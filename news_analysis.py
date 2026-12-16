@@ -1,5 +1,5 @@
 """
-News Impact Analysis - Gold, Nasdaq, Oil and the Dollar around high-impact ForexFactory events.
+News Impact Analysis - Gold, Oil and the Dollar (and Nasdaq while TRACK_NASDAQ is on) around high-impact ForexFactory events.
 
 Triggered by cron-job.org jobs created by schedule_jobs.py (exact event times). For each event:
   1. PRE   : 5-20 min before  -> scenario brief using ~3 years of history
@@ -17,6 +17,7 @@ import requests
 import yfinance as yf
 
 import actuals
+import assets
 import bot_memory as mem
 import fed_statement
 import formatting as fmt
@@ -53,7 +54,10 @@ CURRENCIES = {c.strip().upper() for c in (os.environ.get("CURRENCIES") or "USD")
 # Optional: also analyse non-red events whose title contains these words
 EXTRA_KEYWORDS = [k.strip().lower() for k in os.environ.get("EXTRA_KEYWORDS", "").split(",") if k.strip()]
 
-ASSETS = dict(mem.TRACKED)
+ASSETS = dict(mem.TRACKED)     # already without Nasdaq while TRACK_NASDAQ is off
+# the followed markets as the prompts name them (assets.py)
+BRIEF_ASSETS = "Gold, Nasdaq, Oil, the Dollar" if assets.NASDAQ else "Gold, Oil, the Dollar"
+VIEW_ASSETS = assets.listing(("Nasdaq", "Gold", "Oil", "the Dollar"))
 STOOQ = {"Gold": "xauusd", "Nasdaq": "ndx.f", "Oil (WTI)": "cl.f", "DXY": "dx.f", "US10Y": "10usy.b"}  # backup quotes
 
 FEED_SOURCE = "ForexFactory feed"
@@ -364,7 +368,7 @@ Write ONE brief covering all of these releases together. Plain text only, no mar
 EXPECTATIONS
 (what the market expects and which release matters most right now)
 HOT
-(likely combined move in Gold, Nasdaq, Oil, the Dollar and the 10Y yield if the data comes in hotter or stronger than forecast)
+(likely combined move in {BRIEF_ASSETS} and the 10Y yield if the data comes in hotter or stronger than forecast)
 IN LINE
 (same, if the data is in line)
 COOL
@@ -393,7 +397,7 @@ Treat these releases as ONE combined picture: say which release is driving the r
 Work through these points, then give ONLY the final answer in the format of item 5:
 1) Surprise: each actual vs forecast and vs previous, and what it signals (inflation, jobs, growth, etc). For statements, speeches and press conferences there is no number: say what was said (search for it) and whether it was more hawkish or dovish than expected.
 2) Rate/Fed implications using the latest related data you can find (other recent releases, current rate expectations).
-3) View for Nasdaq, Gold, Oil and the Dollar (DXY, with the 10Y yield): direction bias, whether the observed move fits the data or looks like noise, key levels or catalysts to watch next.
+3) View for {VIEW_ASSETS} (DXY, with the 10Y yield): direction bias, whether the observed move fits the data or looks like noise, key levels or catalysts to watch next.
 4) One line of risk: what would flip this view.
 5) {mem.BIAS_INSTR}"""
 

@@ -3,7 +3,7 @@
 Guidance for AI coding agents working on this repository. People: see `README.md`.
 
 ## Project
-A Python bot run by GitHub Actions. It sends analysis of how news affects Gold, Nasdaq, Oil and the Dollar (DXY, US10Y) to an app, with few phone notifications (web push). Telegram is a backup channel behind the repo variable `TELEGRAM` (off unless `on`).
+A Python bot run by GitHub Actions. It sends analysis of how news affects Gold, Oil and the Dollar (DXY, US10Y) - and Nasdaq when the repo variable `TRACK_NASDAQ` is `on` (`assets.py`; off by default) - to an app, with few phone notifications (web push). Telegram is a backup channel behind the repo variable `TELEGRAM` (off unless `on`).
 The repository is public and must stay free to run: no paid services, no always-on server.
 
 ## Commands
@@ -22,6 +22,7 @@ Entry points are the workflows' `run:` lines: `news_analysis.py`, `news_monitor.
 | `weekly_preview.py` | Weekly digest; optional week-ahead preview |
 | `schedule_jobs.py` | Creates the one-off cron-job.org timers; paced and idempotent |
 | `formatting.py` | Telegram HTML layout (headers, event blocks, price block, brief) |
+| `assets.py` | Which markets are followed: Nasdaq behind `TRACK_NASDAQ` (off by default); `strip()` hides its past calls when reading |
 | `bot_memory.py` | History records, outcome grading, history prompt blocks, conclusion parse/render |
 | `gemini_client.py` | All Gemini calls: model discovery, quota-aware fallback |
 | `botlog.py` | Logging with timestamps; `mask_secrets()` scrubs any text before it is logged or sent |
@@ -40,7 +41,7 @@ Entry points are the workflows' `run:` lines: `news_analysis.py`, `news_monitor.
 3. **Public repo storage.** Only FRED, CFTC, EIA and GDELT trend data may be written to the repo. Twelve Data, Finnhub and FMP data stays in memory for the run.
 4. **One writer per state file** (table in `guides/ARCHITECTURE.md`). Two workflows writing one file makes pushes collide.
 5. **Respect rate limits.** GDELT: one request per 5.5 s. cron-job.org: 5 job creations per minute, 100 API requests per day. Twelve Data free: a few credits per minute. Keep alert-time calls minimal.
-6. **The alert format is a contract.** The nine-line answer in `bot_memory.BIAS_INSTR` must stay in sync with `parse_conclusion`, `CARDS` and `render_conclusion`. Grading depends on the bias labels.
+6. **The alert format is a contract.** The answer in `bot_memory.BIAS_INSTR` (one line per followed market, then STORY, OUTLOOK, CHANGED, CONFIDENCE, WATCH: eight lines, nine with Nasdaq) must stay in sync with `parse_conclusion`, `CARDS` and `render_conclusion`; all four are built from `assets.py`. Grading depends on the bias labels.
 7. **Telegram messages use HTML via `formatting.py`.** Escape all dynamic text with `fmt.esc`. The sender falls back to plain text if Telegram rejects the layout. Messages are chunked at 3900 characters. Times shown to people are IST.
 8. **One alert per release time.** Events in the same minute are analysed together (`ReleaseGroup` in `news_analysis.py`). Only the first logged record of a group carries the AI view, so the track record counts it once.
 9. **Never hard-code a Gemini model name.** Models are retired (HTTP 404) and each has its own quota (HTTP 429). Call `gemini_client.generate()`; pin a model only through `GEMINI_MODEL` / `GEMINI_SCORE_MODEL`.

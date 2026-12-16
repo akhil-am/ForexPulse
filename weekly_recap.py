@@ -1,5 +1,6 @@
 """
-Week in review: what this week's releases and news, taken together, mean for Gold, Nasdaq, Oil and the Dollar.
+Week in review: what this week's releases and news, taken together, mean for Gold, Oil and the Dollar (and
+Nasdaq while TRACK_NASDAQ is on).
 
 The middle slide of the app's bias block, and a Friday-evening Telegram alert. The month has CPI as
 a natural marker; a week has none, so the window is simply the seven days behind the run.
@@ -42,7 +43,7 @@ def _prompt(start, end, facts, news=(), total=0):
             "in 15 words at most. Format each as 'Jobs: claims 241K, third rise - hiring cooling'.>\n"
             "GOLD: <Slightly bullish|Bullish|Strongly bullish|Neutral|Slightly bearish|Bearish|Strongly bearish> "
             "- <one sentence, 20 words at most: what this week together means for gold>\n"
-            "NASDAQ: <one of the same seven> - <one sentence, 20 words at most>\n"
+            + monthly.NASDAQ_LINE +
             "OIL: <one of the same seven> - <one sentence, 20 words at most>\n"
             "DOLLAR: <one of the same seven> - <one sentence, 20 words at most, on the US dollar index>\n"
             "The verdict word describes what the week adds up to for that asset, not a price forecast. "

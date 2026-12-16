@@ -9,7 +9,10 @@ import matplotlib.dates as mdates  # noqa: E402
 import matplotlib.pyplot as plt  # noqa: E402
 import yfinance as yf  # noqa: E402
 
-PLOT = {"Gold": "GC=F", "Nasdaq": "NQ=F", "Oil (WTI)": "CL=F", "DXY": "DX-Y.NYB"}
+import assets  # noqa: E402
+
+PLOT = {name: sym for name, sym in {"Gold": "GC=F", "Nasdaq": "NQ=F", "Oil (WTI)": "CL=F", "DXY": "DX-Y.NYB"}.items()
+        if assets.on(name)}
 IST = ZoneInfo("Asia/Kolkata")
 
 

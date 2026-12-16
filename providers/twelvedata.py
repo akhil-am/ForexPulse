@@ -2,9 +2,13 @@ import math
 import os
 from datetime import datetime, timezone
 
+import assets
+
 from .base import Provider, ProviderError
 
-SYMBOLS = {"Gold spot (XAU/USD)": "XAU/USD", "Nasdaq-100 ETF (QQQ)": "QQQ", "EUR/USD": "EUR/USD"}
+# QQQ only cross-checks Nasdaq, so it is not fetched while Nasdaq is switched off (assets.py)
+SYMBOLS = {label: symbol for label, symbol in {"Gold spot (XAU/USD)": "XAU/USD", "Nasdaq-100 ETF (QQQ)": "QQQ",
+                                                "EUR/USD": "EUR/USD"}.items() if assets.NASDAQ or symbol != "QQQ"}
 # The indices are not on the free plan - they answer 404 every time - and a check that is always red
 # is a check nobody reads. Set TWELVEDATA_INDICES=1 after upgrading and they come back.
 PROBES = ({"Nasdaq Composite index (IXIC)": "IXIC", "Nasdaq-100 index (NDX)": "NDX"}

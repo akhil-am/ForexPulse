@@ -23,6 +23,7 @@ the 10Y yield are cash indices and never roll.
 """
 from datetime import date, datetime, timedelta, timezone
 
+import assets
 from botlog import get_logger
 
 log = get_logger("rolls")
@@ -247,7 +248,7 @@ def factor(symbol, close, start, end, found=None):
 
 
 # ---------------------------------------------------------------- checking the contract codes
-WATCHED = ("NQ=F", "GC=F", "CL=F")
+WATCHED = tuple(s for s in ("NQ=F", "GC=F", "CL=F") if assets.on(s))    # NQ=F only while Nasdaq is followed
 
 
 def next_contracts(today):

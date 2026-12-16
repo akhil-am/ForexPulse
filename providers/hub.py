@@ -13,6 +13,7 @@ from datetime import datetime
 from html import escape
 from pathlib import Path
 
+import assets
 from botlog import get_logger
 
 from .base import KEY_REQUIRED, now, redact
@@ -180,6 +181,8 @@ def validate_markets(results):
             lines.append(f"Gold: Yahoo futures {n(yg)} vs Twelve Data spot {n(tg)}, gap {d:+.2f}%{against}{when}")
     elif yg:
         lines.append(f"Gold: Yahoo futures {n(yg)} (single source, no cross-check available)")
+    if not assets.NASDAQ:
+        return lines, warns                     # Nasdaq switched off (assets.py): nothing to cross-check
     yn = (y.get("Nasdaq") or {}).get("chg_24h_pct")
     qq = (t.get("Nasdaq-100 ETF (QQQ)") or {}).get("percent_change")
     qq = qq if qq is not None and qq == qq else (fh.get("QQQ") or {}).get("day_pct")
@@ -389,7 +392,7 @@ def unavailable_list(results, snap):
 def context(focus=("gold", "nasdaq", "oil"), timeout=25):
     """(text for the AI prompt, [(source, as_of, mode)], [unavailable]). Never raises; returns empty on failure."""
     try:
-        focus = list(focus)
+        focus = assets.keep(list(focus))          # "nasdaq" only while it is followed
         results, cached, snap = gather(focus, timeout)
         unavail = unavailable_list(results, snap)
         text, used = build_text(results, cached, focus, unavail, snap)
@@ -411,7 +414,7 @@ def attribution(used):
 def check_all(write=True, timeout=300):
     """Really call every provider (full mode), then write source_status.json and the public-domain snapshot."""
     reg = registry()
-    focus = ["gold", "nasdaq", "oil"]
+    focus = assets.keep(["gold", "nasdaq", "oil"])
     ex = ThreadPoolExecutor(max_workers=8)
     jobs = {p.name: ex.submit(_run, p, focus, True) for p in reg if p.has_key()}
     done, _ = wait(list(jobs.values()), timeout=timeout)

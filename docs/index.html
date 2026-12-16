@@ -323,7 +323,7 @@ var DATA = null, FAILED = false;
 var PENDING = {};       // alerts that arrived inside a notification, before the data file had them
 /* Shown in the footer so you can tell at a glance which build your phone is actually running.
    Bump it whenever this file changes; if the footer still shows the old one, you are on a cache. */
-var BUILD = "b43";
+var BUILD = "b45";
 
 function esc(s){ return String(s == null ? "" : s).replace(/[&<>"]/g, function(c){
   return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]; }); }
@@ -424,6 +424,11 @@ function verdict(way, force){
 }
 var ALIAS = { "Gold":"GOLD", "Nasdaq":"NASDAQ", "Oil (WTI)":"OIL", "DXY":"DOLLAR", "US10Y":"10Y" };
 var SHORT = { "Gold":"Gold", "Nasdaq":"Nasdaq", "Oil (WTI)":"Oil", "DXY":"Dollar", "US10Y":"10Y" };
+/** Whether the bot follows this market: the data lists them (Nasdaq can be switched off, TRACK_NASDAQ). */
+function followed(key){
+  var keys = (DATA && DATA.assets || []).map(function(x){ return x.key; });
+  return !keys.length || keys.indexOf(key) >= 0;
+}
 
 /* The stored view is the nine-line conclusion: pull one sentence per asset out of it. */
 function viewLines(text){
@@ -914,10 +919,18 @@ function biasBlock(){
 
 /* ── today's events ────────────────────────────────────────────────────────────────────────── */
 
+/* Today lists only High and Medium releases. The bot still analyses its keyword releases that
+   ForexFactory rates Low (a flash PMI, crude inventories); they stay in the Calendar and the alerts. */
+function majorImpact(impact){ return /^(high|medium)$/i.test(String(impact || "")); }
+
 function eventsBlock(){
-  var all = (DATA.upcoming || []).filter(function(e){ return dayKey(e.t) === todayKey(); });
+  var all = (DATA.upcoming || []).filter(function(e){ return dayKey(e.t) === todayKey() && majorImpact(e.impact); });
+  var impacts = DATA.impact_today || {};
   var done = (DATA.alerts || []).filter(function(a){
-    return a.kind === "scheduled" && dayKey(a.t) === todayKey();
+    /* a release already out carries no impact of its own: it is looked up by country and title (the same
+       title can be Low for one country and High for another); one not found stays, as before */
+    var imp = impacts[(a.country || "") + "|" + a.title];
+    return a.kind === "scheduled" && dayKey(a.t) === todayKey() && (imp === undefined || majorImpact(imp));
   });
   var head = '<div style="display:flex;align-items:center;justify-content:space-between">' +
     '<h2 style="margin:0;font-size:14px;font-weight:700">Today’s Events</h2>' +
@@ -925,9 +938,9 @@ function eventsBlock(){
   if (!all.length && !done.length) {
     /* a quiet day says so, and counts down to the next release, rather than leaving a gap that
        looks the same as a broken calendar */
-    var next = (DATA.upcoming || []).filter(function(e){ return d(e.t) > new Date(); })[0];
+    var next = (DATA.upcoming || []).filter(function(e){ return d(e.t) > new Date() && majorImpact(e.impact); })[0];
     return '<div class="card" style="margin-top:12px">' + head +
-      '<p class="sub" style="margin:8px 0 0">No high-impact releases today.</p>' +
+      '<p class="sub" style="margin:8px 0 0">No high- or medium-impact releases today.</p>' +
       (next ? '<div style="margin-top:6px">' + eventRow(next, true) + "</div>" : "") + "</div>";
   }
 
@@ -936,8 +949,9 @@ function eventsBlock(){
       ? ' · <span class="' + (a.surprise && /below/i.test(a.surprise) ? "down" : a.surprise ? "up" : "flat") +
         '" style="font-weight:600">' + esc(a.actual) + (a.forecast != null ? " vs " + esc(a.forecast) : "") + "</span>"
       : "";
+    var med = /^medium$/i.test(String(impacts[(a.country || "") + "|" + a.title] || ""));
     return '<a class="evt" href="#alert/' + esc(a.id) + '">' +
-      '<span class="imp high">HIGH</span><div style="flex:1;min-width:0">' +
+      '<span class="imp ' + (med ? "med" : "high") + '">' + (med ? "MED" : "HIGH") + '</span><div style="flex:1;min-width:0">' +
       '<div class="rowtitle ellip" style="font-size:14.5px">' + esc(a.title) + "</div>" +
       '<div class="sub" style="margin-top:2px">' + esc(timeOf(a.t)) + figures + "</div></div>" +
       '<span class="till done">done</span></a>';
@@ -993,7 +1007,7 @@ function screenToday(){
     dayOf(new Date()) + "</span>" + bellButton() + "</span></div>" +
     (TILE && p[TILE] ? tileAsset(TILE) : tileMarket()) +
     '<div style="margin-top:12px">' + strip + tenYear +
-    '<p class="instruments">Front-month futures · gold COMEX, Nasdaq 100, WTI. ' +
+    '<p class="instruments">Front-month futures · gold COMEX, ' + (followed("Nasdaq") ? "Nasdaq 100, " : "") + 'WTI. ' +
     'Tap one for its own day.</p></div>' +
     eventsBlock() + biasBlock() + techBlock() +
     '<div class="sec">' + (today.length ? '<span style="font-weight:600;letter-spacing:.06em;color:inherit">TODAY ' +
@@ -1085,7 +1099,7 @@ function screenHistory(){
   });
 
   var chips = '<div class="chips" style="margin:0 0 12px">' +
-    ['', 'Gold', 'Nasdaq', 'Oil (WTI)', 'DXY'].map(function(a){
+    [''].concat(['Gold', 'Nasdaq', 'Oil (WTI)', 'DXY'].filter(followed)).map(function(a){
       return '<button type="button" class="chip ' + (ASSET === a ? "f" : "") + '" data-asset="' + esc(a) + '"' +
         (ASSET === a ? "" : ' style="background:var(--card);color:var(--mute)"') + ">" +
         esc(a ? (SHORT[a] || a) : "All") + "</button>";

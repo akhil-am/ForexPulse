@@ -47,7 +47,7 @@
 
 <script>
 const BASE = "https://raw.githubusercontent.com/akhil-am/ForexPulse/main/";
-const CORE = ["Gold", "Nasdaq", "Oil (WTI)", "DXY", "US10Y"];
+let CORE = ["Gold", "Nasdaq", "Oil (WTI)", "DXY", "US10Y"];   // narrowed to the markets the bot follows (app data)
 const $ = id => document.getElementById(id);
 
 const get = async f => { try { const r = await fetch(BASE + f, {cache: "no-cache"}); return r.ok ? r.json() : []; } catch (e) { return []; } };
@@ -90,14 +90,18 @@ async function loadSources() {
 }
 loadSources();
 (async () => {
-  const [sched, brk, outs] = await Promise.all([get("history_scheduled.json"), get("history_breaking.json"), get("outcomes.json")]);
+  const [sched, brk, outs, app] = await Promise.all([get("history_scheduled.json"), get("history_breaking.json"),
+                                                     get("outcomes.json"), get("docs/data/app.json")]);
+  // Nasdaq can be switched off (TRACK_NASDAQ): show only the markets the app lists, all five if it lists none
+  const followed = ((app && app.assets) || []).map(x => x.key);
+  if (followed.length) CORE = CORE.filter(a => followed.includes(a));
   const all = [...sched, ...brk].sort((a, b) => b.t.localeCompare(a.t));
   const live = all.filter(r => !r.backfill);
   $("status").textContent = `${sched.length} scheduled releases and ${brk.length} shocks in memory (${live.length} live alerts).`;
 
   // track record (4h hit rates, live alerts only)
   const stats = {};
-  Object.values(outs || {}).forEach(o => Object.entries(((o["4h"] || {}).grades) || {}).forEach(([a, v]) => { const s = stats[a] = stats[a] || [0, 0]; s[1]++; if (v === "hit") s[0]++; }));
+  Object.values(outs || {}).forEach(o => Object.entries(((o["4h"] || {}).grades) || {}).filter(([a]) => CORE.includes(a)).forEach(([a, v]) => { const s = stats[a] = stats[a] || [0, 0]; s[1]++; if (v === "hit") s[0]++; }));
   const tr = $("track");
   if (!Object.keys(stats).length) { const d = document.createElement("div"); d.className = "card muted"; d.textContent = "No graded alerts yet. Hit rates appear 4 hours after the first live alerts."; tr.appendChild(d); }
   Object.entries(stats).forEach(([a, [h, n]]) => { const d = document.createElement("div"); d.className = "card"; const l = document.createElement("span"); l.className = "muted"; l.textContent = a + " (4h hit rate)"; const b = document.createElement("b"); b.textContent = `${h}/${n}`; d.append(l, b); tr.appendChild(d); });

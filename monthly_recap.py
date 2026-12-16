@@ -1,5 +1,6 @@
 """
-Month in review: what the month's data and news, taken together, mean for Gold, Nasdaq, Oil and the Dollar.
+Month in review: what the month's data and news, taken together, mean for Gold, Oil and the Dollar (and Nasdaq
+while TRACK_NASDAQ is on).
 
 CPI is the natural month marker, so once the CPI analysis has gone out this sends one short alert
 covering everything released since the previous CPI: the jobs numbers, the Fed, inflation, energy.
@@ -13,6 +14,7 @@ import re
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
+import assets
 import bot_memory as mem
 import daily_bias
 import formatting as fmt
@@ -25,6 +27,8 @@ STORE = Path("monthly_recap.json")   # the recap, kept so the app can show it on
 MAX_WINDOW_DAYS = 70          # guard against a gap in the history making a silly window
 MAX_FACTS = 28                # releases sent to the AI, newest first
 LABELS = ("DATA", "GOLD", "NASDAQ", "OIL", "DOLLAR")
+# the NASDAQ line of the answer, only while Nasdaq is followed (assets.py); weekly_recap uses it too
+NASDAQ_LINE = "NASDAQ: <one of the same seven> - <one sentence, 20 words at most>\n" if assets.NASDAQ else ""
 
 
 # ---------------------------------------------------------------- finding the month
@@ -127,7 +131,7 @@ def _prompt(start, end, facts, news="", total=0):
             "Format each as 'Jobs: NFP -6K, claims rising - labour market cooling'.>\n"
             "GOLD: <Slightly bullish|Bullish|Strongly bullish|Neutral|Slightly bearish|Bearish|Strongly bearish> "
             "- <one sentence, 20 words at most: what this month together means for gold>\n"
-            "NASDAQ: <one of the same seven> - <one sentence, 20 words at most>\n"
+            + NASDAQ_LINE +
             "OIL: <one of the same seven> - <one sentence, 20 words at most>\n"
             "DOLLAR: <one of the same seven> - <one sentence, 20 words at most, on the US dollar index>\n"
             "The verdict word describes what the month adds up to for that asset, not a price forecast. "
@@ -175,6 +179,8 @@ def _render(text):
             rows.append(fmt.esc(line))
             continue
         label, rest = found.group(1).upper(), found.group(2).strip()
+        if not assets.on(label):
+            continue                                     # a market no longer followed
         if label == "DATA":
             rows.append("<b>DATA</b>")
             if rest:
@@ -209,7 +215,7 @@ def _parse(text):
         in_data = label == "DATA"
         if in_data and rest:
             data.append(rest)
-        elif not in_data and rest:
+        elif not in_data and rest and assets.on(label):
             bias[label], strength[label], views[label] = _verdict(rest)
     return {"data": data, "views": views, "bias": bias, "strength": strength}
 

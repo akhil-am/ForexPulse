@@ -1,6 +1,8 @@
 import math
 from datetime import datetime, timedelta, timezone
 
+import assets
+
 from .base import Provider, ProviderError
 
 STUFFED_GAP = 0.0005          # 0.05%: how far the final bar must jump before it is disbelieved
@@ -36,7 +38,8 @@ class Yahoo(Provider):
     home = "https://finance.yahoo.com"
     kind = "market"
     MAX_AGE_H = {"US10Y": 20, "DXY": 2}   # default 0.5 h; the 10Y yield index only trades during US hours
-    SYMS = {"Gold": "GC=F", "Nasdaq": "NQ=F", "DXY": "DX-Y.NYB", "US10Y": "^TNX", "Oil (WTI)": "CL=F"}
+    SYMS = {label: sym for label, sym in {"Gold": "GC=F", "Nasdaq": "NQ=F", "DXY": "DX-Y.NYB", "US10Y": "^TNX",
+                                          "Oil (WTI)": "CL=F"}.items() if assets.on(label)}
 
     def collect(self, focus=None, full=False):
         import yfinance as yf

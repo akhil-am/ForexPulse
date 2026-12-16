@@ -49,13 +49,15 @@ class Finnhub(Provider):
         out = {"news": [], "earnings": [], "quotes": {}}
         for cat in ("general", "forex"):
             out["news"] += self.attempt(f"news:{cat}", lambda cat=cat: self.news(cat), max_age_h=6) or []
-        if full or "nasdaq" in (focus or []):
+        # big-tech news, earnings and the QQQ quote serve Nasdaq only; the bot's callers always put "nasdaq" in the
+        # focus while it is followed, and leave it out while TRACK_NASDAQ is off (assets.py)
+        if "nasdaq" in (focus or []):
             for sym in MEGA[:4]:
                 out["news"] += self.attempt(f"company news:{sym}", lambda sym=sym: self.company_news(sym), max_age_h=72) or []
             out["earnings"] = self.attempt("earnings calendar", self.earnings) or []
-        q = self.attempt("quote QQQ", lambda: self.quote("QQQ"), max_age_h=0.5)
-        if q:
-            out["quotes"]["QQQ"] = q
+            q = self.attempt("quote QQQ", lambda: self.quote("QQQ"), max_age_h=0.5)
+            if q:
+                out["quotes"]["QQQ"] = q
         if full:  # probe: the economic calendar is a premium endpoint on most plans
             def eco():
                 today = datetime.now(timezone.utc).date()

@@ -13,6 +13,7 @@ import os
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
+import assets
 import bot_memory as mem
 import chart_read
 import daily_bias
@@ -25,6 +26,7 @@ log = get_logger("appdata")
 OUT = Path("docs/data/app.json")
 RECENT_ALERTS = 60          # alerts the app can scroll back through and search
 BRIEFS_SHOWN = 25           # pre-release briefs kept in the feed
+IST = timezone(timedelta(hours=5, minutes=30))
 UPCOMING = 12               # releases shown on the calendar screen
 RECORD_DAYS = 90            # window for the headline hit rate
 ROLLING = 10                # alerts per point on the accuracy trend
@@ -32,6 +34,10 @@ FEW_CALLS = 10              # below this an asset's hit rate is shown, but greye
 CALLS_LISTED = 400          # newest calls per horizon kept for the tap-through list
 KINDS = {"scheduled": "Releases", "breaking": "Breaking"}   # anything else (price shocks) counts as breaking
 SCREENER = Path("screener_state.json")   # written by the screener bot, if it is in this repo
+
+
+# ---------------------------------------------------------------- markets no longer followed
+followed = assets.strip     # what the app is shown, without Nasdaq while TRACK_NASDAQ is off (assets.py)
 
 
 # ---------------------------------------------------------------- prices
@@ -58,6 +64,7 @@ def one_alert(record, outcomes):
         "t": record["t"],
         "kind": record.get("kind", "scheduled"),
         "title": record.get("title", ""),
+        "country": record.get("country") or None,  # releases only: with the title it finds the release's impact
         "score": record.get("score"),            # breaking news only: how market-moving the headline was judged
         "story_id": record.get("story_id"),      # alerts on the same story share it; the Today list folds them
         "actual": record.get("actual"),
@@ -226,7 +233,7 @@ def day_calls(since, horizon="4h", bands=None):
     is left out; a change of any call, or a view standing for more than REPEAT_GAP, counts again.
     """
     calls, last = [], None
-    for entry in sorted(daily_bias._load_log(), key=lambda e: e["t"]):
+    for entry in sorted(followed(daily_bias._load_log()), key=lambda e: e["t"]):
         if entry["t"] < since:
             continue
         when = datetime.fromisoformat(entry["t"])
@@ -312,19 +319,37 @@ def noted(now=None, hours=24, limit=12):
             for e in sorted(kept, key=lambda e: e["t"], reverse=True)[:limit]]
 
 
-def upcoming():
-    """The next high-impact releases, so the app can show a countdown."""
+def calendar():
+    """This week's and next week's releases the bot follows (red events plus the keyword ones), read once per build."""
     try:
         from news_analysis import FEED, FEED_NEXT, load_events
-        events = load_events([FEED, FEED_NEXT])
+        return load_events([FEED, FEED_NEXT])
     except Exception as error:
         log.info("calendar unavailable: %s", str(error)[:100])
+        return None
+
+
+def upcoming(events="read"):
+    """The next high-impact releases, so the app can show a countdown."""
+    events = calendar() if events == "read" else events
+    if events is None:
         return []
     now = datetime.now(timezone.utc)
     ahead = sorted((e for e in events if e["_when"] > now), key=lambda e: e["_when"])[:UPCOMING]
     return [{"t": e["_when"].isoformat(), "title": e.get("title", ""), "country": e.get("country", ""),
              "impact": e.get("impact", ""), "forecast": e.get("forecast") or None,
              "previous": e.get("previous") or None} for e in ahead]
+
+
+def impact_today(events, now=None):
+    """
+    {"country|title": impact} for today's releases (IST), past and still to come, so the Today tab can show only
+    the High and Medium ones - including the releases already out, whose alerts carry no impact of their own.
+    Keyed by country too: "Flash Manufacturing PMI" is Low for the US and High for the UK on the same day.
+    """
+    today = (now or datetime.now(timezone.utc)).astimezone(IST).date()
+    return {f"{e.get('country', '')}|{e['title']}": e.get("impact", "") for e in events or []
+            if e["_when"].astimezone(IST).date() == today and e.get("title")}
 
 
 # ---------------------------------------------------------------- the screener bot
@@ -338,7 +363,7 @@ def briefs():
 def recap(path="monthly_recap.json"):
     """A stored recap, if one has been written. Absent is normal until the first run."""
     try:
-        return json.loads(Path(path).read_text())
+        return followed(json.loads(Path(path).read_text()))
     except Exception:
         return None
 
@@ -364,8 +389,8 @@ def day_view(records, now=None):
     today = [r for r in records if not r.get("backfill") and r.get("t", "") >= since and r.get("bias")]
     if not today:
         return None
-    ai = daily_bias.load()
-    if ai and ai.get("built", "") >= since and len(ai.get("bias") or {}) == 4:
+    ai = followed(daily_bias.load())
+    if ai and ai.get("built", "") >= since and len(ai.get("bias") or {}) == len(daily_bias.GRADED):
         made = f"today's {_count(ai.get('alerts'), 'alert')}" + (
             f" and {_count(ai.get('releases'), 'release')}" if ai.get("releases") else "")
         paths = day_paths(ai, since)
@@ -388,7 +413,7 @@ def day_paths(ai, since):
     even if logging it failed, so the path always ends on what the slide shows.
     """
     built = ai["built"]
-    entries = sorted((e for e in daily_bias._load_log() if since <= e.get("t", "") <= built),
+    entries = sorted((e for e in followed(daily_bias._load_log()) if since <= e.get("t", "") <= built),
                      key=lambda e: e["t"])
     entries.append({"t": built, "bias": ai["bias"], "strength": ai.get("strength") or {}})
     paths = {}
@@ -684,9 +709,11 @@ def usage():
 
 
 def build():
-    records = mem._records()
+    records = mem._records()             # already without the markets no longer followed
     # every call graded against each asset's own flat band, the same way the prompts see them
     outcomes, bands = mem.regraded(records, mem._load(mem.OUTCOMES, {}))
+    outcomes, bands = followed(outcomes), followed(bands)
+    events = calendar()
     data = {
         "built": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         # the quote Worker, if one is deployed: the app polls it for near-live prices
@@ -698,7 +725,8 @@ def build():
         "recap": recap(),                     # kept for a page build that predates the bias block
         "bias": bias_slides(records),
         "record": record(records, outcomes, bands),
-        "upcoming": upcoming(),
+        "upcoming": upcoming(events),
+        "impact_today": impact_today(events),
         "noted": noted(),
         "screener": screener(),
         "sources": sources(),

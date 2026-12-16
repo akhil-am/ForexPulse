@@ -10,6 +10,8 @@ positioning or the market's own reaction argues against the usual pattern.
 """
 import re
 
+import assets
+
 INFLATION = """INFLATION PLAYBOOK - the usual first reaction, which this release may or may not follow:
 - CPI falls: usually positive for gold and for equities
 - Core CPI falls: raises expectations of Fed rate cuts
@@ -52,6 +54,10 @@ HOUSING = """HOUSING PLAYBOOK - the usual first reaction, which this release may
   when the market is arguing about the next Fed move
 - Weak housing data: rate-cut expectations rise, yields and dollar soften, gold supported
 - Housing moves equities only through the rates channel; the direct effect on Nasdaq is small"""
+if not assets.NASDAQ:       # Nasdaq switched off (assets.py): the playbooks name only the markets followed
+    CENTRAL_BANK = (CENTRAL_BANK.replace("gold and Nasdaq down", "gold down").replace("gold and Nasdaq up", "gold up")
+                    .replace("\n- Nasdaq is the most rate-sensitive of the four, because its valuation leans on future earnings", ""))
+    HOUSING = HOUSING.replace("; the direct effect on Nasdaq is small", "")
 
 TRADE = """TRADE AND TARIFF PLAYBOOK - the usual first reaction, which this release may or may not follow:
 - New or higher tariffs: inflationary, so yields up and gold up, while equities fall on margin and growth fears

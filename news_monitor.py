@@ -1,5 +1,5 @@
 """
-Breaking / unscheduled news monitor for Gold, Nasdaq, Oil and the Dollar.
+Breaking / unscheduled news monitor for Gold, Oil and the Dollar (and Nasdaq while TRACK_NASDAQ is on, assets.py).
 
 Every run (cron-job.org every ~10 min):
   1. Answer Telegram commands (/today, /week, /prices, /gold ... /history CPI, /digest)
@@ -27,6 +27,7 @@ from pathlib import Path
 import requests
 import yfinance as yf
 
+import assets
 import bot_memory as mem
 import chart_read
 import daily_bias
@@ -67,13 +68,15 @@ WATCH_FOR = timedelta(minutes=60)   # how long a 7 waits for the market to confi
 SCORED_FROM = 4             # the scorer returns only headlines at or above this; the rest are background
 # how far an asset must move after a headline for the market to "confirm" it, in % (about a normal
 # hour's range, so a move this size in minutes is the market reacting rather than drifting)
-CONFIRM_MOVE = {"Gold": ("GC=F", 0.25), "Nasdaq": ("NQ=F", 0.35), "Oil (WTI)": ("CL=F", 0.6), "DXY": ("DX-Y.NYB", 0.12)}
+CONFIRM_MOVE = {name: v for name, v in {"Gold": ("GC=F", 0.25), "Nasdaq": ("NQ=F", 0.35), "Oil (WTI)": ("CL=F", 0.6),
+                                        "DXY": ("DX-Y.NYB", 0.12)}.items() if assets.on(name)}
 QUOTE_DELAY = timedelta(minutes=25)  # a newest print older than this means the market is shut (free quotes run ~10 min late)
 MAX_AGE_MIN = 45
 AI_BUDGET_PER_DAY = int(os.environ.get("MONITOR_AI_BUDGET", "") or 100)   # headline-scoring calls per day
 
 # Shock thresholds: % move over the last 15 minutes
-SHOCKS = {"Gold": ("GC=F", 0.6), "Nasdaq": ("NQ=F", 0.7), "Oil (WTI)": ("CL=F", 1.2), "DXY": ("DX-Y.NYB", 0.35)}
+SHOCKS = {name: v for name, v in {"Gold": ("GC=F", 0.6), "Nasdaq": ("NQ=F", 0.7), "Oil (WTI)": ("CL=F", 1.2),
+                                  "DXY": ("DX-Y.NYB", 0.35)}.items() if assets.on(name)}
 SHOCK_COOLDOWN_MIN = 60
 
 FEEDS = [
@@ -94,22 +97,28 @@ GOOGLE_QUERIES = [
     "China OR Taiwan OR 'South China Sea' OR Beijing tariffs when:1h",
     "OPEC OR Saudi OR 'oil supply' OR pipeline OR refinery when:1h",
     "Fed OR Powell OR 'emergency rate' OR ECB OR 'Bank of Japan' when:1h",
-    "Nvidia OR Apple OR Microsoft OR Amazon OR Meta OR Tesla earnings when:1h",
-]
+] + (["Nvidia OR Apple OR Microsoft OR Amazon OR Meta OR Tesla earnings when:1h"] if assets.NASDAQ else [])
 KEYWORDS = [
     "trump", "tariff", "sanction", "attack", "strike", "missile", "drone", "war", "ceasefire",
     "invasion", "iran", "israel", "gaza", "russia", "ukraine", "china", "taiwan", "opec", "oil",
     "crude", "pipeline", "hormuz", "fed ", "powell", "rate cut", "rate hike", "shutdown",
     "default", "explosion", "nuclear", "houthi", "red sea", "coup", "assassinat", "emergency",
-    "treasury", "dollar", "gold", "earnings", "nvidia", "apple", "microsoft", "amazon", "tesla",
+    "treasury", "dollar", "gold",
+] + (["earnings", "nvidia", "apple", "microsoft", "amazon", "tesla"] if assets.NASDAQ else []) + [
     "ecb", "bank of japan", "boj", "yen", "yuan", "saudi", "nato", "refinery",
 ]
 
 HELP = ("Commands (answered within about 10 minutes):\n"
         "/today - today's high-impact events\n/week - next 7 days\n/prices - key prices now\n"
-        "/gold /nasdaq /oil /dollar - price and latest view\n/history CPI - past reactions for an indicator\n"
+        + ("/gold /nasdaq /oil /dollar" if assets.NASDAQ else "/gold /oil /dollar") +
+        " - price and latest view\n/history CPI - past reactions for an indicator\n"
         "/digest - weekly track record\n/sources - data source status")
-ASSET_CMDS = {"/gold": "Gold", "/nasdaq": "Nasdaq", "/oil": "Oil (WTI)", "/dollar": "DXY"}
+# the followed markets as the prompts name them (Nasdaq only while TRACK_NASDAQ is on)
+TRADED = "Gold, Nasdaq 100 futures, WTI oil and the US dollar (DXY)" if assets.NASDAQ else "Gold, WTI oil and the US dollar (DXY)"
+N_TRADED = "four" if assets.NASDAQ else "three"
+VIEWED = assets.listing(("Nasdaq", "Gold", "Oil", "the Dollar"))
+ASSET_CMDS = {cmd: name for cmd, name in {"/gold": "Gold", "/nasdaq": "Nasdaq", "/oil": "Oil (WTI)",
+                                          "/dollar": "DXY"}.items() if assets.on(name)}
 
 
 # ---------------------------------------------------------------- state
@@ -355,9 +364,9 @@ def score(items, state):
     stories = open_stories(state)
     listed = "\n".join(_story_line(st) for st in stories) or "none"
     lines = "\n".join(f"{i}. [{it['source']}] {it['title']}" for i, it in enumerate(items))
-    prompt = f"""You triage breaking news for a trader of Gold, Nasdaq 100 futures, WTI oil and the US dollar (DXY).
-Score each headline 1-10 for how much it will move THOSE FOUR by itself in the next hours. Most headlines,
-even big human stories, are 1-5: a trader is alerted only when one of the four is likely to move on it.
+    prompt = f"""You triage breaking news for a trader of {TRADED}.
+Score each headline 1-10 for how much it will move THOSE {N_TRADED.upper()} by itself in the next hours. Most headlines,
+even big human stories, are 1-5: a trader is alerted only when one of the {N_TRADED} is likely to move on it.
 10 = rare: a new war front or direct strike between major powers, closure of Hormuz or a major oil facility hit,
 an unscheduled Fed move, a sweeping new US tariff on a major economy.
 8-9 = a confirmed event that changes oil supply, US rates or global risk appetite now: an attack on tankers, ports or
@@ -417,7 +426,7 @@ Market now:
 
 Use live search to verify this is real and confirmed (not a rumour) and to find the latest facts. Then work through these points and give ONLY the final answer in the format of item 5:
 1) What happened (confirmed facts only; say clearly if unconfirmed).
-2) Why it matters: likely direction bias for Nasdaq, Gold, Oil and the Dollar (with yields), and the reason (safe haven, supply risk, rates).
+2) Why it matters: likely direction bias for {VIEWED} (with yields), and the reason (safe haven, supply risk, rates).
 3) Whether the moves so far fit the news or look like noise.
 4) What to watch next and what would flip this view.
 5) {mem.BIAS_INSTR}"""
@@ -440,7 +449,7 @@ Use live search to find what is driving this right now (news, speeches, geopolit
 Work through these points, then give ONLY the final answer in the format of item 4:
 1) Most likely cause, with confidence level and sources you found; if you cannot find a cause, say so plainly.
 2) Whether the moves look connected (safe-haven, risk-off, oil-driven, dollar-driven).
-3) View and risks for Nasdaq, Gold, Oil and the Dollar, and what to watch next.
+3) View and risks for {VIEWED}, and what to watch next.
 4) {mem.BIAS_INSTR}"""
 
 
