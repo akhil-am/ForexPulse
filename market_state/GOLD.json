@@ -2,9 +2,9 @@
  "asset": "Gold",
  "symbol": "GC=F",
  "source": "bridge GC=F 1h/15m, completed candles",
- "updated": "2026-12-16T23:31:29+00:00",
+ "updated": "2026-12-16T23:41:16+00:00",
  "last_candle": "2026-12-16T23:15:00+00:00",
- "price": 3690.800048828125,
+ "price": 3689.5,
  "zones": {
   "GOLD-1H-FVG-bear-20261210T1500Z": {
    "tf": "1H",
@@ -164,7 +164,7 @@
    "first_seen": "2026-12-16T04:02:12+00:00",
    "state": "touched 4x, 73% in",
    "displacement": false,
-   "rvol": 1.7,
+   "rvol": 1.5,
    "history": [
     [
      "2026-12-16T04:02:12+00:00",
@@ -1702,7 +1702,7 @@
    "name": "today's Asia low",
    "level": 3690.5,
    "kind": "low",
-   "status": "swept 2026-12-16T23:15:00+00:00"
+   "status": "taken today"
   },
   "GOLD-LOH-2026-12-16": {
    "name": "today's London high",
@@ -1794,33 +1794,6 @@
   }
  ],
  "measures": [
-  {
-   "t": "2026-12-16T15:04:02+00:00",
-   "leg_1h": {
-    "dir": "down",
-    "atr": 3.2,
-    "eff": 0.66,
-    "vol": 1.0
-   },
-   "leg_15m": {
-    "dir": "down",
-    "atr": 4.9,
-    "eff": 1.0,
-    "vol": 5.6
-   },
-   "effort": {
-    "vol": 3.8,
-    "body": 2.3,
-    "progress": 2.2,
-    "per_vol": 0.47
-   },
-   "regime": {
-    "1H": "trending",
-    "15m": "consolidating"
-   },
-   "flow": 2.0,
-   "pressure_tests": 0
-  },
   {
    "t": "2026-12-16T15:33:49+00:00",
    "leg_1h": {
@@ -2117,10 +2090,37 @@
    },
    "flow": 0.4,
    "pressure_tests": 0
+  },
+  {
+   "t": "2026-12-16T23:41:16+00:00",
+   "leg_1h": {
+    "dir": "down",
+    "atr": 6.5,
+    "eff": 0.61,
+    "vol": 1.0
+   },
+   "leg_15m": {
+    "dir": "up",
+    "atr": 3.1,
+    "eff": 1.0,
+    "vol": 0.8
+   },
+   "effort": {
+    "vol": 0.7,
+    "body": 0.8,
+    "progress": 2.1,
+    "per_vol": 0.83
+   },
+   "regime": {
+    "1H": "consolidating",
+    "15m": "mixed"
+   },
+   "flow": 0.6,
+   "pressure_tests": 0
   }
  ],
  "measures_now": {
-  "t": "2026-12-16T23:31:29+00:00",
+  "t": "2026-12-16T23:41:16+00:00",
   "leg_1h": {
    "dir": "down",
    "atr": 6.5,
@@ -2134,21 +2134,21 @@
    "vol": 0.8
   },
   "effort": {
-   "vol": 0.5,
+   "vol": 0.7,
    "body": 0.8,
-   "progress": 2.2,
-   "per_vol": 1.25
+   "progress": 2.1,
+   "per_vol": 0.83
   },
   "regime": {
    "1H": "consolidating",
-   "15m": "trending"
+   "15m": "mixed"
   },
-  "flow": 0.4,
+  "flow": 0.6,
   "pressure_tests": 0
  },
  "freshness": {
   "last_candle_end": "2026-12-16T23:30+00:00",
-  "age_minutes": 1,
+  "age_minutes": 11,
   "missing_24h": 0,
   "duplicates": 0,
   "volume": true,
@@ -2436,15 +2436,6 @@
    "created": "2026-12-16T07:15:00+00:00",
    "state": "fresh"
   },
-  "GOLD-15m-OB-bear-20261216T0945Z": {
-   "tf": "15m",
-   "kind": "OB",
-   "side": "bear",
-   "lo": 3678.5,
-   "hi": 3684.1001,
-   "created": "2026-12-16T09:45:00+00:00",
-   "state": "touched 3x, 100% in, far edge swept"
-  },
   "GOLD-15m-OB-bull-20261216T1615Z": {
    "tf": "15m",
    "kind": "OB",
@@ -2465,22 +2456,22 @@
   }
  },
  "last_read": {
-  "t": "2026-12-16T23:21:08+00:00",
-  "trigger": "GOLD pending condition met: 15m close above bear OB distal edge",
+  "t": "2026-12-16T23:41:16+00:00",
+  "trigger": "GOLD swept today's Asia low 3,690.5 and closed back (RVOL 0.4)",
   "call": "Bullish",
   "strength": "Slight",
-  "why": "15m close at 3,682.2 breached 1H bear OB 3,672.9-3,681.9 distal edge, extending internal counter-trend rally toward 3,684.7 FVG. Invalidation rests below 3,666.9",
-  "changed": "15m closed above 3,681.9 bear OB distal edge",
+  "why": "Counter-trend 15m advance reached 4H bear FVG 3,684.7-3,696.1 and swept 3,690.5 liquidity. Invalidation of this bullish pressure rests below 3,676.2 support",
+  "changed": "Asia low 3,690.5 swept; price testing 4H bear FVG",
   "pending": [
    {
-    "condition": "15m close above 15m bear OB distal edge",
-    "level": 3684.1,
+    "condition": "15m close above 4H bear FVG distal edge",
+    "level": 3696.1,
     "direction": "above",
-    "zone": "GOLD-15m-OB-bear-20261216T0945Z"
+    "zone": "GOLD-4H-FVG-bear-20261216T0700Z"
    },
    {
-    "condition": "15m close below London low",
-    "level": 3666.9,
+    "condition": "15m close below 15m bull support",
+    "level": 3680.0,
     "direction": "below",
     "zone": null
    }
@@ -2491,90 +2482,35 @@
   "stage": "potential transition",
   "regime": "correcting",
   "evidence": "moderate",
-  "primary": "Continuation through 3,684.1 probes 4H bear FVG 3,684.7-3,696.1 and taken Asia low liquidity at 3,690.5",
-  "alternative": "Rejection at 3,684.7-3,696.1 FVG rotates price downward through 3,673.3 toward 3,666.9 liquidity",
-  "changes_view": "15m close below 3,666.9 London low returns view to Bearish",
-  "draw": "4H bear FVG and Asia low at 3,690.5",
+  "primary": "Consolidation within 4H bear FVG 3,684.7-3,696.1 leads to acceptance above 3,690.5, extending toward 3,696.9 supply",
+  "alternative": "Rejection from 4H bear FVG 3,684.7-3,696.1 rotates price downward through 3,680.0 toward 3,673.3 liquidity",
+  "changes_view": "A 15m close below 3,676.2 invalidates bullish pressure and signals resumption of the 1H downtrend",
+  "draw": "Untaken London high liquidity at 3,707.0",
   "evidence_for": [
-   "15m closed above bear OB distal edge 3,681.9",
-   "15m structure trend is bullish with higher lows",
-   "Reactions at 3,678.5-3,684.1 OB are weakening"
+   "15m structure trend remains bullish",
+   "Closed above 1H bear OB 3,681.9",
+   "Fresh 15m bull FVG at 3,680.0-3,683.5"
   ],
   "evidence_against": [
    "1H structure trend remains bearish",
-   "4H bear FVG 3,684.7-3,696.1 sits immediately overhead",
-   "15m volume remains reduced at RVOL 0.4"
+   "Swept Asia low 3,690.5 without immediate acceptance",
+   "Inside overhead 4H bear FVG 3,684.7-3,696.1"
   ],
   "control": "Bulls",
-  "control_trend": "strengthening",
+  "control_trend": "steady",
   "momentum": "moderate",
-  "efficiency": "stable",
+  "efficiency": "deteriorating",
   "opposing": "emerging",
   "vulnerability": "moderate",
   "continuation": "moderate",
-  "control_note": "Bulls hold short-term 15m control pushing counter-trend into overhead supply, while larger 1H trend remains bearish",
+  "control_note": "Bulls retain tactical 15m control probing 4H supply at 3,684.7-3,696.1, but upward pace is slowing against established 1H bearish structure",
   "thesis": {
    "id": "T20261216-2321-15m",
-   "verdict": "replaced",
+   "verdict": "maintained",
    "flags": []
   }
  },
  "reads": [
-  {
-   "t": "2026-12-16T15:04:02+00:00",
-   "trigger": "GOLD closed through the respected 4H bull OB 3,664.1-3,727.4; GOLD closed through the respected 4H bull OB 3,665.0-3,712.6; GOLD swept last week's low 3,662.3 and closed back (RVOL 2.3) (inside a 15m range)",
-   "call": "Bearish",
-   "strength": "Normal",
-   "why": "Bearish 1H and 15m continuation confirmed by closure through multiple 4H bull blocks. Resistance at 3,668.1-3,677.6 caps pullbacks; invalidation is a 15m close above 3,677.6",
-   "changed": "Two 4H bull OBs closed through; last week low swept",
-   "pending": [
-    {
-     "condition": "15m close below 3,654.1 swing low",
-     "level": 3654.1,
-     "direction": "below",
-     "zone": null
-    },
-    {
-     "condition": "15m close above bear FVG distal edge",
-     "level": 3677.6,
-     "direction": "above",
-     "zone": "GOLD-15m-FVG-bear-20261216T1300Z"
-    }
-   ],
-   "strategy": "3",
-   "structure": "Bearish",
-   "pressure": "Bearish",
-   "stage": "established",
-   "regime": "trending",
-   "evidence": "strong",
-   "primary": "Continuation lower through 3,654.1 swing low towards fresh 4H bull OB around 3,635.0 following repeated rejection at overhead supply",
-   "alternative": "A recovery closing above 3,677.6 prompts a deeper retracement toward 1H bear OB at 3,681.9",
-   "changes_view": "A 15m close above 3,677.6 distal edge of bearish supply",
-   "draw": "Untaken 15m swing low 3,654.1 then 3,635.0",
-   "evidence_for": [
-    "4H bull OB 3,664.1-3,727.4 closed through",
-    "4H bull OB 3,665.0-3,712.6 closed through",
-    "15m BOS down through 3,672.9 with RVOL 5.6"
-   ],
-   "evidence_against": [
-    "Last week low 3,662.3 swept and closed back above",
-    "15m formed higher low at 3,654.1",
-    "1H down leg efficiency decreased to 0.65"
-   ],
-   "control": "Bears",
-   "control_trend": "steady",
-   "momentum": "strong",
-   "efficiency": "stable",
-   "opposing": "emerging",
-   "vulnerability": "low",
-   "continuation": "moderate",
-   "control_note": "Bears control 1H and 15m structure following support breakdown; minor absorption at 3,654.1 offers only brief corrective pause",
-   "thesis": {
-    "id": "T20261216-1332-1H",
-    "verdict": "maintained",
-    "flags": []
-   }
-  },
   {
    "t": "2026-12-16T15:33:49+00:00",
    "trigger": "GOLD pending condition met: 15m close below 3,654.1 swing low; GOLD 15m BOS down with the 1H trend; GOLD 15m bear displacement on RVOL 2.7",
@@ -3113,6 +3049,61 @@
    "thesis": {
     "id": "T20261216-2321-15m",
     "verdict": "replaced",
+    "flags": []
+   }
+  },
+  {
+   "t": "2026-12-16T23:41:16+00:00",
+   "trigger": "GOLD swept today's Asia low 3,690.5 and closed back (RVOL 0.4)",
+   "call": "Bullish",
+   "strength": "Slight",
+   "why": "Counter-trend 15m advance reached 4H bear FVG 3,684.7-3,696.1 and swept 3,690.5 liquidity. Invalidation of this bullish pressure rests below 3,676.2 support",
+   "changed": "Asia low 3,690.5 swept; price testing 4H bear FVG",
+   "pending": [
+    {
+     "condition": "15m close above 4H bear FVG distal edge",
+     "level": 3696.1,
+     "direction": "above",
+     "zone": "GOLD-4H-FVG-bear-20261216T0700Z"
+    },
+    {
+     "condition": "15m close below 15m bull support",
+     "level": 3680.0,
+     "direction": "below",
+     "zone": null
+    }
+   ],
+   "strategy": "3",
+   "structure": "Bearish",
+   "pressure": "Bullish",
+   "stage": "potential transition",
+   "regime": "correcting",
+   "evidence": "moderate",
+   "primary": "Consolidation within 4H bear FVG 3,684.7-3,696.1 leads to acceptance above 3,690.5, extending toward 3,696.9 supply",
+   "alternative": "Rejection from 4H bear FVG 3,684.7-3,696.1 rotates price downward through 3,680.0 toward 3,673.3 liquidity",
+   "changes_view": "A 15m close below 3,676.2 invalidates bullish pressure and signals resumption of the 1H downtrend",
+   "draw": "Untaken London high liquidity at 3,707.0",
+   "evidence_for": [
+    "15m structure trend remains bullish",
+    "Closed above 1H bear OB 3,681.9",
+    "Fresh 15m bull FVG at 3,680.0-3,683.5"
+   ],
+   "evidence_against": [
+    "1H structure trend remains bearish",
+    "Swept Asia low 3,690.5 without immediate acceptance",
+    "Inside overhead 4H bear FVG 3,684.7-3,696.1"
+   ],
+   "control": "Bulls",
+   "control_trend": "steady",
+   "momentum": "moderate",
+   "efficiency": "deteriorating",
+   "opposing": "emerging",
+   "vulnerability": "moderate",
+   "continuation": "moderate",
+   "control_note": "Bulls retain tactical 15m control probing 4H supply at 3,684.7-3,696.1, but upward pace is slowing against established 1H bearish structure",
+   "thesis": {
+    "id": "T20261216-2321-15m",
+    "verdict": "maintained",
     "flags": []
    }
   }
@@ -4473,14 +4464,61 @@
    "status": "open",
    "thesis": null,
    "revision": null
+  },
+  {
+   "id": "2026-12-16T23:41:16+00:00-0",
+   "made": "2026-12-16T23:41:16+00:00",
+   "price": 3689.5,
+   "atr15": 8.264801950120763,
+   "atr1h": 16.801148576903664,
+   "role": "primary",
+   "dir": "up",
+   "horizon": "15m",
+   "path": "Price absorbs selling inside 4H bear FVG 3,684.7-3,696.1 and pushes through 3,690.5 toward 3,696.9 resistance",
+   "area": "GOLD-4H-FVG-bear-20261216T0700Z",
+   "objective": 3696.9,
+   "area_box": {
+    "lo": 3684.699951171875,
+    "hi": 3696.10009765625,
+    "side": "bear",
+    "kind": "FVG",
+    "tf": "4H"
+   },
+   "expected_reaction": "continuation",
+   "invalidation": 3676.2,
+   "invalidation_direction": "below",
+   "status": "open",
+   "thesis": "T20261216-2321-15m",
+   "revision": 1
+  },
+  {
+   "id": "2026-12-16T23:41:16+00:00-1",
+   "made": "2026-12-16T23:41:16+00:00",
+   "price": 3689.5,
+   "atr15": 8.264801950120763,
+   "atr1h": 16.801148576903664,
+   "role": "alternative",
+   "dir": "down",
+   "horizon": "1H",
+   "path": "Rejection from 4H bear FVG 3,684.7-3,696.1 sweeps 3,690.5 and rotates back down toward 3,673.3 liquidity",
+   "area": "GOLD-4H-FVG-bear-20261216T0700Z",
+   "objective": 3673.3,
+   "area_box": {
+    "lo": 3684.699951171875,
+    "hi": 3696.10009765625,
+    "side": "bear",
+    "kind": "FVG",
+    "tf": "4H"
+   },
+   "expected_reaction": "rejection",
+   "invalidation": 3696.1,
+   "invalidation_direction": "above",
+   "status": "open",
+   "thesis": null,
+   "revision": null
   }
  ],
  "narrative": [
-  {
-   "key": "exp-2026-12-16T15:33:49+00:00-1-invalidated-False-False",
-   "t": "2026-12-16T16:15:00+00:00",
-   "text": "expectation alternative bullish 15m (read 9:03 pm): \"Absorption at 3,644.7 inverse FVG spurs a corrective rally back above 3,669.5 towards 3,681.9\"; invalidated by a 15m close 3,642.8 below 3,644.6 at 9:45 pm"
-  },
   {
    "key": "exp-2026-12-16T13:32:56+00:00-0-fulfilled-True-False",
    "t": "2026-12-16T16:45:00+00:00",
@@ -4775,6 +4813,11 @@
    "key": "sweep-today's Asia low-20261216T2315",
    "t": "2026-12-16T23:31:29+00:00",
    "text": "[significant] swept today's Asia low 3,690.5 and closed back (RVOL 0.4)"
+  },
+  {
+   "key": "read-2026-12-16T23:41:16+00:00",
+   "t": "2026-12-16T23:41:16+00:00",
+   "text": "AI read: Bullish Slight, potential transition, thesis T20261216-2321-15m maintained, Bulls steady - primary: Price absorbs selling inside 4H bear FVG 3,684.7-3,696.1 and pushes through 3,690.5 toward 3,696.9 resistance"
   }
  ],
  "theses": [
@@ -5573,30 +5616,30 @@
    "current": {
     "dir": "up",
     "horizon": "15m",
-    "path": "Price extends above 3,684.1 to test 4H bear FVG 3,684.7-3,696.1 and Asia low liquidity at 3,690.5",
+    "path": "Price absorbs selling inside 4H bear FVG 3,684.7-3,696.1 and pushes through 3,690.5 toward 3,696.9 resistance",
     "area": "GOLD-4H-FVG-bear-20261216T0700Z",
-    "objective": 3690.5,
-    "invalidation": 3666.9,
+    "objective": 3696.9,
+    "invalidation": 3676.2,
     "invalidation_direction": "below",
-    "expected_reaction": "acceptance"
+    "expected_reaction": "continuation"
    },
    "reading": {
     "structure": "Bearish",
     "pressure": "Bullish",
     "stage": "potential transition",
     "evidence_for": [
-     "15m closed above bear OB distal edge 3,681.9",
-     "15m structure trend is bullish with higher lows",
-     "Reactions at 3,678.5-3,684.1 OB are weakening"
+     "15m structure trend remains bullish",
+     "Closed above 1H bear OB 3,681.9",
+     "Fresh 15m bull FVG at 3,680.0-3,683.5"
     ],
     "evidence_against": [
      "1H structure trend remains bearish",
-     "4H bear FVG 3,684.7-3,696.1 sits immediately overhead",
-     "15m volume remains reduced at RVOL 0.4"
+     "Swept Asia low 3,690.5 without immediate acceptance",
+     "Inside overhead 4H bear FVG 3,684.7-3,696.1"
     ]
    },
    "original_expectation": "2026-12-16T23:21:08+00:00-0",
-   "current_expectation": "2026-12-16T23:21:08+00:00-0",
+   "current_expectation": "2026-12-16T23:41:16+00:00-0",
    "revisions": [
     {
      "t": "2026-12-16T23:21:08+00:00",
@@ -5605,6 +5648,18 @@
      "path": "Price extends above 3,684.1 to test 4H bear FVG 3,684.7-3,696.1 and Asia low liquidity at 3,690.5",
      "changes": [],
      "expectation": "2026-12-16T23:21:08+00:00-0"
+    },
+    {
+     "t": "2026-12-16T23:41:16+00:00",
+     "verdict": "maintained",
+     "reason": "Price reached 4H bear FVG 3,684.7-3,696.1 and tested 3,690.5; interaction inside the supply zone remains active",
+     "path": "Price absorbs selling inside 4H bear FVG 3,684.7-3,696.1 and pushes through 3,690.5 toward 3,696.9 resistance",
+     "changes": [
+      "expected_reaction",
+      "objective",
+      "invalidation"
+     ],
+     "expectation": "2026-12-16T23:41:16+00:00-0"
     }
    ]
   }
@@ -5636,7 +5691,7 @@
    "kind": "low",
    "t": "2026-12-16T09:15:00+00:00",
    "outcome": "rejected",
-   "away": -0.0,
+   "away": -0.1,
    "closes_beyond": 1,
    "bars": 4
   },
@@ -5656,7 +5711,7 @@
    "kind": "low",
    "t": "2026-12-16T13:00:00+00:00",
    "outcome": "accepted",
-   "away": -1.5,
+   "away": -1.6,
    "closes_beyond": 5,
    "bars": 4
   }
