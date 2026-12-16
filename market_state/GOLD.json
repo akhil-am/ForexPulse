@@ -2,9 +2,9 @@
  "asset": "Gold",
  "symbol": "GC=F",
  "source": "bridge GC=F 1h/15m, completed candles",
- "updated": "2026-12-16T21:02:09+00:00",
+ "updated": "2026-12-16T21:11:11+00:00",
  "last_candle": "2026-12-16T20:45:00+00:00",
- "price": 3674.60009765625,
+ "price": 3677.89990234375,
  "zones": {
   "GOLD-1H-FVG-bear-20261210T1500Z": {
    "tf": "1H",
@@ -198,7 +198,7 @@
    "hi": 3681.8999,
    "created": "2026-12-16T12:00:00+00:00",
    "first_seen": "2026-12-16T15:04:02+00:00",
-   "state": "touched 1x, 30% in",
+   "state": "touched 1x, 70% in",
    "displacement": false,
    "rvol": 5.2,
    "history": [
@@ -209,6 +209,10 @@
     [
      "2026-12-16T21:02:09+00:00",
      "touched 1x, 30% in"
+    ],
+    [
+     "2026-12-16T21:11:11+00:00",
+     "touched 1x, 70% in"
     ]
    ]
   },
@@ -462,44 +466,6 @@
     ]
    ]
   },
-  "GOLD-15m-FVG-bear-20261216T1300Z": {
-   "tf": "15m",
-   "kind": "FVG",
-   "side": "bear",
-   "lo": 3668.1001,
-   "hi": 3677.6001,
-   "created": "2026-12-16T13:00:00+00:00",
-   "first_seen": "2026-12-16T13:32:56+00:00",
-   "state": "touched 2x, 79% in",
-   "displacement": false,
-   "rvol": 5.6,
-   "history": [
-    [
-     "2026-12-16T13:32:56+00:00",
-     "fresh"
-    ],
-    [
-     "2026-12-16T14:51:25+00:00",
-     "touched 1x, 15% in"
-    ],
-    [
-     "2026-12-16T20:21:16+00:00",
-     "touched 2x, 34% in"
-    ],
-    [
-     "2026-12-16T20:41:13+00:00",
-     "touched 2x, 40% in"
-    ],
-    [
-     "2026-12-16T20:51:20+00:00",
-     "touched 2x, 56% in"
-    ],
-    [
-     "2026-12-16T21:02:09+00:00",
-     "touched 2x, 79% in"
-    ]
-   ]
-  },
   "GOLD-15m-FVG-bull-20261216T1830Z": {
    "tf": "15m",
    "kind": "FVG",
@@ -664,7 +630,7 @@
    "hi": 3684.1001,
    "created": "2026-12-16T09:45:00+00:00",
    "first_seen": "2026-12-16T10:52:54+00:00",
-   "state": "touched 1x, 100% in, far edge swept",
+   "state": "touched 2x, 100% in, far edge swept",
    "displacement": true,
    "rvol": 2.9,
    "history": [
@@ -675,6 +641,10 @@
     [
      "2026-12-16T11:51:18+00:00",
      "touched 1x, 100% in, far edge swept"
+    ],
+    [
+     "2026-12-16T21:11:11+00:00",
+     "touched 2x, 100% in, far edge swept"
     ]
    ]
   },
@@ -686,7 +656,7 @@
    "hi": 3681.5,
    "created": "2026-12-16T12:30:00+00:00",
    "first_seen": "2026-12-16T13:32:56+00:00",
-   "state": "touched 1x, 9% in",
+   "state": "touched 1x, 65% in",
    "displacement": false,
    "rvol": 5.6,
    "history": [
@@ -697,6 +667,10 @@
     [
      "2026-12-16T21:02:09+00:00",
      "touched 1x, 9% in"
+    ],
+    [
+     "2026-12-16T21:11:11+00:00",
+     "touched 1x, 65% in"
     ]
    ]
   },
@@ -1693,6 +1667,46 @@
    ],
    "id": "GOLD-1H-OB-bear-20261216T1400Z",
    "ended": "2026-12-16T21:02:09+00:00"
+  },
+  {
+   "tf": "15m",
+   "kind": "FVG",
+   "side": "bear",
+   "lo": 3668.1001,
+   "hi": 3677.6001,
+   "created": "2026-12-16T13:00:00+00:00",
+   "first_seen": "2026-12-16T13:32:56+00:00",
+   "state": "touched 2x, 79% in",
+   "displacement": false,
+   "rvol": 5.6,
+   "history": [
+    [
+     "2026-12-16T13:32:56+00:00",
+     "fresh"
+    ],
+    [
+     "2026-12-16T14:51:25+00:00",
+     "touched 1x, 15% in"
+    ],
+    [
+     "2026-12-16T20:21:16+00:00",
+     "touched 2x, 34% in"
+    ],
+    [
+     "2026-12-16T20:41:13+00:00",
+     "touched 2x, 40% in"
+    ],
+    [
+     "2026-12-16T20:51:20+00:00",
+     "touched 2x, 56% in"
+    ],
+    [
+     "2026-12-16T21:02:09+00:00",
+     "touched 2x, 79% in"
+    ]
+   ],
+   "id": "GOLD-15m-FVG-bear-20261216T1300Z",
+   "ended": "2026-12-16T21:11:11+00:00"
   }
  ],
  "liquidity": {
@@ -1805,11 +1819,11 @@
   {
    "tf": "1H",
    "kind": "IFVG",
-   "side": "bull",
-   "lo": 3669.5,
-   "hi": 3672.89990234375,
-   "failed": "2026-12-16T20:00:00+00:00",
-   "retested": false
+   "side": "bear",
+   "lo": 3678.300048828125,
+   "hi": 3683.199951171875,
+   "failed": "2026-12-16T10:00:00+00:00",
+   "retested": true
   },
   {
    "tf": "4H",
@@ -2148,7 +2162,7 @@
   }
  ],
  "measures_now": {
-  "t": "2026-12-16T21:02:09+00:00",
+  "t": "2026-12-16T21:11:11+00:00",
   "leg_1h": {
    "dir": "down",
    "atr": 6.5,
@@ -2162,21 +2176,21 @@
    "vol": 0.8
   },
   "effort": {
-   "vol": 0.8,
-   "body": 1.1,
-   "progress": 2.2,
-   "per_vol": 2.65
+   "vol": 0.9,
+   "body": 1.2,
+   "progress": 2.5,
+   "per_vol": 2.74
   },
   "regime": {
    "1H": "consolidating",
    "15m": "mixed"
   },
-  "flow": 0.6,
+  "flow": 0.8,
   "pressure_tests": 0
  },
  "freshness": {
   "last_candle_end": "2026-12-16T21:00+00:00",
-  "age_minutes": 2,
+  "age_minutes": 11,
   "missing_24h": 0,
   "duplicates": 0,
   "volume": true,
@@ -4324,11 +4338,6 @@
  ],
  "narrative": [
   {
-   "key": "sweep-last week's low-20261216T1445",
-   "t": "2026-12-16T15:04:02+00:00",
-   "text": "[early] swept last week's low 3,662.3 and closed back (RVOL 2.3) (inside a 15m range)"
-  },
-  {
    "key": "no-new-low-20261216T1445",
    "t": "2026-12-16T15:04:02+00:00",
    "text": "[early] 15m made a higher low 3,654.1 in a 1H downtrend"
@@ -4622,6 +4631,11 @@
    "key": "regime-1H-mixed-consolidating-20261216",
    "t": "2026-12-16T21:02:09+00:00",
    "text": "[early] 1H regime reading mixed -> consolidating"
+  },
+  {
+   "key": "pending-near-2026-12-16T20:51:20+00:00-15m close above 15m bear OB distal edge",
+   "t": "2026-12-16T21:11:11+00:00",
+   "text": "[early] price is at the pending level 3,681.5 (15m close above 15m bear OB distal edge)"
   }
  ],
  "theses": [
