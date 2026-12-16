@@ -323,7 +323,7 @@ var DATA = null, FAILED = false;
 var PENDING = {};       // alerts that arrived inside a notification, before the data file had them
 /* Shown in the footer so you can tell at a glance which build your phone is actually running.
    Bump it whenever this file changes; if the footer still shows the old one, you are on a cache. */
-var BUILD = "b45";
+var BUILD = "b46";
 
 function esc(s){ return String(s == null ? "" : s).replace(/[&<>"]/g, function(c){
   return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]; }); }
@@ -561,6 +561,17 @@ function freshnessText(){
     var same = dayOf(DATA.built) === dayOf(new Date());
     var rest = " · everything else as of " + esc(same ? timeOf(DATA.built) : dayOf(DATA.built)) + link;
     if (isTrading()) {
+      /* Worker w11 prices some markets from a live futures feed ("src": "live") and the rest from
+         delayed free quotes; say which is which rather than calling everything live. */
+      var keys = Object.keys(LIVE).filter(function(k){ return followed(k) && LIVE[k]; });
+      var fast = keys.filter(function(k){ return LIVE[k].src === "live" && Date.now() - LIVE[k].at < 180000; });
+      if (fast.length) {
+        var slowAt = keys.filter(function(k){ return fast.indexOf(k) < 0; }).reduce(function(newest, k){
+          return typeof LIVE[k].at === "number" && LIVE[k].at > newest ? LIVE[k].at : newest; }, 0);
+        var lag = slowAt ? Math.max(0, Math.round((Date.now() - slowAt) / 60000)) : 0;
+        return "Live: " + esc(fast.map(function(k){ return SHORT[k] || k; }).join(", ")) +
+          (lag > 2 ? " · others " + lag + " min behind (free quotes)" : "") + rest;
+      }
       var behind = behindMinutes();
       return (behind <= 2 ? "Prices live" : "Prices " + behind + " min behind the exchange (free quotes are delayed)") + rest;
     }
