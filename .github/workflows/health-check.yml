@@ -50,6 +50,7 @@ jobs:
           WEB_PUSH_SUBSCRIPTION: ${{ secrets.WEB_PUSH_SUBSCRIPTION }}
           APP_URL: ${{ vars.APP_URL || 'https://akhil-am.github.io/ForexPulse/' }}
           CURRENCIES: "USD,EUR,GBP,JPY,CNY"
+          TRACK_NASDAQ: ${{ vars.TRACK_NASDAQ }}   # on = follow Nasdaq too (unset or off = Gold, Oil, Dollar only; assets.py)
           EXTRA_KEYWORDS: "Crude Oil Inventories,OPEC,Unemployment Claims,ISM,PMI,FOMC Meeting Minutes,Fed Chair"
           HEALTH_ALWAYS_SEND: ${{ github.event_name == 'workflow_dispatch' && '1' || '0' }}
         run: python healthcheck.py

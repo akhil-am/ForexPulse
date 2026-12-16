@@ -49,6 +49,7 @@ jobs:
           EIA_API_KEY: ${{ secrets.EIA_API_KEY }}
           TELEGRAM_CHAT_IDS: ${{ secrets.TELEGRAM_CHAT_IDS }}
           CURRENCIES: "USD,EUR,GBP,JPY,CNY"
+          TRACK_NASDAQ: ${{ vars.TRACK_NASDAQ }}   # on = follow Nasdaq too (unset or off = Gold, Oil, Dollar only; assets.py)
           EXTRA_KEYWORDS: "Crude Oil Inventories,OPEC,Unemployment Claims,ISM,PMI,FOMC Meeting Minutes,Fed Chair"
         run: python news_analysis.py
 

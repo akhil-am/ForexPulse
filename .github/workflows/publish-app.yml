@@ -57,6 +57,7 @@ jobs:
           # the same lists as every other workflow. These used to read repo variables that were never
           # created, so GitHub passed an empty string, which filtered out every event: the empty calendar.
           CURRENCIES: "USD,EUR,GBP,JPY,CNY"
+          TRACK_NASDAQ: ${{ vars.TRACK_NASDAQ }}   # on = follow Nasdaq too (unset or off = Gold, Oil, Dollar only; assets.py)
           EXTRA_KEYWORDS: "Crude Oil Inventories,OPEC,Unemployment Claims,ISM,PMI,FOMC Meeting Minutes,Fed Chair"
         run: python app_data.py
 
