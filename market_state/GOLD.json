@@ -2,9 +2,9 @@
  "asset": "Gold",
  "symbol": "GC=F",
  "source": "yahoo GC=F 1h/15m, completed candles",
- "updated": "2026-12-16T09:31:44+00:00",
- "last_candle": "2026-12-16T09:15:00+00:00",
- "price": 3680.5,
+ "updated": "2026-12-16T09:51:16+00:00",
+ "last_candle": "2026-12-16T09:30:00+00:00",
+ "price": 3679.5,
  "zones": {
   "GOLD-1H-FVG-bear-20261210T1500Z": {
    "tf": "1H",
@@ -1092,7 +1092,7 @@
   },
   "GOLD-LOL-2026-12-16": {
    "name": "today's London low (session still open)",
-   "level": 3667.8,
+   "level": 3667.7,
    "kind": "low",
    "status": "untaken"
   },
@@ -1431,7 +1431,7 @@
   }
  ],
  "measures_now": {
-  "t": "2026-12-16T09:31:44+00:00",
+  "t": "2026-12-16T09:51:16+00:00",
   "leg_1h": {
    "dir": "down",
    "atr": 3.2,
@@ -1445,21 +1445,21 @@
    "vol": 1.1
   },
   "effort": {
-   "vol": 2.0,
-   "body": 0.9,
-   "progress": 3.4,
-   "per_vol": 3.07
+   "vol": 2.1,
+   "body": 1.0,
+   "progress": 2.8,
+   "per_vol": null
   },
   "regime": {
    "1H": "consolidating",
    "15m": "mixed"
   },
-  "flow": 2.2,
+  "flow": 2.3,
   "pressure_tests": 0
  },
  "freshness": {
-  "last_candle_end": "2026-12-16T09:30+00:00",
-  "age_minutes": 1,
+  "last_candle_end": "2026-12-16T09:45+00:00",
+  "age_minutes": 6,
   "missing_24h": 0,
   "duplicates": 0,
   "volume": true,
@@ -2670,16 +2670,6 @@
  ],
  "narrative": [
   {
-   "key": "liq-today's Asia low (session still open)-20261215T0300",
-   "t": "2026-12-15T03:00:00+00:00",
-   "text": "took today's Asia low (session still open) 3,706.5, then rejected"
-  },
-  {
-   "key": "liq-today's Asia high (session still open)-20261215T0500",
-   "t": "2026-12-15T05:00:00+00:00",
-   "text": "took today's Asia high (session still open) 3,725.7, then rejected"
-  },
-  {
    "key": "liq-today's Asia high (session still open)-20261215T0700",
    "t": "2026-12-15T07:00:00+00:00",
    "text": "took today's Asia high (session still open) 3,725.7, then accepted"
@@ -2928,6 +2918,16 @@
    "key": "read-2026-12-16T09:03:13+00:00",
    "t": "2026-12-16T09:03:13+00:00",
    "text": "AI read: Bearish Normal, confirmed transition, thesis T20261216-0832-15m strengthened, Bears strengthening - primary: Bearish momentum drives price through the London low towards the liquidity cluster at 3,673.3"
+  },
+  {
+   "key": "liq-yesterday's low-20261216T0915",
+   "t": "2026-12-16T09:15:00+00:00",
+   "text": "took yesterday's low 3,673.3, then rejected"
+  },
+  {
+   "key": "liq-equal lows 1H-20261216T0915",
+   "t": "2026-12-16T09:15:00+00:00",
+   "text": "took equal lows 1H 3,673.3, then rejected"
   },
   {
    "key": "exp-2026-12-16T07:32:48+00:00-1-fulfilled-True-False",
@@ -3352,20 +3352,20 @@
    "level": 3673.300048828125,
    "kind": "low",
    "t": "2026-12-16T09:15:00+00:00",
-   "outcome": "just taken",
-   "away": 1.0,
+   "outcome": "rejected",
+   "away": 0.8,
    "closes_beyond": 0,
-   "bars": 0
+   "bars": 1
   },
   {
    "name": "equal lows 1H",
    "level": 3673.300048828125,
    "kind": "low",
    "t": "2026-12-16T09:15:00+00:00",
-   "outcome": "just taken",
-   "away": 1.0,
+   "outcome": "rejected",
+   "away": 0.8,
    "closes_beyond": 0,
-   "bars": 0
+   "bars": 1
   }
  ]
 }
