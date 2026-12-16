@@ -2,9 +2,9 @@
  "asset": "Gold",
  "symbol": "GC=F",
  "source": "yahoo GC=F 1h/15m, completed candles",
- "updated": "2026-12-16T12:51:26+00:00",
- "last_candle": "2026-12-16T12:30:00+00:00",
- "price": 3678.300048828125,
+ "updated": "2026-12-16T13:02:07+00:00",
+ "last_candle": "2026-12-16T12:45:00+00:00",
+ "price": 3680.39990234375,
  "zones": {
   "GOLD-1H-FVG-bear-20261210T1500Z": {
    "tf": "1H",
@@ -1226,12 +1226,6 @@
    "kind": "low",
    "status": "untaken"
   },
-  "GOLD-EQH-1H-20261117T1500Z": {
-   "name": "equal highs 1H",
-   "level": 3924.7498,
-   "kind": "high",
-   "status": "untaken"
-  },
   "GOLD-EQL-1H-20261211T0400Z": {
    "name": "equal lows 1H",
    "level": 3662.3,
@@ -1642,7 +1636,7 @@
   }
  ],
  "measures_now": {
-  "t": "2026-12-16T12:51:26+00:00",
+  "t": "2026-12-16T13:02:07+00:00",
   "leg_1h": {
    "dir": "down",
    "atr": 3.2,
@@ -1658,19 +1652,19 @@
   "effort": {
    "vol": 0.6,
    "body": 0.8,
-   "progress": 0.7,
-   "per_vol": 0.69
+   "progress": 1.3,
+   "per_vol": 1.11
   },
   "regime": {
    "1H": "mixed",
-   "15m": "mixed"
+   "15m": "consolidating"
   },
-  "flow": 0.9,
+  "flow": 0.8,
   "pressure_tests": 0
  },
  "freshness": {
-  "last_candle_end": "2026-12-16T12:45+00:00",
-  "age_minutes": 6,
+  "last_candle_end": "2026-12-16T13:00+00:00",
+  "age_minutes": 2,
   "missing_24h": 0,
   "duplicates": 0,
   "volume": true,
@@ -3089,8 +3083,8 @@
    "status": "open",
    "thesis": "T20261216-0931-15m",
    "revision": 2,
-   "bars": 6,
-   "checked_to": "2026-12-16T12:30:00+00:00",
+   "bars": 7,
+   "checked_to": "2026-12-16T12:45:00+00:00",
    "best": 0.28,
    "touch": "2026-12-16T11:30:00+00:00",
    "stalled": "2026-12-16T12:15:00+00:00",
@@ -3125,8 +3119,8 @@
    "status": "open",
    "thesis": null,
    "revision": null,
-   "bars": 6,
-   "checked_to": "2026-12-16T12:30:00+00:00",
+   "bars": 7,
+   "checked_to": "2026-12-16T12:45:00+00:00",
    "touch": "2026-12-16T11:15:00+00:00",
    "best": 0.77,
    "area_result": {
@@ -3160,27 +3154,19 @@
    "status": "open",
    "thesis": null,
    "revision": null,
-   "bars": 3,
-   "checked_to": "2026-12-16T12:30:00+00:00",
+   "bars": 4,
+   "checked_to": "2026-12-16T12:45:00+00:00",
    "touch": "2026-12-16T12:00:00+00:00",
    "touch_after": [
     3674.800048828125,
-    3678.300048828125
+    3678.300048828125,
+    3680.39990234375
    ],
-   "best": 0.0
+   "best": 0.01,
+   "stalled": "2026-12-16T13:00:00+00:00"
   }
  ],
  "narrative": [
-  {
-   "key": "exp-2026-12-16T05:03:51+00:00-0-open-True-False",
-   "t": "2026-12-16T06:32:57+00:00",
-   "text": "expectation primary bearish 15m (read 10:33 am): \"Price probes lower through 3,705.0 liquidity towards the 1H bull OB around 3,694.6 before finding stronger footing\"; at its area expected continuation, got weak reaction "
-  },
-  {
-   "key": "read-2026-12-16T06:32:57+00:00",
-   "t": "2026-12-16T06:32:57+00:00",
-   "text": "AI read: Neutral Normal, emerging opposing pressure, thesis T20261216-0632-15m new, Bears deteriorating - primary: Price finds absorption in 1H bull OB 3,688.6-3,701.8 and rotates toward 15m supply at 3,714.0"
-  },
   {
    "key": "exp-2026-12-16T05:41:15+00:00-0-open-True-False",
    "t": "2026-12-16T07:03:58+00:00",
@@ -3470,6 +3456,16 @@
    "key": "exp-2026-12-16T11:03:07+00:00-0-open-True-True",
    "t": "2026-12-16T12:51:26+00:00",
    "text": "expectation primary bearish 15m (read 4:33 pm): \"Price pushes down from fresh 15m supply, breaking 3,667.7 towards the 3,662.3 liquidity cluster\"; at its area expected continuation, got weak reaction - observed; stalled:"
+  },
+  {
+   "key": "pullback-20261216T1200",
+   "t": "2026-12-16T13:02:07+00:00",
+   "text": "[early] 15m pullback against the 1H trend is 67% of the leg before"
+  },
+  {
+   "key": "exp-2026-12-16T11:51:18+00:00-1-open-False-True",
+   "t": "2026-12-16T13:02:07+00:00",
+   "text": "expectation alternative bullish 15m (read 5:21 pm): \"Absorption inside 4H support prompts a breakout above 3,689.0 to retest overhead supply at 3,699.8-3,715.3\"; stalled: 1% of the way to its objective at half its horizo"
   }
  ],
  "theses": [
