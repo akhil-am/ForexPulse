@@ -2,9 +2,9 @@
  "asset": "Gold",
  "symbol": "GC=F",
  "source": "yahoo GC=F 1h/15m, completed candles",
- "updated": "2026-12-16T14:41:16+00:00",
- "last_candle": "2026-12-16T14:15:00+00:00",
- "price": 3662.89990234375,
+ "updated": "2026-12-16T14:51:25+00:00",
+ "last_candle": "2026-12-16T14:30:00+00:00",
+ "price": 3656.89990234375,
  "zones": {
   "GOLD-1H-FVG-bear-20261210T1500Z": {
    "tf": "1H",
@@ -448,13 +448,17 @@
    "hi": 3677.6001,
    "created": "2026-12-16T13:00:00+00:00",
    "first_seen": "2026-12-16T13:32:56+00:00",
-   "state": "fresh",
+   "state": "touched 1x, 15% in",
    "displacement": false,
    "rvol": 5.6,
    "history": [
     [
      "2026-12-16T13:32:56+00:00",
      "fresh"
+    ],
+    [
+     "2026-12-16T14:51:25+00:00",
+     "touched 1x, 15% in"
     ]
    ]
   },
@@ -1339,11 +1343,11 @@
   },
   {
    "tf": "4H",
-   "kind": "breaker",
+   "kind": "IFVG",
    "side": "bull",
-   "lo": 3662.89990234375,
-   "hi": 3684.89990234375,
-   "failed": "2026-12-02T19:00:00+00:00",
+   "lo": 3644.699951171875,
+   "hi": 3652.39990234375,
+   "failed": "2026-12-02T07:00:00+00:00",
    "retested": true
   }
  ],
@@ -1674,7 +1678,7 @@
   }
  ],
  "measures_now": {
-  "t": "2026-12-16T14:41:16+00:00",
+  "t": "2026-12-16T14:51:25+00:00",
   "leg_1h": {
    "dir": "down",
    "atr": 3.2,
@@ -1688,10 +1692,10 @@
    "vol": 5.6
   },
   "effort": {
-   "vol": 2.9,
-   "body": 1.8,
-   "progress": 1.9,
-   "per_vol": 1.09
+   "vol": 3.6,
+   "body": 1.9,
+   "progress": 2.9,
+   "per_vol": 0.95
   },
   "regime": {
    "1H": "mixed",
@@ -1701,8 +1705,8 @@
   "pressure_tests": 0
  },
  "freshness": {
-  "last_candle_end": "2026-12-16T14:30+00:00",
-  "age_minutes": 11,
+  "last_candle_end": "2026-12-16T14:45+00:00",
+  "age_minutes": 6,
   "missing_24h": 0,
   "duplicates": 0,
   "volume": true,
@@ -3252,9 +3256,11 @@
    "status": "open",
    "thesis": "T20261216-1332-1H",
    "revision": 0,
-   "bars": 3,
-   "checked_to": "2026-12-16T14:15:00+00:00",
-   "best": 0.21
+   "bars": 4,
+   "checked_to": "2026-12-16T14:30:00+00:00",
+   "best": 0.21,
+   "touch": "2026-12-16T14:30:00+00:00",
+   "touch_after": []
   },
   {
    "id": "2026-12-16T13:32:56+00:00-1",
@@ -3281,9 +3287,11 @@
    "status": "open",
    "thesis": null,
    "revision": null,
-   "bars": 3,
-   "checked_to": "2026-12-16T14:15:00+00:00",
-   "best": 0.25
+   "bars": 4,
+   "checked_to": "2026-12-16T14:30:00+00:00",
+   "best": 0.45,
+   "touch": "2026-12-16T14:30:00+00:00",
+   "touch_after": []
   },
   {
    "id": "2026-12-16T14:12:09+00:00-0",
@@ -3310,9 +3318,11 @@
    "status": "open",
    "thesis": "T20261216-1332-1H",
    "revision": 1,
-   "bars": 1,
-   "checked_to": "2026-12-16T14:15:00+00:00",
-   "best": 0.26
+   "bars": 2,
+   "checked_to": "2026-12-16T14:30:00+00:00",
+   "best": 0.26,
+   "touch": "2026-12-16T14:30:00+00:00",
+   "touch_after": []
   }
  ],
  "narrative": [
