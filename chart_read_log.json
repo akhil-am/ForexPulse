@@ -1614,8 +1614,8 @@
     "2026-12-16T16:51:16+00:00-0": {
      "role": "primary",
      "dir": "down",
-     "status": "open",
-     "area": null,
+     "status": "invalidated",
+     "area": "observed",
      "stalled": false
     }
    }
@@ -1685,7 +1685,7 @@
     "2026-12-16T18:21:43+00:00-0": {
      "role": "primary",
      "dir": "down",
-     "status": "open",
+     "status": "invalidated",
      "area": null,
      "stalled": false
     },
@@ -1759,6 +1759,24 @@
   "ref": {
    "Gold": 3655.6
   },
-  "out": {}
+  "out": {},
+  "review": {
+   "scenarios": {
+    "2026-12-16T19:01:56+00:00-0": {
+     "role": "primary",
+     "dir": "down",
+     "status": "open",
+     "area": null,
+     "stalled": false
+    },
+    "2026-12-16T19:01:56+00:00-1": {
+     "role": "alternative",
+     "dir": "up",
+     "status": "open",
+     "area": null,
+     "stalled": false
+    }
+   }
+  }
  }
 ]
