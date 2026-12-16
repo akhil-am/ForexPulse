@@ -1,13 +1,49 @@
 {
- "last_check": "2026-12-16T05:51:25+00:00",
+ "last_check": "2026-12-16T06:01:58+00:00",
  "material": [
   "no earlier read to compare with"
  ],
- "checked": "2026-12-16T05:30:00+00:00",
+ "checked": "2026-12-16T05:45:00+00:00",
  "early_kinds": [
-  "compression at area"
+  "compression at area",
+  "momentum fading",
+  "no new extreme"
  ],
  "carry": [
+  {
+   "key": "fade-20261216T0515",
+   "tier": "early",
+   "kind": "momentum fading",
+   "what": "15m push up smaller or less efficient (1.6 -> 1.2 ATR, eff 0.93 -> 0.08)",
+   "dir": null,
+   "range_pos": null,
+   "weakens": "up",
+   "t": "2026-12-16T05:15:00+00:00",
+   "bar": 15,
+   "level": null,
+   "strength": null,
+   "near": true,
+   "atr": 16.311491396238026,
+   "market": "GOLD",
+   "first_seen": "2026-12-16T06:01:58+00:00"
+  },
+  {
+   "key": "no-new-high-20261216T0545",
+   "tier": "early",
+   "kind": "no new extreme",
+   "what": "15m made a lower high 3,714.2 in a 1H uptrend",
+   "dir": null,
+   "range_pos": null,
+   "weakens": "up",
+   "t": "2026-12-16T05:45:00+00:00",
+   "bar": 15,
+   "level": 3714.2,
+   "strength": null,
+   "near": true,
+   "atr": 16.311491396238026,
+   "market": "GOLD",
+   "first_seen": "2026-12-16T06:01:58+00:00"
+  },
   {
    "key": "compress-GOLD-4H-OB-bull-20261204T0300Z",
    "tier": "early",
@@ -16,22 +52,32 @@
    "dir": null,
    "range_pos": null,
    "weakens": null,
-   "t": "2026-12-16T05:30:00+00:00",
+   "t": "2026-12-16T05:45:00+00:00",
    "bar": 15,
    "level": 3695.75,
    "strength": null,
    "near": true,
-   "atr": 16.60468304210249,
+   "atr": 16.311491396238026,
    "market": "GOLD",
    "first_seen": "2026-12-16T05:51:25+00:00"
   }
  ],
  "avoided": {
   "2026-12-16": {
-   "early sign not yet confirmed": 8
+   "early sign not yet confirmed": 9
   }
  },
  "open": [
+  {
+   "what": "15m push up smaller or less efficient (1.6 -> 1.2 ATR, eff 0.93 -> 0.08)",
+   "tier": "early",
+   "first_seen": "2026-12-16T06:01:58+00:00"
+  },
+  {
+   "what": "15m made a lower high 3,714.2 in a 1H uptrend",
+   "tier": "early",
+   "first_seen": "2026-12-16T06:01:58+00:00"
+  },
   {
    "what": "15m compressing at the 4H bull OB 3,664.1-3,727.4",
    "tier": "early",
