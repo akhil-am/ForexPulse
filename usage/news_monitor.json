@@ -1,0 +1,93 @@
+{
+ "job": "news_monitor",
+ "days": {
+  "2026-12-16": {
+   "headline scoring": {
+    "calls": 1,
+    "failed": 0,
+    "prompt": 2453,
+    "cached": 0,
+    "answer": 652,
+    "thinking": 0,
+    "searches": 0,
+    "retries": 0,
+    "usd": 0.002366,
+    "seconds": 1.5
+   },
+   "day view": {
+    "calls": 1,
+    "failed": 0,
+    "prompt": 4537,
+    "cached": 0,
+    "answer": 265,
+    "thinking": 1669,
+    "searches": 0,
+    "retries": 0,
+    "usd": 0.010655,
+    "seconds": 12.5
+   },
+   "technical view": {
+    "calls": 1,
+    "failed": 0,
+    "prompt": 13424,
+    "cached": 0,
+    "answer": 0,
+    "thinking": 0,
+    "searches": 0,
+    "retries": 0,
+    "usd": 0.010068,
+    "seconds": 43.7
+   }
+  }
+ },
+ "calls": [
+  {
+   "t": "2026-12-16T04:01:56+00:00",
+   "day": "2026-12-16",
+   "purpose": "headline scoring",
+   "model": "gemini-3.5-flash-lite",
+   "ok": true,
+   "prompt": 2453,
+   "cached": 0,
+   "answer": 652,
+   "thinking": 0,
+   "seconds": 1.5,
+   "grounded": false,
+   "searches": 0,
+   "attempts": 1,
+   "usd": 0.002366
+  },
+  {
+   "t": "2026-12-16T04:02:12+00:00",
+   "day": "2026-12-16",
+   "purpose": "day view",
+   "model": "gemini-3.8-flash",
+   "ok": true,
+   "prompt": 4537,
+   "cached": 0,
+   "answer": 265,
+   "thinking": 1669,
+   "seconds": 12.5,
+   "grounded": false,
+   "searches": 0,
+   "attempts": 1,
+   "usd": 0.010655
+  },
+  {
+   "t": "2026-12-16T04:02:57+00:00",
+   "day": "2026-12-16",
+   "purpose": "technical view",
+   "model": "gemini-3.8-flash",
+   "ok": true,
+   "prompt": 13424,
+   "cached": 0,
+   "answer": 0,
+   "thinking": 0,
+   "seconds": 43.7,
+   "grounded": false,
+   "searches": 0,
+   "attempts": 1,
+   "usd": 0.010068
+  }
+ ]
+}
