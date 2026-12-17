@@ -5052,6 +5052,84 @@
   "ref": {
    "Gold": 3710.8
   },
+  "out": {},
+  "review": {
+   "scenarios": {
+    "2026-12-17T17:33:02+00:00-0": {
+     "role": "primary",
+     "dir": "up",
+     "status": "open",
+     "area": null,
+     "stalled": false
+    },
+    "2026-12-17T17:33:02+00:00-1": {
+     "role": "alternative",
+     "dir": "down",
+     "status": "invalidated",
+     "area": null,
+     "stalled": false
+    }
+   }
+  }
+ },
+ {
+  "id": "chart|2026-12-17T17:51:20+00:00",
+  "t": "2026-12-17T17:51:20+00:00",
+  "day": "day|2026-12-17T17:43:01+00:00",
+  "trigger": "GOLD pending condition met: 15m close above swing high 3,718.2; GOLD 15m CHoCH up through 3,718.2 with displacement (inside a 15m range); GOLD 15m bull displacement on RVOL 1.8 against the 1H trend (inside a 15m range)",
+  "tier": "decisive technical event",
+  "strategy": "3",
+  "bias": {
+   "Gold": "up"
+  },
+  "strength": {
+   "Gold": "slight"
+  },
+  "assessment": {
+   "Gold": {
+    "structure": "Bearish",
+    "pressure": "Bullish",
+    "stage": "potential transition",
+    "regime": "expanding",
+    "evidence": "moderate",
+    "control": "Bulls",
+    "control_trend": "strengthening",
+    "momentum": "strong",
+    "efficiency": "improving",
+    "opposing": "emerging",
+    "vulnerability": "high",
+    "continuation": "strong"
+   }
+  },
+  "usage": {
+   "prompt": 16289,
+   "cached": 0,
+   "answer": 1480,
+   "thinking": 737,
+   "seconds": 17.6
+  },
+  "data_age": {
+   "Gold": 6
+  },
+  "timing": {
+   "data_age_min": 6,
+   "detected_after_close_min": 6,
+   "waited_min": 0,
+   "gemini_s": 17.6
+  },
+  "thesis": {
+   "Gold": {
+    "id": "T20261217-0502-1H",
+    "verdict": "strengthened"
+   }
+  },
+  "flags": {
+   "Gold": []
+  },
+  "rejected": [],
+  "ref": {
+   "Gold": 3722.9
+  },
   "out": {}
  }
 ]
