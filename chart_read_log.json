@@ -3888,7 +3888,7 @@
      "role": "alternative",
      "dir": "up",
      "status": "open",
-     "area": null,
+     "area": "opposite (rejected instead)",
      "stalled": false
     }
    }
@@ -3971,5 +3971,65 @@
     }
    }
   }
+ },
+ {
+  "id": "chart|2026-12-17T11:02:07+00:00",
+  "t": "2026-12-17T11:02:07+00:00",
+  "day": "day|2026-12-17T10:52:57+00:00",
+  "trigger": "GOLD 15m push up smaller or less efficient (1.3 -> 2.5 ATR, eff 1.0 -> 0.1); GOLD 15m compressing at the 1H bear OB 3,699.8-3,715.3",
+  "tier": "early warning",
+  "strategy": "3",
+  "bias": {
+   "Gold": "flat"
+  },
+  "strength": {
+   "Gold": "normal"
+  },
+  "assessment": {
+   "Gold": {
+    "structure": "Bullish",
+    "pressure": "Neutral",
+    "stage": "emerging opposing pressure",
+    "regime": "consolidating",
+    "evidence": "moderate",
+    "control": "Neither",
+    "control_trend": "steady",
+    "momentum": "weak",
+    "efficiency": "deteriorating",
+    "opposing": "emerging",
+    "vulnerability": "moderate",
+    "continuation": "poor"
+   }
+  },
+  "usage": {
+   "prompt": 16227,
+   "cached": 0,
+   "answer": 1615,
+   "thinking": 360,
+   "seconds": 14.6
+  },
+  "data_age": {
+   "Gold": 2
+  },
+  "timing": {
+   "data_age_min": 2,
+   "detected_after_close_min": 32,
+   "waited_min": 0,
+   "gemini_s": 14.6
+  },
+  "thesis": {
+   "Gold": {
+    "id": "T20261217-0903-15m",
+    "verdict": "maintained"
+   }
+  },
+  "flags": {
+   "Gold": []
+  },
+  "rejected": [],
+  "ref": {
+   "Gold": 3696.5
+  },
+  "out": {}
  }
 ]
