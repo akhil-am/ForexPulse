@@ -2,9 +2,9 @@
  "asset": "Gold",
  "symbol": "GC=F",
  "source": "bridge GC=F 1h/15m, completed candles",
- "updated": "2026-12-17T08:01:59+00:00",
+ "updated": "2026-12-17T08:12:26+00:00",
  "last_candle": "2026-12-17T07:45:00+00:00",
- "price": 3703.10009765625,
+ "price": 3699.60009765625,
  "zones": {
   "GOLD-1H-FVG-bear-20261210T1500Z": {
    "tf": "1H",
@@ -1770,21 +1770,21 @@
  "failed_areas": [
   {
    "tf": "1H",
-   "kind": "IFVG",
-   "side": "bull",
-   "lo": 3686.89990234375,
-   "hi": 3695.199951171875,
-   "failed": "2026-12-17T05:00:00+00:00",
-   "retested": false
+   "kind": "breaker",
+   "side": "bear",
+   "lo": 3688.60009765625,
+   "hi": 3701.800048828125,
+   "failed": "2026-12-16T08:00:00+00:00",
+   "retested": true
   },
   {
    "tf": "4H",
    "kind": "IFVG",
-   "side": "bear",
-   "lo": 3690.89990234375,
-   "hi": 3704.5,
-   "failed": "2026-12-16T07:00:00+00:00",
-   "retested": true
+   "side": "bull",
+   "lo": 3684.699951171875,
+   "hi": 3696.10009765625,
+   "failed": "2026-12-17T03:00:00+00:00",
+   "retested": false
   }
  ],
  "measures": [
@@ -2114,7 +2114,7 @@
   }
  ],
  "measures_now": {
-  "t": "2026-12-17T08:01:59+00:00",
+  "t": "2026-12-17T08:12:26+00:00",
   "leg_1h": {
    "dir": "up",
    "atr": 2.0,
@@ -2129,9 +2129,9 @@
   },
   "effort": {
    "vol": 1.1,
-   "body": 0.7,
-   "progress": 0.9,
-   "per_vol": 1.23
+   "body": 0.8,
+   "progress": 0.5,
+   "per_vol": 0.64
   },
   "regime": {
    "1H": "consolidating",
@@ -2142,7 +2142,7 @@
  },
  "freshness": {
   "last_candle_end": "2026-12-17T08:00+00:00",
-  "age_minutes": 1,
+  "age_minutes": 12,
   "missing_24h": 5,
   "duplicates": 0,
   "volume": true,
