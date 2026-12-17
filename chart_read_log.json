@@ -2370,7 +2370,7 @@
     "2026-12-16T23:21:08+00:00-1": {
      "role": "alternative",
      "dir": "down",
-     "status": "open",
+     "status": "invalidated",
      "area": "weaker than expected",
      "stalled": false
     }
@@ -2534,15 +2534,15 @@
     "2026-12-17T00:01:57+00:00-1": {
      "role": "alternative",
      "dir": "down",
-     "status": "open",
-     "area": null,
+     "status": "invalidated",
+     "area": "observed",
      "stalled": false
     },
     "2026-12-17T00:01:57+00:00-2": {
      "role": "less likely",
      "dir": "up",
      "status": "open",
-     "area": null,
+     "area": "opposite (rejected instead)",
      "stalled": false
     }
    }
@@ -2606,7 +2606,11 @@
   "ref": {
    "Gold": 3686.0
   },
-  "out": {},
+  "out": {
+   "1h": {
+    "Gold": 0.36
+   }
+  },
   "review": {
    "scenarios": {
     "2026-12-17T01:12:39+00:00-0": {
@@ -2619,14 +2623,14 @@
     "2026-12-17T01:12:39+00:00-1": {
      "role": "alternative",
      "dir": "down",
-     "status": "open",
+     "status": "invalidated",
      "area": null,
      "stalled": false
     },
     "2026-12-17T01:12:39+00:00-2": {
      "role": "less likely",
      "dir": "up",
-     "status": "open",
+     "status": "fulfilled",
      "area": null,
      "stalled": false
     }
@@ -2699,14 +2703,14 @@
     "2026-12-17T01:33:20+00:00-0": {
      "role": "primary",
      "dir": "flat",
-     "status": "open",
+     "status": "invalidated",
      "area": null,
      "stalled": false
     },
     "2026-12-17T01:33:20+00:00-2": {
      "role": "less likely",
      "dir": "up",
-     "status": "open",
+     "status": "fulfilled",
      "area": null,
      "stalled": false
     }
@@ -2774,6 +2778,24 @@
   "ref": {
    "Gold": 3688.5
   },
-  "out": {}
+  "out": {},
+  "review": {
+   "scenarios": {
+    "2026-12-17T02:04:02+00:00-0": {
+     "role": "primary",
+     "dir": "flat",
+     "status": "open",
+     "area": null,
+     "stalled": false
+    },
+    "2026-12-17T02:04:02+00:00-2": {
+     "role": "less likely",
+     "dir": "down",
+     "status": "open",
+     "area": null,
+     "stalled": false
+    }
+   }
+  }
  }
 ]
