@@ -4968,14 +4968,14 @@
     "2026-12-17T17:02:01+00:00-0": {
      "role": "primary",
      "dir": "flat",
-     "status": "open",
+     "status": "invalidated",
      "area": null,
      "stalled": false
     },
     "2026-12-17T17:02:01+00:00-1": {
      "role": "alternative",
      "dir": "down",
-     "status": "open",
+     "status": "invalidated",
      "area": null,
      "stalled": false
     },
@@ -4988,5 +4988,67 @@
     }
    }
   }
+ },
+ {
+  "id": "chart|2026-12-17T17:33:02+00:00",
+  "t": "2026-12-17T17:33:02+00:00",
+  "day": "day|2026-12-17T17:32:32+00:00",
+  "trigger": "GOLD the primary scenario was invalidated (invalidated by a 15m close 3,710.8 above 3,706.4 at 11:00 pm); GOLD 15m pullback against the 1H trend is 66% of the leg before; GOLD the alternative scenario was invalidated (invalidated by a 15m close 3,710.8 above 3,706.4 at 11:00 pm)",
+  "tier": "significant technical event",
+  "strategy": "3",
+  "bias": {
+   "Gold": "up"
+  },
+  "strength": {
+   "Gold": "slight"
+  },
+  "assessment": {
+   "Gold": {
+    "structure": "Bearish",
+    "pressure": "Bullish",
+    "stage": "emerging opposing pressure",
+    "regime": "expanding",
+    "evidence": "moderate",
+    "control": "Bulls",
+    "control_trend": "strengthening",
+    "momentum": "moderate",
+    "efficiency": "improving",
+    "opposing": "emerging",
+    "vulnerability": "high",
+    "continuation": "moderate"
+   }
+  },
+  "usage": {
+   "prompt": 16402,
+   "cached": 0,
+   "answer": 1434,
+   "thinking": 852,
+   "seconds": 24.2
+  },
+  "data_age": {
+   "Gold": 3
+  },
+  "timing": {
+   "data_age_min": 3,
+   "detected_after_close_min": 0,
+   "waited_min": 12,
+   "gemini_s": 24.2
+  },
+  "thesis": {
+   "Gold": {
+    "id": "T20261217-0502-1H",
+    "verdict": "strengthened"
+   }
+  },
+  "flags": {
+   "Gold": [
+    "cites 3,699.1, which is not in the facts"
+   ]
+  },
+  "rejected": [],
+  "ref": {
+   "Gold": 3710.8
+  },
+  "out": {}
  }
 ]
