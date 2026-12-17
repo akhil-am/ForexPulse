@@ -1,12 +1,12 @@
 {
- "taken_at": "2026-12-17T05:52:45.896200+00:00",
+ "taken_at": "2026-12-17T13:02:39.078806+00:00",
  "providers": [
   {
    "name": "Yahoo Finance",
    "status": "CONNECTED",
    "mode": "delayed",
-   "last_success": "2026-12-17T05:49:58.122358+00:00",
-   "latest_data": "2026-12-17T05:35:00+00:00",
+   "last_success": "2026-12-17T12:59:58.279095+00:00",
+   "latest_data": "2026-12-17T12:45:00+00:00",
    "errors": [],
    "rate_limit": null,
    "key_env": null,
@@ -24,7 +24,7 @@
    "name": "FRED",
    "status": "CONNECTED",
    "mode": "historical",
-   "last_success": "2026-12-17T05:50:05.727622+00:00",
+   "last_success": "2026-12-17T13:00:42.719410+00:00",
    "latest_data": "2026-12-16T00:00:00+00:00",
    "errors": [],
    "rate_limit": null,
@@ -55,7 +55,7 @@
    "name": "CFTC COT",
    "status": "CONNECTED",
    "mode": "historical",
-   "last_success": "2026-12-17T05:49:59.059229+00:00",
+   "last_success": "2026-12-17T13:00:00.403305+00:00",
    "latest_data": "2026-12-14T00:00:00+00:00",
    "errors": [],
    "rate_limit": null,
@@ -74,10 +74,10 @@
   },
   {
    "name": "GDELT",
-   "status": "DELAYED",
+   "status": "CONNECTED",
    "mode": "delayed",
-   "last_success": "2026-12-17T05:52:45.895652+00:00",
-   "latest_data": "2026-12-16T21:15:00+00:00",
+   "last_success": "2026-12-17T13:01:41.341557+00:00",
+   "latest_data": "2026-12-17T10:00:00+00:00",
    "errors": [
     "tone:monetary_policy: GDELT: time budget reached, skipped",
     "tone:oil_energy: GDELT: time budget reached, skipped",
@@ -88,35 +88,22 @@
    "key_present": true,
    "availability": {
     "articles:gold": "ok",
-    "articles:monetary_policy": "rate",
+    "articles:monetary_policy": "ok",
     "articles:oil_energy": "rate",
-    "articles:geopolitics": "ok",
-    "tone:gold": "ok",
+    "articles:geopolitics": "timeout",
+    "tone:gold": "timeout",
     "tone:monetary_policy": "timeout",
     "tone:oil_energy": "timeout",
     "tone:geopolitics": "timeout"
    },
-   "stale": [
-    {
-     "endpoint": "articles:gold",
-     "latest": "2026-12-16T21:15:00+00:00",
-     "age_h": 8.6,
-     "max_age_h": 6
-    },
-    {
-     "endpoint": "articles:geopolitics",
-     "latest": "2026-12-16T21:15:00+00:00",
-     "age_h": 8.6,
-     "max_age_h": 6
-    }
-   ],
+   "stale": [],
    "source": "https://www.gdeltproject.org"
   },
   {
    "name": "Twelve Data",
    "status": "DELAYED",
    "mode": "delayed",
-   "last_success": "2026-12-17T05:49:56.724220+00:00",
+   "last_success": "2026-12-17T12:59:57.213249+00:00",
    "latest_data": "2026-12-17T00:00:00+00:00",
    "errors": [],
    "rate_limit": "5 remaining",
@@ -131,13 +118,13 @@
     {
      "endpoint": "Gold spot (XAU/USD)",
      "latest": "2026-12-16T20:00:00+00:00",
-     "age_h": 9.9,
+     "age_h": 17.0,
      "max_age_h": 0.5
     },
     {
      "endpoint": "EUR/USD",
      "latest": "2026-12-16T20:00:00+00:00",
-     "age_h": 9.9,
+     "age_h": 17.0,
      "max_age_h": 0.5
     }
    ],
@@ -595,13 +582,6 @@
   }
  },
  "GDELT": {
-  "trend": {
-   "gold": {
-    "tone": {
-     "now": 1.623,
-     "prior": -0.031
-    }
-   }
-  }
+  "trend": {}
  }
 }
