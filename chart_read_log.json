@@ -1397,6 +1397,9 @@
    },
    "4h": {
     "Gold": -0.56
+   },
+   "24h": {
+    "Gold": 0.89
    }
   },
   "review": {
@@ -2926,6 +2929,12 @@
      "area": null,
      "stalled": false
     }
+   },
+   "stage": {
+    "stage": "emerging opposing pressure",
+    "pressure": "Bullish",
+    "verdict": "confirmed: 1H structure turned",
+    "checked": "2026-12-17T14:12:57+00:00"
    }
   }
  },
@@ -4525,5 +4534,67 @@
     }
    }
   }
+ },
+ {
+  "id": "chart|2026-12-17T14:12:57+00:00",
+  "t": "2026-12-17T14:12:57+00:00",
+  "day": "day|2026-12-17T14:12:52+00:00",
+  "trigger": "GOLD 15m pullback against the 1H trend is 80% of the leg before; GOLD 1H regime reading trending -> mixed; GOLD price is at the pending level 3,690.9 (15m close below 15m protected low)",
+  "tier": "early warning",
+  "strategy": "3",
+  "bias": {
+   "Gold": "flat"
+  },
+  "strength": {
+   "Gold": "normal"
+  },
+  "assessment": {
+   "Gold": {
+    "structure": "Bullish",
+    "pressure": "Bearish",
+    "stage": "emerging opposing pressure",
+    "regime": "consolidating",
+    "evidence": "moderate",
+    "control": "Neither",
+    "control_trend": "steady",
+    "momentum": "moderate",
+    "efficiency": "deteriorating",
+    "opposing": "strong",
+    "vulnerability": "high",
+    "continuation": "poor"
+   }
+  },
+  "usage": {
+   "prompt": 16713,
+   "cached": 0,
+   "answer": 1217,
+   "thinking": 4899,
+   "seconds": 39.8
+  },
+  "data_age": {
+   "Gold": 12
+  },
+  "timing": {
+   "data_age_min": 12,
+   "detected_after_close_min": 0,
+   "waited_min": 20,
+   "gemini_s": 39.8
+  },
+  "thesis": {
+   "Gold": {
+    "id": "T20261217-1412-15m",
+    "verdict": "replaced"
+   }
+  },
+  "flags": {
+   "Gold": []
+  },
+  "rejected": [
+   "GOLD: scenario rejected - expects a rejection at a bear area that does not defend a bullish move: {\"role\": \"less likely\", \"direction\": \"Bullish\", \"path\": \"Price sharply rejects 3,689.4 support and expands back above 3,"
+  ],
+  "ref": {
+   "Gold": 3692.0
+  },
+  "out": {}
  }
 ]
