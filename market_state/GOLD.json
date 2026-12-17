@@ -2,9 +2,9 @@
  "asset": "Gold",
  "symbol": "GC=F",
  "source": "bridge GC=F 1h/15m, completed candles",
- "updated": "2026-12-17T19:51:15+00:00",
- "last_candle": "2026-12-17T19:30:00+00:00",
- "price": 3732.89990234375,
+ "updated": "2026-12-17T20:02:20+00:00",
+ "last_candle": "2026-12-17T19:45:00+00:00",
+ "price": 3730.0,
  "zones": {
   "GOLD-1H-FVG-bear-20261210T1500Z": {
    "tf": "1H",
@@ -310,6 +310,24 @@
     ]
    ]
   },
+  "GOLD-4H-OB-bear-20261117T1900Z": {
+   "tf": "4H",
+   "kind": "OB",
+   "side": "bear",
+   "lo": 3874.1535,
+   "hi": 3890.9853,
+   "created": "2026-11-17T19:00:00+00:00",
+   "first_seen": "2026-12-17T20:02:20+00:00",
+   "state": "touched 1x, 42% in",
+   "displacement": true,
+   "rvol": null,
+   "history": [
+    [
+     "2026-12-17T20:02:20+00:00",
+     "touched 1x, 42% in"
+    ]
+   ]
+  },
   "GOLD-4H-OB-bull-20261125T2300Z": {
    "tf": "4H",
    "kind": "OB",
@@ -470,24 +488,6 @@
     ]
    ]
   },
-  "GOLD-15m-FVG-bull-20261216T1830Z": {
-   "tf": "15m",
-   "kind": "FVG",
-   "side": "bull",
-   "lo": 3639.7,
-   "hi": 3646.8999,
-   "created": "2026-12-16T18:30:00+00:00",
-   "first_seen": "2026-12-16T19:01:56+00:00",
-   "state": "fresh",
-   "displacement": false,
-   "rvol": 0.5,
-   "history": [
-    [
-     "2026-12-16T19:01:56+00:00",
-     "fresh"
-    ]
-   ]
-  },
   "GOLD-15m-FVG-bull-20261216T1845Z": {
    "tf": "15m",
    "kind": "FVG",
@@ -574,7 +574,7 @@
    "first_seen": "2026-12-16T19:01:56+00:00",
    "state": "fresh",
    "displacement": false,
-   "rvol": 0.5,
+   "rvol": 1.3,
    "history": [
     [
      "2026-12-16T19:01:56+00:00",
@@ -640,26 +640,6 @@
   }
  },
  "retired": [
-  {
-   "tf": "15m",
-   "kind": "OB",
-   "side": "bear",
-   "lo": 3727.6001,
-   "hi": 3731.8,
-   "created": "2026-12-15T21:15:00+00:00",
-   "first_seen": "2026-12-16T04:02:12+00:00",
-   "state": "fresh",
-   "displacement": false,
-   "rvol": 0.5,
-   "history": [
-    [
-     "2026-12-16T04:02:12+00:00",
-     "fresh"
-    ]
-   ],
-   "id": "GOLD-15m-OB-bear-20261215T2115Z",
-   "ended": "2026-12-17T00:32:39+00:00"
-  },
   {
    "tf": "15m",
    "kind": "OB",
@@ -1623,6 +1603,26 @@
    ],
    "id": "GOLD-15m-FVG-bear-20261217T1830Z",
    "ended": "2026-12-17T19:51:15+00:00"
+  },
+  {
+   "tf": "15m",
+   "kind": "FVG",
+   "side": "bull",
+   "lo": 3639.7,
+   "hi": 3646.8999,
+   "created": "2026-12-16T18:30:00+00:00",
+   "first_seen": "2026-12-16T19:01:56+00:00",
+   "state": "fresh",
+   "displacement": false,
+   "rvol": 0.5,
+   "history": [
+    [
+     "2026-12-16T19:01:56+00:00",
+     "fresh"
+    ]
+   ],
+   "id": "GOLD-15m-FVG-bull-20261216T1830Z",
+   "ended": "2026-12-17T20:02:20+00:00"
   }
  ],
  "liquidity": {
@@ -1676,7 +1676,7 @@
   },
   "GOLD-EQL-1H-20261217T0100Z": {
    "name": "equal lows 1H",
-   "level": 3671.0,
+   "level": 3670.2,
    "kind": "low",
    "status": "untaken"
   },
@@ -1746,11 +1746,11 @@
  "failed_areas": [
   {
    "tf": "1H",
-   "kind": "breaker",
+   "kind": "IFVG",
    "side": "bear",
-   "lo": 3694.60009765625,
-   "hi": 3734.5,
-   "failed": "2026-12-16T08:00:00+00:00",
+   "lo": 3726.0,
+   "hi": 3735.60009765625,
+   "failed": "2026-12-15T20:00:00+00:00",
    "retested": true
   },
   {
@@ -2090,7 +2090,7 @@
   }
  ],
  "measures_now": {
-  "t": "2026-12-17T19:51:15+00:00",
+  "t": "2026-12-17T20:02:20+00:00",
   "leg_1h": {
    "dir": "down",
    "atr": 2.8,
@@ -2104,21 +2104,21 @@
    "vol": 0.8
   },
   "effort": {
-   "vol": 0.7,
-   "body": 1.1,
-   "progress": 1.1,
-   "per_vol": 0.42
+   "vol": 0.5,
+   "body": 0.9,
+   "progress": 0.2,
+   "per_vol": 0.12
   },
   "regime": {
    "1H": "mixed",
-   "15m": "mixed"
+   "15m": "trending"
   },
   "flow": 0.5,
   "pressure_tests": 0
  },
  "freshness": {
-  "last_candle_end": "2026-12-17T19:45+00:00",
-  "age_minutes": 6,
+  "last_candle_end": "2026-12-17T20:00+00:00",
+  "age_minutes": 2,
   "missing_24h": 0,
   "duplicates": 0,
   "volume": true,
@@ -3348,9 +3348,9 @@
    "status": "open",
    "thesis": null,
    "revision": null,
-   "checked_to": "2026-12-17T19:30:00+00:00",
+   "checked_to": "2026-12-17T19:45:00+00:00",
    "straddle": "the 15m candle to 2:00 pm was forming at the read: its close counted, its range not",
-   "bars": 45,
+   "bars": 46,
    "best": 0.57,
    "touch": "2026-12-17T14:00:00+00:00",
    "area_result": {
@@ -4669,9 +4669,9 @@
    "status": "open",
    "thesis": null,
    "revision": null,
-   "checked_to": "2026-12-17T19:30:00+00:00",
+   "checked_to": "2026-12-17T19:45:00+00:00",
    "straddle": "the 15m candle to 11:45 pm was forming at the read: its close counted, its range not",
-   "bars": 6,
+   "bars": 7,
    "touch": "2026-12-17T18:15:00+00:00",
    "best": 0.44,
    "area_result": {
@@ -4736,9 +4736,9 @@
    "status": "open",
    "thesis": "T20261217-0502-1H",
    "revision": 8,
-   "checked_to": "2026-12-17T19:30:00+00:00",
+   "checked_to": "2026-12-17T19:45:00+00:00",
    "straddle": "the 15m candle to 12:00 am was forming at the read: its close counted, its range not",
-   "bars": 5,
+   "bars": 6,
    "best": 0.03
   },
   {
@@ -4797,9 +4797,9 @@
    "status": "open",
    "thesis": "T20261217-0502-1H",
    "revision": 9,
-   "checked_to": "2026-12-17T19:30:00+00:00",
+   "checked_to": "2026-12-17T19:45:00+00:00",
    "straddle": "the 15m candle to 12:30 am was forming at the read: its close counted, its range not",
-   "bars": 3,
+   "bars": 4,
    "best": 0.42
   },
   {
@@ -4858,11 +4858,13 @@
    "status": "open",
    "thesis": "T20261217-0502-1H",
    "revision": 10,
-   "checked_to": "2026-12-17T19:30:00+00:00",
+   "checked_to": "2026-12-17T19:45:00+00:00",
    "straddle": "the 15m candle to 1:00 am was forming at the read: its close counted, its range not",
-   "bars": 1,
+   "bars": 2,
    "touch": "2026-12-17T19:30:00+00:00",
-   "touch_after": [],
+   "touch_after": [
+    3730.0
+   ],
    "best": 0.29
   },
   {
@@ -4890,11 +4892,13 @@
    "status": "open",
    "thesis": null,
    "revision": null,
-   "checked_to": "2026-12-17T19:30:00+00:00",
+   "checked_to": "2026-12-17T19:45:00+00:00",
    "straddle": "the 15m candle to 1:00 am was forming at the read: its close counted, its range not",
-   "bars": 1,
+   "bars": 2,
    "touch": "2026-12-17T19:30:00+00:00",
-   "touch_after": [],
+   "touch_after": [
+    3730.0
+   ],
    "best": 0.1
   }
  ],
