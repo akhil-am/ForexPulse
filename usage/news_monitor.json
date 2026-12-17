@@ -65,40 +65,40 @@
     "seconds": 321.7
    },
    "headline scoring": {
-    "calls": 24,
+    "calls": 25,
     "failed": 0,
-    "prompt": 56461,
+    "prompt": 59192,
     "cached": 0,
-    "answer": 15536,
+    "answer": 15828,
     "thinking": 0,
     "searches": 0,
     "retries": 0,
-    "usd": 0.05578,
-    "seconds": 40.3
+    "usd": 0.057329,
+    "seconds": 41.7
    },
    "breaking news analysis": {
-    "calls": 16,
+    "calls": 18,
     "failed": 0,
-    "prompt": 73796,
-    "cached": 10902,
-    "answer": 3628,
-    "thinking": 39021,
+    "prompt": 82711,
+    "cached": 11910,
+    "answer": 4003,
+    "thinking": 43231,
     "searches": 17,
     "retries": 0,
-    "usd": 0.207921,
-    "seconds": 331.8
+    "usd": 0.231121,
+    "seconds": 365.1
    },
    "day view": {
-    "calls": 12,
+    "calls": 13,
     "failed": 0,
-    "prompt": 57749,
+    "prompt": 62719,
     "cached": 0,
-    "answer": 3577,
-    "thinking": 24368,
+    "answer": 3882,
+    "thinking": 25785,
     "searches": 0,
     "retries": 0,
-    "usd": 0.148103,
-    "seconds": 194.4
+    "usd": 0.158288,
+    "seconds": 206.7
    },
    "B48 baseline sample (B49 shadow check)": {
     "calls": 1,
@@ -113,16 +113,16 @@
     "seconds": 1.6
    },
    "gold shadow verdicts (B49.2)": {
-    "calls": 2,
+    "calls": 3,
     "failed": 0,
-    "prompt": 4282,
+    "prompt": 7497,
     "cached": 0,
-    "answer": 4629,
+    "answer": 8696,
     "thinking": 0,
     "searches": 0,
     "retries": 0,
-    "usd": 0.012857,
-    "seconds": 8.7
+    "usd": 0.023989,
+    "seconds": 16.5
    }
   }
  },
@@ -4094,6 +4094,86 @@
    "searches": 0,
    "attempts": 1,
    "usd": 0.002677
+  },
+  {
+   "t": "2026-12-17T04:11:21+00:00",
+   "day": "2026-12-17",
+   "purpose": "headline scoring",
+   "model": "gemini-3.5-flash-lite",
+   "ok": true,
+   "prompt": 2731,
+   "cached": 0,
+   "answer": 292,
+   "thinking": 0,
+   "seconds": 1.4,
+   "grounded": false,
+   "searches": 0,
+   "attempts": 1,
+   "usd": 0.001549
+  },
+  {
+   "t": "2026-12-17T04:12:04+00:00",
+   "day": "2026-12-17",
+   "purpose": "breaking news analysis",
+   "model": "gemini-3.8-flash",
+   "ok": true,
+   "prompt": 4464,
+   "cached": 0,
+   "answer": 182,
+   "thinking": 1970,
+   "seconds": 14.4,
+   "grounded": true,
+   "searches": 0,
+   "attempts": 1,
+   "usd": 0.011418
+  },
+  {
+   "t": "2026-12-17T04:12:49+00:00",
+   "day": "2026-12-17",
+   "purpose": "breaking news analysis",
+   "model": "gemini-3.8-flash",
+   "ok": true,
+   "prompt": 4451,
+   "cached": 1008,
+   "answer": 193,
+   "thinking": 2240,
+   "seconds": 18.9,
+   "grounded": true,
+   "searches": 0,
+   "attempts": 1,
+   "usd": 0.011782
+  },
+  {
+   "t": "2026-12-17T04:13:03+00:00",
+   "day": "2026-12-17",
+   "purpose": "day view",
+   "model": "gemini-3.8-flash",
+   "ok": true,
+   "prompt": 4970,
+   "cached": 0,
+   "answer": 305,
+   "thinking": 1417,
+   "seconds": 12.3,
+   "grounded": false,
+   "searches": 0,
+   "attempts": 1,
+   "usd": 0.010185
+  },
+  {
+   "t": "2026-12-17T04:13:13+00:00",
+   "day": "2026-12-17",
+   "purpose": "gold shadow verdicts (B49.2)",
+   "model": "gemini-3.5-flash-lite",
+   "ok": true,
+   "prompt": 3215,
+   "cached": 0,
+   "answer": 4067,
+   "thinking": 0,
+   "seconds": 7.8,
+   "grounded": false,
+   "searches": 0,
+   "attempts": 1,
+   "usd": 0.011132
   }
  ]
 }
