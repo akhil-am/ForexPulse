@@ -7,6 +7,7 @@ Triggered by cron-job.org jobs created by schedule_jobs.py (exact event times). 
 State is kept in news_state.json so each stage is sent only once.
 """
 import json
+import re
 import os
 import time
 from datetime import datetime, timedelta, timezone
@@ -19,6 +20,7 @@ import yfinance as yf
 import actuals
 import assets
 import bot_memory as mem
+import gold_lens
 import fed_statement
 import formatting as fmt
 import monthly_recap
@@ -289,12 +291,142 @@ def _memory_part(prompt):
     return prompt[start:end if end > 0 else None]
 
 
-def get_actual(ev):
+# B49: web lookups for actual values are paced per event (a value not online yet is not asked for again on every
+# overlapping run) and asked for together for the events of one release group (one search, not one per event).
+LOOKUP_GAPS_MIN = (3, 5, 8)      # after the 1st, 2nd, 3rd+ "not found yet": wait this long before searching again
+
+
+def _free_actual(ev):
+    """The actual from the calendar feed or an official source (no AI), or (None, None)."""
     if ev.get("actual"):
         return ev["actual"], FEED_SOURCE
     official = actuals.official_actual(ev)       # U.S. Bureau of Labor Statistics, for jobs and inflation releases
     if official:
         return official, OFFICIAL_SOURCE
+    return None, None
+
+
+def _lookup_due(record, event_id, now=None):
+    """Whether this event's actual may be searched for again now (LOOKUP_GAPS_MIN after the last miss)."""
+    seen = (record or {}).get("lookups", {}).get(event_id)
+    if not seen:
+        return True
+    gap = LOOKUP_GAPS_MIN[min(seen["misses"], len(LOOKUP_GAPS_MIN)) - 1] if seen["misses"] else 0
+    return (now or now_utc()) >= datetime.fromisoformat(seen["last"]) + timedelta(minutes=gap)
+
+
+def web_actuals(events, record=None):
+    """
+    {event_id: (value, source)} for the events whose released value one grounded search can confirm, asked
+    together. Each line of the answer is checked against its own event (verify_actual): one number, the unit the
+    forecast and previous use, a plausible size, the release date of THIS release and a named source. Anything
+    else is a miss, paced by LOOKUP_GAPS_MIN, and the reason is kept in record["lookup_rejects"].
+    """
+    if not events:
+        return {}
+    lines = "\n".join(
+        f"{n}. '{ev['title']}' ({ev['country']}), released {ev['_when'].isoformat()}"
+        + (f"; forecast {ev['forecast']}" if ev.get("forecast") else "")
+        + (f"; previous {ev['previous']}" if ev.get("previous") else "")
+        for n, ev in enumerate(events, 1))
+    try:
+        ans = gemini(
+            f"What were the officially released ACTUAL values of these economic releases? Today is {now_utc().date()}.\n"
+            f"{lines}\n"
+            "Reply with ONLY one line per release: '<number>: <value with its unit> | <date of that release, "
+            "YYYY-MM-DD> | <website of the source>' (e.g. '1: 0.3% | 2026-12-10 | bls.gov'), or '<number>: UNKNOWN' "
+            "if it has not been released yet or you cannot confirm it from a reliable source published for this release. "
+            "Never give the forecast or the previous value as the actual (a value equal to one of them is fine when "
+            "that is what was released)."
+        ) or ""
+    except Exception as error:   # AI trouble must not stop the run: the actuals are simply "not found yet"
+        log.warning("actual lookup failed for %s: %s", [ev["title"] for ev in events], str(error)[:120])
+        ans = ""
+    found, now = {}, now_utc().isoformat()
+    for n, ev in enumerate(events, 1):
+        match = re.search(rf"^\s*{n}\s*[:.)-]\s*(.+?)\s*$", ans, re.M)
+        line = match.group(1).strip() if match else ""
+        value, ref, reason = (None, None, "no answer") if not line or "UNKNOWN" in line.upper() else verify_actual(line, ev)
+        if value is not None:
+            found[ev["_id"]] = (value, ref)
+            continue
+        if line and "UNKNOWN" not in line.upper():
+            log.info("actual for %s rejected (%s): %r", ev["title"], reason, line[:80])
+            if record is not None:
+                rejects = record.setdefault("lookup_rejects", {}).setdefault(ev["_id"], [])
+                rejects[:] = (rejects + [f"{reason}: {line[:60]}"])[-5:]
+        if record is not None:
+            seen = record.setdefault("lookups", {}).setdefault(ev["_id"], {"misses": 0})
+            seen["misses"] += 1
+            seen["last"] = now
+    if record is not None:
+        record["lookup_calls"] = record.get("lookup_calls", 0) + 1
+    log.info("actual lookup: %d of %d found and verified in one search", len(found), len(events))
+    return found
+
+
+# B49.1: what a web-search actual must look like before it is used
+_HEDGES = re.compile(r"\b(forecast|expected|expectations?|consensus|previous|prior|est|estimated?|revised|approx\w*|"
+                     r"about|around|roughly|likely|projected|range|between|to)\b|~|\?", re.I)
+_NUMBER = re.compile(r"[-+\u2212]?\d[\d,]*(?:\.\d+)?")
+_VALUE = re.compile(r"([-+\u2212]?\d[\d,]*(?:\.\d+)?)\s*(%|[kmbt](?![a-z]))?", re.I)
+_SCALE = {"K": 1e3, "M": 1e6, "B": 1e9, "T": 1e12}
+
+
+def _unit(text):
+    """The unit a value is written in: "%", a size suffix (K, M, B, T) or "" for a plain number."""
+    match = _VALUE.search(str(text or ""))
+    return (match.group(2) or "").upper() if match else ""
+
+
+def verify_actual(line, ev):
+    """
+    (value, source, None) when one search answer line is a believable actual for THIS release, else
+    (None, None, reason). Checks: exactly one number and no hedge ("forecast", "about", a range); the unit of the
+    forecast or previous (a plain 215,000 is written 215K when the forecast is in K); not wildly off their size
+    (a unit or scale slip); the date of this release (a date a month earlier is the previous release); a named
+    source. A value equal to the forecast or the previous is accepted - releases do land on them. The source is
+    the search's own claim, so a found value keeps its "verify" mark in the alert whatever site it names.
+    """
+    parts = [part.strip() for part in line.split("|")]
+    raw = re.sub(r"[$\u20ac\u00a3\u00a5]", "", parts[0]).strip("'\" ")       # currency signs carry no unit here
+    for word, suffix in (("thousand", "K"), ("million", "M"), ("billion", "B"), ("trillion", "T")):
+        raw = re.sub(rf"\s*\b{word}\b", suffix, raw, flags=re.I)
+    if len(parts) < 3 or not parts[1] or not parts[2]:
+        return None, None, "no release date or source"
+    if not raw or len(raw) > 24 or _HEDGES.search(raw):
+        return None, None, "not a single plain value"
+    if len(_NUMBER.findall(raw)) != 1:
+        return None, None, "not exactly one number"
+    match = _VALUE.search(raw)
+    number = float(match.group(1).replace(",", "").replace("\u2212", "-"))
+    unit = (match.group(2) or "").upper()
+    expected = next((_unit(ev[key]) for key in ("forecast", "previous") if ev.get(key)), None)
+    value = match.group(1).replace("\u2212", "-") + unit
+    if expected in _SCALE and not unit and abs(number) >= _SCALE[expected]:
+        number, unit = number / _SCALE[expected], expected          # 215,000 where the calendar writes 215K
+        value = f"{number:g}{unit}"
+    if expected is not None and unit != expected:
+        return None, None, f"unit {unit or 'none'} where {expected or 'a plain number'} is expected"
+    refs = [abs(mem._num(ev[key])) for key in ("forecast", "previous") if mem._num(ev.get(key)) is not None]
+    if refs and abs(number) > 20 * max(refs) + (1 if expected == "%" else 0):
+        return None, None, "implausible size against the forecast and previous"
+    try:
+        released = datetime.strptime(parts[1][:10], "%Y-%m-%d").date()
+    except ValueError:
+        return None, None, "release date unreadable"
+    if abs((released - ev["_when"].date()).days) > 1:
+        return None, None, f"dated {released}, not this release"
+    source = parts[2][:60]
+    if not re.search(r"[a-z]", source, re.I) or "unknown" in source.lower():
+        return None, None, "no named source"
+    return value, source, None
+
+
+def get_actual(ev):
+    value, source = _free_actual(ev)
+    if value is not None:
+        return value, source
     try:
         ans = gemini(
             f"What was the officially released ACTUAL value of '{ev['title']}' ({ev['country']}) "
@@ -363,7 +495,7 @@ Current market:
 {hist}
 
 {ctx}
-
+{gold_lens.lens("brief")}
 Write ONE brief covering all of these releases together. Plain text only, no markdown. Use exactly these headings, each on its own line, with ONE short line under each (30 words at most, no filler, no repeated figures):
 EXPECTATIONS
 (what the market expects and which release matters most right now)
@@ -392,7 +524,7 @@ Market now and reaction since release:
 {hist}
 
 {ctx}
-
+{gold_lens.lens()}
 Treat these releases as ONE combined picture: say which release is driving the reaction and whether they agree or conflict.
 Work through these points, then give ONLY the final answer in the format of item 5:
 1) Surprise: each actual vs forecast and vs previous, and what it signals (inflation, jobs, growth, etc). For statements, speeches and press conferences there is no number: say what was said (search for it) and whether it was more hawkish or dovish than expected.
@@ -566,16 +698,25 @@ def _is_qualitative(event):
     return any(word in title for word in QUALITATIVE_WORDS)
 
 
-def _collect_actuals(events, actuals):
+def _collect_actuals(events, actuals, record=None):
+    """Every actual it can get: the feed and official sources first, then ONE search for the group's remaining
+    events whose pacing allows it (B49). `record` is the group's saved progress (pacing lives there)."""
+    search = []
     for event in events:
         if event["_id"] in actuals:
             continue
         if _is_qualitative(event):               # words, not a number: nothing to look up or wait for
             actuals[event["_id"]] = {"v": QUALITATIVE_VALUE, "src": QUALITATIVE_SOURCE}
             continue
-        value, source = get_actual(event)
+        value, source = _free_actual(event)
         if value is not None:
             actuals[event["_id"]] = {"v": value, "src": source}
+        elif _lookup_due(record, event["_id"]):
+            search.append(event)
+        else:
+            log.info("%s: searched recently, not found yet; next search after the pause", event["title"])
+    for event_id, (value, ref) in web_actuals(search, record).items():
+        actuals[event_id] = {"v": value, "src": WEB_SEARCH_SOURCE, "ref": ref}     # ref: the source it named
 
 
 def _post_release_step(group, minutes_since):
@@ -584,7 +725,7 @@ def _post_release_step(group, minutes_since):
     actuals = record.setdefault("actuals", {})
 
     if not record.get("basic"):                       # first pass: gather the numbers
-        _collect_actuals(group.events, actuals)
+        _collect_actuals(group.events, actuals, record)
         missing = [event for event in group.events if event["_id"] not in actuals]
         if not actuals or (missing and minutes_since < GROUP_WAIT_MIN):
             log.info("%s: waiting for actuals (%d missing)", group.name, len(missing))
@@ -632,6 +773,7 @@ def _post_release_step(group, minutes_since):
     else:
         _send_release_message(title, group, values, sources, snapshot, mem.render_conclusion(text), used, statement_block)
         alert_id = _log_to_history(group.events, values, snapshot, text, group.id)
+        record["alert_id"] = alert_id                  # B49.1: a late material figure is reassessed against it
         push.send(group.name, bias=mem.parse_bias(text), alert_id=alert_id, alert=mem.card(mem.find(alert_id)))
     _send_chart(group)
     record["post"] = True
@@ -685,24 +827,90 @@ def _send_waiting_notice(group):
 
 
 def _send_late_actuals(group):
-    """One short update for actuals that arrived after the main alert (no second full analysis)."""
+    """
+    Actuals that arrived after the main alert. B49.1: when one of them is a material surprise on a core or high-
+    impact release, ONE reassessment runs with all the figures and the earlier conclusion, and replaces the data-only
+    update (its conclusion is logged and graded; the phone hears only if the gold view changed). Otherwise, or when
+    the AI fails, the short data-only update goes out exactly as before.
+    """
     still_pending, late = [], {}
-    for event_id in group.record["pending"]:
-        event = next((e for e in group.events if e["_id"] == event_id), None)
-        if event is None:
-            continue
-        value, _source = get_actual(event)
-        if value is None:
-            still_pending.append(event_id)
+    events = [e for e in group.events if e["_id"] in group.record["pending"]]
+    found = {}
+    _collect_actuals(events, found, group.record)      # free sources first, then one paced search (B49)
+    for event in events:
+        if event["_id"] in found:
+            late[event["_id"]] = found[event["_id"]]["v"]
+            group.record.setdefault("actuals", {})[event["_id"]] = found[event["_id"]]
         else:
-            late[event_id] = value
+            still_pending.append(event["_id"])
     if late:
         late_events = [event for event in group.events if event["_id"] in late]
-        telegram(fmt.compose(
-            fmt.header("🔔", "UPDATE", "late actuals", group.when_ist), _event_blocks(late_events, late),
-            "<i>The conclusion above did not include these. Check whether they change the view.</i>"), html=True)
-        _log_to_history(late_events, late, price_snapshot(group.when), "", group.id)
+        snapshot = price_snapshot(group.when)
+        material = [event for event in late_events if material_surprise(event, late[event["_id"]])]
+        if not (material and not group.record.get("reassessed") and _reassess_late(group, late_events, late, material,
+                                                                                    snapshot)):
+            telegram(fmt.compose(
+                fmt.header("🔔", "UPDATE", "late actuals", group.when_ist), _event_blocks(late_events, late),
+                "<i>The conclusion above did not include these. Check whether they change the view.</i>"), html=True)
+            _log_to_history(late_events, late, snapshot, "", group.id)
     group.record["pending"] = still_pending
+
+
+def material_surprise(event, value):
+    """
+    A late figure that may change the conclusion: a core or high-impact release (gold_lens.release_tier) whose
+    actual misses the forecast (else the previous) by 0.1 point or more for a percentage, or 5% or more otherwise.
+    Qualitative and unreadable values never count.
+    """
+    if value == QUALITATIVE_VALUE or not (gold_lens.release_tier([event]) == "core"
+                                          or str(event.get("impact") or "").lower() == "high"):
+        return False
+    actual = mem._num(value)
+    base_text = event.get("forecast") or event.get("previous")
+    base = mem._num(base_text)
+    if actual is None or base is None:
+        return False
+    if str(base_text).strip().endswith("%"):
+        return abs(actual - base) >= 0.1 - 1e-9
+    return abs(actual - base) >= 0.05 * max(abs(base), 1e-9)
+
+
+def _reassess_late(group, late_events, late, material, snapshot):
+    """One post-release analysis with every figure now known and the earlier conclusion. True when it went out."""
+    record = group.record
+    earlier = mem.find(record["alert_id"]) if record.get("alert_id") else None
+    values = {key: item["v"] for key, item in record.get("actuals", {}).items()}
+    sources = {key: item["src"] for key, item in record.get("actuals", {}).items()}
+    names = ", ".join(f"{event['title']} {late[event['_id']]} (forecast {event.get('forecast') or '-'})" for event in material)
+    try:
+        context, used, _ = data_hub.context()
+        context = (f"{_with_playbook(context, group)}\n\nLATE FIGURES, released after the first conclusion: {names}.\n"
+                   f"EARLIER CONCLUSION (written without them): {(earlier or {}).get('view') or 'not available'}\n"
+                   "Reassess with ALL the figures: keep the earlier view where the late ones do not change it, and say "
+                   "plainly in CHANGED what they change.")
+        history_items = [(event["title"], mem.surprise(values[event["_id"]], event.get("forecast")),
+                          mem.vs_previous(values[event["_id"]], event.get("previous")))
+                         for event in group.events if event["_id"] in values]
+        text, error = _try_ai(lambda: gemini_view(
+            post_prompt(group.events, values, snapshot, mem.history_block_multi(history_items), context)))
+    except Exception as error:
+        log.warning("late reassessment failed: %s", str(error)[:120])
+        return False
+    if text is None:
+        log.info("late reassessment unavailable (%s): the data-only update goes out", error)
+        return False
+    record["reassessed"] = True
+    telegram(fmt.compose(fmt.header("🧠", "ANALYSIS (updated: late figures)", group.name, group.when_ist),
+                         _event_blocks(late_events, late, sources), mem.render_conclusion(text),
+                         data_hub.attribution(used)), html=True)
+    alert_id = _log_to_history(late_events, late, snapshot, text, group.id)
+    before = ((earlier or {}).get("bias") or {}).get("Gold")
+    after = (mem.parse_bias(text) or {}).get("Gold")
+    log.info("late figures reassessed (%s): gold %s -> %s", names, before, after)
+    if after and after != before:                      # few notifications: only when the gold view changed
+        push.send(group.name, bias=mem.parse_bias(text), note="late figures change the gold view",
+                  alert_id=alert_id, alert=mem.card(mem.find(alert_id)))
+    return True
 
 
 def process(group, now):
@@ -712,7 +920,19 @@ def process(group, now):
     record, changed = group.record, False
 
     if not record.get("pre") and PRE_WINDOW[0] <= minutes_to_release <= PRE_WINDOW[1]:
-        _send_pre_release(group)
+        tier = gold_lens.release_tier(group.events)
+        record["tier"] = tier
+        if tier == "conditional" and gold_lens.RELEASE_FILTER == "on":
+            # B49: a routine foreign or minor release gets no standalone pre-release analysis; its post-release
+            # analysis is untouched (a surprise there is caught as before), and it stays in the calendar
+            log.info("%s: conditional release, pre-release analysis skipped (RELEASE_FILTER=on)", group.name)
+            record["pre"] = "skipped"
+        else:
+            if tier == "conditional":
+                log.info("%s: conditional release - RELEASE_FILTER=%s would skip this pre-release analysis",
+                         group.name, gold_lens.RELEASE_FILTER)
+                record["pre_would_skip"] = gold_lens.RELEASE_FILTER == "shadow"
+            _send_pre_release(group)
         changed = True
     if not record.get("post") and POST_WINDOW[0] <= minutes_since <= POST_WINDOW[1]:
         _post_release_step(group, minutes_since)

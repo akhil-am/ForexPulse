@@ -400,6 +400,7 @@ def day_view(records, now=None):
                  for asset, way in ai["bias"].items()}
         return {"window": "today", "set_by": made, "t": ai["built"], "views": views, "source": "ai",
                 "check": ai.get("check"), "confidence": ai.get("confidence"),
+                "drivers": ai.get("drivers"),        # B49: gold's dominant and opposing forces (absent before)
                 "driver": {"title": ai.get("theme") or "Today so far", "kind": "day",
                            "surprise": None, "story": ai.get("story") or "", "t": ai["built"]}}
     return tally_view(today)

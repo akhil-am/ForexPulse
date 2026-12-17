@@ -132,7 +132,9 @@ SECTIONS = [("STORY", "Story"), ("OUTLOOK", "Outlook (1-7 days)"), ("CHANGED", "
 def parse_conclusion(text):
     """Split the structured answer into {NASDAQ, GOLD, OIL, DOLLAR, STORY, OUTLOOK, CHANGED, CONFIDENCE, WATCH}."""
     out = {}
-    alt = "|".join(CONC_KEYS + ["BIAS", "NASDAQ"])    # a stray NASDAQ line never runs into the line above it
+    # a stray NASDAQ line never runs into the line above it; nor do the day view's own THEME, DRIVERS and CHECK
+    # lines (before B49 its CHECK line ran into WATCH)
+    alt = "|".join(CONC_KEYS + ["BIAS", "NASDAQ", "THEME", "DRIVERS", "CHECK"])
     for key in CONC_KEYS:
         m = re.search(rf"^\s*\**{key}\**\s*:\s*(.+?)(?=^\s*\**(?:{alt})\**\s*:|\Z)", text or "", re.I | re.S | re.M)
         if m:

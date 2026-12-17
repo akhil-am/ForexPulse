@@ -30,6 +30,7 @@ import yfinance as yf
 import assets
 import bot_memory as mem
 import chart_read
+import gold_lens
 import market_bridge
 import daily_bias
 import formatting as fmt
@@ -73,7 +74,12 @@ CONFIRM_MOVE = {name: v for name, v in {"Gold": ("GC=F", 0.25), "Nasdaq": ("NQ=F
                                         "DXY": ("DX-Y.NYB", 0.12)}.items() if assets.on(name)}
 QUOTE_DELAY = timedelta(minutes=25)  # a newest print older than this means the market is shut (free quotes run ~10 min late)
 MAX_AGE_MIN = 45
-AI_BUDGET_PER_DAY = int(os.environ.get("MONITOR_AI_BUDGET", "") or 100)   # headline-scoring calls per day
+# headline-scoring calls per day. B49.1: 150 (was 100). At one run every 10 minutes the old 100 ran out at about
+# 16:30 UTC (22:00 IST) every day, leaving the US afternoon and close with no headline scoring at all; 150 covers
+# the 144 runs of a day with room for manual runs. Rollback: repo variable MONITOR_AI_BUDGET=100.
+AI_BUDGET_PER_DAY = int(os.environ.get("MONITOR_AI_BUDGET", "") or 150)
+# headlines per scoring call (B48: 40, unchanged). Above it the rest wait for the next run, gold drivers first.
+HEADLINES_PER_RUN = int(os.environ.get("HEADLINES_PER_RUN", "") or 40)
 
 # Shock thresholds: % move over the last 15 minutes
 SHOCKS = {name: v for name, v in {"Gold": ("GC=F", 0.6), "Nasdaq": ("NQ=F", 0.7), "Oil (WTI)": ("CL=F", 1.2),
@@ -108,6 +114,16 @@ KEYWORDS = [
 ] + (["earnings", "nvidia", "apple", "microsoft", "amazon", "tesla"] if assets.NASDAQ else []) + [
     "ecb", "bank of japan", "boj", "yen", "yuan", "saudi", "nato", "refinery",
 ]
+# B49.1: gold's own drivers the queries above do not ask for (audit of 16 Dec: no query for central-bank gold,
+# ETF flows or physical demand, bond yields, banking and credit stress, tanker and shipping disruption, or central
+# banks beyond the Fed, ECB and BoJ). Their headlines pass the keyword filter through gold_lens.DRIVERS.
+GOLD_QUERIES = [
+    '"central bank" gold OR "gold reserves" OR "gold ETF" OR "gold demand" OR "gold imports" OR bullion when:1h',
+    '"Treasury yields" OR "real yields" OR "bond market" OR "bond selloff" OR "10-year yield" when:1h',
+    '"bank run" OR "credit crisis" OR contagion OR bailout OR "liquidity crisis" OR "bank collapse" when:1h',
+    'tanker OR "shipping lane" OR Suez OR "Bab al-Mandab" OR "oil exports" OR "oil output" OR "LNG supply" when:1h',
+    '"Bank of England" OR PBOC OR "Swiss National Bank" OR "Reserve Bank" OR "Bank of Canada" OR "rate decision" when:1h',
+] if gold_lens.DISCOVERY else []
 
 HELP = ("Commands (answered within about 10 minutes):\n"
         "/today - today's high-impact events\n/week - next 7 days\n/prices - key prices now\n"
@@ -143,6 +159,9 @@ def save_state(st):
     open_since = (now_utc() - STORY_OPEN).isoformat()
     st["stories"] = [story for story in st.get("stories", []) if story.get("last_t", "") >= open_since]
     st["rings"] = [ring for ring in st.get("rings", []) if ring["t"] >= cutoff]
+    if st.get("reconsider"):           # B49.1: an omitted gold-driver headline waits one run, never longer
+        recent = _iso(now_utc() - timedelta(hours=2))
+        st["reconsider"] = {h: t for h, t in st["reconsider"].items() if t >= recent}
     if st.get("b44"):
         keep_from = (now_utc() - timedelta(days=COUNT_DAYS)).astimezone(IST).strftime("%Y-%m-%d")
         st["b44"]["days"] = {day: n for day, n in st["b44"].get("days", {}).items() if day >= keep_from}
@@ -199,6 +218,30 @@ def count_day_view(state, rebuilt, report):
         block["day_old_clock"] = _iso(now)
         return True
     return False
+
+
+UNLISTED_SAMPLE = 40
+
+
+def stamp_b49(state):
+    """B49's timestamps, kept apart: first run, shadow filtering first on, production filtering first on.
+    Returns True when one was set."""
+    block = state.setdefault("b49", {})
+    now, set_one = _iso(now_utc()), False
+    for key, wanted in (("since", True), ("shadow_since", gold_lens.FILTER == "shadow"),
+                        ("filter_since", gold_lens.FILTER == "on")):
+        if wanted and not block.get(key):
+            block[key] = now
+            set_one = True
+    if set_one:
+        block["build"] = gold_lens.VERSION
+        log.info("B49 stamps: %s (gold scoring %s, filter %s, release filter %s)", block,
+                 "on" if gold_lens.SCORING else "off", gold_lens.FILTER, gold_lens.RELEASE_FILTER)
+    return set_one
+
+
+def _today_count(state, key):
+    return stamp(state)["days"].get(now_utc().astimezone(IST).strftime("%Y-%m-%d"), {}).get(key, 0)
 
 
 def _change(info):
@@ -306,12 +349,13 @@ def fresh_headlines(state):
     items = []
     for name, url in FEEDS:
         items += parse_feed(name, url)
-    for q in GOOGLE_QUERIES:
+    for q in GOOGLE_QUERIES + GOLD_QUERIES:
         items += parse_feed("Google News", "https://news.google.com/rss/search",
                             {"q": q, "hl": "en-US", "gl": "US", "ceid": "US:en"})
     cutoff = now_utc() - timedelta(minutes=MAX_AGE_MIN)
     recent = [it for it in items if it["pub"] >= cutoff]
-    matched = [it for it in recent if any(k in it["title"].lower() + " " for k in KEYWORDS)]
+    matched = [it for it in recent if any(k in it["title"].lower() + " " for k in KEYWORDS)
+               or (gold_lens.DISCOVERY and gold_lens.driver_hit(it["title"]))]
     picked, keys = [], set()
     for it in matched:
         h = hashlib.md5(norm(it["title"]).encode()).hexdigest()
@@ -322,7 +366,60 @@ def fresh_headlines(state):
         picked.append(it)
     log.info("headlines: %d fetched, %d from the last %d min, %d match market keywords, %d new",
              len(items), len(recent), MAX_AGE_MIN, len(matched), len(picked))
-    return picked[:40]
+    return cap_headlines(state, picked)
+
+
+def cap_headlines(state, picked):
+    """
+    At most HEADLINES_PER_RUN headlines for this run's scoring call; the rest wait for the next run (they are not
+    marked seen). B48 cut in feed order, so the last queries (the Fed and central banks among them) lost out on
+    every busy run - and on 15-16 Dec every run was full. B49.1 (GOLD_DISCOVERY=on): gold-driver headlines first,
+    then protected subjects, then the rest; oldest first within each, and each run a headline waits moves it up a
+    tier, so nothing starves before it ages out. The chosen ones keep their feed order in the prompt.
+    """
+    deferred = state.setdefault("deferred", {})
+    if len(picked) <= HEADLINES_PER_RUN or not gold_lens.DISCOVERY:
+        chosen = picked[:HEADLINES_PER_RUN]
+    else:
+        def rank(n_item):
+            n, item = n_item
+            waited = (deferred.get(item["h"]) or {}).get("n", 0)
+            return max(0, gold_lens.priority(item["title"]) - waited), item["pub"], n
+        keep = {n for n, _ in sorted(enumerate(picked), key=rank)[:HEADLINES_PER_RUN]}
+        chosen = [item for n, item in enumerate(picked) if n in keep]
+    chosen_h = {item["h"] for item in chosen}
+    now = _iso(now_utc())
+    for item in picked:
+        if item["h"] in chosen_h:
+            deferred.pop(item["h"], None)
+            continue
+        entry = deferred.setdefault(item["h"], {"t": now, "n": 0, "p": gold_lens.priority(item["title"])})
+        entry["n"] += 1
+        if entry["p"] == 0:
+            entry["title"] = item["title"][:100]
+    if len(picked) > len(chosen):
+        count(state, "discovery.cut", len(picked) - len(chosen))
+        log.info("%d new headlines over the cap of %d wait for the next run (gold drivers went first)",
+                 len(picked) - len(chosen), HEADLINES_PER_RUN)
+    return chosen
+
+
+def _age_out_deferred(state):
+    """Headlines that waited at the cap and were never scored (gone from the feeds or past MAX_AGE_MIN): counted,
+    and the gold-driver ones logged in the shadow log so a missed development can be found."""
+    deferred = state.get("deferred") or {}
+    limit = _iso(now_utc() - timedelta(minutes=MAX_AGE_MIN + 15))
+    lost = [h for h, entry in deferred.items() if entry["t"] < limit and h not in state["seen"]]
+    for h in [h for h, entry in deferred.items() if entry["t"] < limit]:
+        entry = deferred.pop(h)
+        if h in lost:
+            count(state, "discovery.aged_out")
+            if entry.get("p") == 0:
+                count(state, "discovery.aged_out_driver")
+                gold_lens.record([{"t": _iso(now_utc()), "title": entry.get("title"), "verdict": "aged_out",
+                                   "why": f"waited {entry['n']} run(s) at the headline cap, never scored",
+                                   "mode": gold_lens.FILTER}])
+    return bool(lost)
 
 
 # ---------------------------------------------------------------- AI
@@ -361,11 +458,34 @@ def score(items, state):
     One call does all of it, so following a story costs nothing extra. Only headlines scoring
     SCORED_FROM or more come back: listing every irrelevant one was most of the output, and output
     is the expensive part of the bill.
+
+    B49.1: gold-driver headlines are marked "!" and must come back with an explicit gold verdict (item["_must"]).
     """
+    for n in gold_lens.must_list(items):
+        items[n]["_must"] = True
+    txt = gemini_client.generate(_score_prompt(items, state), role="score", grounded=False, timeout=90)
+    if "[" not in txt:
+        return []
+    return json.loads(txt[txt.index("["): txt.rindex("]") + 1])
+
+
+def baseline_score(items, state):
+    """B49.1 shadow check: the same headlines through the B48 scoring prompt exactly (no gold fields, no marks), so
+    the any-market score the B49 prompt produces can be compared with a genuine B48 one. Never used for alerts."""
+    txt = gemini_client.generate(_score_prompt(items, state, gold=False), role="score", grounded=False, timeout=90)
+    if "[" not in txt:
+        return []
+    return json.loads(txt[txt.index("["): txt.rindex("]") + 1])
+
+
+def _score_prompt(items, state, gold=None):
+    """The scoring prompt; gold=False is the B48 prompt exactly."""
+    gold = gold_lens.SCORING if gold is None else gold
     stories = open_stories(state)
     listed = "\n".join(_story_line(st) for st in stories) or "none"
-    lines = "\n".join(f"{i}. [{it['source']}] {it['title']}" for i, it in enumerate(items))
-    prompt = f"""You triage breaking news for a trader of {TRADED}.
+    lines = "\n".join(f"{i}. {'! ' if gold and it.get('_must') else ''}[{it['source']}] {it['title']}"
+                      for i, it in enumerate(items))
+    return f"""You triage breaking news for a trader of {TRADED}.
 Score each headline 1-10 for how much it will move THOSE {N_TRADED.upper()} by itself in the next hours. Most headlines,
 even big human stories, are 1-5: a trader is alerted only when one of the {N_TRADED} is likely to move on it.
 10 = rare: a new war front or direct strike between major powers, closure of Hormuz or a major oil facility hit,
@@ -399,17 +519,13 @@ the picture), "escalation", "de-escalation", "contradiction" (it denies, reverse
 "official" (an official decision or confirmation replacing reports or claims), "figures" (new numbers that size the
 event: barrels, rates, amounts, a tariff level) or "policy" (a change of government or central-bank policy).
 "change" never changes the score. For headlines not linked to a story set it to null.
-
+{gold_lens.prompt_block(gold)}
 Headlines:
 {lines}
 
-Return ONLY a JSON array, listing ONLY headlines that score {SCORED_FROM} or more (leave the rest out). For a score of
+Return ONLY a JSON array, {gold_lens.listing_rule(SCORED_FROM, gold)}. For a score of
 7 or more, "why" names the asset and how it moves it, in at most 8 words:
-[{{"id":0,"score":8,"topic":"short story label, max 6 words","story":null,"new_fact":false,"change":null,"why":"oil: tankers hit near Hormuz"}}]"""
-    txt = gemini_client.generate(prompt, role="score", grounded=False, timeout=90)
-    if "[" not in txt:
-        return []
-    return json.loads(txt[txt.index("["): txt.rindex("]") + 1])
+[{{"id":0,"score":8,"topic":"short story label, max 6 words","story":null,"new_fact":false,"change":null,"why":"oil: tankers hit near Hormuz"{gold_lens.example_fields(gold)}}}]"""
 
 
 def breaking_prompt(it, snap, hist, ctx="", story=""):
@@ -424,7 +540,7 @@ Market now:
 {hist}
 
 {ctx}
-
+{gold_lens.lens()}
 Use live search to verify this is real and confirmed (not a rumour) and to find the latest facts. Then work through these points and give ONLY the final answer in the format of item 5:
 1) What happened (confirmed facts only; say clearly if unconfirmed).
 2) Why it matters: likely direction bias for {VIEWED} (with yields), and the reason (safe haven, supply risk, rates).
@@ -445,7 +561,7 @@ Market now:
 {hist}
 
 {ctx}
-
+{gold_lens.lens()}
 Use live search to find what is driving this right now (news, speeches, geopolitical events, data, flows).
 Work through these points, then give ONLY the final answer in the format of item 4:
 1) Most likely cause, with confidence level and sources you found; if you cannot find a cause, say so plainly.
@@ -506,6 +622,150 @@ def send_chart(mark, caption):
 
 
 # ---------------------------------------------------------------- breaking headlines
+def gold_triage(state, ranked, items):
+    """
+    B49: the gold verdict on each scored headline (gold_lens.decide), logged in gold_shadow.jsonl with what the
+    previous rule did. GOLD_FILTER=on uses the gold value; shadow (default) and off keep the previous score, so
+    production is unchanged until the shadow evidence is reviewed. Returns the ranked list the rest of the run uses.
+
+    B49.1: each logged decision carries its discovery delay ("lag", minutes from publication to scoring), the
+    priority tier, and the path the old and the new value give ("now", "watch", "note", "none") - the latency side
+    of a decision. A gold-driver headline the scorer was told to judge ("!") but left out is "omitted": it is NOT
+    marked seen, so the next run's existing scoring call judges it again (no extra call); omitted twice, it is
+    logged as such and let go. Other protected-subject headlines below the listing bar keep the daily sample.
+    """
+    count(state, "gold.evaluated", len(items))
+    entries, out, listed = [], [], set()
+    now = now_utc()
+    for old, info, headline in ranked:
+        listed.add(id(headline))
+        value, verdict, why = gold_lens.decide(old, info, headline["title"], THRESHOLD)
+        g, status, problem = gold_lens.check(info)
+        g = g or {}
+        count(state, f"gold.{verdict}")
+        count(state, f"gold.rel:{g.get('g') or status}")
+        if g.get("p"):
+            count(state, "gold.protected")
+        if headline.get("_must"):
+            count(state, "gold.must_listed")
+        low = old < NOTED and (g.get("gs") or 0) < NOTED
+        if verdict in ("same", "irrelevant") and low and not (headline.get("_must") and
+                                                              _today_count(state, "gold.must_low_kept") < UNLISTED_SAMPLE):
+            out.append((old, info, headline))       # low on both and no difference: counted, not logged
+            continue
+        if verdict in ("same", "irrelevant") and low:
+            count(state, "gold.must_low_kept")      # a sample of explicit low verdicts on gold-driver headlines
+        entries.append({"t": _iso(now), "pub": _iso(headline["pub"]), "lag": _lag(headline, now),
+                        "title": headline["title"][:160], "src": headline.get("source"), "old": old,
+                        "gs": g.get("gs"), "g": g.get("g"), "ch": g.get("ch"), "p": g.get("p"), "x": g.get("x"),
+                        "status": status, "problem": problem, "kw": gold_lens.protected_hit(headline["title"]),
+                        "tier": gold_lens.priority(headline["title"]), "must": bool(headline.get("_must")),
+                        "story": info.get("story"), "nf": info.get("new_fact"), "chg": info.get("change"),
+                        "verdict": verdict, "why": why, "value": value,
+                        "path_old": gold_lens.path(old, THRESHOLD, NEW_STORY_ALERT),
+                        "path_new": gold_lens.path(value, THRESHOLD, NEW_STORY_ALERT),
+                        "used": value if gold_lens.FILTER == "on" else old, "mode": gold_lens.FILTER})
+        if gold_lens.FILTER == "on" and value != old:
+            info["score_any"] = old       # the record keeps both: "score" is the gold value it was judged on
+            info["score"] = value
+            out.append((value, info, headline))
+        else:
+            out.append((old, info, headline))
+    retry = state.setdefault("reconsider", {})
+    for item in items:
+        if id(item) in listed:
+            continue
+        if item.get("_must"):
+            again = item.get("h") in retry
+            count(state, "gold.omitted_twice" if again else "gold.omitted")
+            entries.append({"t": _iso(now), "pub": _iso(item["pub"]), "lag": _lag(item, now),
+                            "title": item["title"][:160], "src": item.get("source"), "old": None, "must": True,
+                            "kw": gold_lens.protected_hit(item["title"]), "tier": 0,
+                            "verdict": "omitted_twice" if again else "omitted",
+                            "why": ("left out again: let go" if again else
+                                    "told to judge it, left out: judged again in the next run's scoring call"),
+                            "mode": gold_lens.FILTER})
+            if again:
+                retry.pop(item.get("h"), None)
+            elif item.get("h"):
+                retry[item["h"]] = _iso(now)
+                item["_retry"] = True                  # scan_headlines leaves it unseen for one more run
+            continue
+        # Protected-subject headlines below the listing bar on BOTH scores: dropped before B49 too, so they are not
+        # a B49 difference. Counted, and a sample of UNLISTED_SAMPLE a day kept for spot checks.
+        hit = gold_lens.protected_hit(item["title"])
+        if hit:
+            count(state, "gold.unlisted_protected")
+            if _today_count(state, "gold.unlisted_kept") < UNLISTED_SAMPLE:
+                count(state, "gold.unlisted_kept")
+                entries.append({"t": _iso(now), "pub": _iso(item["pub"]), "lag": _lag(item, now),
+                                "title": item["title"][:160], "src": item.get("source"), "old": None, "kw": hit,
+                                "tier": gold_lens.priority(item["title"]), "verdict": "unlisted",
+                                "why": "below the listing bar on both scores (not confirmed irrelevant)",
+                                "mode": gold_lens.FILTER})
+    for item in items:
+        count(state, "gold.lag:" + _lag_bucket(_lag(item, now)))
+    gold_lens.record(entries)
+    return sorted(out, key=lambda entry: -entry[0])
+
+
+def _lag(item, now):
+    """Minutes from the headline's publication to its scoring: the discovery delay."""
+    return max(0, round((now - item["pub"]).total_seconds() / 60))
+
+
+def _lag_bucket(minutes):
+    return "0-10" if minutes < 10 else "10-20" if minutes < 20 else "20-30" if minutes < 30 else "30+"
+
+
+def _baseline_due(state):
+    """One B48-prompt baseline call an hour, at most 24 a day, only while GOLD_FILTER is in shadow."""
+    if not gold_lens.BASELINE or gold_lens.FILTER != "shadow":
+        return False
+    last = (state.get("b49") or {}).get("baseline_t")
+    return (not last or now_utc() - datetime.fromisoformat(last) >= timedelta(minutes=60)) \
+        and _today_count(state, "baseline.calls") < 24
+
+
+def _baseline_sample(state, items, ranked):
+    """
+    Compare this run's any-market scores (B49 prompt) with the B48 prompt on the same headlines. Counts how often
+    they differ and cross the alert bar; logs the crossings and the headlines B48 would keep that B49 left out
+    ("omitted by the new scorer"). Never changes the run; a failure is only logged.
+    """
+    state.setdefault("b49", {})["baseline_t"] = _iso(now_utc())
+    count(state, "baseline.calls")
+    try:
+        b48 = {info["id"]: int(info.get("score") or 0) for info in baseline_score(items, state)
+               if isinstance(info, dict) and isinstance(info.get("id"), int) and 0 <= info["id"] < len(items)}
+    except Exception as error:
+        count(state, "baseline.failed")
+        log.warning("B48 baseline sample failed: %s", str(error)[:120])
+        return
+    b49 = {}
+    for _, info, headline in ranked:
+        b49[next(n for n, item in enumerate(items) if item is headline)] = int(info.get("score_any", info.get("score")) or 0)
+    entries = []
+    for n, item in enumerate(items):
+        old, new = b48.get(n, 0), b49.get(n, 0)      # 0 = not listed (under SCORED_FROM)
+        count(state, "baseline.items")
+        if old == new or (old < SCORED_FROM and new < SCORED_FROM):
+            continue
+        count(state, "baseline.differ")
+        crossed = (old >= THRESHOLD) != (new >= THRESHOLD)
+        omitted = old >= NOTED and new < SCORED_FROM
+        if crossed:
+            count(state, "baseline.crossed_up" if new > old else "baseline.crossed_down")
+        if omitted:
+            count(state, "baseline.omitted")
+        if crossed or omitted:
+            entries.append({"t": _iso(now_utc()), "title": item["title"][:160], "verdict": "baseline",
+                            "b48": old or None, "b49": new or None, "why": ("B49 prompt left out a headline B48 "
+                            "kept" if omitted else "the alert bar crossed between the prompts"),
+                            "mode": gold_lens.FILTER})
+    gold_lens.record(entries)
+
+
 def _rank_headlines(scores, items):
     """[(score, score_info, headline)] from the AI scores, best first. Ignores ids that do not match a headline."""
     ranked = [(int(info.get("score") or 0), info, items[info["id"]]) for info in scores
@@ -1097,15 +1357,23 @@ def scan_headlines(state):
         changed = True
         state["ai_calls"]["n"] += 1
         try:
-            ranked = _rank_headlines(score(items, state), items)
+            ranked = gold_triage(state, _rank_headlines(score(items, state), items), items)
             state["fails"] = 0
             log.info("scored %d of %d headlines at %d+: %s", len(ranked), len(items), SCORED_FROM,
                      [(value, info.get("story"), item["title"][:50], info.get("why")) for value, info, item in ranked[:5]])
             for item in items:
-                state["seen"][item["h"]] = now_utc().isoformat()
+                if not item.get("_retry"):         # B49.1: an omitted gold-driver headline is judged once more
+                    state["seen"][item["h"]] = now_utc().isoformat()
             picked += _classify(state, ranked)
+            if _baseline_due(state):
+                try:
+                    _baseline_sample(state, items, ranked)
+                except Exception as error:          # a check only: never let it touch the run
+                    log.warning("B48 baseline comparison failed: %s", str(error)[:120])
         except Exception as error:
+            count(state, "score.failed")
             _record_ai_failure(state, error)
+    changed = _age_out_deferred(state) or changed
     # after scoring, so a new 7 is checked against the market in the same run; re-checking costs no AI
     waiting = picked + _check_watch(state)
     picked = _one_per_story(waiting)
@@ -1166,6 +1434,7 @@ def main():
     if not (state.get("b44") or {}).get("since"):
         stamp(state)            # B44's first run: the deployment time and build, for the 22 Dec review
         changed = True
+    changed = stamp_b49(state) or changed
     try:
         mem.fill_outcomes()  # grade past alerts that have reached 1h / 4h / 24h
     except Exception as error:

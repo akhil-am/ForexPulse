@@ -1,0 +1,58 @@
+name: B49 gold replay
+
+# Two reports, by hand from the Actions tab. Neither commits anything; the report is attached to the run.
+#   replay (paid, about Rs 2-8): re-scores past headlines with the B49 gold-first scorer against the scores they had
+#          then (genuine B48 scores) - exclusions, downgrades, overrides, rescues, omissions, prompt drift, latency.
+#   shadow (free, no AI call): summarises gold_shadow.jsonl and the B49 counters into the same categories, with the
+#          real analysis latency.
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "replay (paid, about Rs 2-8) or shadow (free summary of the shadow log)"
+        required: false
+        default: "replay"
+        type: choice
+        options: [replay, shadow]
+      since:
+        description: "First day to replay (YYYY-MM-DD)"
+        required: false
+        default: "2026-12-10"
+
+jobs:
+  replay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements-news.txt
+
+      - run: pip install -r requirements-news.txt
+
+      - name: Report
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_MODEL: ${{ vars.GEMINI_MODEL }}
+          GEMINI_SCORE_MODEL: ${{ vars.GEMINI_SCORE_MODEL }}
+          REPLAY_MODE: ${{ github.event.inputs.mode || 'replay' }}
+          REPLAY_SINCE: ${{ github.event.inputs.since || '2026-12-10' }}
+        run: |
+          python gold_replay.py
+          report=gold_replay_report.json
+          if [ "$REPLAY_MODE" = "shadow" ]; then report=gold_shadow_report.json; fi
+          {
+            echo "## B49 gold report ($REPLAY_MODE)"
+            echo '```json'
+            cat "$report"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: gold-${{ github.event.inputs.mode || 'replay' }}-report
+          path: gold_*_report.json

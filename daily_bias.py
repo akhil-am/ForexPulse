@@ -35,6 +35,7 @@ import yfinance as yf
 
 import assets
 import bot_memory as mem
+import gold_lens
 import rolls
 from botlog import get_logger
 
@@ -45,7 +46,8 @@ LOG = Path("daily_bias_log.json")  # every view, with prices at the time and wha
 LOG_DAYS = 120
 # bumped when the prompt changes, so a stored view is rebuilt on the new one; switching Nasdaq off or on
 # changes the prompt too, so it rebuilds then as well
-VERSION = 4 if assets.NASDAQ else 5
+# B49: the gold lens (GOLD_LENS, on by default) changes the prompt and adds the DRIVERS line: 6/7; off: 4/5 as before
+VERSION = (4 if assets.NASDAQ else 5) + (2 if gold_lens.LENS else 0)
 BACKDROP_DAYS = 7                # releases this far back set the backdrop (the Fed, CPI, jobs)
 BACKDROP_MAX = 20
 TREND_SYMBOLS = {name: symbol for name, symbol in {"Gold": "GC=F", "Nasdaq": "NQ=F", "Oil (WTI)": "CL=F",
@@ -73,7 +75,11 @@ _RESTS = [(key, rest) for key, rest in (("NASDAQ", "- <one sentence, 20 words at
 VIEW_LINES = "\n".join(f"{key}: {_LABELS7 if i == 0 else '<one of the same seven>'} bias "
                        f"{'- <one sentence, 20 words at most: why, today>' if i == 0 else rest}"
                        for i, (key, rest) in enumerate(_RESTS))
-N_LINES = {10: "ten", 11: "eleven"}.get(len(_RESTS) + 7, str(len(_RESTS) + 7))
+_N = len(_RESTS) + 7 + (1 if gold_lens.LENS else 0)
+N_LINES = {10: "ten", 11: "eleven", 12: "twelve"}.get(_N, str(_N))
+# B49: for gold, which forces dominate and which pull against them; what would change the view stays in WATCH
+DRIVERS_LINE = ("\nDRIVERS: <for gold: dominant - the force in charge now and the evidence it is; against - what pulls the "
+                "other way, or 'none clear'>" if gold_lens.LENS else "")
 N_ASSETS = {3: "three", 4: "four"}.get(len(_RESTS), str(len(_RESTS)))
 FORCE = {"slight": "slightly ", "strong": "strongly ", "normal": ""}
 
@@ -343,7 +349,7 @@ asset moved between each headline and the bot's alert on it, summed over the sto
 THE MARKET'S VERDICT ON ALL TODAY'S NEWS: {news_verdict(records) or "not measured"}
 HOW OFTEN EACH ASSET WAS CALLED WHICH WAY TODAY (every alert counted once): {tally(records) or "none"}
 {before}{feedback}
-HOW TO JUDGE (rules about evidence, not about markets: they hold whatever is driving the day):
+{gold_lens.lens("day") + chr(10) if gold_lens.LENS else ""}HOW TO JUDGE (rules about evidence, not about markets: they hold whatever is driving the day):
 - Find the driver from what moved. Line up each asset's moves (24 hours, the trend, after each story) with the
   dollar, the 10-year yield, the releases and the stories. The driver is whatever lines up with the moves today -
   it can be rates, the dollar, war, oil supply, growth or trade, and it can change from day to day.
@@ -364,7 +370,7 @@ HOW TO JUDGE (rules about evidence, not about markets: they hold whatever is dri
 OUTPUT FORMAT. Reply with ONLY these {N_LINES} lines, plain text, no markdown, nothing before or after:
 THEME: <the day's main driver in 8 words at most, written as a headline>
 {VIEW_LINES}
-STORY: <2 short sentences: what today is really about, and why it matters for these {N_ASSETS}>
+STORY: <2 short sentences: what today is really about, and why it matters for these {N_ASSETS}>{DRIVERS_LINE}
 OUTLOOK: <one sentence: how the rest of the day leans, naming the release still to come that matters most, if any>
 CHANGED: <one short sentence against your earlier day view above, or 'First view today'>
 CONFIDENCE: <Low|Medium|High> - <10 words at most>
@@ -525,6 +531,7 @@ def refresh(records, ask, snapshot_fn, now=None, trend_fn=None, report=None):
             "story": said.get("STORY"),
             "confidence": mem.confidence(text),
             "check": line(text, "CHECK"),
+            "drivers": line(text, "DRIVERS") if gold_lens.LENS else None,   # B49: gold's dominant and opposing forces
             "why": [w for w in why if not w.startswith("waiting")][:6],   # B44: what prompted this rebuild
             "text": text,
         }

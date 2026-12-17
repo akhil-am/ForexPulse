@@ -50,6 +50,8 @@ jobs:
           TELEGRAM_CHAT_IDS: ${{ secrets.TELEGRAM_CHAT_IDS }}
           CURRENCIES: "USD,EUR,GBP,JPY,CNY"
           TRACK_NASDAQ: ${{ vars.TRACK_NASDAQ }}   # on = follow Nasdaq too (unset or off = Gold, Oil, Dollar only; assets.py)
+          GOLD_LENS: ${{ vars.GOLD_LENS }}           # B49: on (default) = release analyses reason through gold's transmission channels; off = B48 prompts
+          RELEASE_FILTER: ${{ vars.RELEASE_FILTER }} # B49: shadow (default) = log which pre-release analyses would be skipped; on = skip them for conditional releases; off = never
           EXTRA_KEYWORDS: "Crude Oil Inventories,OPEC,Unemployment Claims,ISM,PMI,FOMC Meeting Minutes,Fed Chair"
         run: python news_analysis.py
 

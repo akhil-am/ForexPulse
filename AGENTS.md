@@ -23,6 +23,9 @@ Entry points are the workflows' `run:` lines: `news_analysis.py`, `news_monitor.
 | `schedule_jobs.py` | Creates the one-off cron-job.org timers; paced and idempotent |
 | `formatting.py` | Telegram HTML layout (headers, event blocks, price block, brief) |
 | `assets.py` | Which markets are followed: Nasdaq behind `TRACK_NASDAQ` (off by default); `strip()` hides its past calls when reading |
+| `gold_lens.py` | B49 gold-centric triage: the scorer's compact gold verdict, validated by `check()`; `decide()` (only a high-confidence irrelevant verdict may lower a score; A/B never lowers; protected-keyword safety net and material-change guard); gold-driver words for discovery priority and required verdicts; the gold lens for analysis prompts; release tiers. Switches: `GOLD_SCORING`, `GOLD_FILTER` (shadow by default), `GOLD_PROTECT`, `GOLD_LENS`, `RELEASE_FILTER`, `GOLD_DISCOVERY`, `GOLD_BASELINE` |
+| `gold_replay.py` | B49 validation reports (workflow "B49 gold replay", run by hand): `replay` re-scores past headlines against their B48 scores (paid); `shadow` summarises the shadow log (free) |
+| `tests/test_b49_offline.py` | B49.1 regression tests, offline: `python -m unittest tests.test_b49_offline` |
 | `bot_memory.py` | History records, outcome grading, history prompt blocks, conclusion parse/render |
 | `gemini_client.py` | All Gemini calls: model discovery, quota-aware fallback |
 | `botlog.py` | Logging with timestamps; `mask_secrets()` scrubs any text before it is logged or sent |
