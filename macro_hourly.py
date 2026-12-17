@@ -397,7 +397,12 @@ def due(state, records, now):
     releases = new_releases(state, records, now)
     done = state["slot"].get("done")
     slot = _slot(now - timedelta(hours=1))
-    hour_due = done is None or done < slot
+    if done is None:
+        # the first run in hourly mode: nothing has been collected yet, so the first read is after this hour. The
+        # view in force (legacy) stays until then; a release still reads at once
+        state["slot"]["done"] = done = slot
+        reasons.append("first run in hourly mode: collecting; the first read follows the hour")
+    hour_due = done < slot
     if hour_due and done is not None:
         missed = int((_slot_start(slot) - _slot_start(done)).total_seconds() // 3600)
         if missed > 1:

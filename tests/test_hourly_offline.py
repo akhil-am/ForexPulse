@@ -121,6 +121,7 @@ class Base(unittest.TestCase):
 
     def fresh(self, titles, minutes_ago=50):
         state = mh.blank()
+        state["slot"]["done"] = "2026-12-17T12"          # running in hourly mode before this hour
         mh.collect(state, [raw(t, minutes_ago) for t in titles], CLOCK[0] - timedelta(minutes=minutes_ago - 2))
         return state
 
@@ -475,6 +476,7 @@ class Compatibility(Base):
 class Capacity(Base):
     def test_23_burst_over_capacity(self):
         state = mh.blank()
+        state["slot"]["done"] = "2026-12-17T12"
         titles = [f"Tanker {n} reports delay at port number {n}" for n in range(400)]
         mh.collect(state, [raw(t, 50) for t in titles], CLOCK[0] - timedelta(minutes=48))
         self.assertEqual(len(state["buffer"]), 400)
@@ -525,6 +527,42 @@ class Capacity(Base):
         self.assertEqual(entry["attempts"], 2)                     # two API requests, one billed answer
         self.assertEqual((entry["prompt"], entry["thinking"]), (9000, 3000))
         self.assertGreater(entry["usd"], 0)
+
+
+
+class GoLive(Base):
+    def test_25_first_run_collects_then_reads_after_the_hour(self):
+        state = mh.blank()
+        mh.collect(state, [raw("Oil surges as OPEC cuts output", 3)], CLOCK[0])
+        gemini = Gemini()
+        report = self.step(state, gemini)
+        self.assertEqual(gemini.calls, 0)
+        self.assertTrue(any("first run" in r for r in report["reasons"]))
+        self.step(state, gemini, now=datetime(2026, 12, 17, 15, 3, tzinfo=timezone.utc))
+        self.assertEqual(gemini.calls, 1)
+        self.assertTrue(all(i["status"] == "processed" for i in state["buffer"]))
+
+    def test_25b_first_run_still_reads_a_release(self):
+        state = mh.blank()
+        CLOCK[0] = datetime(2026, 12, 17, 14, 32, tzinfo=timezone.utc)
+        gemini = Gemini()
+        self.step(state, gemini, records=[RELEASE])
+        self.assertEqual(gemini.calls, 1)
+
+    def test_26_recaps_get_the_hourly_reads(self):
+        import monthly_recap
+        state = self.fresh(["Oil surges as OPEC cuts output"])
+        self.step(state, Gemini())
+        self.step(state, Gemini(), now=CLOCK[0] + timedelta(hours=1))
+        start, end = CLOCK[0] - timedelta(days=7), CLOCK[0] + timedelta(hours=2)
+        lines, total = monthly_recap._news([], start=start, end=end)
+        self.assertEqual(total, 0)
+        self.assertEqual(len(lines), 1)                         # one theme, two reads
+        self.assertIn("hourly macro read: Rates and the dollar lead gold", lines[0])
+        self.assertIn("2 hourly reads", lines[0])
+        # legacy windows: no hourly entries, the same lines as before
+        daily_bias.LOG.write_text(json.dumps([dict(e, mode=None) for e in json.loads(daily_bias.LOG.read_text())]))
+        self.assertEqual(monthly_recap._news([], start=start, end=end), ([], 0))
 
 
 if __name__ == "__main__":

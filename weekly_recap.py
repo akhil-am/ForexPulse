@@ -86,7 +86,7 @@ def message(ask=None, now=None):
         records = [r for r in mem._records() if not r.get("backfill")]
         events = monthly._events_in(records, start, end)
         facts = monthly._facts(events)[:MAX_FACTS]
-        news, total = monthly._news(events)
+        news, total = monthly._news(events, start=start, end=end)
         if len(facts) + len(news) < MIN_EVENTS:
             log.info("only %d releases and %d news stories logged this week; skipping the recap", len(facts), len(news))
             return None

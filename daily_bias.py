@@ -561,6 +561,8 @@ def _log_view(payload, snapshot):
     entry = {"id": f"day|{payload['built']}", "t": payload["built"], "title": payload.get("theme") or "Day view",
              "bias": payload["bias"], "strength": payload.get("strength") or {},
              "confidence": payload.get("confidence"), "ref": ref, "out": {}}
+    if payload.get("mode"):
+        entry["mode"] = payload["mode"]          # hourly mode only (macro_hourly.py): the recaps read these entries
     cutoff = (datetime.fromisoformat(payload["built"]) - timedelta(days=LOG_DAYS)).isoformat()
     kept = [e for e in _load_log() if e.get("t", "") >= cutoff and e.get("id") != entry["id"]]
     LOG.write_text(json.dumps(kept + [entry], indent=1))

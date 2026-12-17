@@ -3,7 +3,8 @@
 Three levels, fastest first. None of them overwrites data written after the switch.
 
 ## 1. Switch back (seconds, no code change) - use this first
-Repo -> Settings -> Secrets and variables -> Actions -> Variables: set `NEWS_ANALYSIS_MODE` to `legacy` (or delete it).
+Repo -> Settings -> Secrets and variables -> Actions -> Variables -> New repository variable: `NEWS_ANALYSIS_MODE` =
+`legacy`. (Deleting it does NOT switch back: the workflows default to `hourly` when it is unset.)
 
 - The next monitor run is the legacy pipeline again: scoring, stories, breaking analysis, shocks, gold shadow, day view.
 - Legacy reads the last hourly view in `daily_bias.json` as its previous view and rebuilds as soon as a new alert or
@@ -12,7 +13,7 @@ Repo -> Settings -> Secrets and variables -> Actions -> Variables: set `NEWS_ANA
   scoring calls). Headlines still pending in `macro_state.json` are not re-read by legacy; they stay in the file.
 - `macro_state.json` stays in the repo untouched (legacy never writes it), so switching back to hourly later resumes
   from it. Delete it only if you want a clean start; nothing else reads it.
-- Set it on publish-app too? No: both workflows read the same repo variable.
+- Both workflows (news-monitor and publish-app) read the same repo variable: one setting switches both.
 
 ## 2. Revert the code (minutes) - if the switch is not enough
 Code and data are separate commits. Revert only the merge of `feature/hourly-macro-engine`:

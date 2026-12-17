@@ -69,7 +69,7 @@ jobs:
           GOLD_SHADOW_BUDGET: ${{ vars.GOLD_SHADOW_BUDGET }}   # B49.2: gold-only shadow calls a day, apart from MONITOR_AI_BUDGET; unset = 30
           MONITOR_AI_BUDGET: ${{ vars.MONITOR_AI_BUDGET }}   # headline-scoring calls a day; unset = 150 (B49.1; was a fixed 100, used up by 22:00 IST)
           HEADLINES_PER_RUN: ${{ vars.HEADLINES_PER_RUN }}   # headlines per scoring call; unset = 40 (as before)
-          NEWS_ANALYSIS_MODE: ${{ vars.NEWS_ANALYSIS_MODE }}   # legacy (unset, default) = the B49.2 pipeline as before; hourly = collect without AI, one macro read an hour or at once after a release (macro_hourly.py)
+          NEWS_ANALYSIS_MODE: ${{ vars.NEWS_ANALYSIS_MODE || 'hourly' }}   # LIVE since 17 Dec 2026: hourly (unset, default here) = collect without AI, one macro read an hour or at once after a release (macro_hourly.py); set the repo variable to legacy to switch back to the B49.2 pipeline
           MACRO_MAX_HEADLINES: ${{ vars.MACRO_MAX_HEADLINES }}   # hourly mode: headlines one read takes; the rest wait for the next read (unset = 160)
           MACRO_DAY_CAP: ${{ vars.MACRO_DAY_CAP }}   # hourly mode: macro calls a day, all triggers and retries (unset = 40)
           MACRO_QUIET_MINUTES: ${{ vars.MACRO_QUIET_MINUTES }}   # hourly mode: a quiet hour is re-read only after this (unset = 55)

@@ -2,8 +2,10 @@
 
 > Collect continuously. Analyse collectively. Reason once per hour. Preserve technical intelligence. Execute independently.
 
-Status: **built and tested offline on `feature/hourly-macro-engine`. Not deployed. Production stays on legacy.**
-Switch: repo variable `NEWS_ANALYSIS_MODE` = `legacy` (unset, the default) or `hourly`.
+Status: **LIVE since 17 Dec 2026 ~23:55 IST**, switched on early at the owner's explicit request (the PaperLab
+comparison window ran to 18 Dec 20:33 IST). Merged into `main`.
+Switch: repo variable `NEWS_ANALYSIS_MODE`. The two workflows default to `hourly` when it is unset (the session could
+not set repo variables); set it to `legacy` to switch back. In code (tests, other jobs) the default stays `legacy`.
 
 ## 1. Backup references
 
@@ -102,13 +104,13 @@ entry per read, graded at 1h/4h/24h exactly like before.
 | Phone notifications | release pushes; breaking rings (9-10 scores); shock rings | Release pushes unchanged. **No breaking rings** (nothing is scored). Shock rings kept within the same 3-a-day budget, as a plain price message |
 | `gemini_usage` | purpose from the caller | New purposes: "hourly macro", "release macro", "macro retry"; attempts (API requests), tokens incl. thinking, cost per call as before |
 | PaperLab | `chart_read.json`, `chart_watch.json`, `market_state/GOLD.json` | Not written by the hourly engine (test 19); schemas unchanged |
-| `weekly_recap.py`, `monthly_recap.py` | breaking alerts with a bias, as stories | **Gap:** no new breaking alerts in hourly mode, so the recaps' breaking-news section thins out to nothing over a week. Releases are unaffected. Follow-up before or soon after go-live: feed them the hourly story memory and the read's relevant groups (`news_log.json`). Not changed in this build |
+| `weekly_recap.py`, `monthly_recap.py` | breaking alerts with a bias, as stories | No new breaking alerts in hourly mode, so `monthly_recap._news` adds the hourly reads in the window (entries of `daily_bias_log.json` marked `mode: hourly`), one line per theme with its view and how many reads had it. Windows without hourly reads are unchanged (test 26) |
 | Telegram commands, outcome grading, rates trial, B44/B49 stamps | - | Unchanged |
 
 ## 5. Configuration
 | Repo variable | Default | Meaning |
 |---|---|---|
-| `NEWS_ANALYSIS_MODE` | `legacy` | `hourly` turns the engine on (news-monitor and publish-app read it) |
+| `NEWS_ANALYSIS_MODE` | `hourly` in the two workflows (`legacy` in code) | `legacy` switches back to the B49.2 pipeline (news-monitor and publish-app read it) |
 | `MACRO_MAX_HEADLINES` | 300 | headlines per read; the rest wait |
 | `MACRO_DAY_CAP` | 40 | macro calls a day, all triggers and retries |
 | `MACRO_QUIET_MINUTES` | 55 | a quiet hour is re-read only after this |
@@ -119,7 +121,7 @@ variables (`MONITOR_AI_BUDGET`, `HEADLINES_PER_RUN`, `GOLD_*` shadow switches, `
 `STORY_MATERIAL_BYPASS`) have no effect; leave them as they are for rollback. `GOLD_LENS` and `GOLD_DISCOVERY` still apply.
 
 ## 6. Tests
-`python -m unittest tests.test_hourly_offline -v` - 27 tests for the brief's 24 cases (Gemini mocked; 01 collection
+`python -m unittest tests.test_hourly_offline -v` - 30 tests (25-26: go-live first run, recaps) for the brief's 24 cases (Gemini mocked; 01 collection
 without AI, 02 exact/URL duplicates, 03 similar, 04 material differences kept, 05 protected kept and first, 06
 persistence and corrupt state, 07 one call per slot, 08 duplicate invocation and lost save, 09 missed runs, 10 timeout /
 invalid / incomplete output, 11 recovery, 12 release, 13 duplicate release, 14 release + hour, 15 breaking waits, 16
@@ -167,8 +169,10 @@ numbers. Verify with the ledger after a live trial ("hourly macro", "release mac
 - The ten reasoning questions were rewritten from the brief's description (the working copy kept the requirement,
   not the exact list): check `macro_hourly.QUESTIONS` against your list.
 - At-least-once, not exactly-once (section 2).
-- Breaking alerts stop growing the Record tab's breaking statistics in hourly mode, and the weekly and monthly recaps
-  lose their breaking-news input (section 4) until they are fed from the hourly reads.
+- Go-live: the first run in hourly mode only collects; the first read follows the next full hour, and the legacy view
+  stays in force until then (a release still reads at once).
+- Breaking alerts stop growing the Record tab's breaking statistics in hourly mode. The recaps see the hourly reads'
+  themes instead of individual breaking stories.
 
 ## 10. Deployment checklist (only with the owner's approval, after the PaperLab comparison ends 18 Dec 20:33 IST)
 1. Create the `pre-hourly-macro` tag (section 1).
