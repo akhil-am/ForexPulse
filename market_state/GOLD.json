@@ -2,9 +2,9 @@
  "asset": "Gold",
  "symbol": "GC=F",
  "source": "bridge GC=F 1h/15m, completed candles",
- "updated": "2026-12-17T20:51:29+00:00",
- "last_candle": "2026-12-17T20:30:00+00:00",
- "price": 3731.300048828125,
+ "updated": "2026-12-17T21:02:15+00:00",
+ "last_candle": "2026-12-17T20:45:00+00:00",
+ "price": 3724.10009765625,
  "zones": {
   "GOLD-1H-FVG-bear-20261210T1500Z": {
    "tf": "1H",
@@ -182,7 +182,7 @@
    "first_seen": "2026-12-16T04:02:12+00:00",
    "state": "touched 4x, 73% in",
    "displacement": false,
-   "rvol": 1.7,
+   "rvol": 1.5,
    "history": [
     [
      "2026-12-16T04:02:12+00:00",
@@ -302,7 +302,7 @@
    "first_seen": "2026-12-17T03:02:17+00:00",
    "state": "fresh",
    "displacement": false,
-   "rvol": 0.8,
+   "rvol": 0.6,
    "history": [
     [
      "2026-12-17T03:02:17+00:00",
@@ -314,17 +314,21 @@
    "tf": "4H",
    "kind": "OB",
    "side": "bear",
-   "lo": 3874.1535,
+   "lo": 3878.8905,
    "hi": 3890.9853,
    "created": "2026-11-17T19:00:00+00:00",
    "first_seen": "2026-12-17T20:02:20+00:00",
-   "state": "touched 1x, 42% in",
+   "state": "touched 1x, 19% in",
    "displacement": true,
    "rvol": null,
    "history": [
     [
      "2026-12-17T20:02:20+00:00",
      "touched 1x, 42% in"
+    ],
+    [
+     "2026-12-17T21:02:15+00:00",
+     "touched 1x, 19% in"
     ]
    ]
   },
@@ -480,7 +484,7 @@
    "first_seen": "2026-12-17T03:02:17+00:00",
    "state": "fresh",
    "displacement": false,
-   "rvol": 0.8,
+   "rvol": 0.6,
    "history": [
     [
      "2026-12-17T03:02:17+00:00",
@@ -533,7 +537,7 @@
    "created": "2026-12-17T17:30:00+00:00",
    "first_seen": "2026-12-17T18:02:59+00:00",
    "state": "touched 1x, 5% in",
-   "displacement": false,
+   "displacement": true,
    "rvol": 2.2,
    "history": [
     [
@@ -1594,7 +1598,7 @@
    "name": "yesterday's high",
    "level": 3727.2,
    "kind": "high",
-   "status": "swept 2026-12-17T18:30:00+00:00"
+   "status": "swept 2026-12-17T20:45:00+00:00"
   },
   "GOLD-PDL-2026-12-16": {
    "name": "yesterday's low",
@@ -1638,6 +1642,12 @@
    "kind": "low",
    "status": "swept 2026-12-17T16:00:00+00:00"
   },
+  "GOLD-EQH-1H-20261217T1800Z": {
+   "name": "equal highs 1H",
+   "level": 3739.7,
+   "kind": "high",
+   "status": "untaken"
+  },
   "GOLD-EQL-1H-20261217T0100Z": {
    "name": "equal lows 1H",
    "level": 3670.2,
@@ -1676,7 +1686,7 @@
     "higher high",
     "lower low"
    ],
-   "swing_high": 3718.199951171875,
+   "swing_high": 3739.10009765625,
    "swing_low": 3679.5,
    "last_event": {
     "kind": "CHoCH",
@@ -1702,7 +1712,7 @@
     "level": 3718.199951171875,
     "t": "2026-12-17T17:30:00+00:00",
     "vol": 2.2,
-    "disp": false,
+    "disp": true,
     "failed": null
    }
   }
@@ -1710,11 +1720,11 @@
  "failed_areas": [
   {
    "tf": "1H",
-   "kind": "breaker",
+   "kind": "IFVG",
    "side": "bear",
-   "lo": 3694.60009765625,
-   "hi": 3734.5,
-   "failed": "2026-12-16T08:00:00+00:00",
+   "lo": 3726.0,
+   "hi": 3735.60009765625,
+   "failed": "2026-12-15T20:00:00+00:00",
    "retested": true
   },
   {
@@ -2054,41 +2064,41 @@
   }
  ],
  "measures_now": {
-  "t": "2026-12-17T20:51:29+00:00",
+  "t": "2026-12-17T21:02:15+00:00",
   "leg_1h": {
-   "dir": "down",
-   "atr": 2.8,
-   "eff": 0.39,
+   "dir": "up",
+   "atr": 4.0,
+   "eff": 1.0,
    "vol": 2.3
   },
   "leg_15m": {
    "dir": "up",
    "atr": 1.6,
-   "eff": 0.33,
+   "eff": 0.32,
    "vol": 0.5
   },
   "effort": {
    "vol": 0.3,
-   "body": 0.5,
-   "progress": 1.0,
-   "per_vol": 1.11
+   "body": 0.4,
+   "progress": 0.5,
+   "per_vol": 0.52
   },
   "regime": {
    "1H": "mixed",
-   "15m": "trending"
+   "15m": "mixed"
   },
-  "flow": 0.4,
+  "flow": 0.5,
   "pressure_tests": 0
  },
  "freshness": {
-  "last_candle_end": "2026-12-17T20:45+00:00",
-  "age_minutes": 6,
+  "last_candle_end": "2026-12-17T21:00+00:00",
+  "age_minutes": 2,
   "missing_24h": 0,
   "duplicates": 0,
   "volume": true,
   "rolled": true,
   "roll_window": false,
-  "session": "New York"
+  "session": "after hours"
  },
  "read_zones": {
   "GOLD-1H-FVG-bear-20261210T1500Z": {
@@ -4607,9 +4617,9 @@
    "status": "open",
    "thesis": "T20261217-0502-1H",
    "revision": 8,
-   "checked_to": "2026-12-17T20:30:00+00:00",
+   "checked_to": "2026-12-17T20:45:00+00:00",
    "straddle": "the 15m candle to 12:00 am was forming at the read: its close counted, its range not",
-   "bars": 9,
+   "bars": 10,
    "best": 0.17
   },
   {
@@ -4668,9 +4678,9 @@
    "status": "open",
    "thesis": "T20261217-0502-1H",
    "revision": 9,
-   "checked_to": "2026-12-17T20:30:00+00:00",
+   "checked_to": "2026-12-17T20:45:00+00:00",
    "straddle": "the 15m candle to 12:30 am was forming at the read: its close counted, its range not",
-   "bars": 7,
+   "bars": 8,
    "best": 0.5
   },
   {
@@ -4729,9 +4739,9 @@
    "status": "open",
    "thesis": "T20261217-0502-1H",
    "revision": 10,
-   "checked_to": "2026-12-17T20:30:00+00:00",
+   "checked_to": "2026-12-17T20:45:00+00:00",
    "straddle": "the 15m candle to 1:00 am was forming at the read: its close counted, its range not",
-   "bars": 5,
+   "bars": 6,
    "touch": "2026-12-17T19:30:00+00:00",
    "best": 0.39,
    "area_result": {
@@ -4765,11 +4775,11 @@
    "status": "open",
    "thesis": null,
    "revision": null,
-   "checked_to": "2026-12-17T20:30:00+00:00",
+   "checked_to": "2026-12-17T20:45:00+00:00",
    "straddle": "the 15m candle to 1:00 am was forming at the read: its close counted, its range not",
-   "bars": 5,
+   "bars": 6,
    "touch": "2026-12-17T19:30:00+00:00",
-   "best": 0.1,
+   "best": 0.2,
    "stalled": "2026-12-17T20:30:00+00:00",
    "area_result": {
     "t": "2026-12-17T19:30:00+00:00",
@@ -4802,20 +4812,12 @@
    "invalidation_direction": "below",
    "status": "open",
    "thesis": "T20261217-0502-1H",
-   "revision": 11
+   "revision": 11,
+   "checked_to": "2026-12-17T20:45:00+00:00",
+   "straddle": "the 15m candle to 2:30 am was forming at the read: its close counted, its range not"
   }
  ],
  "narrative": [
-  {
-   "key": "sweep-today's London low-20261217T1515",
-   "t": "2026-12-17T15:31:44+00:00",
-   "text": "[early] swept today's London low 3,689.4 and closed back (RVOL 0.9) (inside a 15m range)"
-  },
-  {
-   "key": "exp-2026-12-17T14:12:57+00:00-1-open-True-False",
-   "t": "2026-12-17T15:31:44+00:00",
-   "text": "expectation alternative bearish 1H (read 7:42 pm): \"Bear displacement continues through 3,689.4 protected low, targeting 15m bull OB at 3,675.9\"; at its area expected continuation, got weak reaction - observed; open, 5 o"
-  },
   {
    "key": "exp-2026-12-17T14:23:26+00:00-0-open-True-False",
    "t": "2026-12-17T15:53:46+00:00",
@@ -5105,6 +5107,16 @@
    "key": "read-2026-12-17T20:51:29+00:00",
    "t": "2026-12-17T20:51:29+00:00",
    "text": "AI read: Bullish Slight, developing weakness, thesis T20261217-0502-1H maintained, Bulls deteriorating - primary: Price consolidates above 3,722.1, breaking 3,735.6 to test the 3,748.2 4H protected swing high"
+  },
+  {
+   "key": "sweep-yesterday's high-20261217T2045",
+   "t": "2026-12-17T21:02:15+00:00",
+   "text": "[early] swept yesterday's high 3,727.2 and closed back (RVOL 0.4) (inside a 15m range)"
+  },
+  {
+   "key": "pullback-20261217T2000",
+   "t": "2026-12-17T21:02:15+00:00",
+   "text": "[early] 15m pullback against the 1H trend is 87% of the leg before"
   }
  ],
  "theses": [
