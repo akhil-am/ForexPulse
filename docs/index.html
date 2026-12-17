@@ -323,7 +323,7 @@ var DATA = null, FAILED = false;
 var PENDING = {};       // alerts that arrived inside a notification, before the data file had them
 /* Shown in the footer so you can tell at a glance which build your phone is actually running.
    Bump it whenever this file changes; if the footer still shows the old one, you are on a cache. */
-var BUILD = "b50.1";
+var BUILD = "b50.1-h1";
 
 function esc(s){ return String(s == null ? "" : s).replace(/[&<>"]/g, function(c){
   return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]; }); }
@@ -921,7 +921,11 @@ function biasBlock(){
     (b.day.drivers ? '<p class="instruments" style="margin:8px 2px 0"><b style="color:var(--mute)">Gold drivers:</b> ' +
       esc(b.day.drivers) + "</p>" : "") +
     (b.day.check ? '<p class="instruments" style="margin:8px 2px 0"><b style="color:var(--mute)">Prices vs headlines:</b> ' +
-      esc(b.day.check) + (b.day.confidence ? " · " + esc(b.day.confidence) + " confidence" : "") + "</p>" : ""));
+      esc(b.day.check) + (b.day.confidence ? " · " + esc(b.day.confidence) + " confidence" : "") + "</p>" : "") +
+    /* hourly mode: when the view was read, why, and whether it is out of date */
+    (b.day.mode === "hourly" ? '<p class="instruments" style="margin:8px 2px 0"><b style="color:var(--mute)">Last read:</b> ' +
+      esc(timeOf(b.day.t)) + " IST · " + (String(b.day.trigger || "").indexOf("release") === 0 ? "after a release" : "hourly") +
+      (b.day.stale ? ' · <b class="down">out of date - the last read failed or was skipped</b>' : "") + "</p>" : ""));
   }
   if (b.week && b.week.views) { labels.push("WEEK"); slides.push(recapSlide(b.week, "week")); }
   if (b.month && b.month.views) { labels.push("MONTH"); slides.push(recapSlide(b.month, "month")); }
@@ -1048,7 +1052,9 @@ function notedBlock(){
   var all = DATA.noted || [];
   if (!all.length) return "";
   var open = NOTED_OPEN ? all : all.slice(0, 4);
-  return '<div class="sec">ALSO IN THE NEWS <span>· seen, no alert</span></div>' +
+  return (DATA.noted_mode === "hourly"
+      ? '<div class="sec">NEWS <span>· collected, read by the hourly macro view</span></div>'
+      : '<div class="sec">ALSO IN THE NEWS <span>· seen, no alert</span></div>') +
     '<div class="list">' + open.map(noteRow).join("") + "</div>" +
     (all.length > open.length ? '<button type="button" class="more" id="notedmore">Show ' +
       (all.length - open.length) + " more</button>" : "");

@@ -45,6 +45,8 @@ PURPOSES = {                         # code location -> plain name; anything els
     "gold_replay.run_arm": "B49 replay (one-off)",
     "news_analysis._reassess_late": "post-release reassessment (late figures)",
     "news_analysis._send_pre_release": "pre-release analysis", "news_analysis._post_release_step": "post-release analysis",
+    "macro_hourly._hourly_call": "hourly macro", "macro_hourly._release_call": "release macro",
+    "macro_hourly._retry_call": "macro retry",
     "chart_read": "technical view", "daily_bias": "day view", "weekly_preview": "week ahead",
     "healthcheck": "health check", "backfill_history": "backfill", "chart_bench": "technical benchmark (paid test)",
 }

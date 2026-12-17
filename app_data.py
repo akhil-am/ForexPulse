@@ -19,6 +19,7 @@ import chart_read
 import daily_bias
 import formatting as fmt
 import gemini_usage
+import macro_hourly
 from botlog import get_logger
 
 log = get_logger("appdata")
@@ -311,12 +312,30 @@ def _summary(calls):
 
 # ---------------------------------------------------------------- what is coming
 def noted(now=None, hours=24, limit=12):
-    """Headlines that mattered but got no alert of their own, newest first: the app lists them on Today."""
+    """Headlines that mattered but got no alert of their own, newest first: the app lists them on Today.
+    Hourly mode: the collected headlines with their status (waiting, weighed in a read, read) - never a bias."""
+    if macro_hourly.MODE == "hourly":
+        try:
+            return macro_hourly.feed(macro_hourly.load(), now, limit)
+        except Exception as error:
+            log.warning("hourly news feed unavailable: %s", str(error)[:100])
+            return []
     since = ((now or datetime.now(timezone.utc)) - timedelta(hours=hours)).isoformat()
     stored = mem._load(mem.NEWS_LOG, [])
     kept = [e for e in (stored if isinstance(stored, list) else []) if e.get("t", "") >= since and e.get("title")]
     return [{k: e.get(k) for k in ("t", "title", "source", "score", "note") if e.get(k) is not None}
             for e in sorted(kept, key=lambda e: e["t"], reverse=True)[:limit]]
+
+
+def macro_status():
+    """The hourly engine's freshness for the app (None in legacy mode)."""
+    if macro_hourly.MODE != "hourly":
+        return None
+    try:
+        return macro_hourly.status(macro_hourly.load())
+    except Exception as error:
+        log.warning("hourly status unavailable: %s", str(error)[:100])
+        return None
 
 
 def calendar():
@@ -387,12 +406,17 @@ def day_view(records, now=None):
     now = now or datetime.now(timezone.utc)
     since = (now - timedelta(hours=DAY_HOURS)).isoformat()
     today = [r for r in records if not r.get("backfill") and r.get("t", "") >= since and r.get("bias")]
-    if not today:
-        return None
     ai = followed(daily_bias.load())
+    hourly = bool(ai) and ai.get("mode") == "hourly"
+    if not today and not hourly:
+        return None
     if ai and ai.get("built", "") >= since and len(ai.get("bias") or {}) == len(daily_bias.GRADED):
         made = f"today's {_count(ai.get('alerts'), 'alert')}" + (
             f" and {_count(ai.get('releases'), 'release')}" if ai.get("releases") else "")
+        if hourly:      # NEWS_ANALYSIS_MODE=hourly: one read of the collected news an hour, or at once after a release
+            batch = ai.get("batch") or {}
+            made = ("the release read" if str(ai.get("trigger", "")).startswith("release") else "the hourly read") + (
+                f" of {_count(batch.get('news'), 'headline')}" if batch.get("news") else " (no new headlines)")
         paths = day_paths(ai, since)
         views = {asset: {"bias": way, "strength": (ai.get("strength") or {}).get(asset, "normal"),
                          "text": (ai.get("views") or {}).get(asset, ""), "from": made, "t": ai["built"],
@@ -401,9 +425,19 @@ def day_view(records, now=None):
         return {"window": "today", "set_by": made, "t": ai["built"], "views": views, "source": "ai",
                 "check": ai.get("check"), "confidence": ai.get("confidence"),
                 "drivers": ai.get("drivers"),        # B49: gold's dominant and opposing forces (absent before)
+                "mode": ai.get("mode") or "legacy",  # hourly: when and why it was read (absent in legacy mode)
+                "trigger": ai.get("trigger"), "stale": _stale(ai, now) if hourly else None,
                 "driver": {"title": ai.get("theme") or "Today so far", "kind": "day",
                            "surprise": None, "story": ai.get("story") or "", "t": ai["built"]}}
-    return tally_view(today)
+    return tally_view(today) if today else None
+
+
+def _stale(view, now):
+    """An hourly view older than two hours: a read failed or was skipped, and the app says so."""
+    try:
+        return now - datetime.fromisoformat(view["built"]) > timedelta(hours=2)
+    except Exception:
+        return True
 
 
 def day_paths(ai, since):
@@ -729,6 +763,8 @@ def build():
         "upcoming": upcoming(events),
         "impact_today": impact_today(events),
         "noted": noted(),
+        "noted_mode": macro_hourly.MODE,           # hourly: the Today news list is collected headlines, read hourly
+        "macro": macro_status(),
         "screener": screener(),
         "sources": sources(),
     }
