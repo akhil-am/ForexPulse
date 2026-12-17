@@ -206,7 +206,7 @@ class Decisive(Base):
     def test_a_level_that_already_bypassed_waits_the_normal_gap(self):
         st = state()
         r = chart(CHECK)
-        ws = {"bypass_levels": [{"level": 3692.0, "dir": None, "t": (CHECK - timedelta(minutes=40)).isoformat()}]}
+        ws = {"bypass_levels": [{"level": 3692.0, "side": "above", "t": (CHECK - timedelta(minutes=40)).isoformat()}]}
         events = [e for e in cr.mark_decisive(detect_like(st, r, CHECK), st, r) if e["kind"] == "pending met"]
         tier, _, _, held = cr.plan(events, ws, {"built": REC["read_t"]}, CHECK, True, r)
         self.assertIsNone(tier)
@@ -223,6 +223,29 @@ class Decisive(Base):
         json.dumps(flip)                                # stored in chart_watch.json as it is
         tier, chosen, _, _ = cr.plan(flip, {}, {"built": REC["read_t"]}, CHECK, True, chart(CHECK))
         self.assertEqual(tier, "decisive technical event")
+
+    def test_repeat_filter_never_drops_a_decisive_event(self):          # B50.1
+        r = chart(CHECK)
+        ws = {"areas": [{"kind": "expectation failed", "dir": None, "level": 3693.5, "strength": None, "bar": 15,
+                         "t": (CHECK - timedelta(minutes=60)).isoformat(), "fp": cr._fp_key(cr.fingerprint(r))}]}
+        e = {"key": "expect-NEW-0-invalidated", "tier": "significant", "kind": "expectation failed", "dir": None,
+             "level": 3695.8, "atr": REC["atr1h"], "t": r["t"].isoformat(), "bar": 15, "what": "x"}
+        self.assertIsNone(cr.plan([dict(e)], dict(ws), {"built": REC["read_t"]}, CHECK, True, r)[0])   # routine: repeat
+        tier = cr.plan([dict(e, decisive="primary invalidated", side="above")], dict(ws), {"built": REC["read_t"]},
+                       CHECK, True, r)[0]
+        self.assertEqual(tier, "decisive technical event")
+
+    def test_cooldown_holds_only_the_same_condition(self):               # B50.1
+        r = chart(CHECK)
+        used = {"bypass_levels": [{"level": 3692.0, "side": "above", "t": (CHECK - timedelta(minutes=30)).isoformat()}]}
+        e = {"key": "k", "tier": "significant", "kind": "expectation failed", "dir": None, "atr": REC["atr1h"],
+             "t": r["t"].isoformat(), "bar": 15, "what": "x", "decisive": "primary invalidated"}
+        for level, side, held in ((3699.0, "above", False),     # 7 points away: a distinct level
+                                  (3692.0, "below", False),     # same number, other side: a distinct condition
+                                  (3692.3, "above", True)):     # restated: the same condition
+            tier, _, _, evs = cr.plan([dict(e, level=level, side=side)], json.loads(json.dumps(used)),
+                                      {"built": REC["read_t"]}, CHECK, True, r)
+            self.assertEqual(tier is None, held, (level, side))
 
     def test_material_note_never_stale(self):
         ws = {"material": ["no earlier read to compare with"]}
@@ -289,7 +312,7 @@ class Watch(Base):
         self.assertEqual(self.calls[0][1], "decisive technical event")
         self.assertEqual(sorted(self.calls[0][2]), ["15m shift", "expectation failed", "expectation failed", "pending met"])
         self.assertEqual(len(ws["bypasses"]), 1)
-        self.assertEqual(ws["builds"]["b50"]["commit"], "abc123")
+        self.assertEqual(ws["builds"][cr.TECH_BUILD]["commit"], "abc123")
 
     CHOP = [("2026-12-17T02:30:00+00:00", 3694.0), ("2026-12-17T02:45:00+00:00", 3697.5),
             ("2026-12-17T03:00:00+00:00", 3693.5), ("2026-12-17T03:15:00+00:00", 3698.2)]
@@ -326,6 +349,18 @@ class Watch(Base):
         self.assertEqual(len(ws["bypasses"]), 1)
         self.assertLessEqual(calls, self.b49_calls(next_view=view) + 1)
 
+    def test_failed_reads_count_toward_the_bypass_cap(self):             # B50.1
+        t = CHECK
+        for n in range(6):                    # Gemini fails at every check for an hour
+            self.run_watch(t, done=False)
+            t += timedelta(minutes=10)
+        ws = cr.load_watch()
+        bypass_calls = [c for c in self.calls if c[1] == "decisive technical event"]
+        self.assertGreaterEqual(len(bypass_calls), 1)
+        self.assertLessEqual(len(bypass_calls), cr.TRIGGERS["decisive_per_hour"])
+        self.assertEqual(len(ws["bypasses"]), len(bypass_calls))
+        self.assertTrue(ws["carry"])                                       # still carried for a normal read
+
     def test_guards_keep_decisive_events_with_reason_and_time(self):
         for label, kwargs, eligible in (("safety fuse", {"fuse": 999}, "2026-12-18T00:00:00+00:00"),
                                         ("quota", {"quota": CHECK + timedelta(minutes=25)},
@@ -340,6 +375,21 @@ class Watch(Base):
             self.assertTrue(all(c["why"] for c in carried), label)
             opened = [o for o in ws["open"] if o.get("decisive")]
             self.assertTrue(opened and all("why" in o for o in opened), label)
+
+
+# ---------------------------------------------------------------- B50.1 stabilization
+class DayViewGrading(Base):
+    def test_a_market_no_longer_followed_does_not_stop_the_grading(self):
+        import daily_bias
+        import bot_memory as mem
+        self.assertNotIn("Nasdaq", mem.TRACKED)                     # Nasdaq off (b45 default)
+        path = cr.Path("daily_bias_log.json")
+        t = "2026-12-16T10:02:31+00:00"
+        path.write_text(json.dumps([{"t": t, "ref": {"Gold": 3700.0, "Nasdaq": 21000.0}}]))
+        reader = (lambda symbol, at: 3737.0, lambda symbol, start, end: 1.0)
+        self.assertTrue(daily_bias.fill_grades(now=T(t) + timedelta(days=1, hours=1), reader=reader, path=path))
+        out = json.loads(path.read_text())[0]["out"]
+        self.assertEqual(out["1h"], {"Gold": 1.0})
 
 
 if __name__ == "__main__":

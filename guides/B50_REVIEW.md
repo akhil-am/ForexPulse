@@ -81,3 +81,16 @@ Compare pre- and post-B50 with:
 ## Cost
 
 **Estimate before measurement:** about **₹2–5/day**. A technical read costs about ₹1.8 (median $0.021 of the last 30). There were 2–4 gap holds a day on 16–17 Dec, and a bypass only adds a read when another trigger lands inside the following gap. The ledger figures replace this estimate after 48–72 h.
+
+## B50.1 stabilization (17 Dec 2026)
+
+Four confirmed defects were fixed. Each has a regression test that fails on the B50 code.
+
+| Defect | Fix |
+|---|---|
+| The repeat filter dropped a genuinely new decisive event (e.g. a new read's primary invalidation within 0.5 ATR of an area read in the last 3 h): not read for up to 3 h | Decisive events are never treated as repeats. Their keys hold the read that published them. |
+| The 3-hour level cooldown matched any decisive level within 0.5 ATR (about 8.5 points), so a distinct level 7 points away waited the normal 20-min gap | The cooldown holds only the SAME condition: same side (above/below), level within $0.60 (`restated_level`). |
+| A bypass counted toward the hourly cap only when the read succeeded, so failed or unusable Gemini answers could retry every check (up to 6 calls an hour) | A bypass and its levels count when attempted. |
+| Day-view grading aborted on every run since 16 Dec 15:32 IST, because 4 older day views referenced Nasdaq, which is no longer tracked. 30 day views went ungraded | `daily_bias.fill_grades` skips markets no longer followed and grades the rest. The ungraded views are graded on the next runs, from prices, within the existing 2-day window. |
+
+Tests: `tests/test_b50_offline.py` is now 21 tests. 16 deliberate faults were re-introduced one at a time, and every one made a test fail. App b50.1; `chart_watch.json` → `builds["b50.1"]`.

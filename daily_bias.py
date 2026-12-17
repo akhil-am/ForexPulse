@@ -593,7 +593,9 @@ def fill_grades(now=None, reader=None, path=None):
                     continue
                 res = {}
                 for asset, ref in entry["ref"].items():
-                    symbol = mem.TRACKED[asset]
+                    symbol = mem.TRACKED.get(asset)
+                    if not symbol:            # a market no longer followed (Nasdaq since b45): skip it, grade the rest
+                        continue
                     price = px_at(symbol, due_at)
                     if ref and price:
                         res[asset] = round((price / rolled(symbol, t, due_at) / ref - 1) * 100, 2)

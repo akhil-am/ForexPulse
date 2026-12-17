@@ -136,6 +136,7 @@ TRIGGERS = {
     # its primary scenario's invalidation or objective, a validated bias-change level) - waits only this floor
     "decisive_gap": timedelta(minutes=5),
     "decisive_per_hour": 3,                    # reads started by a decisive bypass per rolling hour (then normal gaps)
+    "restated_level": 0.6,                     # a level within this many dollars, same side, is the same condition
     "time_needed": 150,                        # seconds the technical read needs left in the monitor run
 }
 NEAREST = 2                             # zones listed per side of price, per timeframe
@@ -144,7 +145,7 @@ AFTER_DAY_GAP = timedelta(minutes=10)   # refresh(): a read requested this soon 
 READS_FUSE = int(os.environ.get("TECH_READS_FUSE") or 96)   # safety fuse: technical reads per UTC day, whatever starts them.
                                         # Not a budget: what is read is decided by the evidence; budgets only inform
 WATCH = Path("chart_watch.json")        # the event engine's own state: what it has seen, API use, back-off
-TECH_BUILD = "b50"                       # recorded with its first run and commit in chart_watch.json -> "builds"
+TECH_BUILD = "b50.1"                      # recorded with its first run and commit in chart_watch.json -> "builds"
 NY = "America/New_York"
 IST = timezone(timedelta(hours=5, minutes=30))
 OHLC = ["Open", "High", "Low", "Close"]
@@ -2917,7 +2918,7 @@ def decisive_events(state, r, now, market):
         hit = _crossing(r.get("recent") or [], made, c["level"], c["direction"])
         if hit:
             out.append({"key": f"decisive-{last['t']}-{c['direction']}-{c['level']:.2f}", "tier": "significant",
-                        "kind": "view condition met", "decisive": "bias-change level",
+                        "kind": "view condition met", "decisive": "bias-change level", "side": c["direction"],
                         "what": f"15m close {_px(hit[1])} {c['direction']} the published bias-change level "
                                 f"{_px(c['level'])} (\"{c['text'][:80]}\")",
                         "dir": "up" if c["direction"] == "above" else "down", "t": hit[0].isoformat(), "bar": 15,
@@ -2925,7 +2926,8 @@ def decisive_events(state, r, now, market):
     for x in track_expectations(state.get("expectations"), r, now):
         if x.get("made") == last["t"] and x["role"] == "primary" and x.get("status") == "ambiguous":
             out.append({"key": f"expect-{x['id']}-ambiguous", "tier": "significant", "kind": "objective and invalidation",
-                        "decisive": "primary objective and invalidation", "what": f"the primary scenario: {x['outcome']}",
+                        "decisive": "primary objective and invalidation", "side": x.get("invalidation_direction"),
+                        "what": f"the primary scenario: {x['outcome']}",
                         "dir": None, "t": (datetime.fromisoformat(x["resolved"]) - QUARTER).isoformat(), "bar": 15,
                         "level": x.get("invalidation"), "strength": None, "atr": r.get("atr1h"), "market": market})
     return out
@@ -2956,12 +2958,17 @@ def mark_decisive(events, state, r=None):
             item = pending[key]
             if r is None or item.get("level") is None or \
                     _crossing(r.get("recent") or [], datetime.fromisoformat(last_t), item["level"], item.get("direction")):
-                e["decisive"] = "pending condition met"
+                e["decisive"], e["side"] = "pending condition met", item.get("direction")
         elif key.startswith("expect-") and e.get("kind") in ("expectation failed", "objective reached"):
             xid = key[len("expect-"):].rsplit("-", 1)[0]
             role, made = roles.get(xid, (None, None))
             if role == "primary" and made == last_t:
-                e["decisive"] = "primary invalidated" if e["kind"] == "expectation failed" else "primary objective reached"
+                x = next((y for y in state.get("expectations") or [] if y["id"] == xid), {})
+                if e["kind"] == "expectation failed":
+                    e["decisive"], e["side"] = "primary invalidated", x.get("invalidation_direction")
+                else:
+                    up = (x.get("objective") or 0) > (x.get("price") or 0)
+                    e["decisive"], e["side"] = "primary objective reached", "above" if up else "below"
     return events
 
 
@@ -3013,8 +3020,8 @@ def plan(events, ws, stored, now, new_candles, r, budget="ok", view=None):
     for e in events:
         if e["key"] in seen:
             continue
-        if _repeat(e, ws.get("areas") or [], now, fp_now):
-            skip("same development at an area just read")
+        if not e.get("decisive") and _repeat(e, ws.get("areas") or [], now, fp_now):   # B50.1: a decisive event
+            skip("same development at an area just read")                               # is new by definition
         else:
             unseen.append(e)
     ws.pop("material", None)                 # B50: only the read that used it may show it (was stale since 16 Dec)
@@ -3025,9 +3032,9 @@ def plan(events, ws, stored, now, new_candles, r, budget="ok", view=None):
     decisive = [e for e in unseen if e.get("decisive") and e["tier"] in ("confirmed", "significant")]
     used = _bypass_levels(ws, now)
     for e in decisive:                       # a level that already started a bypass: normal gaps from now on
-        if e.get("level") is not None and any(
-                abs(e["level"] - u["level"]) <= TRIGGERS["cluster_atr"] * (e.get("atr") or (r or {}).get("atr1h") or 0)
-                and u["dir"] == e.get("dir") for u in used):
+        if e.get("level") is not None and any(          # B50.1: the SAME condition - same side, same level
+                abs(e["level"] - u["level"]) <= TRIGGERS["restated_level"] and u.get("side") == e.get("side")
+                for u in used):
             e["decisive_note"] = "this level already started a bypass read in the last 3 h: normal gap"
     decisive = [e for e in decisive if not e.get("decisive_note")]
     tier, chosen = None, []
@@ -3240,6 +3247,12 @@ def watch(ask, snapshot_fn, day_entry, now=None, fetch=None, deadline=None):
         ref = {a: snapshot[a]["now"] for a in SYMBOLS if isinstance(snapshot.get(a), dict)
                and isinstance(snapshot[a].get("now"), (int, float))}
         ws["attempted"] = now.isoformat(timespec="seconds")   # a failed or unusable read waits its gap too: no retry every check
+        if bypass:                               # B50.1: counted when attempted - failures spend calls too
+            stamp = now.isoformat(timespec="seconds")
+            ws["bypasses"] = (ws.get("bypasses") or []) + [stamp]
+            ws["bypass_levels"] = (ws.get("bypass_levels") or []) + [
+                {"level": e["level"], "side": e.get("side"), "t": stamp, "why": e["decisive"]}
+                for e in chosen if e.get("decisive") and e.get("level") is not None][-20:]
         try:
             done = _run(ask, ref, trigger[:300], (day_entry or {}).get("id"), now, fetch, reads, chosen, tier, rebuild)
         except Exception as error:
@@ -3256,12 +3269,6 @@ def watch(ask, snapshot_fn, day_entry, now=None, fetch=None, deadline=None):
         if done:
             ws = after_read(dict(ws, api=load_watch().get("api")), events, chosen, now, reads[main])   # _run updated api on disk
             ws["open"] = []
-            if bypass:
-                stamp = now.isoformat(timespec="seconds")
-                ws["bypasses"] = (ws.get("bypasses") or []) + [stamp]
-                ws["bypass_levels"] = (ws.get("bypass_levels") or []) + [
-                    {"level": e["level"], "dir": e.get("dir"), "t": stamp, "why": e["decisive"]}
-                    for e in chosen if e.get("decisive") and e.get("level") is not None][-20:]
             if rebuild:
                 ws["reads_since_rebuild"] = 0
         _save_watch(ws)
