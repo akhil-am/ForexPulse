@@ -1,8 +1,50 @@
 {
- "last_check": "2026-12-17T14:52:46+00:00",
- "checked": "2026-12-17T14:30:00+00:00",
- "early_kinds": [],
- "carry": [],
+ "last_check": "2026-12-17T15:02:42+00:00",
+ "checked": "2026-12-17T14:45:00+00:00",
+ "early_kinds": [
+  "pressure on protected swing",
+  "sweep"
+ ],
+ "carry": [
+  {
+   "key": "sweep-today's London low-20261217T1445",
+   "tier": "early",
+   "kind": "sweep",
+   "what": "swept today's London low 3,689.4 and closed back (RVOL 0.7)",
+   "dir": "up",
+   "range_pos": "lower edge",
+   "weakens": null,
+   "t": "2026-12-17T14:45:00+00:00",
+   "bar": 15,
+   "level": 3689.3999,
+   "strength": 0.7,
+   "near": true,
+   "atr": 15.034805706842405,
+   "market": "GOLD",
+   "first_seen": "2026-12-17T15:02:42+00:00",
+   "why": "early: needs a second kind of sign, the same sign again, or one at a key area against the view, 30 min after the last read",
+   "eligible_at": null
+  },
+  {
+   "key": "pressure-low-3689.40-20261217T14",
+   "tier": "early",
+   "kind": "pressure on protected swing",
+   "what": "3 of the last 8 15m candles tested the 1H protected low 3,689.4",
+   "dir": "down",
+   "range_pos": "lower edge",
+   "weakens": null,
+   "t": "2026-12-17T14:45:00+00:00",
+   "bar": 15,
+   "level": 3689.3999,
+   "strength": 3,
+   "near": true,
+   "atr": 15.034805706842405,
+   "market": "GOLD",
+   "first_seen": "2026-12-17T15:02:42+00:00",
+   "why": "early: needs a second kind of sign, the same sign again, or one at a key area against the view, 30 min after the last read",
+   "eligible_at": null
+  }
+ ],
  "avoided": {
   "2026-12-16": {
    "early sign not yet confirmed": 34,
@@ -15,11 +57,24 @@
    "no new candle since the last check": 14,
    "same development at an area just read": 23,
    "no material change since the last read": 1,
-   "early sign not yet confirmed": 23,
+   "early sign not yet confirmed": 24,
    "waiting for the minimum gap (kept for the next check)": 6
   }
  },
- "open": [],
+ "open": [
+  {
+   "what": "swept today's London low 3,689.4 and closed back (RVOL 0.7)",
+   "tier": "early",
+   "first_seen": "2026-12-17T15:02:42+00:00",
+   "why": "early: needs a second kind of sign, the same sign again, or one at a key area against the view, 30 min after the last read"
+  },
+  {
+   "what": "3 of the last 8 15m candles tested the 1H protected low 3,689.4",
+   "tier": "early",
+   "first_seen": "2026-12-17T15:02:42+00:00",
+   "why": "early: needs a second kind of sign, the same sign again, or one at a key area against the view, 30 min after the last read"
+  }
+ ],
  "attempted": "2026-12-17T14:52:46+00:00",
  "api": {
   "day": "2026-12-17",
