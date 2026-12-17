@@ -65,40 +65,40 @@
     "seconds": 321.7
    },
    "headline scoring": {
-    "calls": 27,
+    "calls": 28,
     "failed": 0,
-    "prompt": 64237,
+    "prompt": 67082,
     "cached": 0,
-    "answer": 17516,
+    "answer": 18908,
     "thinking": 0,
     "searches": 0,
     "retries": 0,
-    "usd": 0.063062,
-    "seconds": 45.6
+    "usd": 0.067395,
+    "seconds": 48.6
    },
    "breaking news analysis": {
-    "calls": 19,
+    "calls": 20,
     "failed": 0,
-    "prompt": 87544,
+    "prompt": 91966,
     "cached": 13105,
-    "answer": 4224,
-    "thinking": 45216,
+    "answer": 4406,
+    "thinking": 46729,
     "searches": 18,
     "retries": 0,
-    "usd": 0.242212,
-    "seconds": 382.2
+    "usd": 0.251885,
+    "seconds": 394.3
    },
    "day view": {
-    "calls": 13,
+    "calls": 14,
     "failed": 0,
-    "prompt": 62719,
+    "prompt": 67600,
     "cached": 0,
-    "answer": 3882,
-    "thinking": 25785,
+    "answer": 4230,
+    "thinking": 27261,
     "searches": 0,
     "retries": 0,
-    "usd": 0.158288,
-    "seconds": 206.7
+    "usd": 0.168789,
+    "seconds": 220.0
    },
    "B48 baseline sample (B49 shadow check)": {
     "calls": 1,
@@ -4238,6 +4238,54 @@
    "searches": 0,
    "attempts": 1,
    "usd": 0.003149
+  },
+  {
+   "t": "2026-12-17T04:41:26+00:00",
+   "day": "2026-12-17",
+   "purpose": "headline scoring",
+   "model": "gemini-3.5-flash-lite",
+   "ok": true,
+   "prompt": 2845,
+   "cached": 0,
+   "answer": 1392,
+   "thinking": 0,
+   "seconds": 3.0,
+   "grounded": false,
+   "searches": 0,
+   "attempts": 1,
+   "usd": 0.004333
+  },
+  {
+   "t": "2026-12-17T04:42:05+00:00",
+   "day": "2026-12-17",
+   "purpose": "breaking news analysis",
+   "model": "gemini-3.8-flash",
+   "ok": true,
+   "prompt": 4422,
+   "cached": 0,
+   "answer": 182,
+   "thinking": 1513,
+   "seconds": 12.1,
+   "grounded": true,
+   "searches": 0,
+   "attempts": 1,
+   "usd": 0.009673
+  },
+  {
+   "t": "2026-12-17T04:42:20+00:00",
+   "day": "2026-12-17",
+   "purpose": "day view",
+   "model": "gemini-3.8-flash",
+   "ok": true,
+   "prompt": 4881,
+   "cached": 0,
+   "answer": 348,
+   "thinking": 1476,
+   "seconds": 13.3,
+   "grounded": false,
+   "searches": 0,
+   "attempts": 1,
+   "usd": 0.010501
   }
  ]
 }
