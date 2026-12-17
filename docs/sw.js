@@ -10,7 +10,7 @@
  *
  * Bump VERSION whenever the page changes, so old caches are thrown away on the next visit.
  */
-const VERSION = "fp-49.2";
+const VERSION = "fp-50";
 const SHELL = `shell-${VERSION}`;
 const DATA = `data-${VERSION}`;
 const PENDING = "pending-alerts";   // alerts that arrived inside a notification; kept across updates

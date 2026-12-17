@@ -132,6 +132,10 @@ TRIGGERS = {
     "early_carry": timedelta(hours=2),         # an early sign not yet read is kept this long
     "rebuild_every": 6,                        # every 6th read (and each heartbeat) re-forms the view from the facts first
     "quota_backoff": timedelta(minutes=30),    # after Gemini says the quota is used up
+    # B50: a decisive development - one that settles a condition the view in force published (a pending condition,
+    # its primary scenario's invalidation or objective, a validated bias-change level) - waits only this floor
+    "decisive_gap": timedelta(minutes=5),
+    "decisive_per_hour": 3,                    # reads started by a decisive bypass per rolling hour (then normal gaps)
     "time_needed": 150,                        # seconds the technical read needs left in the monitor run
 }
 NEAREST = 2                             # zones listed per side of price, per timeframe
@@ -140,6 +144,7 @@ AFTER_DAY_GAP = timedelta(minutes=10)   # refresh(): a read requested this soon 
 READS_FUSE = int(os.environ.get("TECH_READS_FUSE") or 96)   # safety fuse: technical reads per UTC day, whatever starts them.
                                         # Not a budget: what is read is decided by the evidence; budgets only inform
 WATCH = Path("chart_watch.json")        # the event engine's own state: what it has seen, API use, back-off
+TECH_BUILD = "b50"                       # recorded with its first run and commit in chart_watch.json -> "builds"
 NY = "America/New_York"
 IST = timezone(timedelta(hours=5, minutes=30))
 OHLC = ["Open", "High", "Low", "Close"]
@@ -1733,17 +1738,20 @@ def _zone_state(z):
 
 
 def check_pending(pending, since, recent, now):
-    """Whether each pending condition happened, from completed 15m closes after `since`. Code, not Gemini, decides."""
+    """Whether each pending condition happened, from completed 15m closes after `since`. Code, not Gemini, decides.
+    B50: a close counts when the candle ENDED after the read (`recent` holds candle start times): the candle that
+    was forming when the read was made closes after it, so its close is new information. Before B50 that candle
+    was skipped (start before the read), which on 17 Dec delayed "MET" by a candle."""
     out = []
     for item in pending or []:
         made = datetime.fromisoformat(since)
         if item.get("level") is None or not item.get("direction"):
             out.append((item, "cannot be checked by code - judge it from the facts"))
             continue
-        hit = next(((t, c) for t, c in recent if t > made and
+        hit = next(((t, c) for t, c in recent if t + QUARTER > made and
                     (c > item["level"] if item["direction"] == "above" else c < item["level"])), None)
         if hit:
-            out.append((item, f"MET at {_clock(hit[0])} (15m close {_px(hit[1])})"))
+            out.append((item, f"MET at {_clock(hit[0] + QUARTER)} (15m close {_px(hit[1])})"))
         elif now - made > PENDING_LIFE:
             out.append((item, f"expired after {int(PENDING_LIFE.total_seconds() // 3600)}h, not met"))
         else:
@@ -1775,8 +1783,10 @@ def track_expectations(exps, r, now):
     it was made and only up to the end of its horizon:
       - fulfilled: its objective traded (intrabar), dated by the end of that 15m candle;
       - invalidated: a close beyond its invalidation - a 15m close, or a 1H close for a 4H horizon;
-        in one candle, an objective touched intrabar comes before that candle's close, so the objective wins,
-        and the close beyond is noted;
+      - ambiguous (B50): the objective traded and the candle closed beyond the invalidation in the SAME candle -
+        with high, low and close only, the order is not established, so it is neither right nor wrong;
+      - the candle that was forming when the read was made (B50): its close counts (it came after the read),
+        its intrabar high and low do not (they may have come before the read) - it is noted, never guessed;
       - its area: the first visit after it was made and the four candles after (as expected, weaker, opposite),
         from the area's own bounds kept with the scenario - not from the list of areas shown now;
         a visit and the objective in the same candle is marked ambiguous (their order is unknown);
@@ -1795,15 +1805,26 @@ def track_expectations(exps, r, now):
         life, stall = HORIZON_BARS.get(x.get("horizon") or "1H", HORIZON_BARS["1H"])
         made = datetime.fromisoformat(x["made"])
         done_to = datetime.fromisoformat(x["checked_to"]) if x.get("checked_to") else None
-        new = [b for b in bars if b[0] >= made and (done_to is None or b[0] > done_to)]
+        new = [b for b in bars if b[0] + QUARTER > made and (done_to is None or b[0] > done_to)]
         if done_to and bars and bars[0][0] > done_to + QUARTER:
             x["gap"] = True                      # candles between the last check and the window are not available
         up = x["objective"] > x["price"] if x.get("objective") is not None else x["dir"] == "up"
         for b in new:
             start, high, low, close = b
             end = start + QUARTER
-            x["bars"] = x.get("bars", 0) + 1
             x["checked_to"] = start.isoformat()
+            straddle = start < made                # forming at the read: its close is after it, its range may not be
+            if straddle:
+                x["straddle"] = f"the 15m candle to {_clock(end)} was forming at the read: its close counted, its range not"
+                closing = x.get("horizon") != "4H" or end.minute == 0
+                if x.get("invalidation") is not None and closing and \
+                        (close > x["invalidation"] if x["invalidation_direction"] == "above" else close < x["invalidation"]):
+                    x.update(status="invalidated", resolved=end.isoformat(),
+                             outcome=f"invalidated by a {'1H' if x.get('horizon') == '4H' else '15m'} close {_px(close)} "
+                                     f"{x['invalidation_direction']} {_px(x['invalidation'])} at {_clock(end)}")
+                    break
+                continue
+            x["bars"] = x.get("bars", 0) + 1
             box = x.get("area_box")
             if box and not x.get("area_result"):
                 if not x.get("touch") and low <= box["hi"] and high >= box["lo"]:
@@ -1828,12 +1849,17 @@ def track_expectations(exps, r, now):
             closing = x.get("horizon") != "4H" or end.minute == 0          # 4H theses: hourly closes only
             broken = x.get("invalidation") is not None and closing and \
                 (close > x["invalidation"] if x["invalidation_direction"] == "above" else close < x["invalidation"])
+            if reached and broken:                 # B50: order within the candle unknown - not right, not wrong
+                x.update(status="ambiguous", resolved=end.isoformat(),
+                         outcome=f"objective {_px(x['objective'])} traded and the candle closed {_px(close)} beyond the "
+                                 f"invalidation {_px(x['invalidation'])} in the same 15m candle to {_clock(end)}: "
+                                 "their order is not established")
+                break
             if reached:
                 if x.get("touch") == start.isoformat():
                     x["ambiguous"] = "the area visit and the objective came in the same 15m candle: their order is unknown"
                 x.update(status="fulfilled", resolved=end.isoformat(),
-                         outcome=f"reached its objective {_px(x['objective'])} in the 15m candle to {_clock(end)}"
-                                 + (" (that candle then closed beyond the invalidation)" if broken else ""))
+                         outcome=f"reached its objective {_px(x['objective'])} in the 15m candle to {_clock(end)}")
                 break
             if broken:
                 x.update(status="invalidated", resolved=end.isoformat(),
@@ -2035,7 +2061,7 @@ def close_theses(theses, exps):
             t["original_outcome"] = {"status": orig["status"], "resolved": orig.get("resolved"), "outcome": orig.get("outcome")}
         cur = by_id.get(t.get("current_expectation"))
         if t["status"] == "active":
-            if cur and cur.get("status") in ("fulfilled", "invalidated", "expired"):
+            if cur and cur.get("status") in ("fulfilled", "invalidated", "expired", "ambiguous"):
                 t.update(status=cur["status"], resolved=cur.get("resolved"), outcome=cur.get("outcome"))
         elif t["status"] == "replaced" and cur and cur.get("status", "open") != "open" and not t.get("after_replaced"):
             t["after_replaced"] = {"status": cur["status"], "outcome": cur.get("outcome")}   # was replacing it right?
@@ -2050,6 +2076,8 @@ def assessment_result(x):
     whose area price never reached before it expired), unresolved (expired without either), pending (open).
     """
     status = x.get("status", "open")
+    if status == "ambiguous":
+        return "ambiguous"                     # B50: objective and invalidation in one candle, order unknown
     if status == "fulfilled":
         return "right"
     if status == "invalidated":
@@ -2227,6 +2255,8 @@ def state_after(asset, r, call, state, now, trigger, version, read=True, notes=(
                 **{k: call.get(k) for k in ("structure", "pressure", "stage", "regime", "evidence", "primary",
                                             "alternative", "changes_view", "draw", "evidence_for", "evidence_against",
                                             *CONTROL, "control_note")}}
+    if call_read:
+        call_read["view_changes"], call_read["view_changes_rejected"] = view_conditions(call, r, asset)
     # expectations: every open one is tracked to its own end (a new read does not end them); the thesis
     # lineage decides which primary carries the thesis on
     exps = track_expectations(state.get("expectations"), r, now)
@@ -2432,7 +2462,8 @@ def _run(ask, ref, trigger, day_id, now, fetch, reads=None, events=(), tier="req
               "detected_after_close_min": minutes(datetime.fromisoformat(lead["first_seen"]),
                                                   datetime.fromisoformat(lead["t"]) + timedelta(minutes=lead.get("bar", 15)))
               if lead and lead.get("first_seen") and lead["tier"] != "provisional" else None,
-              "waited_min": minutes(now, datetime.fromisoformat(lead["first_seen"])) if lead and lead.get("first_seen") else None,
+              "waited_min": max((minutes(now, datetime.fromisoformat(e["first_seen"])) for e in events if e.get("first_seen")),
+                                default=None),      # B50: the longest wait among the events read (was the first's)
               "gemini_s": usage.get("seconds")}
     payload = {"version": VERSION, "strategy": version, "built": now.isoformat(timespec="seconds"), "trigger": trigger,
                "tier": tier, "rebuild": rebuild, "timing": timing, "events": [e["what"] for e in events[:MAX_EVENTS_SHOWN]],
@@ -2813,6 +2844,147 @@ def _fp_key(fp):
     return json.dumps(fp, sort_keys=True)[:4000]
 
 
+# ---------------------------------------------------------------- B50: decisive developments
+VIEW_LEVEL = re.compile(r"\b(above|over|beyond|below|under)\b[^\d;.]{0,30}?"
+                        r"(\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d{4,6}(?:\.\d+)?)", re.I)
+LEVEL_TOLERANCE = 0.6        # a parsed level must be this close to a price in the facts or a structured level
+
+
+def view_conditions(call, r, asset):
+    """
+    The conditions that change the published view, STRUCTURED and validated, stored with the read (B50):
+      1. the primary scenario's invalidation (level and side - validated by the scenario checks),
+      2. each pending condition with a level and a side (validated by validate()),
+      3. bias-change levels in "changes_view" only when they are not already above, each with an explicit side
+         ("above"/"below" next to it) and a level that appears in the facts given to Gemini or among the
+         structured levels; anything else is rejected and kept with its reason, never guessed.
+    Returns (conditions, rejected).
+    """
+    out, rejected = [], []
+
+    def add(level, side, source, text):
+        if level is None or side not in ("above", "below"):
+            return
+        if any(abs(c["level"] - level) < 0.05 and c["direction"] == side for c in out):
+            return
+        out.append({"level": round(float(level), 4), "direction": side, "source": source, "text": str(text)[:120]})
+
+    primary = next((sc for sc in call.get("scenarios") or [] if sc.get("role") == "primary"), None)
+    if primary:
+        add(primary.get("invalidation"), primary.get("invalidation_direction"), "primary invalidation", primary.get("path"))
+    for item in call.get("pending") or []:
+        add(item.get("level"), item.get("direction"), "pending", item.get("condition"))
+    text = str(call.get("changes_view") or "")
+    if text and r:
+        try:
+            known = [float(x.replace(",", "")) for x in PRICE_LIKE.findall(facts(asset, r))] + [r["price"]]
+        except Exception:
+            known = [r.get("price") or 0]
+        known += [c["level"] for c in out]
+        for clause in re.split(r"[;\n]", text):
+            for word, raw in VIEW_LEVEL.findall(clause):
+                level = float(raw.replace(",", ""))
+                side = "above" if word.lower() in ("above", "over", "beyond") else "below"
+                if word.lower() == "beyond":
+                    rejected.append({"text": clause.strip()[:120], "why": "'beyond' gives no side"})
+                    continue
+                if not (0.5 * r["price"] <= level <= 1.5 * r["price"]) or \
+                        not any(abs(level - k) <= LEVEL_TOLERANCE for k in known):
+                    rejected.append({"text": clause.strip()[:120], "why": f"{raw} is not a price in the facts"})
+                    continue
+                add(level, side, "bias change", clause.strip())
+    return out[:6], rejected[:4]
+
+
+def decisive_events(state, r, now, market):
+    """
+    B50: developments that settle a condition of the view in force, from completed candles only (closes of
+    candles that ended after the read). Pending conditions and the primary invalidation/objective already come
+    from detect() (marked decisive by mark_decisive); this adds the validated bias-change levels and an ambiguous
+    primary outcome. Each condition can start at most one event per read (its key holds the read's time), so price
+    crossing the same level again and again asks Gemini nothing more until a new read publishes it again.
+    """
+    last = state.get("last_read") or {}
+    if not last.get("t") or r is None:
+        return []
+    made = datetime.fromisoformat(last["t"])
+    out = []
+    covered = {(round(c["level"], 2), c["direction"]) for c in last.get("view_changes") or []
+               if c["source"] in ("pending", "primary invalidation")}
+    for c in last.get("view_changes") or []:
+        if c["source"] != "bias change" or (round(c["level"], 2), c["direction"]) in covered:
+            continue
+        hit = _crossing(r.get("recent") or [], made, c["level"], c["direction"])
+        if hit:
+            out.append({"key": f"decisive-{last['t']}-{c['direction']}-{c['level']:.2f}", "tier": "significant",
+                        "kind": "view condition met", "decisive": "bias-change level",
+                        "what": f"15m close {_px(hit[1])} {c['direction']} the published bias-change level "
+                                f"{_px(c['level'])} (\"{c['text'][:80]}\")",
+                        "dir": "up" if c["direction"] == "above" else "down", "t": hit[0].isoformat(), "bar": 15,
+                        "level": c["level"], "strength": None, "atr": r.get("atr1h"), "market": market})
+    for x in track_expectations(state.get("expectations"), r, now):
+        if x.get("made") == last["t"] and x["role"] == "primary" and x.get("status") == "ambiguous":
+            out.append({"key": f"expect-{x['id']}-ambiguous", "tier": "significant", "kind": "objective and invalidation",
+                        "decisive": "primary objective and invalidation", "what": f"the primary scenario: {x['outcome']}",
+                        "dir": None, "t": (datetime.fromisoformat(x["resolved"]) - QUARTER).isoformat(), "bar": 15,
+                        "level": x.get("invalidation"), "strength": None, "atr": r.get("atr1h"), "market": market})
+    return out
+
+
+def _crossing(recent, made, level, side):
+    """The first completed 15m close after the read (by candle end) beyond `level` that CROSSED it - the close
+    before it was not beyond - as (start, close); None otherwise. A condition price already sat beyond at the read
+    (Gemini restating a level that is already met) is not a fresh development, so it never bypasses the gap."""
+    beyond = (lambda c: c > level) if side == "above" else (lambda c: c < level)
+    before = None
+    for t, close in recent:
+        if t + QUARTER > made and beyond(close):
+            return (t, close) if before is not None and not beyond(before) else None
+        before = close
+    return None
+
+
+def mark_decisive(events, state, r=None):
+    """Mark detect()'s events that settle the view in force: a pending condition met by a fresh crossing, and the
+    primary scenario of the latest read invalidated or reaching its objective. Nothing else changes in them."""
+    last_t = (state.get("last_read") or {}).get("t")
+    roles = {x["id"]: (x["role"], x.get("made")) for x in state.get("expectations") or []}
+    pending = {f"pending-{last_t}-{p.get('condition', '')[:40]}": p for p in (state.get("last_read") or {}).get("pending") or []}
+    for e in events:
+        key = e.get("key", "")
+        if e.get("kind") == "pending met" and last_t and key in pending:
+            item = pending[key]
+            if r is None or item.get("level") is None or \
+                    _crossing(r.get("recent") or [], datetime.fromisoformat(last_t), item["level"], item.get("direction")):
+                e["decisive"] = "pending condition met"
+        elif key.startswith("expect-") and e.get("kind") in ("expectation failed", "objective reached"):
+            xid = key[len("expect-"):].rsplit("-", 1)[0]
+            role, made = roles.get(xid, (None, None))
+            if role == "primary" and made == last_t:
+                e["decisive"] = "primary invalidated" if e["kind"] == "expectation failed" else "primary objective reached"
+    return events
+
+
+def _bypass_levels(ws, now):
+    """Levels that started a decisive bypass read in the last cluster_life (3 h)."""
+    kept = [u for u in ws.get("bypass_levels") or [] if now - datetime.fromisoformat(u["t"]) < TRIGGERS["cluster_life"]]
+    ws["bypass_levels"] = kept
+    return kept
+
+
+def _bypasses(ws, now):
+    """Reads started by a decisive bypass in the last hour (kept for two hours)."""
+    kept = [t for t in ws.get("bypasses") or [] if now - datetime.fromisoformat(t) < timedelta(hours=2)]
+    ws["bypasses"] = kept
+    return [t for t in kept if now - datetime.fromisoformat(t) < timedelta(hours=1)]
+
+
+def _hold(e, why, eligible):
+    """Record on a held event why it waits and from when it may be read (None: on a condition, not a time)."""
+    e["why"] = why
+    e["eligible_at"] = eligible.isoformat(timespec="seconds") if eligible else None
+
+
 def plan(events, ws, stored, now, new_candles, r, budget="ok", view=None):
     """
     Whether to read now: (tier, chosen events, avoided {reason: count}, all events). Read as soon as the
@@ -2845,14 +3017,39 @@ def plan(events, ws, stored, now, new_candles, r, budget="ok", view=None):
             skip("same development at an area just read")
         else:
             unseen.append(e)
-    since = now - datetime.fromisoformat(stored["built"]) if stored else timedelta(days=9)
+    ws.pop("material", None)                 # B50: only the read that used it may show it (was stale since 16 Dec)
+    last_read = datetime.fromisoformat(stored["built"]) if stored else None
+    since = now - last_read if last_read else timedelta(days=9)
+    after = lambda gap: last_read + gap if last_read else None
     by = {tier: [e for e in unseen if e["tier"] == tier] for tier in TIER_ORDER}
+    decisive = [e for e in unseen if e.get("decisive") and e["tier"] in ("confirmed", "significant")]
+    used = _bypass_levels(ws, now)
+    for e in decisive:                       # a level that already started a bypass: normal gaps from now on
+        if e.get("level") is not None and any(
+                abs(e["level"] - u["level"]) <= TRIGGERS["cluster_atr"] * (e.get("atr") or (r or {}).get("atr1h") or 0)
+                and u["dir"] == e.get("dir") for u in used):
+            e["decisive_note"] = "this level already started a bypass read in the last 3 h: normal gap"
+    decisive = [e for e in decisive if not e.get("decisive_note")]
     tier, chosen = None, []
+    bypass_held = None
     kinds = {e["kind"] for e in by["early"]}
     persistent = {e["kind"] for e in by["early"] if not e.get("carried")} & set(ws.get("early_kinds") or [])   # seen again, newly
     at_area = [e for e in by["early"] if e.get("near") and e.get("dir") and view in ("up", "down") and e["dir"] != view]
     if by["confirmed"] and since >= TRIGGERS["confirmed_gap"]:
         tier, chosen = "confirmed structural event", by["confirmed"] + by["significant"] + by["early"]
+    elif decisive and since < TRIGGERS["significant_gap"]:
+        # B50: one read for everything the view in force set as decisive (several in one candle: one read)
+        if since < TRIGGERS["decisive_gap"]:
+            bypass_held = ("decisive: minimum 5 min after the last read", after(TRIGGERS["decisive_gap"]))
+        elif len(_bypasses(ws, now)) >= TRIGGERS["decisive_per_hour"]:
+            first = min(datetime.fromisoformat(t) for t in _bypasses(ws, now))
+            bypass_held = (f"decisive: hourly bypass cap ({TRIGGERS['decisive_per_hour']} in 60 min) reached",
+                           min(first + timedelta(hours=1), after(TRIGGERS["significant_gap"])))
+        else:
+            tier, chosen = "decisive technical event", by["confirmed"] + by["significant"] + by["early"]
+            ws["bypass_pending"] = True                   # counted as a bypass if the read is made (watch)
+    if tier:
+        pass
     elif by["significant"] and since >= TRIGGERS["significant_gap"]:
         tier, chosen = "significant technical event", by["significant"] + by["early"]
     elif by["early"] and (len(kinds) >= TRIGGERS["early_needs"] or persistent or at_area) and since >= TRIGGERS["early_gap"]:
@@ -2869,10 +3066,24 @@ def plan(events, ws, stored, now, new_candles, r, budget="ok", view=None):
         else:
             skip("no material change since the last read")
     if not tier:
-        if by["confirmed"] or by["significant"]:
+        if bypass_held:
+            skip(bypass_held[0])
+        elif by["confirmed"] or by["significant"]:
             skip("waiting for the minimum gap (kept for the next check)")
         elif by["early"]:
             skip("early sign not yet confirmed")
+        for e in unseen:                         # B50: every held event says why, and from when
+            if e.get("decisive") and bypass_held:
+                _hold(e, bypass_held[0], bypass_held[1])
+            elif e["tier"] == "confirmed":
+                _hold(e, "confirmed: 10 min after the last read", after(TRIGGERS["confirmed_gap"]))
+            elif e["tier"] == "significant":
+                _hold(e, "significant: 20 min after the last read", after(TRIGGERS["significant_gap"]))
+            elif e["tier"] == "early":
+                _hold(e, "early: needs a second kind of sign, the same sign again, or one at a key area against the view"
+                      + ", 30 min after the last read", None)
+            elif e["tier"] == "provisional":
+                _hold(e, "provisional: 30 min after the last read", after(TRIGGERS["provisional_gap"]))
     return tier, chosen, avoided, events
 
 
@@ -2893,6 +3104,7 @@ def after_read(ws, events, chosen, now, r=None):
     """The watch's memory after a read: every event it was given is seen, the kinds and areas that led are
     noted (so repeats are recognised), and the chart's fingerprint is kept to compare the next checks with."""
     ws["seen"] = ((ws.get("seen") or []) + [e["key"] for e in events])[-SEEN_KEPT:]
+    ws.pop("material", None)
     ws["early_kinds"], ws["carry"] = [], []
     ws.pop("kinds_read", None)
     stamp = now.isoformat(timespec="seconds")
@@ -2947,11 +3159,22 @@ def watch(ask, snapshot_fn, day_entry, now=None, fetch=None, deadline=None):
             reads[asset] = r
             if not r["stale"]:
                 states[asset] = load_state(asset)
-                events += [dict(e, market=LABEL[asset]) for e in detect(r, states[asset], checked, now)]
+                found = [dict(e, market=LABEL[asset]) for e in detect(r, states[asset], checked, now)]
+                try:                               # B50: what settles the view in force (planner, not detection)
+                    known = {e["key"] for e in found}
+                    found = mark_decisive(found, states[asset], r) + [
+                        e for e in decisive_events(states[asset], r, now, LABEL[asset]) if e["key"] not in known]
+                except Exception as error:
+                    log.warning("decisive check skipped: %s", str(error)[:120])
+                events += found
                 newest = max(newest, r["t"]) if newest else r["t"]
         if not states or newest is None:
             return False                                   # market shut or no data
         ws["last_check"] = now.isoformat(timespec="seconds")
+        builds = ws.setdefault("builds", {})
+        if TECH_BUILD not in builds:                       # B50: for comparing before and after
+            builds[TECH_BUILD] = {"first_check": now.isoformat(timespec="seconds"),
+                                  "commit": os.environ.get("GITHUB_SHA") or None}
         new_candles = checked is None or newest > checked
         if not new_candles and not ws.get("carry") and not any(e["tier"] == "provisional" for e in events):
             _count_avoided(ws, now, {"no new candle since the last check": 1})
@@ -2965,28 +3188,46 @@ def watch(ask, snapshot_fn, day_entry, now=None, fetch=None, deadline=None):
             budget = "ok"
         tried = max([t for t in ((stored or {}).get("built"), ws.get("attempted")) if t], default=None)
         tier, chosen, avoided, events = plan(events, ws, {"built": tried} if tried else None, now, new_candles, reads[main], budget, view)
-        after_check(ws, events, newest, now)
         for asset, state in states.items():               # objective facts stay current, read or not
             save_state(asset, reads[asset], None, state, now, "check", None, read=False,
                        notes=[e for e in events if e.get("market") == LABEL[asset]])
             review_reads(load_state(asset), now)
+        guard = None
         if tier and _calls_today(now) >= READS_FUSE:
             avoided["safety fuse: daily read limit reached"] = 1
             log.warning("technical view: %s wanted but the safety fuse of %d reads today is reached", tier, READS_FUSE)
-            tier = None
-        if tier and ws.get("quota_until") and now < datetime.fromisoformat(ws["quota_until"]):
+            guard = ("safety fuse: daily read limit reached",
+                     datetime.combine(now.date() + timedelta(days=1), datetime.min.time(), tzinfo=timezone.utc))
+        elif tier and ws.get("quota_until") and now < datetime.fromisoformat(ws["quota_until"]):
             avoided["Gemini paused after a quota error"] = 1
-            tier = None
-        if tier and left() < TRIGGERS["time_needed"]:
+            guard = ("Gemini paused after a quota error", datetime.fromisoformat(ws["quota_until"]))
+        elif tier and left() < TRIGGERS["time_needed"]:
             avoided["not enough time left in this run (kept for the next)"] = 1
+            guard = ("not enough time left in this run: the next check", None)
+        if guard:
+            for e in chosen:                     # kept (carried) with the reason and, where known, the time
+                _hold(e, guard[0], guard[1])
             tier = None
+        bypass = ws.pop("bypass_pending", False) and bool(tier)
+        if tier:                                 # its events were chosen: earlier hold reasons no longer apply
+            for e in chosen:
+                e.pop("why", None), e.pop("eligible_at", None)
+        after_check(ws, events, newest, now)     # B50: after the guards, so held events keep their reasons
         _count_avoided(ws, now, avoided)
         seen = set(ws.get("seen") or [])
-        ws["open"] = [{"what": e["what"], "tier": e["tier"], "first_seen": e["first_seen"]}
+        ws["open"] = [{"what": e["what"], "tier": e["tier"], "first_seen": e["first_seen"],
+                       **{k: e[k] for k in ("decisive", "why", "eligible_at") if e.get(k)}}
                       for e in events if e["key"] not in seen and e["tier"] != "provisional"][:MAX_EVENTS_SHOWN]
+        for e in [e for e in events if e["key"] not in seen and e.get("why")][:6]:
+            log.info("technical: held %s (%s%s) - %s; eligible %s", e["what"][:90], e["tier"],
+                     ", decisive: " + e["decisive"] if e.get("decisive") else "", e["why"],
+                     _clock(datetime.fromisoformat(e["eligible_at"])) if e.get("eligible_at") else "on a condition")
         if not tier:
+            if not any(e["key"] not in seen for e in events):
+                log.info("technical: no read - %s", ", ".join(avoided) or "nothing new")
             _save_watch(ws)
             return False
+        log.info("technical: reading now - %s%s", tier, " (decisive bypass)" if bypass else "")
         rebuild = tier == "heartbeat" or ws.get("reads_since_rebuild", 0) + 1 >= TRIGGERS["rebuild_every"]
         trigger = "; ".join(f"{e['market']} {e['what']}" for e in chosen[:3]) or {
             "material change": "chart changed since the last read: " + ", ".join(ws.get("material") or []),
@@ -3015,6 +3256,12 @@ def watch(ask, snapshot_fn, day_entry, now=None, fetch=None, deadline=None):
         if done:
             ws = after_read(dict(ws, api=load_watch().get("api")), events, chosen, now, reads[main])   # _run updated api on disk
             ws["open"] = []
+            if bypass:
+                stamp = now.isoformat(timespec="seconds")
+                ws["bypasses"] = (ws.get("bypasses") or []) + [stamp]
+                ws["bypass_levels"] = (ws.get("bypass_levels") or []) + [
+                    {"level": e["level"], "dir": e.get("dir"), "t": stamp, "why": e["decisive"]}
+                    for e in chosen if e.get("decisive") and e.get("level") is not None][-20:]
             if rebuild:
                 ws["reads_since_rebuild"] = 0
         _save_watch(ws)
