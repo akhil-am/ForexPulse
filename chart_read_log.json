@@ -3638,7 +3638,7 @@
      "role": "primary",
      "dir": "up",
      "status": "open",
-     "area": null,
+     "area": "observed",
      "stalled": false
     },
     "2026-12-17T07:51:21+00:00-1": {
@@ -3964,7 +3964,11 @@
   "ref": {
    "Gold": 3703.5
   },
-  "out": {},
+  "out": {
+   "1h": {
+    "Gold": -0.24
+   }
+  },
   "review": {
    "scenarios": {
     "2026-12-17T10:31:41+00:00-0": {
@@ -4061,5 +4065,65 @@
     }
    }
   }
+ },
+ {
+  "id": "chart|2026-12-17T11:32:21+00:00",
+  "t": "2026-12-17T11:32:21+00:00",
+  "day": "day|2026-12-17T11:22:47+00:00",
+  "trigger": "GOLD price is at the pending level 3,689.4 (15m close below London low); GOLD 15m pullback against the 1H trend is 80% of the leg before; GOLD 15m compressing at the 1H bull FVG 3,686.4-3,689.4",
+  "tier": "early warning",
+  "strategy": "3",
+  "bias": {
+   "Gold": "flat"
+  },
+  "strength": {
+   "Gold": "normal"
+  },
+  "assessment": {
+   "Gold": {
+    "structure": "Bullish",
+    "pressure": "Neutral",
+    "stage": "emerging opposing pressure",
+    "regime": "consolidating",
+    "evidence": "moderate",
+    "control": "Neither",
+    "control_trend": "steady",
+    "momentum": "weak",
+    "efficiency": "deteriorating",
+    "opposing": "emerging",
+    "vulnerability": "moderate",
+    "continuation": "poor"
+   }
+  },
+  "usage": {
+   "prompt": 16259,
+   "cached": 0,
+   "answer": 1610,
+   "thinking": 472,
+   "seconds": 19.2
+  },
+  "data_age": {
+   "Gold": 2
+  },
+  "timing": {
+   "data_age_min": 2,
+   "detected_after_close_min": 0,
+   "waited_min": 9,
+   "gemini_s": 19.2
+  },
+  "thesis": {
+   "Gold": {
+    "id": "T20261217-0903-15m",
+    "verdict": "maintained"
+   }
+  },
+  "flags": {
+   "Gold": []
+  },
+  "rejected": [],
+  "ref": {
+   "Gold": 3692.7
+  },
+  "out": {}
  }
 ]
