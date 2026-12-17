@@ -1,8 +1,70 @@
 {
- "last_check": "2026-12-17T06:41:31+00:00",
- "checked": "2026-12-17T06:15:00+00:00",
- "early_kinds": [],
- "carry": [],
+ "last_check": "2026-12-17T06:51:24+00:00",
+ "checked": "2026-12-17T06:30:00+00:00",
+ "early_kinds": [
+  "15m shift",
+  "compression at area",
+  "sweep"
+ ],
+ "carry": [
+  {
+   "key": "15m-BOS-up-20261217T0630",
+   "tier": "early",
+   "kind": "15m shift",
+   "what": "15m BOS up through 3,702.5 (inside a 15m range)",
+   "dir": "up",
+   "range_pos": null,
+   "weakens": null,
+   "t": "2026-12-17T06:30:00+00:00",
+   "bar": 15,
+   "level": 3702.5,
+   "strength": null,
+   "near": true,
+   "atr": 15.788901172141538,
+   "market": "GOLD",
+   "first_seen": "2026-12-17T06:51:24+00:00",
+   "why": "early: needs a second kind of sign, the same sign again, or one at a key area against the view, 30 min after the last read",
+   "eligible_at": null
+  },
+  {
+   "key": "sweep-equal highs 1H-20261217T0630",
+   "tier": "early",
+   "kind": "sweep",
+   "what": "swept equal highs 1H 3,704.2 and closed back (RVOL 0.7)",
+   "dir": "down",
+   "range_pos": null,
+   "weakens": null,
+   "t": "2026-12-17T06:30:00+00:00",
+   "bar": 15,
+   "level": 3704.2,
+   "strength": 0.7,
+   "near": true,
+   "atr": 15.788901172141538,
+   "market": "GOLD",
+   "first_seen": "2026-12-17T06:51:24+00:00",
+   "why": "early: needs a second kind of sign, the same sign again, or one at a key area against the view, 30 min after the last read",
+   "eligible_at": null
+  },
+  {
+   "key": "compress-GOLD-4H-OB-bear-20261214T1100Z",
+   "tier": "early",
+   "kind": "compression at area",
+   "what": "15m compressing at the 4H bear OB 3,700.4-3,739.7",
+   "dir": null,
+   "range_pos": null,
+   "weakens": null,
+   "t": "2026-12-17T06:30:00+00:00",
+   "bar": 15,
+   "level": 3720.0499,
+   "strength": null,
+   "near": true,
+   "atr": 15.788901172141538,
+   "market": "GOLD",
+   "first_seen": "2026-12-17T06:51:24+00:00",
+   "why": "early: needs a second kind of sign, the same sign again, or one at a key area against the view, 30 min after the last read",
+   "eligible_at": null
+  }
+ ],
  "avoided": {
   "2026-12-16": {
    "early sign not yet confirmed": 34,
@@ -15,11 +77,30 @@
    "no new candle since the last check": 9,
    "same development at an area just read": 14,
    "no material change since the last read": 1,
-   "early sign not yet confirmed": 7,
+   "early sign not yet confirmed": 8,
    "waiting for the minimum gap (kept for the next check)": 2
   }
  },
- "open": [],
+ "open": [
+  {
+   "what": "15m BOS up through 3,702.5 (inside a 15m range)",
+   "tier": "early",
+   "first_seen": "2026-12-17T06:51:24+00:00",
+   "why": "early: needs a second kind of sign, the same sign again, or one at a key area against the view, 30 min after the last read"
+  },
+  {
+   "what": "swept equal highs 1H 3,704.2 and closed back (RVOL 0.7)",
+   "tier": "early",
+   "first_seen": "2026-12-17T06:51:24+00:00",
+   "why": "early: needs a second kind of sign, the same sign again, or one at a key area against the view, 30 min after the last read"
+  },
+  {
+   "what": "15m compressing at the 4H bear OB 3,700.4-3,739.7",
+   "tier": "early",
+   "first_seen": "2026-12-17T06:51:24+00:00",
+   "why": "early: needs a second kind of sign, the same sign again, or one at a key area against the view, 30 min after the last read"
+  }
+ ],
  "attempted": "2026-12-17T06:33:36+00:00",
  "api": {
   "day": "2026-12-17",
