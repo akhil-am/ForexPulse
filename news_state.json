@@ -206,19 +206,20 @@
   },
   "lookups": {
    "2026-12-17T07:00:00-05:00|GBP|Monetary Policy Summary": {
-    "misses": 4,
-    "last": "2026-12-17T13:06:32.961999+00:00"
+    "misses": 5,
+    "last": "2026-12-17T13:18:21.208412+00:00"
    },
    "2026-12-17T07:00:00-05:00|GBP|MPC Official Bank Rate Votes": {
-    "misses": 4,
-    "last": "2026-12-17T13:06:32.961999+00:00"
+    "misses": 5,
+    "last": "2026-12-17T13:18:21.208412+00:00"
    }
   },
-  "lookup_calls": 4,
+  "lookup_calls": 5,
   "lookup_rejects": {
    "2026-12-17T07:00:00-05:00|GBP|MPC Official Bank Rate Votes": [
     "not exactly one number: 4-0-5 | 2026-12-17 | bankofengland.co.uk",
     "not exactly one number: 4-0-5 | 2026-12-17 | bankofengland.co.uk",
+    "not exactly one number: 4-0-5 | 2026-12-17 | forexfactory.com",
     "not exactly one number: 4-0-5 | 2026-12-17 | forexfactory.com"
    ]
   },
@@ -233,10 +234,29 @@
  "G|2026-12-17T13:15:00+00:00": {
   "t": "2026-12-17T13:15:00+00:00",
   "tier": "core",
-  "pre": true
+  "pre": true,
+  "actuals": {
+   "2026-12-17T08:15:00-05:00|EUR|Monetary Policy Statement": {
+    "v": "released",
+    "src": "no number"
+   },
+   "2026-12-17T08:15:00-05:00|EUR|Main Refinancing Rate": {
+    "v": "2.90%",
+    "src": "web search (verify)",
+    "ref": "ecb.europa.eu"
+   }
+  },
+  "lookup_calls": 1,
+  "pending": [],
+  "alert_id": "scheduled|2026-12-17T13:19:17.456557+00:00|Main Refinancing Rate",
+  "post": true,
+  "week_refreshed": true
  },
  "G|2026-12-17T13:30:00+00:00": {
-  "t": "2026-12-17T13:30:00+00:00"
+  "t": "2026-12-17T13:30:00+00:00",
+  "tier": "conditional",
+  "pre_would_skip": true,
+  "pre": true
  },
  "G|2026-12-17T13:45:00+00:00": {
   "t": "2026-12-17T13:45:00+00:00"
