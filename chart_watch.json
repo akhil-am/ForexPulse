@@ -1,8 +1,46 @@
 {
- "last_check": "2026-12-17T04:13:03+00:00",
- "checked": "2026-12-17T03:45:00+00:00",
- "early_kinds": [],
- "carry": [],
+ "last_check": "2026-12-17T04:22:04+00:00",
+ "checked": "2026-12-17T04:00:00+00:00",
+ "early_kinds": [
+  "objective not reached",
+  "pending near"
+ ],
+ "carry": [
+  {
+   "key": "pending-near-2026-12-17T03:41:25+00:00-15m close above Asia high",
+   "tier": "early",
+   "kind": "pending near",
+   "what": "price is at the pending level 3,704.0 (15m close above Asia high)",
+   "dir": null,
+   "range_pos": null,
+   "weakens": null,
+   "t": "2026-12-17T04:00:00+00:00",
+   "bar": 15,
+   "level": 3704.0,
+   "strength": null,
+   "near": true,
+   "atr": 16.428714268830998,
+   "market": "GOLD",
+   "first_seen": "2026-12-17T04:22:04+00:00"
+  },
+  {
+   "key": "expect-2026-12-17T03:02:17+00:00-0-stalled",
+   "tier": "early",
+   "kind": "objective not reached",
+   "what": "the primary scenario made little progress toward its objective 3,686.4 in 6 hours",
+   "dir": null,
+   "range_pos": null,
+   "weakens": null,
+   "t": "2026-12-17T04:15:00+00:00",
+   "bar": 15,
+   "level": 3686.4,
+   "strength": null,
+   "near": true,
+   "atr": 16.428714268830998,
+   "market": "GOLD",
+   "first_seen": "2026-12-17T04:22:04+00:00"
+  }
+ ],
  "avoided": {
   "2026-12-16": {
    "early sign not yet confirmed": 34,
@@ -19,8 +57,19 @@
    "waiting for the minimum gap (kept for the next check)": 2
   }
  },
- "open": [],
- "attempted": "2026-12-17T03:41:25+00:00",
+ "open": [
+  {
+   "what": "price is at the pending level 3,704.0 (15m close above Asia high)",
+   "tier": "early",
+   "first_seen": "2026-12-17T04:22:04+00:00"
+  },
+  {
+   "what": "the primary scenario made little progress toward its objective 3,686.4 in 6 hours",
+   "tier": "early",
+   "first_seen": "2026-12-17T04:22:04+00:00"
+  }
+ ],
+ "attempted": "2026-12-17T04:22:04+00:00",
  "api": {
   "day": "2026-12-17",
   "calls": 7,
@@ -335,5 +384,9 @@
    "commit": "ceae642c1e1473e8a46a5a2ebdd56250d84e443e"
   }
  },
- "bypass_levels": []
+ "bypass_levels": [],
+ "ai_down": {
+  "since": "2026-12-17T04:22:04+00:00",
+  "error": "HTTPSConnectionPool(host='generativelanguage.googleapis.com', port=443): Read timed out. (read timeout=60)"
+ }
 }
