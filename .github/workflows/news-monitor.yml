@@ -59,13 +59,14 @@ jobs:
           TRACK_NASDAQ: ${{ vars.TRACK_NASDAQ }}   # on = follow Nasdaq too (unset or off = Gold, Oil, Dollar only; assets.py)
           MARKET_DATA: ${{ vars.MARKET_DATA }}   # technical view candles: bridge = live futures from the NinjaTrader bridge (Yahoo fills in and is the fallback); unset = Yahoo only
           BRIDGE_READ_KEY: ${{ secrets.BRIDGE_READ_KEY }}   # read key for the bridge (a secret, never a variable)
-          GOLD_SCORING: ${{ vars.GOLD_SCORING }}   # B49: on (default) = the scorer also judges each headline for gold; off = B48 scoring prompt
-          GOLD_FILTER: ${{ vars.GOLD_FILTER }}     # B49: shadow (default) = log what gold-first triage would do; on = use it; off = no gold decisions
+          GOLD_SCORING: ${{ vars.GOLD_SCORING }}   # B49.2: on (default) = the hourly gold-only shadow call; off = no shadow. Production scoring is the B48 prompt either way
+          GOLD_FILTER: ${{ vars.GOLD_FILTER }}     # B49.2: shadow (default) = log what gold-first triage would do; "on" is not acted on until a production design is approved
           GOLD_PROTECT: ${{ vars.GOLD_PROTECT }}   # B49: on (default) = protected-keyword safety net against wrong exclusions
           GOLD_LENS: ${{ vars.GOLD_LENS }}         # B49: on (default) = analyses reason through gold's transmission channels; off = B48 prompts
           RELEASE_FILTER: ${{ vars.RELEASE_FILTER }}   # B49: read by the shared code; releases are handled in news-impact
-          GOLD_DISCOVERY: ${{ vars.GOLD_DISCOVERY }}   # B49.1: on (default) = gold-driver news queries + gold drivers first at the headline cap; off = B48 sources and order
-          GOLD_BASELINE: ${{ vars.GOLD_BASELINE }}     # B49.1: on (default, shadow only) = one B48-prompt scoring call an hour for comparison; off = none
+          GOLD_DISCOVERY: ${{ vars.GOLD_DISCOVERY }}   # B49.2: on (default) = gold-driver news queries, scored only in spare + extra capacity (never displacing B48's); off = none
+          GOLD_EXTRA_CAP: ${{ vars.GOLD_EXTRA_CAP }}   # B49.2: extra headlines a call for those, on top of spare room under the cap; unset = 10
+          GOLD_SHADOW_BUDGET: ${{ vars.GOLD_SHADOW_BUDGET }}   # B49.2: gold-only shadow calls a day, apart from MONITOR_AI_BUDGET; unset = 30
           MONITOR_AI_BUDGET: ${{ vars.MONITOR_AI_BUDGET }}   # headline-scoring calls a day; unset = 150 (B49.1; was a fixed 100, used up by 22:00 IST)
           HEADLINES_PER_RUN: ${{ vars.HEADLINES_PER_RUN }}   # headlines per scoring call; unset = 40 (as before)
           EXTRA_KEYWORDS: "Crude Oil Inventories,OPEC,Unemployment Claims,ISM,PMI,FOMC Meeting Minutes,Fed Chair"

@@ -2,6 +2,7 @@
 
 Build b49, 16 Dec 2026. The governing brief is "B49 — Complete Gold-Centric Intelligence Architecture" with the eight agreed refinements.
 **Updated to B49.1 (17 Dec 2026)** after the independent review: section 14 lists the seven points and what changed; sections 4, 5, 8 and 9 below describe B49.1.
+**B49.2 (17 Dec 2026) supersedes the scoring design of sections 2, 3, 5 and 9:** the combined prompt moved the any-market score itself (the B49.1 replay and the first live baseline both showed it), so production went back to the B48 scorer exactly and gold is judged in a separate shadow call. Section 15.
 
 B49 is a **quality upgrade**. Headline filtering ships in **shadow mode**: production analysis eligibility is exactly B48's until the shadow evidence has been reviewed and the filter is switched on.
 
@@ -241,3 +242,49 @@ The architecture is unchanged. `GOLD_FILTER` and `RELEASE_FILTER` stay in shadow
 - Late reassessment: one analysis (≈ $0.015) only on a material late surprise; rare.
 - New queries: free. They feed the same capped call.
 - Actual-value verification: no extra calls; rejections retry on the existing pacing.
+
+## 15. B49.2: production isolation (17 Dec 2026)
+
+**Why.** Shadow mode must not influence production. B49.1 asked for the gold verdict inside the production scoring call, and that moved the any-market score:
+- **Replay:** 63 of 297 re-scored headlines fell below the alert bar, against 12 that rose.
+- **Live:** in the first hourly B48 comparison, four oil and war headlines fell from 7 to 4.
+- **Investigation of the four:**
+  - The published Gold bias was Bearish before and after.
+  - Three were recaps of the Gulf tanker story, which was analysed at 00:12, 00:22, 00:32 and 01:02 UTC.
+  - The fourth, "Yemen vows crushing blows against Saudi Arabia", would have been a one-hour watch under B48, not an immediate analysis.
+  - Nothing was back-filled.
+
+**Architecture.**
+| Part | Production (acts) | Shadow (logs only) |
+|---|---|---|
+| Headline scoring | `news_monitor.score`: the B48 prompt byte for byte in every mode and switch setting (tested) | — |
+| Headlines per call | B48's sources, keyword filter, dedup and feed order, cut at 40 | the B49.1 gold-first order: counted (`shadow.order_would_take`) |
+| Gold discovery | the five queries and gold-driver words, only in spare room under 40 plus `GOLD_EXTRA_CAP` (10); never a headline B48 had, cut or not | — |
+| Daily scoring budget | 150 (live), measured: `budget.extra_*` | — |
+| Gold verdict | none | `gold_shadow.py`: buffer → one gold-only call an hour → `decide()` against the B48 score → `gold_shadow.jsonl` |
+
+**Shadow guarantees.**
+- **Copies only.** The buffer holds plain copies taken before production acts: headline, B48 score, change class.
+- **What it holds:** every B48-listed headline (4+), every gold-driver headline, and a reproducible sample: `int(md5(headline hash)[:8],16) % 12 == 0`.
+- **Bounds:** deduplicated, at most 300 headlines and 6 hours, persisted in `news_seen.json` across Actions runs.
+- **When it runs:** after every production step of the run, only with 75 s to spare, under its own budget (`GOLD_SHADOW_BUDGET`, 30 calls a day; production keeps `MONITOR_AI_BUDGET`).
+- **Failures:** every failure is caught. A failed batch is kept and retried at the next due time, then dropped after 3 tries and counted. `GOLD_FILTER=on` is not acted on (logged warning). `GOLD_SCORING=off` stops the shadow; production is the same either way.
+
+**"Gold" needs market context.**
+- **Market words required:** "gold" counts as a driver only with words such as price, futures, reserves, central-bank buying, ETF, demand, imports, duty, tax, jewellery or mining. "Bullion", "precious metals" and jewellery demand, sales or imports count on their own.
+- **Crime stories:** these (theft, snatching, seizure, smuggling, arrest) count only with a material word: policy, duty, tax, tariff, import rules, government, crackdown, tonnes, surge, demand, central bank, premium, quota. "Gold ornaments worth Rs750,000 snatched" is not a driver; "Gold smuggling surges after India raises import duty" is.
+
+**Tests** (`tests/test_b49_offline.py`, 47 tests):
+- **Production isolation:** nine monitor runs, the state saved and reloaded between them as in Actions. The production scorer's answers are identical in every scenario.
+- **Scenarios:** shadow off; random verdicts; `GOLD_FILTER=on`; the shadow failing, timing out, answering garbage or out of budget. Production state, history files, analyses, pushes, Telegram and scorer prompts are identical in all of them.
+- **Mutation-checked:** 17 deliberate faults were re-introduced one at a time (leaks, displacement, order, failure escape, copy, keyword context, drift arithmetic), and the suite caught every one.
+
+**Validation still to run:** the four-arm replay (Actions → B49 gold replay, mode `replay`) on the frozen set up to 2026-12-17T01:00Z. It reports four things apart:
+- Gemini's own variability (B48 vs B48);
+- combined-prompt drift net of that variability;
+- gold-only verdict quality;
+- what the replay could not hold fixed (listed in the report).
+
+The live discovery and budget audit comes from the `shadow` mode.
+
+**Deployment.** Each build's first production run is recorded in `news_seen.json` → `b49.builds`, for the paper-trading experiment. Alerts made before that time are not changed or back-filled.

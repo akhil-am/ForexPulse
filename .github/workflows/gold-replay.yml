@@ -1,15 +1,15 @@
 name: B49 gold replay
 
 # Two reports, by hand from the Actions tab. Neither commits anything; the report is attached to the run.
-#   replay (paid, about Rs 2-8): re-scores past headlines with the B49 gold-first scorer against the scores they had
-#          then (genuine B48 scores) - exclusions, downgrades, overrides, rescues, omissions, prompt drift, latency.
+#   replay (paid, about Rs 20-30): the B49.2 four-arm replay on a frozen set of past headlines - B48 prompt twice
+#          (Gemini's own variability), the B49.1 combined prompt (drift) and the gold-only shadow prompt (quality).
 #   shadow (free, no AI call): summarises gold_shadow.jsonl and the B49 counters into the same categories, with the
 #          real analysis latency.
 on:
   workflow_dispatch:
     inputs:
       mode:
-        description: "replay (paid, about Rs 2-8) or shadow (free summary of the shadow log)"
+        description: "replay (paid, about Rs 20-30) or shadow (free summary of the shadow log)"
         required: false
         default: "replay"
         type: choice
@@ -18,6 +18,10 @@ on:
         description: "First day to replay (YYYY-MM-DD)"
         required: false
         default: "2026-12-10"
+      until:
+        description: "Replay headlines before this UTC time (frozen set)"
+        required: false
+        default: "2026-12-17T01:00"
 
 jobs:
   replay:
@@ -41,6 +45,7 @@ jobs:
           GEMINI_SCORE_MODEL: ${{ vars.GEMINI_SCORE_MODEL }}
           REPLAY_MODE: ${{ github.event.inputs.mode || 'replay' }}
           REPLAY_SINCE: ${{ github.event.inputs.since || '2026-12-10' }}
+          REPLAY_UNTIL: ${{ github.event.inputs.until || '2026-12-17T01:00' }}
         run: |
           python gold_replay.py
           report=gold_replay_report.json

@@ -25,8 +25,11 @@ Configuration (repo variables, no code change needed):
     GOLD_SCORING   on (default) | off  - ask for the gold verdict at all; off = the B48 scoring prompt exactly
     GOLD_FILTER    shadow (default) | on | off - shadow: decide and log, change nothing; on: use the gold value
     GOLD_PROTECT   on (default) | off  - the protected-keyword safety net
-    GOLD_DISCOVERY on (default) | off  - the gold-driver news queries and the priority order at the headline cap
-    GOLD_BASELINE  on (default) | off  - while in shadow, one B48-prompt scoring call an hour for comparison
+    GOLD_DISCOVERY on (default) | off  - the gold-driver news queries (extra capacity only, never displacing B48's)
+
+B49.2: production is the B48 scorer exactly, in every mode. The gold verdict comes from a separate, hourly,
+gold-only shadow call (gold_shadow.py) and is only logged; GOLD_FILTER=on is not acted on until a production
+design is approved. GOLD_SCORING switches that shadow call; it no longer touches the production prompt.
 Every decision that matters is logged in gold_shadow.jsonl (7 days), with the headline, so exclusions and
 rescues can be reviewed; low-on-both headlines are counted only.
 """
@@ -50,8 +53,7 @@ SCORING = _flag("GOLD_SCORING", "on", ("on", "off")) == "on"
 FILTER = _flag("GOLD_FILTER", "shadow", ("shadow", "on", "off")) if SCORING else "off"
 PROTECT = _flag("GOLD_PROTECT", "on", ("on", "off")) == "on"
 DISCOVERY = _flag("GOLD_DISCOVERY", "on", ("on", "off")) == "on"
-BASELINE = _flag("GOLD_BASELINE", "on", ("on", "off")) == "on" and SCORING and FILTER == "shadow"
-VERSION = "b49.1"
+VERSION = "b49.2"
 CODES = ("A", "B", "C", "U")
 # the scorer's change classes that make a development material (news_monitor.MATERIAL_CHANGES, B44)
 MATERIAL_CHANGES = ("escalation", "de-escalation", "contradiction", "official", "figures", "policy")
@@ -94,7 +96,8 @@ def protected_hit(title):
 # (1) which headlines pass the keyword filter in addition to the B48 KEYWORDS, (2) the priority at the per-run
 # headline cap, and (3) which headlines the scorer must give an explicit verdict on. Order = priority.
 DRIVERS = {
-    "gold": r"\b(gold|bullion|precious metals?)\b",
+    "gold": r"\b(bullion|precious metals?|jewell?ery (demand|sales|imports?|exports?|buying|purchases))\b",
+    # plain "gold" needs market context: _gold_market()
     "cb": r"\b(fed|fomc|powell|federal reserve|central banks?|ecb|lagarde|boj|bank of japan|ueda|boe|bank of england|"
           r"pboc|people's bank of china|snb|swiss national bank|rba|reserve bank|rbi|bank of canada|"
           r"rate (cut|hike|decision)s?|interest rates?|monetary policy|emergency (rate|meeting))\b",
@@ -110,10 +113,37 @@ _DRIVERS = [(name, re.compile(pattern, re.I)) for name, pattern in DRIVERS.items
 MUST_LIST = 10            # at most this many headlines per scoring call get a required verdict ("!")
 
 
+_GOLD = re.compile(r"\bgold\b", re.I)
+_NOT_MARKET = re.compile(r"\bgold (medals?|medallists?|medalists?|cup|coast|card|standard bearer|star|stars|rush)\b|"
+                         r"\bolympic", re.I)
+_MARKET = re.compile(r"\b(price[sd]?|futures|spot|ounces?|oz|record|rall(y|ies|ied)|surg\w*|jump\w*|climb\w*|"
+                     r"ris(e|es|ing)|gain\w*|fall(s|ing)?|fell|drop\w*|slump\w*|slid\w*|tumbl\w*|reserves?|"
+                     r"central banks?|purchas\w*|buy(s|ing|ers?)?|holdings?|etfs?|demand|imports?|exports?|dut(y|ies)|"
+                     r"tariffs?|tax\w*|jewell?ery|mines?|mining|miners?|output|supply|tonnes?|tons|hedge|haven|"
+                     r"market|investors?|trad(e|ing|ers?)|loans?|monetis\w*|monetiz\w*|repatriat\w*)\b", re.I)
+_CRIME = re.compile(r"\b(stole|stolen|steal\w*|theft|thie(f|ves)|rob(bed|bery|beries|bers?)|snatch\w*|loot\w*|"
+                    r"heist|burglar\w*|smuggl\w*|seiz\w*|arrest\w*|haul|fraud\w*)\b", re.I)
+# a crime story about gold is a gold-market driver only with one of these (policy, scale, demand)
+_MATERIAL = re.compile(r"\b(policy|polic(ies)|dut(y|ies)|tax\w*|tariffs?|import (curbs?|bans?|limits?|restrictions?|"
+                       r"rules?)|government|ministry|minister|crackdown|tonnes?|tons|surge\w*|soar\w*|rising|"
+                       r"demand|central bank|rbi|premiums?|discounts?|quota\w*)\b", re.I)
+
+
+def _gold_market(title):
+    """True when "gold" in the headline is the market, not a medal, a colour or an isolated crime.
+    'Gold ornaments worth Rs750,000 snatched' is not; 'Gold smuggling surges after import duty hike' is."""
+    if not _GOLD.search(title) or _NOT_MARKET.search(title):
+        return False
+    if _CRIME.search(title):
+        return bool(_MATERIAL.search(title))
+    return bool(_MARKET.search(title))
+
+
 def driver_hit(title):
     """The first gold-driver group named in the headline, or None."""
+    title = title or ""
     for name, pattern in _DRIVERS:
-        if pattern.search(title or ""):
+        if pattern.search(title) or (name == "gold" and _gold_market(title)):
             return name
     return None
 
