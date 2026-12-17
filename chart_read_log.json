@@ -3026,7 +3026,7 @@
     "2026-12-17T03:02:17+00:00-1": {
      "role": "alternative",
      "dir": "down",
-     "status": "open",
+     "status": "invalidated",
      "area": "observed",
      "stalled": false
     },
@@ -3416,7 +3416,7 @@
     "2026-12-17T07:11:25+00:00-1": {
      "role": "alternative",
      "dir": "down",
-     "status": "open",
+     "status": "invalidated",
      "area": null,
      "stalled": false
     }
@@ -3480,6 +3480,84 @@
   "rejected": [],
   "ref": {
    "Gold": 3702.8
+  },
+  "out": {},
+  "review": {
+   "scenarios": {
+    "2026-12-17T07:42:28+00:00-0": {
+     "role": "primary",
+     "dir": "up",
+     "status": "open",
+     "area": null,
+     "stalled": false
+    },
+    "2026-12-17T07:42:28+00:00-1": {
+     "role": "alternative",
+     "dir": "down",
+     "status": "open",
+     "area": null,
+     "stalled": false
+    }
+   }
+  }
+ },
+ {
+  "id": "chart|2026-12-17T07:51:21+00:00",
+  "t": "2026-12-17T07:51:21+00:00",
+  "day": "day|2026-12-17T07:32:25+00:00",
+  "trigger": "GOLD pending condition met: 15m close above Asia high 3,704.7 confirming continuation; GOLD 15m BOS up with the 1H trend",
+  "tier": "decisive technical event",
+  "strategy": "3",
+  "bias": {
+   "Gold": "up"
+  },
+  "strength": {
+   "Gold": "slight"
+  },
+  "assessment": {
+   "Gold": {
+    "structure": "Bullish",
+    "pressure": "Bullish",
+    "stage": "established",
+    "regime": "consolidating",
+    "evidence": "moderate",
+    "control": "Bulls",
+    "control_trend": "strengthening",
+    "momentum": "moderate",
+    "efficiency": "improving",
+    "opposing": "emerging",
+    "vulnerability": "low",
+    "continuation": "moderate"
+   }
+  },
+  "usage": {
+   "prompt": 16195,
+   "cached": 0,
+   "answer": 5570,
+   "thinking": 2025,
+   "seconds": 51.1
+  },
+  "data_age": {
+   "Gold": 6
+  },
+  "timing": {
+   "data_age_min": 6,
+   "detected_after_close_min": 6,
+   "waited_min": 0,
+   "gemini_s": 51.1
+  },
+  "thesis": {
+   "Gold": {
+    "id": "T20261217-0502-1H",
+    "verdict": "strengthened"
+   }
+  },
+  "flags": {
+   "Gold": []
+  },
+  "rejected": [],
+  "ref": {
+   "Gold": 3705.6
   },
   "out": {}
  }
