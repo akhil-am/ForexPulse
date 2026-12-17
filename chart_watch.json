@@ -1,13 +1,69 @@
 {
- "last_check": "2026-12-17T13:53:18+00:00",
- "checked": "2026-12-17T13:30:00+00:00",
+ "last_check": "2026-12-17T14:02:12+00:00",
+ "checked": "2026-12-17T13:45:00+00:00",
  "early_kinds": [
   "deep pullback",
-  "displacement",
-  "failed break",
-  "sweep"
+  "pending near",
+  "regime change"
  ],
  "carry": [
+  {
+   "key": "pending-near-2026-12-17T13:42:40+00:00-15m close below 15m protected low",
+   "tier": "early",
+   "kind": "pending near",
+   "what": "price is at the pending level 3,690.9 (15m close below 15m protected low)",
+   "dir": null,
+   "range_pos": "lower edge",
+   "weakens": null,
+   "t": "2026-12-17T13:45:00+00:00",
+   "bar": 15,
+   "level": 3690.9,
+   "strength": null,
+   "near": true,
+   "atr": 14.841084614387901,
+   "market": "GOLD",
+   "first_seen": "2026-12-17T14:02:12+00:00",
+   "why": "early: needs a second kind of sign, the same sign again, or one at a key area against the view, 30 min after the last read",
+   "eligible_at": null
+  },
+  {
+   "key": "pullback-20261217T1300",
+   "tier": "early",
+   "kind": "deep pullback",
+   "what": "15m pullback against the 1H trend is 82% of the leg before",
+   "dir": "down",
+   "range_pos": "lower edge",
+   "weakens": null,
+   "t": "2026-12-17T13:45:00+00:00",
+   "bar": 15,
+   "level": null,
+   "strength": null,
+   "near": true,
+   "atr": 14.841084614387901,
+   "market": "GOLD",
+   "first_seen": "2026-12-17T13:53:18+00:00",
+   "why": "early: needs a second kind of sign, the same sign again, or one at a key area against the view, 30 min after the last read",
+   "eligible_at": null
+  },
+  {
+   "key": "regime-1H-trending-mixed-20261217",
+   "tier": "early",
+   "kind": "regime change",
+   "what": "1H regime reading trending -> mixed",
+   "dir": null,
+   "range_pos": "lower edge",
+   "weakens": null,
+   "t": "2026-12-17T13:45:00+00:00",
+   "bar": 15,
+   "level": null,
+   "strength": null,
+   "near": true,
+   "atr": 14.841084614387901,
+   "market": "GOLD",
+   "first_seen": "2026-12-17T14:02:12+00:00",
+   "why": "early: needs a second kind of sign, the same sign again, or one at a key area against the view, 30 min after the last read",
+   "eligible_at": null
+  },
   {
    "key": "15m-failed-20261217T1245",
    "tier": "early",
@@ -25,7 +81,8 @@
    "market": "GOLD",
    "first_seen": "2026-12-17T13:53:18+00:00",
    "why": "early: needs a second kind of sign, the same sign again, or one at a key area against the view, 30 min after the last read",
-   "eligible_at": null
+   "eligible_at": null,
+   "carried": true
   },
   {
    "key": "sweep-today's Asia high-20261217T1330",
@@ -44,7 +101,8 @@
    "market": "GOLD",
    "first_seen": "2026-12-17T13:53:18+00:00",
    "why": "early: needs a second kind of sign, the same sign again, or one at a key area against the view, 30 min after the last read",
-   "eligible_at": null
+   "eligible_at": null,
+   "carried": true
   },
   {
    "key": "sweep-today's London high-20261217T1330",
@@ -63,7 +121,8 @@
    "market": "GOLD",
    "first_seen": "2026-12-17T13:53:18+00:00",
    "why": "early: needs a second kind of sign, the same sign again, or one at a key area against the view, 30 min after the last read",
-   "eligible_at": null
+   "eligible_at": null,
+   "carried": true
   },
   {
    "key": "disp-bear-20261217T1330",
@@ -82,26 +141,8 @@
    "market": "GOLD",
    "first_seen": "2026-12-17T13:53:18+00:00",
    "why": "early: needs a second kind of sign, the same sign again, or one at a key area against the view, 30 min after the last read",
-   "eligible_at": null
-  },
-  {
-   "key": "pullback-20261217T1300",
-   "tier": "early",
-   "kind": "deep pullback",
-   "what": "15m pullback against the 1H trend is 68% of the leg before",
-   "dir": "down",
-   "range_pos": null,
-   "weakens": null,
-   "t": "2026-12-17T13:30:00+00:00",
-   "bar": 15,
-   "level": null,
-   "strength": null,
-   "near": true,
-   "atr": 14.062263917957761,
-   "market": "GOLD",
-   "first_seen": "2026-12-17T13:53:18+00:00",
-   "why": "early: needs a second kind of sign, the same sign again, or one at a key area against the view, 30 min after the last read",
-   "eligible_at": null
+   "eligible_at": null,
+   "carried": true
   }
  ],
  "avoided": {
@@ -116,11 +157,29 @@
    "no new candle since the last check": 14,
    "same development at an area just read": 20,
    "no material change since the last read": 1,
-   "early sign not yet confirmed": 22,
+   "early sign not yet confirmed": 23,
    "waiting for the minimum gap (kept for the next check)": 6
   }
  },
  "open": [
+  {
+   "what": "price is at the pending level 3,690.9 (15m close below 15m protected low)",
+   "tier": "early",
+   "first_seen": "2026-12-17T14:02:12+00:00",
+   "why": "early: needs a second kind of sign, the same sign again, or one at a key area against the view, 30 min after the last read"
+  },
+  {
+   "what": "15m pullback against the 1H trend is 82% of the leg before",
+   "tier": "early",
+   "first_seen": "2026-12-17T13:53:18+00:00",
+   "why": "early: needs a second kind of sign, the same sign again, or one at a key area against the view, 30 min after the last read"
+  },
+  {
+   "what": "1H regime reading trending -> mixed",
+   "tier": "early",
+   "first_seen": "2026-12-17T14:02:12+00:00",
+   "why": "early: needs a second kind of sign, the same sign again, or one at a key area against the view, 30 min after the last read"
+  },
   {
    "what": "15m break up through 3,706.3 failed (inside a 15m range)",
    "tier": "early",
@@ -141,12 +200,6 @@
   },
   {
    "what": "15m bear displacement on RVOL 2.3 against the 1H trend (inside a 15m range)",
-   "tier": "early",
-   "first_seen": "2026-12-17T13:53:18+00:00",
-   "why": "early: needs a second kind of sign, the same sign again, or one at a key area against the view, 30 min after the last read"
-  },
-  {
-   "what": "15m pullback against the 1H trend is 68% of the leg before",
    "tier": "early",
    "first_seen": "2026-12-17T13:53:18+00:00",
    "why": "early: needs a second kind of sign, the same sign again, or one at a key area against the view, 30 min after the last read"
