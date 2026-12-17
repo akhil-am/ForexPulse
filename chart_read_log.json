@@ -2300,6 +2300,9 @@
    },
    "4h": {
     "Gold": 0.38
+   },
+   "24h": {
+    "Gold": 1.22
    }
   },
   "review": {
@@ -5624,5 +5627,67 @@
     }
    }
   }
+ },
+ {
+  "id": "chart|2026-12-17T21:21:30+00:00",
+  "t": "2026-12-17T21:21:30+00:00",
+  "day": "day|2026-12-17T21:01:49+00:00",
+  "trigger": "GOLD 15m CHoCH down through 3,722.1 (inside a 15m range); GOLD 15m pullback against the 1H trend is 125% of the leg before; GOLD swept yesterday's high 3,727.2 and closed back (RVOL 0.4) (inside a 15m range)",
+  "tier": "early warning",
+  "strategy": "3",
+  "bias": {
+   "Gold": "up"
+  },
+  "strength": {
+   "Gold": "slight"
+  },
+  "assessment": {
+   "Gold": {
+    "structure": "Bullish",
+    "pressure": "Bearish",
+    "stage": "emerging opposing pressure",
+    "regime": "consolidating",
+    "evidence": "moderate",
+    "control": "Bulls",
+    "control_trend": "deteriorating",
+    "momentum": "weak",
+    "efficiency": "deteriorating",
+    "opposing": "emerging",
+    "vulnerability": "moderate",
+    "continuation": "weak"
+   }
+  },
+  "usage": {
+   "prompt": 16573,
+   "cached": 0,
+   "answer": 1498,
+   "thinking": 610,
+   "seconds": 15.6
+  },
+  "data_age": {
+   "Gold": 6
+  },
+  "timing": {
+   "data_age_min": 6,
+   "detected_after_close_min": 6,
+   "waited_min": 19,
+   "gemini_s": 15.6
+  },
+  "thesis": {
+   "Gold": {
+    "id": "T20261217-0502-1H",
+    "verdict": "weakened"
+   }
+  },
+  "flags": {
+   "Gold": []
+  },
+  "rejected": [
+   "GOLD: scenario rejected - expects acceptance through a bear area that would support the move, not stand in its way: {\"role\": \"alternative\", \"direction\": \"Bearish\", \"path\": \"Sellers extend the 15m CHoCH breakdown through 3,714.0, driving"
+  ],
+  "ref": {
+   "Gold": 3719.1
+  },
+  "out": {}
  }
 ]
