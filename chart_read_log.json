@@ -3139,7 +3139,11 @@
   "ref": {
    "Gold": 3699.4
   },
-  "out": {},
+  "out": {
+   "1h": {
+    "Gold": -0.06
+   }
+  },
   "review": {
    "scenarios": {
     "2026-12-17T05:02:10+00:00-0": {
@@ -3151,5 +3155,65 @@
     }
    }
   }
+ },
+ {
+  "id": "chart|2026-12-17T06:03:02+00:00",
+  "t": "2026-12-17T06:03:02+00:00",
+  "day": "day|2026-12-17T06:02:42+00:00",
+  "trigger": "chart changed since the last read: price reached a 1H/4H area",
+  "tier": "material change",
+  "strategy": "3",
+  "bias": {
+   "Gold": "up"
+  },
+  "strength": {
+   "Gold": "slight"
+  },
+  "assessment": {
+   "Gold": {
+    "structure": "Bullish",
+    "pressure": "Bullish",
+    "stage": "established",
+    "regime": "compressing",
+    "evidence": "moderate",
+    "control": "Bulls",
+    "control_trend": "steady",
+    "momentum": "weak",
+    "efficiency": "deteriorating",
+    "opposing": "emerging",
+    "vulnerability": "moderate",
+    "continuation": "weak"
+   }
+  },
+  "usage": {
+   "prompt": 15443,
+   "cached": 0,
+   "answer": 1485,
+   "thinking": 2311,
+   "seconds": 23.7
+  },
+  "data_age": {
+   "Gold": 3
+  },
+  "timing": {
+   "data_age_min": 3,
+   "detected_after_close_min": null,
+   "waited_min": null,
+   "gemini_s": 23.7
+  },
+  "thesis": {
+   "Gold": {
+    "id": "T20261217-0502-1H",
+    "verdict": "maintained"
+   }
+  },
+  "flags": {
+   "Gold": []
+  },
+  "rejected": [],
+  "ref": {
+   "Gold": 3696.4
+  },
+  "out": {}
  }
 ]
