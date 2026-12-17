@@ -4011,6 +4011,12 @@
      "area": "opposite (rejected instead)",
      "stalled": false
     }
+   },
+   "stage": {
+    "stage": "emerging opposing pressure",
+    "pressure": "Neutral",
+    "verdict": "not confirmed within 12h",
+    "checked": "2026-12-17T21:51:20+00:00"
    }
   }
  },
@@ -5207,6 +5213,9 @@
   "out": {
    "1h": {
     "Gold": -0.0
+   },
+   "4h": {
+    "Gold": -0.25
    }
   },
   "review": {
@@ -5382,7 +5391,7 @@
     "2026-12-17T18:21:24+00:00-0": {
      "role": "primary",
      "dir": "up",
-     "status": "open",
+     "status": "invalidated",
      "area": null,
      "stalled": false
     },
@@ -5464,7 +5473,7 @@
     "2026-12-17T18:51:18+00:00-0": {
      "role": "primary",
      "dir": "up",
-     "status": "open",
+     "status": "invalidated",
      "area": null,
      "stalled": false
     },
@@ -5546,7 +5555,7 @@
     "2026-12-17T19:21:21+00:00-0": {
      "role": "primary",
      "dir": "up",
-     "status": "open",
+     "status": "invalidated",
      "area": "observed",
      "stalled": false
     },
@@ -5618,13 +5627,17 @@
   "ref": {
    "Gold": 3731.3
   },
-  "out": {},
+  "out": {
+   "1h": {
+    "Gold": -0.47
+   }
+  },
   "review": {
    "scenarios": {
     "2026-12-17T20:51:29+00:00-0": {
      "role": "primary",
      "dir": "up",
-     "status": "open",
+     "status": "invalidated",
      "area": null,
      "stalled": false
     }
@@ -5697,11 +5710,71 @@
     "2026-12-17T21:21:30+00:00-0": {
      "role": "primary",
      "dir": "up",
-     "status": "open",
+     "status": "invalidated",
      "area": null,
      "stalled": false
     }
    }
   }
+ },
+ {
+  "id": "chart|2026-12-17T21:51:20+00:00",
+  "t": "2026-12-17T21:51:20+00:00",
+  "day": "day|2026-12-17T21:01:49+00:00",
+  "trigger": "GOLD pending condition met: 15m close below 3,714.0 distal edge; GOLD breakout above the 1H range 3,679.5-3,718.2 failed (closed back inside); GOLD the primary scenario was invalidated (invalidated by a 15m close 3,713.8 below 3,714.0 at 3:15 am)",
+  "tier": "significant technical event",
+  "strategy": "3",
+  "bias": {
+   "Gold": "flat"
+  },
+  "strength": {
+   "Gold": "normal"
+  },
+  "assessment": {
+   "Gold": {
+    "structure": "Bullish",
+    "pressure": "Bearish",
+    "stage": "potential transition",
+    "regime": "consolidating",
+    "evidence": "moderate",
+    "control": "Neither",
+    "control_trend": "deteriorating",
+    "momentum": "weak",
+    "efficiency": "deteriorating",
+    "opposing": "emerging",
+    "vulnerability": "moderate",
+    "continuation": "poor"
+   }
+  },
+  "usage": {
+   "prompt": 16295,
+   "cached": 0,
+   "answer": 1419,
+   "thinking": 2952,
+   "seconds": 24.7
+  },
+  "data_age": {
+   "Gold": 6
+  },
+  "timing": {
+   "data_age_min": 6,
+   "detected_after_close_min": 6,
+   "waited_min": 0,
+   "gemini_s": 24.7
+  },
+  "thesis": {
+   "Gold": {
+    "id": "T20261217-2151-15m",
+    "verdict": "new"
+   }
+  },
+  "flags": {
+   "Gold": []
+  },
+  "rejected": [],
+  "ref": {
+   "Gold": 3713.8
+  },
+  "out": {}
  }
 ]
