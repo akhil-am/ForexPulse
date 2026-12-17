@@ -65,40 +65,40 @@
     "seconds": 536.0
    },
    "headline scoring": {
-    "calls": 57,
+    "calls": 58,
     "failed": 0,
-    "prompt": 157469,
+    "prompt": 160933,
     "cached": 0,
-    "answer": 38004,
+    "answer": 38793,
     "thinking": 0,
     "searches": 0,
     "retries": 0,
-    "usd": 0.142251,
-    "seconds": 98.6
+    "usd": 0.145263,
+    "seconds": 100.6
    },
    "breaking news analysis": {
-    "calls": 38,
+    "calls": 39,
     "failed": 0,
-    "prompt": 176189,
+    "prompt": 180619,
     "cached": 25007,
-    "answer": 8133,
-    "thinking": 86047,
+    "answer": 8317,
+    "thinking": 88462,
     "searches": 30,
     "retries": 0,
-    "usd": 0.468437,
-    "seconds": 723.5
+    "usd": 0.481506,
+    "seconds": 741.0
    },
    "day view": {
-    "calls": 28,
+    "calls": 29,
     "failed": 0,
-    "prompt": 134907,
+    "prompt": 139703,
     "cached": 0,
-    "answer": 8725,
-    "thinking": 54176,
+    "answer": 9069,
+    "thinking": 56368,
     "searches": 0,
     "retries": 0,
-    "usd": 0.337056,
-    "seconds": 449.6
+    "usd": 0.350163,
+    "seconds": 468.3
    },
    "B48 baseline sample (B49 shadow check)": {
     "calls": 1,
@@ -127,54 +127,6 @@
   }
  },
  "calls": [
-  {
-   "t": "2026-12-16T06:52:27+00:00",
-   "day": "2026-12-16",
-   "purpose": "headline scoring",
-   "model": "gemini-3.5-flash-lite",
-   "ok": true,
-   "prompt": 1928,
-   "cached": 0,
-   "answer": 1,
-   "thinking": 0,
-   "seconds": 0.5,
-   "grounded": false,
-   "searches": 0,
-   "attempts": 1,
-   "usd": 0.000581
-  },
-  {
-   "t": "2026-12-16T07:01:56+00:00",
-   "day": "2026-12-16",
-   "purpose": "headline scoring",
-   "model": "gemini-3.5-flash-lite",
-   "ok": true,
-   "prompt": 3096,
-   "cached": 0,
-   "answer": 1054,
-   "thinking": 0,
-   "seconds": 2.4,
-   "grounded": false,
-   "searches": 0,
-   "attempts": 1,
-   "usd": 0.003564
-  },
-  {
-   "t": "2026-12-16T07:02:50+00:00",
-   "day": "2026-12-16",
-   "purpose": "breaking news analysis",
-   "model": "gemini-3.8-flash",
-   "ok": true,
-   "prompt": 5250,
-   "cached": 1241,
-   "answer": 326,
-   "thinking": 3354,
-   "seconds": 26.6,
-   "grounded": true,
-   "searches": 2,
-   "attempts": 1,
-   "usd": 0.0169
-  },
   {
    "t": "2026-12-16T07:03:38+00:00",
    "day": "2026-12-16",
@@ -4926,6 +4878,54 @@
    "searches": 0,
    "attempts": 1,
    "usd": 0.00897
+  },
+  {
+   "t": "2026-12-17T09:31:39+00:00",
+   "day": "2026-12-17",
+   "purpose": "headline scoring",
+   "model": "gemini-3.5-flash-lite",
+   "ok": true,
+   "prompt": 3464,
+   "cached": 0,
+   "answer": 789,
+   "thinking": 0,
+   "seconds": 2.0,
+   "grounded": false,
+   "searches": 0,
+   "attempts": 1,
+   "usd": 0.003012
+  },
+  {
+   "t": "2026-12-17T09:32:23+00:00",
+   "day": "2026-12-17",
+   "purpose": "breaking news analysis",
+   "model": "gemini-3.8-flash",
+   "ok": true,
+   "prompt": 4430,
+   "cached": 0,
+   "answer": 184,
+   "thinking": 2415,
+   "seconds": 17.5,
+   "grounded": true,
+   "searches": 0,
+   "attempts": 1,
+   "usd": 0.013069
+  },
+  {
+   "t": "2026-12-17T09:32:44+00:00",
+   "day": "2026-12-17",
+   "purpose": "day view",
+   "model": "gemini-3.8-flash",
+   "ok": true,
+   "prompt": 4796,
+   "cached": 0,
+   "answer": 344,
+   "thinking": 2192,
+   "seconds": 18.7,
+   "grounded": false,
+   "searches": 0,
+   "attempts": 1,
+   "usd": 0.013107
   }
  ]
 }
