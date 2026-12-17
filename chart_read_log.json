@@ -2866,7 +2866,7 @@
     "2026-12-17T02:33:16+00:00-0": {
      "role": "primary",
      "dir": "up",
-     "status": "open",
+     "status": "invalidated",
      "area": null,
      "stalled": false
     },
@@ -2879,5 +2879,65 @@
     }
    }
   }
+ },
+ {
+  "id": "chart|2026-12-17T03:02:17+00:00",
+  "t": "2026-12-17T03:02:17+00:00",
+  "day": "day|2026-12-17T02:22:04+00:00",
+  "trigger": "GOLD the primary scenario was invalidated (invalidated by a 15m close 3,692.2 below 3,692.2 at 8:30 am); GOLD 15m break up through 3,695.8 failed (inside a 15m range)",
+  "tier": "significant technical event",
+  "strategy": "3",
+  "bias": {
+   "Gold": "flat"
+  },
+  "strength": {
+   "Gold": "normal"
+  },
+  "assessment": {
+   "Gold": {
+    "structure": "Bearish",
+    "pressure": "Neutral",
+    "stage": "failed transition",
+    "regime": "consolidating",
+    "evidence": "moderate",
+    "control": "Neither",
+    "control_trend": "deteriorating",
+    "momentum": "weak",
+    "efficiency": "deteriorating",
+    "opposing": "emerging",
+    "vulnerability": "moderate",
+    "continuation": "poor"
+   }
+  },
+  "usage": {
+   "prompt": 15760,
+   "cached": 0,
+   "answer": 1723,
+   "thinking": 2660,
+   "seconds": 25.2
+  },
+  "data_age": {
+   "Gold": 2
+  },
+  "timing": {
+   "data_age_min": 2,
+   "detected_after_close_min": 0,
+   "waited_min": 0,
+   "gemini_s": 25.2
+  },
+  "thesis": {
+   "Gold": {
+    "id": "T20261217-0302-15m",
+    "verdict": "new"
+   }
+  },
+  "flags": {
+   "Gold": []
+  },
+  "rejected": [],
+  "ref": {
+   "Gold": 3692.2
+  },
+  "out": {}
  }
 ]
