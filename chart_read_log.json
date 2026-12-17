@@ -2488,6 +2488,9 @@
    },
    "4h": {
     "Gold": 0.36
+   },
+   "24h": {
+    "Gold": 0.83
    }
   },
   "review": {
@@ -4105,6 +4108,12 @@
      "area": "opposite (rejected instead)",
      "stalled": false
     }
+   },
+   "stage": {
+    "stage": "emerging opposing pressure",
+    "pressure": "Neutral",
+    "verdict": "not confirmed within 12h",
+    "checked": "2026-12-17T23:21:27+00:00"
    }
   }
  },
@@ -4190,6 +4199,12 @@
      "area": null,
      "stalled": true
     }
+   },
+   "stage": {
+    "stage": "emerging opposing pressure",
+    "pressure": "Neutral",
+    "verdict": "not confirmed within 12h",
+    "checked": "2026-12-17T23:21:27+00:00"
    }
   }
  },
@@ -5557,6 +5572,9 @@
   "out": {
    "1h": {
     "Gold": 0.07
+   },
+   "4h": {
+    "Gold": -0.39
    }
   },
   "review": {
@@ -5814,5 +5832,69 @@
     }
    }
   }
+ },
+ {
+  "id": "chart|2026-12-17T23:21:27+00:00",
+  "t": "2026-12-17T23:21:27+00:00",
+  "day": "day|2026-12-17T23:02:06+00:00",
+  "trigger": "chart changed since the last read: 1H regime, a 1H/4H area closed through or filled, price reached a 1H/4H area",
+  "tier": "material change",
+  "strategy": "3",
+  "bias": {
+   "Gold": "flat"
+  },
+  "strength": {
+   "Gold": "normal"
+  },
+  "assessment": {
+   "Gold": {
+    "structure": "Bullish",
+    "pressure": "Bearish",
+    "stage": "potential transition",
+    "regime": "consolidating",
+    "evidence": "moderate",
+    "control": "Neither",
+    "control_trend": "deteriorating",
+    "momentum": "weak",
+    "efficiency": "deteriorating",
+    "opposing": "emerging",
+    "vulnerability": "moderate",
+    "continuation": "poor"
+   }
+  },
+  "usage": {
+   "prompt": 16471,
+   "cached": 0,
+   "answer": 1358,
+   "thinking": 561,
+   "seconds": 12.6
+  },
+  "data_age": {
+   "Gold": 6
+  },
+  "timing": {
+   "data_age_min": 6,
+   "detected_after_close_min": null,
+   "waited_min": null,
+   "gemini_s": 12.6
+  },
+  "thesis": {
+   "Gold": {
+    "id": "T20261217-2151-15m",
+    "verdict": "maintained"
+   }
+  },
+  "flags": {
+   "Gold": [
+    "thesis T20261217-2151-15m: invalidation moved further away (3,723.3 -> 3,700.1)"
+   ]
+  },
+  "rejected": [
+   "GOLD: scenario rejected - expects a rejection at a bear area that does not defend a bullish move: {\"role\": \"less likely\", \"direction\": \"Bullish\", \"path\": \"Buyers hold 3,709.4 and close above 3,723.3, clearing 15m suppl"
+  ],
+  "ref": {
+   "Gold": 3712.9
+  },
+  "out": {}
  }
 ]
