@@ -206,15 +206,27 @@
   },
   "lookups": {
    "2026-12-17T07:00:00-05:00|GBP|Monetary Policy Summary": {
-    "misses": 1,
-    "last": "2026-12-17T12:03:54.038856+00:00"
+    "misses": 2,
+    "last": "2026-12-17T12:07:58.828145+00:00"
    },
    "2026-12-17T07:00:00-05:00|GBP|MPC Official Bank Rate Votes": {
-    "misses": 1,
-    "last": "2026-12-17T12:03:54.038856+00:00"
+    "misses": 2,
+    "last": "2026-12-17T12:07:58.828145+00:00"
    }
   },
-  "lookup_calls": 1
+  "lookup_calls": 2,
+  "lookup_rejects": {
+   "2026-12-17T07:00:00-05:00|GBP|MPC Official Bank Rate Votes": [
+    "not exactly one number: 4-0-5 | 2026-12-17 | bankofengland.co.uk"
+   ]
+  },
+  "pending": [
+   "2026-12-17T07:00:00-05:00|GBP|Monetary Policy Summary",
+   "2026-12-17T07:00:00-05:00|GBP|MPC Official Bank Rate Votes"
+  ],
+  "alert_id": "scheduled|2026-12-17T12:08:44.930273+00:00|Official Bank Rate",
+  "post": true,
+  "week_refreshed": true
  },
  "G|2026-12-17T13:15:00+00:00": {
   "t": "2026-12-17T13:15:00+00:00"
