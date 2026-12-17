@@ -4645,6 +4645,9 @@
   "out": {
    "1h": {
     "Gold": -0.3
+   },
+   "4h": {
+    "Gold": 1.12
    }
   },
   "review": {
@@ -5140,7 +5143,7 @@
     "2026-12-17T17:51:20+00:00-0": {
      "role": "primary",
      "dir": "up",
-     "status": "open",
+     "status": "fulfilled",
      "area": null,
      "stalled": false
     },
@@ -5213,6 +5216,86 @@
   "rejected": [],
   "ref": {
    "Gold": 3728.5
+  },
+  "out": {},
+  "review": {
+   "scenarios": {
+    "2026-12-17T18:02:59+00:00-0": {
+     "role": "primary",
+     "dir": "up",
+     "status": "open",
+     "area": null,
+     "stalled": false
+    },
+    "2026-12-17T18:02:59+00:00-1": {
+     "role": "alternative",
+     "dir": "down",
+     "status": "open",
+     "area": null,
+     "stalled": false
+    }
+   }
+  }
+ },
+ {
+  "id": "chart|2026-12-17T18:21:24+00:00",
+  "t": "2026-12-17T18:21:24+00:00",
+  "day": "day|2026-12-17T18:12:13+00:00",
+  "trigger": "GOLD pending condition met: 15m close above inducement swing high 3,732.1",
+  "tier": "decisive technical event",
+  "strategy": "3",
+  "bias": {
+   "Gold": "up"
+  },
+  "strength": {
+   "Gold": "normal"
+  },
+  "assessment": {
+   "Gold": {
+    "structure": "Bullish",
+    "pressure": "Bullish",
+    "stage": "established",
+    "regime": "expanding",
+    "evidence": "strong",
+    "control": "Bulls",
+    "control_trend": "strengthening",
+    "momentum": "strong",
+    "efficiency": "improving",
+    "opposing": "none",
+    "vulnerability": "low",
+    "continuation": "strong"
+   }
+  },
+  "usage": {
+   "prompt": 16004,
+   "cached": 0,
+   "answer": 1426,
+   "thinking": 518,
+   "seconds": 10.5
+  },
+  "data_age": {
+   "Gold": 6
+  },
+  "timing": {
+   "data_age_min": 6,
+   "detected_after_close_min": 6,
+   "waited_min": 0,
+   "gemini_s": 10.5
+  },
+  "thesis": {
+   "Gold": {
+    "id": "T20261217-0502-1H",
+    "verdict": "strengthened"
+   }
+  },
+  "flags": {
+   "Gold": [
+    "cites 3,732.1, which is not in the facts"
+   ]
+  },
+  "rejected": [],
+  "ref": {
+   "Gold": 3733.1
   },
   "out": {}
  }
