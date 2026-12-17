@@ -2,9 +2,9 @@
  "asset": "Gold",
  "symbol": "GC=F",
  "source": "bridge GC=F 1h/15m, completed candles",
- "updated": "2026-12-17T13:13:54+00:00",
- "last_candle": "2026-12-17T12:45:00+00:00",
- "price": 3708.199951171875,
+ "updated": "2026-12-17T13:22:34+00:00",
+ "last_candle": "2026-12-17T13:00:00+00:00",
+ "price": 3710.300048828125,
  "zones": {
   "GOLD-1H-FVG-bear-20261210T1500Z": {
    "tf": "1H",
@@ -164,7 +164,7 @@
    "first_seen": "2026-12-16T04:02:12+00:00",
    "state": "touched 4x, 73% in",
    "displacement": false,
-   "rvol": 1.5,
+   "rvol": 1.7,
    "history": [
     [
      "2026-12-16T04:02:12+00:00",
@@ -334,7 +334,7 @@
    "first_seen": "2026-12-17T03:02:17+00:00",
    "state": "fresh",
    "displacement": false,
-   "rvol": 0.6,
+   "rvol": 0.8,
    "history": [
     [
      "2026-12-17T03:02:17+00:00",
@@ -352,7 +352,7 @@
    "first_seen": "2026-12-17T07:03:01+00:00",
    "state": "touched 1x, 21% in",
    "displacement": false,
-   "rvol": 1.2,
+   "rvol": 0.9,
    "history": [
     [
      "2026-12-17T07:03:01+00:00",
@@ -508,7 +508,7 @@
    "first_seen": "2026-12-17T03:02:17+00:00",
    "state": "fresh",
    "displacement": false,
-   "rvol": 0.6,
+   "rvol": 0.8,
    "history": [
     [
      "2026-12-17T03:02:17+00:00",
@@ -1723,11 +1723,11 @@
   },
   {
    "tf": "4H",
-   "kind": "IFVG",
+   "kind": "breaker",
    "side": "bear",
-   "lo": 3690.89990234375,
-   "hi": 3704.5,
-   "failed": "2026-12-16T07:00:00+00:00",
+   "lo": 3665.0,
+   "hi": 3712.60009765625,
+   "failed": "2026-12-16T15:00:00+00:00",
    "retested": true
   }
  ],
@@ -2058,7 +2058,7 @@
   }
  ],
  "measures_now": {
-  "t": "2026-12-17T13:13:54+00:00",
+  "t": "2026-12-17T13:22:34+00:00",
   "leg_1h": {
    "dir": "down",
    "atr": 1.1,
@@ -2072,21 +2072,21 @@
    "vol": 0.9
   },
   "effort": {
-   "vol": 1.0,
-   "body": 0.7,
-   "progress": 1.7,
+   "vol": 1.5,
+   "body": 0.6,
+   "progress": 2.6,
    "per_vol": null
   },
   "regime": {
    "1H": "trending",
    "15m": "consolidating"
   },
-  "flow": 1.8,
-  "pressure_tests": 3
+  "flow": 1.9,
+  "pressure_tests": 2
  },
  "freshness": {
-  "last_candle_end": "2026-12-17T13:00+00:00",
-  "age_minutes": 13,
+  "last_candle_end": "2026-12-17T13:15+00:00",
+  "age_minutes": 7,
   "missing_24h": 0,
   "duplicates": 0,
   "volume": true,
@@ -3139,186 +3139,6 @@
  ],
  "expectations": [
   {
-   "id": "2026-12-16T20:51:20+00:00-0",
-   "made": "2026-12-16T20:51:20+00:00",
-   "price": 3669.699951171875,
-   "atr15": 8.85526047114789,
-   "atr1h": 17.51553180103203,
-   "role": "alternative",
-   "dir": "down",
-   "horizon": "1H",
-   "path": "Rejection from 15m bear OB 3,675.0-3,681.5 resumes 1H downtrend back below 3,666.9 toward 3,651.5 demand",
-   "area": "GOLD-15m-OB-bear-20261216T1230Z",
-   "objective": 3651.5,
-   "area_box": {
-    "lo": 3675.0,
-    "hi": 3681.5,
-    "side": "bear",
-    "kind": "OB",
-    "tf": "15m"
-   },
-   "expected_reaction": "rejection",
-   "invalidation": 3684.1,
-   "invalidation_direction": "above",
-   "status": "invalidated",
-   "thesis": null,
-   "revision": null,
-   "bars": 6,
-   "checked_to": "2026-12-16T23:15:00+00:00",
-   "touch": "2026-12-16T21:00:00+00:00",
-   "best": 0.0,
-   "area_result": {
-    "t": "2026-12-16T21:00:00+00:00",
-    "verdict": "weaker than expected",
-    "word": "weak reaction"
-   },
-   "resolved": "2026-12-16T23:30:00+00:00",
-   "outcome": "invalidated by a 15m close 3,690.8 above 3,684.1 at 5:00 am"
-  },
-  {
-   "id": "2026-12-16T20:51:20+00:00-1",
-   "made": "2026-12-16T20:51:20+00:00",
-   "price": 3669.699951171875,
-   "atr15": 8.85526047114789,
-   "atr1h": 17.51553180103203,
-   "role": "less likely",
-   "dir": "up",
-   "horizon": "15m",
-   "path": "Displacement breaks through 3,681.5 targeting 4H bear FVG 3,684.7-3,696.1",
-   "area": "GOLD-4H-FVG-bear-20261216T0700Z",
-   "objective": 3684.7,
-   "area_box": {
-    "lo": 3684.699951171875,
-    "hi": 3696.10009765625,
-    "side": "bear",
-    "kind": "FVG",
-    "tf": "4H"
-   },
-   "expected_reaction": "continuation",
-   "invalidation": 3664.0,
-   "invalidation_direction": "below",
-   "status": "fulfilled",
-   "thesis": null,
-   "revision": null,
-   "bars": 6,
-   "checked_to": "2026-12-16T23:15:00+00:00",
-   "best": 0.97,
-   "touch": "2026-12-16T23:15:00+00:00",
-   "touch_after": [],
-   "ambiguous": "the area visit and the objective came in the same 15m candle: their order is unknown",
-   "resolved": "2026-12-16T23:30:00+00:00",
-   "outcome": "reached its objective 3,684.7 in the 15m candle to 5:00 am"
-  },
-  {
-   "id": "2026-12-16T21:21:19+00:00-0",
-   "made": "2026-12-16T21:21:19+00:00",
-   "price": 3674.0,
-   "atr15": 8.800604247085607,
-   "atr1h": 17.485841045559713,
-   "role": "primary",
-   "dir": "flat",
-   "horizon": "15m",
-   "path": "Price consolidates within 1H bear OB 3,672.9-3,681.9 before rotating lower toward 3,662.3 liquidity",
-   "area": "GOLD-1H-OB-bear-20261216T1200Z",
-   "objective": 3662.3,
-   "area_box": {
-    "lo": 3672.89990234375,
-    "hi": 3681.89990234375,
-    "side": "bear",
-    "kind": "OB",
-    "tf": "1H"
-   },
-   "expected_reaction": "consolidation",
-   "invalidation": 3684.1,
-   "invalidation_direction": "above",
-   "status": "invalidated",
-   "thesis": "T20261216-2121-15m",
-   "revision": 0,
-   "bars": 4,
-   "checked_to": "2026-12-16T23:15:00+00:00",
-   "touch": "2026-12-16T21:30:00+00:00",
-   "touch_after": [
-    3678.0,
-    3682.199951171875,
-    3690.800048828125
-   ],
-   "best": 0.0,
-   "resolved": "2026-12-16T23:30:00+00:00",
-   "outcome": "invalidated by a 15m close 3,690.8 above 3,684.1 at 5:00 am"
-  },
-  {
-   "id": "2026-12-16T21:21:19+00:00-1",
-   "made": "2026-12-16T21:21:19+00:00",
-   "price": 3674.0,
-   "atr15": 8.800604247085607,
-   "atr1h": 17.485841045559713,
-   "role": "alternative",
-   "dir": "up",
-   "horizon": "1H",
-   "path": "Sustained acceptance above 3,681.5 extends the counter-trend rally toward 4H bear FVG 3,684.7-3,696.1",
-   "area": "GOLD-4H-FVG-bear-20261216T0700Z",
-   "objective": 3690.5,
-   "area_box": {
-    "lo": 3684.699951171875,
-    "hi": 3696.10009765625,
-    "side": "bear",
-    "kind": "FVG",
-    "tf": "4H"
-   },
-   "expected_reaction": "continuation",
-   "invalidation": 3666.9,
-   "invalidation_direction": "below",
-   "status": "fulfilled",
-   "thesis": null,
-   "revision": null,
-   "bars": 4,
-   "checked_to": "2026-12-16T23:15:00+00:00",
-   "best": 0.62,
-   "restated": 1,
-   "touch": "2026-12-16T23:15:00+00:00",
-   "touch_after": [],
-   "ambiguous": "the area visit and the objective came in the same 15m candle: their order is unknown",
-   "resolved": "2026-12-16T23:30:00+00:00",
-   "outcome": "reached its objective 3,690.5 in the 15m candle to 5:00 am"
-  },
-  {
-   "id": "2026-12-16T21:21:19+00:00-2",
-   "made": "2026-12-16T21:21:19+00:00",
-   "price": 3674.0,
-   "atr15": 8.800604247085607,
-   "atr1h": 17.485841045559713,
-   "role": "less likely",
-   "dir": "down",
-   "horizon": "1H",
-   "path": "Sharp rejection from 3,675.0-3,681.5 breaks below 3,662.3 to resume 1H downtrend toward 3,649.5 demand",
-   "area": "GOLD-1H-OB-bear-20261216T1200Z",
-   "objective": 3649.5,
-   "area_box": {
-    "lo": 3672.89990234375,
-    "hi": 3681.89990234375,
-    "side": "bear",
-    "kind": "OB",
-    "tf": "1H"
-   },
-   "expected_reaction": "rejection",
-   "invalidation": 3684.1,
-   "invalidation_direction": "above",
-   "status": "invalidated",
-   "thesis": null,
-   "revision": null,
-   "bars": 4,
-   "checked_to": "2026-12-16T23:15:00+00:00",
-   "touch": "2026-12-16T21:30:00+00:00",
-   "touch_after": [
-    3678.0,
-    3682.199951171875,
-    3690.800048828125
-   ],
-   "best": 0.0,
-   "resolved": "2026-12-16T23:30:00+00:00",
-   "outcome": "invalidated by a 15m close 3,690.8 above 3,684.1 at 5:00 am"
-  },
-  {
    "id": "2026-12-16T22:01:50+00:00-2",
    "made": "2026-12-16T22:01:50+00:00",
    "price": 3678.0,
@@ -3929,10 +3749,10 @@
    "status": "open",
    "thesis": null,
    "revision": null,
-   "checked_to": "2026-12-17T12:45:00+00:00",
+   "checked_to": "2026-12-17T13:00:00+00:00",
    "straddle": "the 15m candle to 8:45 am was forming at the read: its close counted, its range not",
-   "bars": 39,
-   "best": 0.43,
+   "bars": 40,
+   "best": 0.74,
    "touch": "2026-12-17T08:00:00+00:00",
    "area_result": {
     "t": "2026-12-17T08:00:00+00:00",
@@ -4074,11 +3894,11 @@
    "status": "open",
    "thesis": "T20261217-0502-1H",
    "revision": 0,
-   "checked_to": "2026-12-17T12:45:00+00:00",
+   "checked_to": "2026-12-17T13:00:00+00:00",
    "straddle": "the 15m candle to 10:45 am was forming at the read: its close counted, its range not",
-   "bars": 31,
+   "bars": 32,
    "touch": "2026-12-17T05:15:00+00:00",
-   "best": 0.28,
+   "best": 0.67,
    "area_result": {
     "t": "2026-12-17T05:15:00+00:00",
     "verdict": "observed",
@@ -4335,10 +4155,10 @@
    "status": "open",
    "thesis": "T20261217-0502-1H",
    "revision": 4,
-   "checked_to": "2026-12-17T12:45:00+00:00",
+   "checked_to": "2026-12-17T13:00:00+00:00",
    "straddle": "the 15m candle to 1:30 pm was forming at the read: its close counted, its range not",
-   "bars": 20,
-   "best": 0.07,
+   "bars": 21,
+   "best": 0.58,
    "touch": "2026-12-17T10:15:00+00:00",
    "area_result": {
     "t": "2026-12-17T10:15:00+00:00",
@@ -4405,9 +4225,9 @@
    "status": "open",
    "thesis": null,
    "revision": null,
-   "checked_to": "2026-12-17T12:45:00+00:00",
+   "checked_to": "2026-12-17T13:00:00+00:00",
    "straddle": "the 15m candle to 2:00 pm was forming at the read: its close counted, its range not",
-   "bars": 18,
+   "bars": 19,
    "best": 0.01
   },
   {
@@ -4499,10 +4319,10 @@
    "status": "open",
    "thesis": null,
    "revision": null,
-   "checked_to": "2026-12-17T12:45:00+00:00",
+   "checked_to": "2026-12-17T13:00:00+00:00",
    "straddle": "the 15m candle to 2:45 pm was forming at the read: its close counted, its range not",
-   "bars": 15,
-   "best": 0.21,
+   "bars": 16,
+   "best": 0.64,
    "touch": "2026-12-17T09:30:00+00:00",
    "area_result": {
     "t": "2026-12-17T09:30:00+00:00",
@@ -4612,11 +4432,11 @@
    "status": "open",
    "thesis": null,
    "revision": null,
-   "checked_to": "2026-12-17T12:45:00+00:00",
+   "checked_to": "2026-12-17T13:00:00+00:00",
    "straddle": "the 15m candle to 3:15 pm was forming at the read: its close counted, its range not",
-   "bars": 13,
+   "bars": 14,
    "touch": "2026-12-17T09:45:00+00:00",
-   "best": 0.18,
+   "best": 0.63,
    "area_result": {
     "t": "2026-12-17T09:45:00+00:00",
     "verdict": "opposite (rejected instead)",
@@ -4649,14 +4469,15 @@
    "status": "open",
    "thesis": null,
    "revision": null,
-   "checked_to": "2026-12-17T12:45:00+00:00",
+   "checked_to": "2026-12-17T13:00:00+00:00",
    "straddle": "the 15m candle to 4:15 pm was forming at the read: its close counted, its range not",
-   "bars": 9,
-   "best": 0.16,
+   "bars": 10,
+   "best": 0.62,
    "touch": "2026-12-17T12:15:00+00:00",
    "touch_after": [
     3701.0,
-    3703.0
+    3703.0,
+    3710.300048828125
    ]
   },
   {
@@ -4719,19 +4540,21 @@
    "expected_reaction": "consolidation",
    "invalidation": 3706.4,
    "invalidation_direction": "above",
-   "status": "open",
+   "status": "invalidated",
    "thesis": "T20261217-0903-15m",
    "revision": 2,
-   "checked_to": "2026-12-17T12:45:00+00:00",
+   "checked_to": "2026-12-17T13:00:00+00:00",
    "straddle": "the 15m candle to 4:45 pm was forming at the read: its close counted, its range not",
-   "bars": 7,
+   "bars": 8,
    "best": 0.79,
    "touch": "2026-12-17T11:45:00+00:00",
    "area_result": {
     "t": "2026-12-17T11:45:00+00:00",
     "verdict": "observed",
     "word": "weak reaction"
-   }
+   },
+   "resolved": "2026-12-17T13:15:00+00:00",
+   "outcome": "invalidated by a 15m close 3,710.3 above 3,706.4 at 6:45 pm"
   },
   {
    "id": "2026-12-17T11:02:07+00:00-2",
@@ -4755,14 +4578,16 @@
    "expected_reaction": "continuation",
    "invalidation": 3706.4,
    "invalidation_direction": "above",
-   "status": "open",
+   "status": "invalidated",
    "thesis": null,
    "revision": null,
-   "checked_to": "2026-12-17T12:45:00+00:00",
+   "checked_to": "2026-12-17T13:00:00+00:00",
    "straddle": "the 15m candle to 4:45 pm was forming at the read: its close counted, its range not",
-   "bars": 7,
+   "bars": 8,
    "best": 0.27,
-   "stalled": "2026-12-17T12:15:00+00:00"
+   "stalled": "2026-12-17T12:15:00+00:00",
+   "resolved": "2026-12-17T13:15:00+00:00",
+   "outcome": "invalidated by a 15m close 3,710.3 above 3,706.4 at 6:45 pm"
   },
   {
    "id": "2026-12-17T11:32:21+00:00-0",
@@ -4829,36 +4654,6 @@
    "outcome": "invalidated by a 15m close 3,705.3 above 3,701.9 at 6:00 pm"
   },
   {
-   "id": "2026-12-17T12:13:07+00:00-1",
-   "made": "2026-12-17T12:13:07+00:00",
-   "price": 3697.0,
-   "atr15": 6.4595891323804535,
-   "atr1h": 13.768946447659193,
-   "role": "alternative",
-   "dir": "down",
-   "horizon": "15m",
-   "path": "Sustained rejection from 3,701.9-3,706.2 displaces below 3,689.4, targeting lower bull OB support at 3,675.9",
-   "area": "GOLD-1H-FVG-bull-20261217T0100Z",
-   "objective": 3671.0,
-   "area_box": {
-    "lo": 3686.39990234375,
-    "hi": 3689.39990234375,
-    "side": "bull",
-    "kind": "FVG",
-    "tf": "1H"
-   },
-   "expected_reaction": "continuation",
-   "invalidation": 3706.4,
-   "invalidation_direction": "above",
-   "status": "open",
-   "thesis": null,
-   "revision": null,
-   "checked_to": "2026-12-17T12:45:00+00:00",
-   "straddle": "the 15m candle to 5:45 pm was forming at the read: its close counted, its range not",
-   "bars": 3,
-   "best": 0.0
-  },
-  {
    "id": "2026-12-17T12:13:07+00:00-2",
    "made": "2026-12-17T12:13:07+00:00",
    "price": 3697.0,
@@ -4883,15 +4678,48 @@
    "status": "open",
    "thesis": null,
    "revision": null,
-   "checked_to": "2026-12-17T12:45:00+00:00",
+   "checked_to": "2026-12-17T13:00:00+00:00",
    "straddle": "the 15m candle to 5:45 pm was forming at the read: its close counted, its range not",
-   "bars": 3,
+   "bars": 4,
    "touch": "2026-12-17T12:15:00+00:00",
    "touch_after": [
     3701.0,
-    3703.0
+    3703.0,
+    3710.300048828125
    ],
-   "best": 0.34
+   "best": 0.7
+  },
+  {
+   "id": "2026-12-17T12:13:07+00:00-1",
+   "made": "2026-12-17T12:13:07+00:00",
+   "price": 3697.0,
+   "atr15": 6.4595891323804535,
+   "atr1h": 13.768946447659193,
+   "role": "alternative",
+   "dir": "down",
+   "horizon": "15m",
+   "path": "Sustained rejection from 3,701.9-3,706.2 displaces below 3,689.4, targeting lower bull OB support at 3,675.9",
+   "area": "GOLD-1H-FVG-bull-20261217T0100Z",
+   "objective": 3671.0,
+   "area_box": {
+    "lo": 3686.39990234375,
+    "hi": 3689.39990234375,
+    "side": "bull",
+    "kind": "FVG",
+    "tf": "1H"
+   },
+   "expected_reaction": "continuation",
+   "invalidation": 3706.4,
+   "invalidation_direction": "above",
+   "status": "invalidated",
+   "thesis": null,
+   "revision": null,
+   "checked_to": "2026-12-17T13:00:00+00:00",
+   "straddle": "the 15m candle to 5:45 pm was forming at the read: its close counted, its range not",
+   "bars": 4,
+   "best": 0.0,
+   "resolved": "2026-12-17T13:15:00+00:00",
+   "outcome": "invalidated by a 15m close 3,710.3 above 3,706.4 at 6:45 pm"
   },
   {
    "id": "2026-12-17T12:13:07+00:00-0",
@@ -4930,70 +4758,6 @@
    "outcome": "reached its objective 3,706.4 in the 15m candle to 6:15 pm"
   },
   {
-   "id": "2026-12-17T12:43:14+00:00-0",
-   "made": "2026-12-17T12:43:14+00:00",
-   "price": 3703.800048828125,
-   "atr15": 7.075346813681998,
-   "atr1h": 13.768946447659193,
-   "role": "primary",
-   "dir": "flat",
-   "horizon": "15m",
-   "path": "Price rotates back toward range midpoint and tests 3,689.4 support after sweeping 3,706.4 liquidity",
-   "area": "GOLD-15m-OB-bear-20261217T0730Z",
-   "objective": 3689.4,
-   "area_box": {
-    "lo": 3701.89990234375,
-    "hi": 3706.199951171875,
-    "side": "bear",
-    "kind": "OB",
-    "tf": "15m"
-   },
-   "expected_reaction": "consolidation",
-   "invalidation": 3706.4,
-   "invalidation_direction": "above",
-   "status": "open",
-   "thesis": "T20261217-0903-15m",
-   "revision": 5,
-   "checked_to": "2026-12-17T12:45:00+00:00",
-   "straddle": "the 15m candle to 6:15 pm was forming at the read: its close counted, its range not",
-   "bars": 1,
-   "touch": "2026-12-17T12:45:00+00:00",
-   "touch_after": [],
-   "best": 0.2
-  },
-  {
-   "id": "2026-12-17T12:43:14+00:00-1",
-   "made": "2026-12-17T12:43:14+00:00",
-   "price": 3703.800048828125,
-   "atr15": 7.075346813681998,
-   "atr1h": 13.768946447659193,
-   "role": "alternative",
-   "dir": "down",
-   "horizon": "15m",
-   "path": "Rejection from 3,706.2 sweeps displaces lower through 3,689.4 to target the 3,675.9 bull OB",
-   "area": "GOLD-15m-OB-bear-20261217T0730Z",
-   "objective": 3675.9,
-   "area_box": {
-    "lo": 3701.89990234375,
-    "hi": 3706.199951171875,
-    "side": "bear",
-    "kind": "OB",
-    "tf": "15m"
-   },
-   "expected_reaction": "rejection",
-   "invalidation": 3706.4,
-   "invalidation_direction": "above",
-   "status": "open",
-   "thesis": null,
-   "revision": null,
-   "checked_to": "2026-12-17T12:45:00+00:00",
-   "straddle": "the 15m candle to 6:15 pm was forming at the read: its close counted, its range not",
-   "bars": 1,
-   "touch": "2026-12-17T12:45:00+00:00",
-   "touch_after": [],
-   "best": 0.1
-  },
-  {
    "id": "2026-12-17T12:43:14+00:00-2",
    "made": "2026-12-17T12:43:14+00:00",
    "price": 3703.800048828125,
@@ -5018,12 +4782,86 @@
    "status": "open",
    "thesis": null,
    "revision": null,
-   "checked_to": "2026-12-17T12:45:00+00:00",
+   "checked_to": "2026-12-17T13:00:00+00:00",
    "straddle": "the 15m candle to 6:15 pm was forming at the read: its close counted, its range not",
-   "bars": 1,
+   "bars": 2,
    "touch": "2026-12-17T12:45:00+00:00",
-   "touch_after": [],
-   "best": 0.03
+   "touch_after": [
+    3710.300048828125
+   ],
+   "best": 0.62
+  },
+  {
+   "id": "2026-12-17T12:43:14+00:00-0",
+   "made": "2026-12-17T12:43:14+00:00",
+   "price": 3703.800048828125,
+   "atr15": 7.075346813681998,
+   "atr1h": 13.768946447659193,
+   "role": "primary",
+   "dir": "flat",
+   "horizon": "15m",
+   "path": "Price rotates back toward range midpoint and tests 3,689.4 support after sweeping 3,706.4 liquidity",
+   "area": "GOLD-15m-OB-bear-20261217T0730Z",
+   "objective": 3689.4,
+   "area_box": {
+    "lo": 3701.89990234375,
+    "hi": 3706.199951171875,
+    "side": "bear",
+    "kind": "OB",
+    "tf": "15m"
+   },
+   "expected_reaction": "consolidation",
+   "invalidation": 3706.4,
+   "invalidation_direction": "above",
+   "status": "invalidated",
+   "thesis": "T20261217-0903-15m",
+   "revision": 5,
+   "checked_to": "2026-12-17T13:00:00+00:00",
+   "straddle": "the 15m candle to 6:15 pm was forming at the read: its close counted, its range not",
+   "bars": 2,
+   "touch": "2026-12-17T12:45:00+00:00",
+   "touch_after": [
+    3710.300048828125
+   ],
+   "best": 0.2,
+   "resolved": "2026-12-17T13:15:00+00:00",
+   "outcome": "invalidated by a 15m close 3,710.3 above 3,706.4 at 6:45 pm"
+  },
+  {
+   "id": "2026-12-17T12:43:14+00:00-1",
+   "made": "2026-12-17T12:43:14+00:00",
+   "price": 3703.800048828125,
+   "atr15": 7.075346813681998,
+   "atr1h": 13.768946447659193,
+   "role": "alternative",
+   "dir": "down",
+   "horizon": "15m",
+   "path": "Rejection from 3,706.2 sweeps displaces lower through 3,689.4 to target the 3,675.9 bull OB",
+   "area": "GOLD-15m-OB-bear-20261217T0730Z",
+   "objective": 3675.9,
+   "area_box": {
+    "lo": 3701.89990234375,
+    "hi": 3706.199951171875,
+    "side": "bear",
+    "kind": "OB",
+    "tf": "15m"
+   },
+   "expected_reaction": "rejection",
+   "invalidation": 3706.4,
+   "invalidation_direction": "above",
+   "status": "invalidated",
+   "thesis": null,
+   "revision": null,
+   "checked_to": "2026-12-17T13:00:00+00:00",
+   "straddle": "the 15m candle to 6:15 pm was forming at the read: its close counted, its range not",
+   "bars": 2,
+   "touch": "2026-12-17T12:45:00+00:00",
+   "touch_after": [
+    3710.300048828125
+   ],
+   "best": 0.1,
+   "resolved": "2026-12-17T13:15:00+00:00",
+   "outcome": "invalidated by a 15m close 3,710.3 above 3,706.4 at 6:45 pm"
   },
   {
    "id": "2026-12-17T13:13:54+00:00-0",
@@ -5049,7 +4887,9 @@
    "invalidation_direction": "below",
    "status": "open",
    "thesis": "T20261217-1313-15m",
-   "revision": 0
+   "revision": 0,
+   "checked_to": "2026-12-17T13:00:00+00:00",
+   "straddle": "the 15m candle to 6:45 pm was forming at the read: its close counted, its range not"
   },
   {
    "id": "2026-12-17T13:13:54+00:00-1",
@@ -5075,7 +4915,9 @@
    "invalidation_direction": "above",
    "status": "open",
    "thesis": null,
-   "revision": null
+   "revision": null,
+   "checked_to": "2026-12-17T13:00:00+00:00",
+   "straddle": "the 15m candle to 6:45 pm was forming at the read: its close counted, its range not"
   },
   {
    "id": "2026-12-17T13:13:54+00:00-2",
@@ -5101,45 +4943,12 @@
    "invalidation_direction": "below",
    "status": "open",
    "thesis": null,
-   "revision": null
+   "revision": null,
+   "checked_to": "2026-12-17T13:00:00+00:00",
+   "straddle": "the 15m candle to 6:45 pm was forming at the read: its close counted, its range not"
   }
  ],
  "narrative": [
-  {
-   "key": "exp-2026-12-17T07:51:21+00:00-1-fulfilled-False-False",
-   "t": "2026-12-17T08:15:00+00:00",
-   "text": "expectation alternative bearish 15m (read 1:21 pm): \"Failed breakout above 3,706.4 London high prompts rejection back below 3,697.6 toward 1H bull FVG\"; reached its objective 3,689.4 in the 15m candle to 1:45 pm; the are"
-  },
-  {
-   "key": "15m-CHoCH-down-20261217T0800",
-   "t": "2026-12-17T08:21:31+00:00",
-   "text": "[early] 15m CHoCH down through 3,697.6 with displacement (inside a 15m range)"
-  },
-  {
-   "key": "disp-bear-20261217T0800",
-   "t": "2026-12-17T08:21:31+00:00",
-   "text": "[early] 15m bear displacement on RVOL 1.8 against the 1H trend (inside a 15m range)"
-  },
-  {
-   "key": "expand-20261217T0800",
-   "t": "2026-12-17T08:21:31+00:00",
-   "text": "[significant] 15m expansion down out of consolidation (RVOL 1.8)"
-  },
-  {
-   "key": "read-2026-12-17T08:21:31+00:00",
-   "t": "2026-12-17T08:21:31+00:00",
-   "text": "AI read: Neutral Normal, emerging opposing pressure, thesis T20261217-0821-15m new, Bears strengthening - primary: Price consolidates around 3,686.4-3,689.4 bull FVG, attempting a weak relief test toward 3,697.6 before e"
-  },
-  {
-   "key": "exp-2026-12-17T08:21:31+00:00-0-fulfilled-False-False",
-   "t": "2026-12-17T09:00:00+00:00",
-   "text": "expectation primary neutral 15m (read 1:51 pm): \"Price consolidates around 3,686.4-3,689.4 bull FVG, attempting a weak relief test toward 3,697.6 before establishing directional clarity\"; reached its objective 3,697.6 in"
-  },
-  {
-   "key": "thesis-T20261217-0821-15m-fulfilled",
-   "t": "2026-12-17T09:00:00+00:00",
-   "text": "thesis T20261217-0821-15m fulfilled: reached its objective 3,697.6 in the 15m candle to 2:30 pm"
-  },
   {
    "key": "15m-failed-20261217T0800",
    "t": "2026-12-17T09:03:11+00:00",
@@ -5404,6 +5213,41 @@
    "key": "read-2026-12-17T13:13:54+00:00",
    "t": "2026-12-17T13:13:54+00:00",
    "text": "AI read: Bullish Normal, failed transition, thesis T20261217-1313-15m replaced, Bulls strengthening - primary: Price holds acceptance above 3,706.4, absorbing supply inside 1H bear OB 3,699.8-3,715.3 and expanding toward"
+  },
+  {
+   "key": "exp-2026-12-17T11:02:07+00:00-0-invalidated-True-False",
+   "t": "2026-12-17T13:15:00+00:00",
+   "text": "expectation primary neutral 15m (read 4:32 pm): \"Price rotates between 3,689.4 London low and 3,706.4 London high, maintaining two-sided churn inside overlapping bear order blocks\"; at its area expected consolidation, go"
+  },
+  {
+   "key": "exp-2026-12-17T11:02:07+00:00-2-invalidated-False-True",
+   "t": "2026-12-17T13:15:00+00:00",
+   "text": "expectation less likely bearish 15m (read 4:32 pm): \"Rejection from 3,701.9-3,706.2 displaces below 3,689.4, testing 1H bull FVG 3,686.4-3,689.4 and bull OB at 3,675.9\"; invalidated by a 15m close 3,710.3 above 3,706.4 a"
+  },
+  {
+   "key": "exp-2026-12-17T12:13:07+00:00-1-invalidated-False-False",
+   "t": "2026-12-17T13:15:00+00:00",
+   "text": "expectation alternative bearish 15m (read 5:43 pm): \"Sustained rejection from 3,701.9-3,706.2 displaces below 3,689.4, targeting lower bull OB support at 3,675.9\"; invalidated by a 15m close 3,710.3 above 3,706.4 at 6:45"
+  },
+  {
+   "key": "exp-2026-12-17T12:43:14+00:00-0-invalidated-False-False",
+   "t": "2026-12-17T13:15:00+00:00",
+   "text": "expectation primary neutral 15m (read 6:13 pm): \"Price rotates back toward range midpoint and tests 3,689.4 support after sweeping 3,706.4 liquidity\"; invalidated by a 15m close 3,710.3 above 3,706.4 at 6:45 pm"
+  },
+  {
+   "key": "exp-2026-12-17T12:43:14+00:00-1-invalidated-False-False",
+   "t": "2026-12-17T13:15:00+00:00",
+   "text": "expectation alternative bearish 15m (read 6:13 pm): \"Rejection from 3,706.2 sweeps displaces lower through 3,689.4 to target the 3,675.9 bull OB\"; invalidated by a 15m close 3,710.3 above 3,706.4 at 6:45 pm"
+  },
+  {
+   "key": "expand-20261217T1300",
+   "t": "2026-12-17T13:22:34+00:00",
+   "text": "[significant] 15m expansion up out of consolidation (RVOL 3.2)"
+  },
+  {
+   "key": "churn-20261217T1300",
+   "t": "2026-12-17T13:22:34+00:00",
+   "text": "[early] last 15m candle on RVOL 3.2 with a small body: heavy two-way trade"
   }
  ],
  "theses": [
@@ -6389,7 +6233,11 @@
     "resolved": "2026-12-17T11:15:00+00:00",
     "outcome": "neither objective nor invalidation within its 15m horizon (8 candles)"
    },
-   "resolved": "2026-12-17T13:13:54+00:00"
+   "resolved": "2026-12-17T13:13:54+00:00",
+   "after_replaced": {
+    "status": "invalidated",
+    "outcome": "invalidated by a 15m close 3,710.3 above 3,706.4 at 6:45 pm"
+   }
   },
   {
    "id": "T20261217-1313-15m",
@@ -6498,10 +6346,10 @@
    "level": 3706.39990234375,
    "kind": "high",
    "t": "2026-12-17T12:15:00+00:00",
-   "outcome": "rejected",
-   "away": -0.3,
-   "closes_beyond": 1,
-   "bars": 2
+   "outcome": "accepted",
+   "away": -0.6,
+   "closes_beyond": 2,
+   "bars": 3
   }
  ]
 }
