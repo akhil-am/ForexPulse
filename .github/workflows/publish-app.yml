@@ -58,6 +58,7 @@ jobs:
           # created, so GitHub passed an empty string, which filtered out every event: the empty calendar.
           CURRENCIES: "USD,EUR,GBP,JPY,CNY"
           TRACK_NASDAQ: ${{ vars.TRACK_NASDAQ }}   # on = follow Nasdaq too (unset or off = Gold, Oil, Dollar only; assets.py)
+          NEWS_ANALYSIS_MODE: ${{ vars.NEWS_ANALYSIS_MODE || 'hourly' }}   # hourly (default here; legacy = switch back) = the Today news list shows collected headlines and their read status (macro_hourly.py)
           EXTRA_KEYWORDS: "Crude Oil Inventories,OPEC,Unemployment Claims,ISM,PMI,FOMC Meeting Minutes,Fed Chair"
         run: python app_data.py
 

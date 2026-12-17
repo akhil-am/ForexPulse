@@ -32,6 +32,7 @@ import bot_memory as mem
 import chart_read
 import gold_lens
 import gold_shadow
+import macro_hourly
 import market_bridge
 import daily_bias
 import formatting as fmt
@@ -418,6 +419,20 @@ def _gold_extras(state, recent, extra, b48_keys, cutoff, room):
         count(state, "discovery.extra_scored", len(added))
         log.info("gold discovery: %d extra headlines in spare/extra capacity", len(added))
     return added
+
+
+def raw_headlines():
+    """
+    Hourly mode (macro_hourly.py): every headline from the same feeds and queries, gold queries included, that
+    matches a market keyword or names a gold driver. No AI, no cap, no seen-check: macro_hourly dedups across runs.
+    """
+    items = []
+    for name, url in FEEDS:
+        items += parse_feed(name, url)
+    for q in GOOGLE_QUERIES + GOLD_QUERIES:
+        items += parse_feed("Google News", "https://news.google.com/rss/search",
+                            {"q": q, "hl": "en-US", "gl": "US", "ceid": "US:en"})
+    return [it for it in items if any(k in it["title"].lower() + " " for k in KEYWORDS) or gold_lens.driver_hit(it["title"])]
 
 
 def _track_cut(state, picked, chosen):
@@ -1349,6 +1364,54 @@ def scan_price_shocks(state):
         return False
 
 
+def scan_price_shocks_hourly(state, macro):
+    """
+    Hourly mode: the same shock detection, with no AI. The move goes into the hourly buffer as market evidence, and
+    rings within the same daily ring budget as before, as a plain price message (no bias: none was analysed).
+    """
+    hits = detect_shocks(state)
+    if not hits or near_scheduled_event():
+        return False
+    moves = "; ".join(f"{name} {move:+.2f}% in 15 min" for name, move in hits)
+    macro_hourly.add_evidence(macro, "Price shock: " + moves, now_utc())
+    state.setdefault("rings", [])
+    if _rang_today(state) < RING_PER_DAY:
+        telegram(f"⚡ <b>PRICE SHOCK</b> · {now_utc().astimezone(IST):%H:%M} IST\n{fmt.esc(moves)}\n"
+                 "<i>Read in the next hourly macro view.</i>", html=True)
+        push.send("Price shock: " + moves, kind="breaking", note="Read in the next hourly macro view")
+        state["rings"].append({"t": _iso(now_utc()), "story": None, "why": "shock"})
+    for name, _ in hits:
+        state["shock"][name] = now_utc().isoformat()
+    return True
+
+
+def macro_step(state, started):
+    """
+    Hourly mode: collect without AI, then at most one macro read when its hour (or a release) is due. Never raises.
+    Replaces headline scoring, story classification, breaking and shock analysis, the gold shadow and the day view.
+    """
+    macro = macro_hourly.load()
+    now = now_utc()
+    try:
+        stats = macro_hourly.collect(macro, raw_headlines(), now)
+        log.info("hourly mode: collected %d, kept %d new (%d protected), merged %d exact, %d url, %d near; %d older "
+                 "than 6h", stats["fetched"], stats["kept"], stats["protected"], stats["exact"], stats["url"],
+                 stats["near"], stats["old"])
+    except Exception as error:
+        log.warning("hourly collection failed: %s", str(error)[:160])
+    changed = False
+    try:
+        changed = scan_price_shocks_hourly(state, macro)
+    except Exception as error:
+        log.warning("shock check failed: %s", str(error)[:120])
+    analyse = lambda prompt, **extra: gemini_client.generate(prompt, role="analysis", grounded=False, timeout=120, **extra)
+    report = macro_hourly.step(macro, mem._records(), analyse, price_snapshot, now=now_utc())
+    log.info("hourly macro: %s%s", "read " + report.get("batch", "") if report.get("read") else "no read",
+             (" - " + "; ".join(report["reasons"])) if report.get("reasons") else "")
+    macro_hourly.save(macro, now_utc())
+    return changed
+
+
 # ---------------------------------------------------------------- entry point
 RUN_BUDGET = 6 * 60      # seconds this script may use; the job allows 8 minutes including setup
 
@@ -1370,15 +1433,20 @@ def main():
     except Exception as error:
         log.warning("rates reaction recording failed: %s", str(error)[:100])
 
-    changed = scan_headlines(state) or changed
-    changed = scan_price_shocks(state) or changed
-    # the day as a whole, read again when something new has landed (releases included: this is the
-    # one writer of daily_bias.json, and it picks a release up on its next run). The analysis model:
-    # weighing four markets against a day of news, a trend and a backdrop is reasoning, not sorting.
-    analyse = lambda prompt, **extra: gemini_client.generate(prompt, role="analysis", grounded=False, timeout=120, **extra)
-    report = []
-    rebuilt = daily_bias.refresh(mem._records(), analyse, price_snapshot, report=report)
-    changed = count_day_view(state, rebuilt, report) or changed
+    if macro_hourly.MODE == "hourly":
+        # NEWS_ANALYSIS_MODE=hourly (macro_hourly.py): no headline scoring, story classification, breaking or shock
+        # analysis, gold shadow or per-news day view; one macro read an hour, or at once after a release
+        changed = macro_step(state, started) or changed
+    else:
+        changed = scan_headlines(state) or changed
+        changed = scan_price_shocks(state) or changed
+        # the day as a whole, read again when something new has landed (releases included: this is the
+        # one writer of daily_bias.json, and it picks a release up on its next run). The analysis model:
+        # weighing four markets against a day of news, a trend and a backdrop is reasoning, not sorting.
+        analyse = lambda prompt, **extra: gemini_client.generate(prompt, role="analysis", grounded=False, timeout=120, **extra)
+        report = []
+        rebuilt = daily_bias.refresh(mem._records(), analyse, price_snapshot, report=report)
+        changed = count_day_view(state, rebuilt, report) or changed
     # the technical view of gold (chart_read.py), separate from the day view above and never shown to it:
     # the chart is checked every run (its facts kept current); Gemini reads it when the event engine finds
     # new evidence, when the chart has changed materially, or at the heartbeat. It runs last and only with
@@ -1390,7 +1458,8 @@ def main():
     chart_read.watch(technical, price_snapshot, views[-1] if views else None, deadline=started + RUN_BUDGET)
     daily_bias.fill_grades()    # how the day views turned out, for the Record tab
     daily_bias.fill_grades(path=chart_read.LOG)
-    changed = shadow_step(state, started) or changed     # B49.2: last, so it can never hold up the work above
+    if macro_hourly.MODE != "hourly":
+        changed = shadow_step(state, started) or changed     # B49.2: last, so it can never hold up the work above
 
     if changed:
         save_state(state)

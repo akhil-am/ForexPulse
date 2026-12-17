@@ -95,15 +95,38 @@ def _facts(events):
 MAX_NEWS = 12                 # breaking stories sent to the AI, strongest first
 
 
-def _news(events, limit=MAX_NEWS):
+def _news(events, limit=MAX_NEWS, start=None, end=None):
     """
     The window's breaking news as stories, strongest first, each with the bot's call on it:
     (lines, alert count). One line per story, however many headlines it had, so a busy war morning
     is one story with a count rather than sixteen lines that push everything else out.
+    In hourly mode (macro_hourly.py) there are no breaking alerts: the news is read once an hour, so the hourly
+    reads in the window are added, one line per theme. Legacy windows have none and are unchanged.
     """
     breaking = sorted((r for r in events if r.get("kind") != "scheduled" and r.get("bias")), key=lambda r: r["t"])
-    lines = [line for _, line in daily_bias.stories(breaking, dated=True)]
-    return lines[:limit], len(breaking)
+    lines = [line for _, line in daily_bias.stories(breaking, dated=True)][:limit]
+    if start is not None and end is not None and len(lines) < limit:
+        lines += _hourly_reads(start, end, limit - len(lines))
+    return lines, len(breaking)
+
+
+def _hourly_reads(start, end, limit):
+    """The hourly macro reads in the window, one line per theme (its latest read, with how many reads had it)."""
+    themes = {}
+    for entry in daily_bias._load_log():
+        try:
+            when = datetime.fromisoformat(entry["t"])
+        except (KeyError, ValueError):
+            continue
+        if entry.get("mode") != "hourly" or not start < when <= end or not entry.get("bias"):
+            continue
+        key = mem._norm(entry.get("title") or "")[:40]
+        count = themes.get(key, (None, 0))[1] + 1
+        themes[key] = (entry, count)
+    picked = sorted(themes.values(), key=lambda pair: pair[0]["t"])[-limit:] if limit > 0 else []
+    return [f"{datetime.fromisoformat(e['t']).astimezone(daily_bias.IST):%d %b %H:%M} IST hourly macro read: "
+            f"{mem._clip(e.get('title') or 'no theme', 90)} - view: {daily_bias._calls(e)}"
+            + (f" ({n} hourly reads with this theme)" if n > 1 else "") for e, n in picked]
 
 
 def _news_block(news, total):
@@ -260,7 +283,7 @@ def message(ask=None):
         start, end = window
         events = _events_in([r for r in records if not r.get("backfill")], start, end)
         facts = _facts(events)
-        news, total = _news(events)
+        news, total = _news(events, start=start, end=end)
         if len(facts) < 3:
             log.info("only %d releases logged this month; skipping the recap", len(facts))
             return None
