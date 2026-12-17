@@ -65,16 +65,16 @@
     "seconds": 563.1
    },
    "headline scoring": {
-    "calls": 60,
+    "calls": 61,
     "failed": 0,
-    "prompt": 168126,
+    "prompt": 171794,
     "cached": 0,
-    "answer": 40247,
+    "answer": 41609,
     "thinking": 0,
     "searches": 0,
     "retries": 0,
-    "usd": 0.151056,
-    "seconds": 104.5
+    "usd": 0.155561,
+    "seconds": 107.3
    },
    "breaking news analysis": {
     "calls": 41,
@@ -113,52 +113,20 @@
     "seconds": 1.6
    },
    "gold shadow verdicts (B49.2)": {
-    "calls": 8,
+    "calls": 9,
     "failed": 0,
-    "prompt": 24662,
+    "prompt": 28057,
     "cached": 0,
-    "answer": 27642,
+    "answer": 32278,
     "thinking": 0,
     "searches": 0,
     "retries": 0,
-    "usd": 0.076504,
-    "seconds": 52.2
+    "usd": 0.089112,
+    "seconds": 60.6
    }
   }
  },
  "calls": [
-  {
-   "t": "2026-12-16T07:22:08+00:00",
-   "day": "2026-12-16",
-   "purpose": "breaking news analysis",
-   "model": "gemini-3.8-flash",
-   "ok": true,
-   "prompt": 5334,
-   "cached": 1219,
-   "answer": 264,
-   "thinking": 2822,
-   "seconds": 24.0,
-   "grounded": true,
-   "searches": 2,
-   "attempts": 1,
-   "usd": 0.01475
-  },
-  {
-   "t": "2026-12-16T07:22:49+00:00",
-   "day": "2026-12-16",
-   "purpose": "breaking news analysis",
-   "model": "gemini-3.8-flash",
-   "ok": true,
-   "prompt": 4785,
-   "cached": 0,
-   "answer": 206,
-   "thinking": 1900,
-   "seconds": 14.3,
-   "grounded": true,
-   "searches": 0,
-   "attempts": 1,
-   "usd": 0.011486
-  },
   {
    "t": "2026-12-16T07:23:03+00:00",
    "day": "2026-12-16",
@@ -4926,6 +4894,38 @@
    "searches": 0,
    "attempts": 1,
    "usd": 0.01385
+  },
+  {
+   "t": "2026-12-17T10:01:58+00:00",
+   "day": "2026-12-17",
+   "purpose": "headline scoring",
+   "model": "gemini-3.5-flash-lite",
+   "ok": true,
+   "prompt": 3668,
+   "cached": 0,
+   "answer": 1362,
+   "thinking": 0,
+   "seconds": 2.8,
+   "grounded": false,
+   "searches": 0,
+   "attempts": 1,
+   "usd": 0.004505
+  },
+  {
+   "t": "2026-12-17T10:02:09+00:00",
+   "day": "2026-12-17",
+   "purpose": "gold shadow verdicts (B49.2)",
+   "model": "gemini-3.5-flash-lite",
+   "ok": true,
+   "prompt": 3395,
+   "cached": 0,
+   "answer": 4636,
+   "thinking": 0,
+   "seconds": 8.4,
+   "grounded": false,
+   "searches": 0,
+   "attempts": 1,
+   "usd": 0.012608
   }
  ]
 }
