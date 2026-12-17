@@ -1,11 +1,48 @@
 {
- "last_check": "2026-12-17T00:51:22+00:00",
+ "last_check": "2026-12-17T01:03:18+00:00",
  "material": [
   "no earlier read to compare with"
  ],
- "checked": "2026-12-17T00:30:00+00:00",
- "early_kinds": [],
+ "checked": "2026-12-17T00:45:00+00:00",
+ "early_kinds": [
+  "compression at area",
+  "pending near"
+ ],
  "carry": [
+  {
+   "key": "pending-near-2026-12-17T00:01:57+00:00-15m close below 15m swing low",
+   "tier": "early",
+   "kind": "pending near",
+   "what": "price is at the pending level 3,674.8 (15m close below 15m swing low)",
+   "dir": null,
+   "range_pos": null,
+   "weakens": null,
+   "t": "2026-12-17T00:45:00+00:00",
+   "bar": 15,
+   "level": 3674.8,
+   "strength": null,
+   "near": true,
+   "atr": 16.62241150969349,
+   "market": "GOLD",
+   "first_seen": "2026-12-17T00:22:34+00:00"
+  },
+  {
+   "key": "compress-GOLD-4H-FVG-bear-20261216T0700Z",
+   "tier": "early",
+   "kind": "compression at area",
+   "what": "15m compressing at the 4H bear FVG 3,684.7-3,696.1",
+   "dir": null,
+   "range_pos": null,
+   "weakens": null,
+   "t": "2026-12-17T00:45:00+00:00",
+   "bar": 15,
+   "level": 3690.4,
+   "strength": null,
+   "near": true,
+   "atr": 16.62241150969349,
+   "market": "GOLD",
+   "first_seen": "2026-12-17T01:03:18+00:00"
+  },
   {
    "key": "no-new-low-20261217T0030",
    "tier": "early",
@@ -23,24 +60,6 @@
    "market": "GOLD",
    "first_seen": "2026-12-17T00:45:58+00:00",
    "carried": true
-  },
-  {
-   "key": "pending-near-2026-12-17T00:01:57+00:00-15m close below 15m swing low",
-   "tier": "early",
-   "kind": "pending near",
-   "what": "price is at the pending level 3,674.8 (15m close below 15m swing low)",
-   "dir": null,
-   "range_pos": null,
-   "weakens": null,
-   "t": "2026-12-17T00:00:00+00:00",
-   "bar": 15,
-   "level": 3674.8,
-   "strength": null,
-   "near": true,
-   "atr": 17.10106653569626,
-   "market": "GOLD",
-   "first_seen": "2026-12-17T00:22:34+00:00",
-   "carried": true
   }
  ],
  "avoided": {
@@ -53,19 +72,26 @@
   },
   "2026-12-17": {
    "no new candle since the last check": 1,
-   "same development at an area just read": 7
+   "same development at an area just read": 9,
+   "no material change since the last read": 1,
+   "early sign not yet confirmed": 1
   }
  },
  "open": [
   {
-   "what": "15m made a higher low 3,676.2 in a 1H downtrend",
-   "tier": "early",
-   "first_seen": "2026-12-17T00:45:58+00:00"
-  },
-  {
    "what": "price is at the pending level 3,674.8 (15m close below 15m swing low)",
    "tier": "early",
    "first_seen": "2026-12-17T00:22:34+00:00"
+  },
+  {
+   "what": "15m compressing at the 4H bear FVG 3,684.7-3,696.1",
+   "tier": "early",
+   "first_seen": "2026-12-17T01:03:18+00:00"
+  },
+  {
+   "what": "15m made a higher low 3,676.2 in a 1H downtrend",
+   "tier": "early",
+   "first_seen": "2026-12-17T00:45:58+00:00"
   }
  ],
  "attempted": "2026-12-17T00:01:57+00:00",
