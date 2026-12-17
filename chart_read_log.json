@@ -3688,7 +3688,7 @@
     "2026-12-17T07:51:21+00:00-0": {
      "role": "primary",
      "dir": "up",
-     "status": "open",
+     "status": "fulfilled",
      "area": "observed",
      "stalled": false
     },
@@ -4044,7 +4044,7 @@
     "2026-12-17T10:31:41+00:00-1": {
      "role": "alternative",
      "dir": "up",
-     "status": "open",
+     "status": "fulfilled",
      "area": "opposite (rejected instead)",
      "stalled": false
     }
@@ -4965,7 +4965,11 @@
   "ref": {
    "Gold": 3697.0
   },
-  "out": {},
+  "out": {
+   "1h": {
+    "Gold": 0.88
+   }
+  },
   "review": {
    "scenarios": {
     "2026-12-17T17:02:01+00:00-0": {
@@ -4985,7 +4989,7 @@
     "2026-12-17T17:02:01+00:00-2": {
      "role": "less likely",
      "dir": "up",
-     "status": "open",
+     "status": "fulfilled",
      "area": null,
      "stalled": false
     }
@@ -5058,7 +5062,7 @@
     "2026-12-17T17:33:02+00:00-0": {
      "role": "primary",
      "dir": "up",
-     "status": "open",
+     "status": "fulfilled",
      "area": null,
      "stalled": false
     },
@@ -5129,6 +5133,86 @@
   "rejected": [],
   "ref": {
    "Gold": 3722.9
+  },
+  "out": {},
+  "review": {
+   "scenarios": {
+    "2026-12-17T17:51:20+00:00-0": {
+     "role": "primary",
+     "dir": "up",
+     "status": "open",
+     "area": null,
+     "stalled": false
+    },
+    "2026-12-17T17:51:20+00:00-1": {
+     "role": "alternative",
+     "dir": "down",
+     "status": "invalidated",
+     "area": null,
+     "stalled": false
+    }
+   }
+  }
+ },
+ {
+  "id": "chart|2026-12-17T18:02:59+00:00",
+  "t": "2026-12-17T18:02:59+00:00",
+  "day": "day|2026-12-17T18:02:43+00:00",
+  "trigger": "GOLD closed through the respected 1H bear OB 3,699.8-3,715.3; GOLD pending condition met: 15m close above yesterday's high 3,727.2; GOLD the alternative scenario was invalidated (invalidated by a 15m close 3,728.5 above 3,727.2 at 11:30 pm)",
+  "tier": "confirmed structural event",
+  "strategy": "3",
+  "bias": {
+   "Gold": "up"
+  },
+  "strength": {
+   "Gold": "normal"
+  },
+  "assessment": {
+   "Gold": {
+    "structure": "Bullish",
+    "pressure": "Bullish",
+    "stage": "confirmed transition",
+    "regime": "expanding",
+    "evidence": "strong",
+    "control": "Bulls",
+    "control_trend": "strengthening",
+    "momentum": "strong",
+    "efficiency": "improving",
+    "opposing": "none",
+    "vulnerability": "low",
+    "continuation": "strong"
+   }
+  },
+  "usage": {
+   "prompt": 16353,
+   "cached": 0,
+   "answer": 1490,
+   "thinking": 1218,
+   "seconds": 19.4
+  },
+  "data_age": {
+   "Gold": 2
+  },
+  "timing": {
+   "data_age_min": 2,
+   "detected_after_close_min": 3,
+   "waited_min": 0,
+   "gemini_s": 19.4
+  },
+  "thesis": {
+   "Gold": {
+    "id": "T20261217-0502-1H",
+    "verdict": "strengthened"
+   }
+  },
+  "flags": {
+   "Gold": [
+    "cites 3,715.3, which is not in the facts"
+   ]
+  },
+  "rejected": [],
+  "ref": {
+   "Gold": 3728.5
   },
   "out": {}
  }
