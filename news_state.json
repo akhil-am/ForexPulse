@@ -196,7 +196,25 @@
  "G|2026-12-17T12:00:00+00:00": {
   "t": "2026-12-17T12:00:00+00:00",
   "tier": "core",
-  "pre": true
+  "pre": true,
+  "actuals": {
+   "2026-12-17T07:00:00-05:00|GBP|Official Bank Rate": {
+    "v": "4.00%",
+    "src": "web search (verify)",
+    "ref": "theguardian.com"
+   }
+  },
+  "lookups": {
+   "2026-12-17T07:00:00-05:00|GBP|Monetary Policy Summary": {
+    "misses": 1,
+    "last": "2026-12-17T12:03:54.038856+00:00"
+   },
+   "2026-12-17T07:00:00-05:00|GBP|MPC Official Bank Rate Votes": {
+    "misses": 1,
+    "last": "2026-12-17T12:03:54.038856+00:00"
+   }
+  },
+  "lookup_calls": 1
  },
  "G|2026-12-17T13:15:00+00:00": {
   "t": "2026-12-17T13:15:00+00:00"
