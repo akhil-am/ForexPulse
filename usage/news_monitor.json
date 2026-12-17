@@ -65,40 +65,40 @@
     "seconds": 411.5
    },
    "headline scoring": {
-    "calls": 41,
+    "calls": 42,
     "failed": 0,
-    "prompt": 105245,
+    "prompt": 107762,
     "cached": 0,
-    "answer": 28918,
+    "answer": 29535,
     "thinking": 0,
     "searches": 0,
     "retries": 0,
-    "usd": 0.103869,
-    "seconds": 73.5
+    "usd": 0.106167,
+    "seconds": 75.2
    },
    "breaking news analysis": {
-    "calls": 28,
+    "calls": 29,
     "failed": 0,
-    "prompt": 130406,
-    "cached": 20811,
-    "answer": 6205,
-    "thinking": 63682,
-    "searches": 27,
+    "prompt": 134932,
+    "cached": 22446,
+    "answer": 6409,
+    "thinking": 66913,
+    "searches": 28,
     "retries": 0,
-    "usd": 0.345834,
-    "seconds": 536.2
+    "usd": 0.361006,
+    "seconds": 561.5
    },
    "day view": {
-    "calls": 20,
+    "calls": 21,
     "failed": 0,
-    "prompt": 96519,
+    "prompt": 101332,
     "cached": 0,
-    "answer": 6180,
-    "thinking": 38213,
+    "answer": 6501,
+    "thinking": 40783,
     "searches": 0,
     "retries": 0,
-    "usd": 0.23886,
-    "seconds": 311.3
+    "usd": 0.253311,
+    "seconds": 330.9
    },
    "B48 baseline sample (B49 shadow check)": {
     "calls": 1,
@@ -4798,6 +4798,54 @@
    "searches": 0,
    "attempts": 1,
    "usd": 0.003637
+  },
+  {
+   "t": "2026-12-17T06:55:10+00:00",
+   "day": "2026-12-17",
+   "purpose": "headline scoring",
+   "model": "gemini-3.5-flash-lite",
+   "ok": true,
+   "prompt": 2517,
+   "cached": 0,
+   "answer": 617,
+   "thinking": 0,
+   "seconds": 1.7,
+   "grounded": false,
+   "searches": 0,
+   "attempts": 1,
+   "usd": 0.002298
+  },
+  {
+   "t": "2026-12-17T06:56:01+00:00",
+   "day": "2026-12-17",
+   "purpose": "breaking news analysis",
+   "model": "gemini-3.8-flash",
+   "ok": true,
+   "prompt": 4526,
+   "cached": 1635,
+   "answer": 204,
+   "thinking": 3231,
+   "seconds": 25.3,
+   "grounded": true,
+   "searches": 1,
+   "attempts": 1,
+   "usd": 0.015172
+  },
+  {
+   "t": "2026-12-17T06:56:23+00:00",
+   "day": "2026-12-17",
+   "purpose": "day view",
+   "model": "gemini-3.8-flash",
+   "ok": true,
+   "prompt": 4813,
+   "cached": 0,
+   "answer": 321,
+   "thinking": 2570,
+   "seconds": 19.6,
+   "grounded": false,
+   "searches": 0,
+   "attempts": 1,
+   "usd": 0.014451
   }
  ]
 }
