@@ -2,9 +2,9 @@
  "asset": "Gold",
  "symbol": "GC=F",
  "source": "bridge GC=F 1h/15m, completed candles",
- "updated": "2026-12-17T19:02:16+00:00",
+ "updated": "2026-12-17T19:11:17+00:00",
  "last_candle": "2026-12-17T18:45:00+00:00",
- "price": 3726.300048828125,
+ "price": 3728.699951171875,
  "zones": {
   "GOLD-1H-FVG-bear-20261210T1500Z": {
    "tf": "1H",
@@ -568,7 +568,7 @@
    "tf": "15m",
    "kind": "FVG",
    "side": "bear",
-   "lo": 3727.7,
+   "lo": 3729.6001,
    "hi": 3732.3,
    "created": "2026-12-17T18:30:00+00:00",
    "first_seen": "2026-12-17T19:02:16+00:00",
@@ -1632,7 +1632,7 @@
    "name": "yesterday's high",
    "level": 3727.2,
    "kind": "high",
-   "status": "swept 2026-12-17T18:45:00+00:00"
+   "status": "swept 2026-12-17T18:30:00+00:00"
   },
   "GOLD-PDL-2026-12-16": {
    "name": "yesterday's low",
@@ -1757,12 +1757,12 @@
   },
   {
    "tf": "4H",
-   "kind": "breaker",
-   "side": "bear",
-   "lo": 3664.10009765625,
-   "hi": 3727.39990234375,
-   "failed": "2026-12-16T15:00:00+00:00",
-   "retested": true
+   "kind": "IFVG",
+   "side": "bull",
+   "lo": 3715.300048828125,
+   "hi": 3723.699951171875,
+   "failed": "2026-12-17T15:00:00+00:00",
+   "retested": false
   }
  ],
  "measures": [
@@ -2092,7 +2092,7 @@
   }
  ],
  "measures_now": {
-  "t": "2026-12-17T19:02:16+00:00",
+  "t": "2026-12-17T19:11:17+00:00",
   "leg_1h": {
    "dir": "down",
    "atr": 2.8,
@@ -2107,9 +2107,9 @@
   },
   "effort": {
    "vol": 1.5,
-   "body": 2.8,
-   "progress": 3.2,
-   "per_vol": 1.43
+   "body": 3.0,
+   "progress": 3.4,
+   "per_vol": 1.56
   },
   "regime": {
    "1H": "mixed",
@@ -2120,7 +2120,7 @@
  },
  "freshness": {
   "last_candle_end": "2026-12-17T19:00+00:00",
-  "age_minutes": 2,
+  "age_minutes": 11,
   "missing_24h": 0,
   "duplicates": 0,
   "volume": true,
@@ -6297,8 +6297,8 @@
    "kind": "high",
    "t": "2026-12-17T17:45:00+00:00",
    "outcome": "accepted",
-   "away": 0.1,
-   "closes_beyond": 3,
+   "away": -0.2,
+   "closes_beyond": 4,
    "bars": 4
   }
  ]
