@@ -3797,5 +3797,67 @@
     }
    }
   }
+ },
+ {
+  "id": "chart|2026-12-17T09:41:26+00:00",
+  "t": "2026-12-17T09:41:26+00:00",
+  "day": "day|2026-12-17T09:32:23+00:00",
+  "trigger": "GOLD 15m push up smaller or less efficient (1.3 -> 1.9 ATR, eff 1.0 -> 0.7); GOLD 15m made a lower high 3,702.1 in a 1H uptrend",
+  "tier": "early warning",
+  "strategy": "3",
+  "bias": {
+   "Gold": "flat"
+  },
+  "strength": {
+   "Gold": "normal"
+  },
+  "assessment": {
+   "Gold": {
+    "structure": "Bullish",
+    "pressure": "Neutral",
+    "stage": "emerging opposing pressure",
+    "regime": "consolidating",
+    "evidence": "moderate",
+    "control": "Neither",
+    "control_trend": "steady",
+    "momentum": "weak",
+    "efficiency": "deteriorating",
+    "opposing": "emerging",
+    "vulnerability": "moderate",
+    "continuation": "poor"
+   }
+  },
+  "usage": {
+   "prompt": 16115,
+   "cached": 0,
+   "answer": 1603,
+   "thinking": 2562,
+   "seconds": 27.1
+  },
+  "data_age": {
+   "Gold": 11
+  },
+  "timing": {
+   "data_age_min": 11,
+   "detected_after_close_min": 33,
+   "waited_min": 9,
+   "gemini_s": 27.1
+  },
+  "thesis": {
+   "Gold": {
+    "id": "T20261217-0903-15m",
+    "verdict": "maintained"
+   }
+  },
+  "flags": {
+   "Gold": []
+  },
+  "rejected": [
+   "GOLD: scenario rejected - expects a rejection at a bull area that does not defend a bearish move: {\"role\": \"less likely\", \"direction\": \"Bearish\", \"path\": \"Rejection from 3,702.1 displaces below 3,689.4, targeting 1H bu"
+  ],
+  "ref": {
+   "Gold": 3700.5
+  },
+  "out": {}
  }
 ]
