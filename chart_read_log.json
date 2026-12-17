@@ -2073,6 +2073,12 @@
      "area": null,
      "stalled": false
     }
+   },
+   "stage": {
+    "stage": "emerging opposing pressure",
+    "pressure": "Bullish",
+    "verdict": "confirmed: 1H structure turned",
+    "checked": "2026-12-17T08:21:31+00:00"
    }
   }
  },
@@ -3114,7 +3120,7 @@
     "2026-12-17T03:41:25+00:00-2": {
      "role": "less likely",
      "dir": "up",
-     "status": "open",
+     "status": "invalidated",
      "area": null,
      "stalled": false
     }
@@ -3266,14 +3272,14 @@
     "2026-12-17T06:03:02+00:00-0": {
      "role": "primary",
      "dir": "up",
-     "status": "open",
+     "status": "invalidated",
      "area": "opposite (rejected instead)",
      "stalled": false
     },
     "2026-12-17T06:03:02+00:00-1": {
      "role": "alternative",
      "dir": "down",
-     "status": "open",
+     "status": "expired",
      "area": "weaker than expected",
      "stalled": true
     }
@@ -3348,7 +3354,7 @@
     "2026-12-17T06:33:36+00:00-0": {
      "role": "primary",
      "dir": "up",
-     "status": "open",
+     "status": "invalidated",
      "area": "observed",
      "stalled": false
     }
@@ -3494,14 +3500,14 @@
     "2026-12-17T07:42:28+00:00-0": {
      "role": "primary",
      "dir": "up",
-     "status": "open",
+     "status": "invalidated",
      "area": null,
      "stalled": false
     },
     "2026-12-17T07:42:28+00:00-1": {
      "role": "alternative",
      "dir": "down",
-     "status": "open",
+     "status": "fulfilled",
      "area": null,
      "stalled": false
     }
@@ -3579,11 +3585,71 @@
     "2026-12-17T07:51:21+00:00-1": {
      "role": "alternative",
      "dir": "down",
-     "status": "open",
+     "status": "fulfilled",
      "area": null,
      "stalled": false
     }
    }
   }
+ },
+ {
+  "id": "chart|2026-12-17T08:21:31+00:00",
+  "t": "2026-12-17T08:21:31+00:00",
+  "day": "day|2026-12-17T08:12:07+00:00",
+  "trigger": "GOLD 15m expansion down out of consolidation (RVOL 1.8); GOLD the alternative scenario reached its objective (reached its objective 3,689.4 in the 15m candle to 1:45 pm): what follows decides; GOLD 15m CHoCH down through 3,697.6 with displacement (inside a 15m range)",
+  "tier": "significant technical event",
+  "strategy": "3",
+  "bias": {
+   "Gold": "flat"
+  },
+  "strength": {
+   "Gold": "normal"
+  },
+  "assessment": {
+   "Gold": {
+    "structure": "Bullish",
+    "pressure": "Bearish",
+    "stage": "emerging opposing pressure",
+    "regime": "correcting",
+    "evidence": "moderate",
+    "control": "Bears",
+    "control_trend": "strengthening",
+    "momentum": "moderate",
+    "efficiency": "improving",
+    "opposing": "emerging",
+    "vulnerability": "moderate",
+    "continuation": "weak"
+   }
+  },
+  "usage": {
+   "prompt": 16004,
+   "cached": 0,
+   "answer": 959,
+   "thinking": 1165,
+   "seconds": 15.3
+  },
+  "data_age": {
+   "Gold": 6
+  },
+  "timing": {
+   "data_age_min": 6,
+   "detected_after_close_min": 7,
+   "waited_min": 20,
+   "gemini_s": 15.3
+  },
+  "thesis": {
+   "Gold": {
+    "id": "T20261217-0821-15m",
+    "verdict": "new"
+   }
+  },
+  "flags": {
+   "Gold": []
+  },
+  "rejected": [],
+  "ref": {
+   "Gold": 3690.7
+  },
+  "out": {}
  }
 ]
