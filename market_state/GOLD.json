@@ -2,9 +2,9 @@
  "asset": "Gold",
  "symbol": "GC=F",
  "source": "bridge GC=F 1h/15m, completed candles",
- "updated": "2026-12-18T09:32:01+00:00",
+ "updated": "2026-12-18T09:41:32+00:00",
  "last_candle": "2026-12-18T09:15:00+00:00",
- "price": 3669.39990234375,
+ "price": 3671.0,
  "zones": {
   "GOLD-1H-FVG-bear-20261210T1500Z": {
    "tf": "1H",
@@ -1810,6 +1810,12 @@
    "kind": "high",
    "status": "untaken"
   },
+  "GOLD-EQL-1H-20261217T0100Z": {
+   "name": "equal lows 1H",
+   "level": 3670.2,
+   "kind": "low",
+   "status": "swept 2026-12-18T09:15:00+00:00"
+  },
   "GOLD-EQH-4H-20261217T1500Z": {
    "name": "equal highs 4H",
    "level": 3739.7,
@@ -2226,7 +2232,7 @@
   }
  ],
  "measures_now": {
-  "t": "2026-12-18T09:32:01+00:00",
+  "t": "2026-12-18T09:41:32+00:00",
   "leg_1h": {
    "dir": "down",
    "atr": 3.1,
@@ -2241,20 +2247,20 @@
   },
   "effort": {
    "vol": 1.5,
-   "body": 1.6,
-   "progress": 3.4,
+   "body": 1.5,
+   "progress": 3.2,
    "per_vol": null
   },
   "regime": {
    "1H": "consolidating",
    "15m": "mixed"
   },
-  "flow": 2.2,
+  "flow": 2.9,
   "pressure_tests": 0
  },
  "freshness": {
   "last_candle_end": "2026-12-18T09:30+00:00",
-  "age_minutes": 2,
+  "age_minutes": 11,
   "missing_24h": 0,
   "duplicates": 0,
   "volume": true,
@@ -4949,11 +4955,6 @@
  ],
  "narrative": [
   {
-   "key": "exp-2026-12-18T02:41:35+00:00-0-fulfilled-True-False",
-   "t": "2026-12-18T04:15:00+00:00",
-   "text": "expectation alternative bearish 1H (read 8:11 am): \"Sellers drive through 3,704.4 Asia low and accept below 3,700.1 to target 3,689.4 London low\"; at its area expected continuation, got accepted (closed through) - observ"
-  },
-  {
    "key": "15m-BOS-down-20261218T0400",
    "t": "2026-12-18T04:21:23+00:00",
    "text": "[early] 15m BOS down through 3,694.8 (inside a 15m range)"
@@ -5167,6 +5168,11 @@
    "key": "liq-yesterday's low-20261218T0900",
    "t": "2026-12-18T09:00:00+00:00",
    "text": "took yesterday's low 3,671.0, then rejected"
+  },
+  {
+   "key": "liq-equal lows 1H-20261218T0900",
+   "t": "2026-12-18T09:00:00+00:00",
+   "text": "took equal lows 1H 3,670.2, then rejected"
   },
   {
    "key": "exp-2026-12-18T02:51:21+00:00-1-open-True-True",
@@ -6305,8 +6311,18 @@
    "kind": "low",
    "t": "2026-12-18T09:00:00+00:00",
    "outcome": "rejected",
-   "away": -0.3,
-   "closes_beyond": 1,
+   "away": 0.0,
+   "closes_beyond": 0,
+   "bars": 1
+  },
+  {
+   "name": "equal lows 1H",
+   "level": 3670.199951171875,
+   "kind": "low",
+   "t": "2026-12-18T09:00:00+00:00",
+   "outcome": "rejected",
+   "away": 0.1,
+   "closes_beyond": 0,
    "bars": 1
   }
  ]
