@@ -7990,5 +7990,67 @@
     }
    }
   }
+ },
+ {
+  "id": "chart|2026-12-18T16:11:28+00:00",
+  "t": "2026-12-18T16:11:28+00:00",
+  "day": "day|2026-12-18T16:01:58+00:00",
+  "trigger": "GOLD 15m volume 1.6x with bodies 0.8x and progress 0.1 vs 1.5 ATR",
+  "tier": "early warning",
+  "strategy": "3",
+  "bias": {
+   "Gold": "down"
+  },
+  "strength": {
+   "Gold": "normal"
+  },
+  "assessment": {
+   "Gold": {
+    "structure": "Bearish",
+    "pressure": "Bearish",
+    "stage": "developing weakness",
+    "regime": "trending",
+    "evidence": "moderate",
+    "control": "Bears",
+    "control_trend": "deteriorating",
+    "momentum": "moderate",
+    "efficiency": "deteriorating",
+    "opposing": "emerging",
+    "vulnerability": "low",
+    "continuation": "weak"
+   }
+  },
+  "usage": {
+   "prompt": 15655,
+   "cached": 0,
+   "answer": 1353,
+   "thinking": 1297,
+   "seconds": 32.5
+  },
+  "data_age": {
+   "Gold": 11
+  },
+  "timing": {
+   "data_age_min": 11,
+   "detected_after_close_min": 2,
+   "waited_min": 9,
+   "gemini_s": 32.5
+  },
+  "thesis": {
+   "Gold": {
+    "id": "T20261218-1451-15m",
+    "verdict": "maintained"
+   }
+  },
+  "flags": {
+   "Gold": []
+  },
+  "rejected": [
+   "GOLD: scenario rejected - expects a rejection at a bear area that does not defend a bullish move: {\"role\": \"alternative\", \"direction\": \"Bullish\", \"path\": \"Absorption at 1H bull OB triggers a relief retest into overhead"
+  ],
+  "ref": {
+   "Gold": 3657.4
+  },
+  "out": {}
  }
 ]
