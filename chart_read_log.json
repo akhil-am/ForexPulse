@@ -7109,7 +7109,11 @@
   "ref": {
    "Gold": 3686.4
   },
-  "out": {}
+  "out": {
+   "1h": {
+    "Gold": -0.51
+   }
+  }
  },
  {
   "id": "chart|2026-12-18T09:21:24+00:00",
@@ -7182,11 +7186,73 @@
     "2026-12-18T09:21:24+00:00-1": {
      "role": "alternative",
      "dir": "up",
-     "status": "open",
+     "status": "invalidated",
      "area": null,
      "stalled": false
     }
    }
   }
+ },
+ {
+  "id": "chart|2026-12-18T10:02:19+00:00",
+  "t": "2026-12-18T10:02:19+00:00",
+  "day": "day|2026-12-18T10:02:07+00:00",
+  "trigger": "GOLD pending condition met: 15m close below London low 3,669.2; GOLD closed through the respected 1H bull OB 3,673.7-3,686.4 (1H ranging: areas get crossed both ways); GOLD closed through the respected 1H bull OB 3,680.2-3,695.4 (1H ranging: areas get crossed both ways)",
+  "tier": "significant technical event",
+  "strategy": "3",
+  "bias": {
+   "Gold": "down"
+  },
+  "strength": {
+   "Gold": "normal"
+  },
+  "assessment": {
+   "Gold": {
+    "structure": "Bearish",
+    "pressure": "Bearish",
+    "stage": "established",
+    "regime": "expanding",
+    "evidence": "strong",
+    "control": "Bears",
+    "control_trend": "strengthening",
+    "momentum": "strong",
+    "efficiency": "improving",
+    "opposing": "emerging",
+    "vulnerability": "low",
+    "continuation": "strong"
+   }
+  },
+  "usage": {
+   "prompt": 15984,
+   "cached": 0,
+   "answer": 1335,
+   "thinking": 1321,
+   "seconds": 18.5
+  },
+  "data_age": {
+   "Gold": 2
+  },
+  "timing": {
+   "data_age_min": 2,
+   "detected_after_close_min": 2,
+   "waited_min": 30,
+   "gemini_s": 18.5
+  },
+  "thesis": {
+   "Gold": {
+    "id": "T20261218-0921-15m",
+    "verdict": "maintained"
+   }
+  },
+  "flags": {
+   "Gold": [
+    "cites 3,673.7, which is not in the facts"
+   ]
+  },
+  "rejected": [],
+  "ref": {
+   "Gold": 3666.7
+  },
+  "out": {}
  }
 ]
