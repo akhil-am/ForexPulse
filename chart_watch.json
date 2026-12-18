@@ -1,6 +1,6 @@
 {
- "last_check": "2026-12-18T02:41:35+00:00",
- "checked": "2026-12-18T02:15:00+00:00",
+ "last_check": "2026-12-18T02:51:21+00:00",
+ "checked": "2026-12-18T02:30:00+00:00",
  "early_kinds": [],
  "carry": [],
  "avoided": {
@@ -25,20 +25,21 @@
   }
  },
  "open": [],
- "attempted": "2026-12-18T02:41:35+00:00",
+ "attempted": "2026-12-18T02:51:21+00:00",
  "api": {
   "day": "2026-12-18",
-  "calls": 5,
-  "prompt": 80643,
+  "calls": 6,
+  "prompt": 96464,
   "cached": 0,
-  "answer": 7680,
-  "thinking": 5666,
+  "answer": 9127,
+  "thinking": 7642,
   "seconds": [
    15.2,
    14.6,
    17.8,
    23.5,
-   16.5
+   16.5,
+   24.8
   ]
  },
  "seen": [
@@ -290,7 +291,11 @@
   "expect-2026-12-18T01:21:22+00:00-0-invalidated",
   "reject-GOLD-15m-OB-bear-20261217T1800Z-20261218T0130",
   "pending-2026-12-18T02:21:13+00:00-15m close below 15m bull FVG distal edge",
-  "no-new-high-20261218T0215"
+  "no-new-high-20261218T0215",
+  "15m-BOS-down-20261218T0230",
+  "disp-bear-20261218T0230",
+  "pending-2026-12-18T02:41:35+00:00-15m close below Asia low",
+  "expect-2026-12-18T02:21:13+00:00-0-invalidated"
  ],
  "areas": [
   {
@@ -364,10 +369,46 @@
    "t": "2026-12-18T02:41:35+00:00",
    "bar": 15,
    "fp": "{\"external\": [], \"protected\": [\"low\", 3679.5], \"regime\": \"consolidating\", \"trend\": [\"down\", \"up\"], \"zones\": {\"GOLD-1H-FVG-bear-20261210T1500Z\": false, \"GOLD-1H-FVG-bear-20261214T0100Z\": true, \"GOLD-1H-FVG-bull-20261216T1800Z\": false, \"GOLD-1H-FVG-bull-20261216T1900Z\": false, \"GOLD-1H-FVG-bull-20261216T2000Z\": true, \"GOLD-1H-FVG-bull-20261217T1600Z\": false, \"GOLD-1H-FVG-bull-20261217T1700Z\": true, \"GOLD-1H-OB-bear-20261209T2000Z\": true, \"GOLD-1H-OB-bear-20261210T1300Z\": false, \"GOLD-1H-OB-bear-20261210T1600Z\": true, \"GOLD-1H-OB-bear-20261213T2300Z\": false, \"GOLD-1H-OB-bear-20261217T1900Z\": true, \"GOLD-1H-OB-bull-20261216T1700Z\": false, \"GOLD-1H-OB-bull-20261217T0000Z\": true, \"GOLD-1H-OB-bull-20261217T1400Z\": false, \"GOLD-4H-FVG-bear-20261210T1500Z\": true, \"GOLD-4H-FVG-bull-20261216T1900Z\": false, \"GOLD-4H-OB-bear-20261210T0300Z\": false, \"GOLD-4H-OB-bear-20261214T1100Z\": true, \"GOLD-4H-OB-bear-20261215T1500Z\": true, \"GOLD-4H-OB-bull-20261125T2300Z\": true, \"GOLD-4H-OB-bull-20261201T2300Z\": true, \"GOLD-4H-OB-bull-20261216T1500Z\": false}}"
+  },
+  {
+   "kind": "15m shift",
+   "dir": "down",
+   "level": 3704.3999,
+   "strength": null,
+   "t": "2026-12-18T02:51:21+00:00",
+   "bar": 15,
+   "fp": "{\"external\": [], \"protected\": [\"low\", 3679.5], \"regime\": \"consolidating\", \"trend\": [\"down\", \"up\"], \"zones\": {\"GOLD-1H-FVG-bear-20261210T1500Z\": false, \"GOLD-1H-FVG-bear-20261214T0100Z\": true, \"GOLD-1H-FVG-bull-20261216T1800Z\": false, \"GOLD-1H-FVG-bull-20261216T1900Z\": false, \"GOLD-1H-FVG-bull-20261216T2000Z\": true, \"GOLD-1H-FVG-bull-20261217T1600Z\": false, \"GOLD-1H-FVG-bull-20261217T1700Z\": true, \"GOLD-1H-OB-bear-20261209T2000Z\": true, \"GOLD-1H-OB-bear-20261210T1300Z\": false, \"GOLD-1H-OB-bear-20261210T1600Z\": true, \"GOLD-1H-OB-bear-20261213T2300Z\": false, \"GOLD-1H-OB-bear-20261217T1900Z\": true, \"GOLD-1H-OB-bull-20261216T1700Z\": false, \"GOLD-1H-OB-bull-20261217T0000Z\": true, \"GOLD-1H-OB-bull-20261217T1400Z\": false, \"GOLD-4H-FVG-bear-20261210T1500Z\": true, \"GOLD-4H-FVG-bull-20261216T1900Z\": false, \"GOLD-4H-OB-bear-20261210T0300Z\": false, \"GOLD-4H-OB-bear-20261214T1100Z\": true, \"GOLD-4H-OB-bear-20261215T1500Z\": true, \"GOLD-4H-OB-bull-20261125T2300Z\": true, \"GOLD-4H-OB-bull-20261201T2300Z\": true, \"GOLD-4H-OB-bull-20261216T1500Z\": false}}"
+  },
+  {
+   "kind": "displacement",
+   "dir": "down",
+   "level": 3697.8999,
+   "strength": 2.2,
+   "t": "2026-12-18T02:51:21+00:00",
+   "bar": 15,
+   "fp": "{\"external\": [], \"protected\": [\"low\", 3679.5], \"regime\": \"consolidating\", \"trend\": [\"down\", \"up\"], \"zones\": {\"GOLD-1H-FVG-bear-20261210T1500Z\": false, \"GOLD-1H-FVG-bear-20261214T0100Z\": true, \"GOLD-1H-FVG-bull-20261216T1800Z\": false, \"GOLD-1H-FVG-bull-20261216T1900Z\": false, \"GOLD-1H-FVG-bull-20261216T2000Z\": true, \"GOLD-1H-FVG-bull-20261217T1600Z\": false, \"GOLD-1H-FVG-bull-20261217T1700Z\": true, \"GOLD-1H-OB-bear-20261209T2000Z\": true, \"GOLD-1H-OB-bear-20261210T1300Z\": false, \"GOLD-1H-OB-bear-20261210T1600Z\": true, \"GOLD-1H-OB-bear-20261213T2300Z\": false, \"GOLD-1H-OB-bear-20261217T1900Z\": true, \"GOLD-1H-OB-bull-20261216T1700Z\": false, \"GOLD-1H-OB-bull-20261217T0000Z\": true, \"GOLD-1H-OB-bull-20261217T1400Z\": false, \"GOLD-4H-FVG-bear-20261210T1500Z\": true, \"GOLD-4H-FVG-bull-20261216T1900Z\": false, \"GOLD-4H-OB-bear-20261210T0300Z\": false, \"GOLD-4H-OB-bear-20261214T1100Z\": true, \"GOLD-4H-OB-bear-20261215T1500Z\": true, \"GOLD-4H-OB-bull-20261125T2300Z\": true, \"GOLD-4H-OB-bull-20261201T2300Z\": true, \"GOLD-4H-OB-bull-20261216T1500Z\": false}}"
+  },
+  {
+   "kind": "pending met",
+   "dir": null,
+   "level": 3704.4,
+   "strength": null,
+   "t": "2026-12-18T02:51:21+00:00",
+   "bar": 15,
+   "fp": "{\"external\": [], \"protected\": [\"low\", 3679.5], \"regime\": \"consolidating\", \"trend\": [\"down\", \"up\"], \"zones\": {\"GOLD-1H-FVG-bear-20261210T1500Z\": false, \"GOLD-1H-FVG-bear-20261214T0100Z\": true, \"GOLD-1H-FVG-bull-20261216T1800Z\": false, \"GOLD-1H-FVG-bull-20261216T1900Z\": false, \"GOLD-1H-FVG-bull-20261216T2000Z\": true, \"GOLD-1H-FVG-bull-20261217T1600Z\": false, \"GOLD-1H-FVG-bull-20261217T1700Z\": true, \"GOLD-1H-OB-bear-20261209T2000Z\": true, \"GOLD-1H-OB-bear-20261210T1300Z\": false, \"GOLD-1H-OB-bear-20261210T1600Z\": true, \"GOLD-1H-OB-bear-20261213T2300Z\": false, \"GOLD-1H-OB-bear-20261217T1900Z\": true, \"GOLD-1H-OB-bull-20261216T1700Z\": false, \"GOLD-1H-OB-bull-20261217T0000Z\": true, \"GOLD-1H-OB-bull-20261217T1400Z\": false, \"GOLD-4H-FVG-bear-20261210T1500Z\": true, \"GOLD-4H-FVG-bull-20261216T1900Z\": false, \"GOLD-4H-OB-bear-20261210T0300Z\": false, \"GOLD-4H-OB-bear-20261214T1100Z\": true, \"GOLD-4H-OB-bear-20261215T1500Z\": true, \"GOLD-4H-OB-bull-20261125T2300Z\": true, \"GOLD-4H-OB-bull-20261201T2300Z\": true, \"GOLD-4H-OB-bull-20261216T1500Z\": false}}"
+  },
+  {
+   "kind": "expectation failed",
+   "dir": "down",
+   "level": 3711.2,
+   "strength": null,
+   "t": "2026-12-18T02:51:21+00:00",
+   "bar": 15,
+   "fp": "{\"external\": [], \"protected\": [\"low\", 3679.5], \"regime\": \"consolidating\", \"trend\": [\"down\", \"up\"], \"zones\": {\"GOLD-1H-FVG-bear-20261210T1500Z\": false, \"GOLD-1H-FVG-bear-20261214T0100Z\": true, \"GOLD-1H-FVG-bull-20261216T1800Z\": false, \"GOLD-1H-FVG-bull-20261216T1900Z\": false, \"GOLD-1H-FVG-bull-20261216T2000Z\": true, \"GOLD-1H-FVG-bull-20261217T1600Z\": false, \"GOLD-1H-FVG-bull-20261217T1700Z\": true, \"GOLD-1H-OB-bear-20261209T2000Z\": true, \"GOLD-1H-OB-bear-20261210T1300Z\": false, \"GOLD-1H-OB-bear-20261210T1600Z\": true, \"GOLD-1H-OB-bear-20261213T2300Z\": false, \"GOLD-1H-OB-bear-20261217T1900Z\": true, \"GOLD-1H-OB-bull-20261216T1700Z\": false, \"GOLD-1H-OB-bull-20261217T0000Z\": true, \"GOLD-1H-OB-bull-20261217T1400Z\": false, \"GOLD-4H-FVG-bear-20261210T1500Z\": true, \"GOLD-4H-FVG-bull-20261216T1900Z\": false, \"GOLD-4H-OB-bear-20261210T0300Z\": false, \"GOLD-4H-OB-bear-20261214T1100Z\": true, \"GOLD-4H-OB-bear-20261215T1500Z\": true, \"GOLD-4H-OB-bull-20261125T2300Z\": true, \"GOLD-4H-OB-bull-20261201T2300Z\": true, \"GOLD-4H-OB-bull-20261216T1500Z\": false}}"
   }
  ],
  "read": {
-  "t": "2026-12-18T02:41:35+00:00",
+  "t": "2026-12-18T02:51:21+00:00",
   "fp": {
    "trend": [
     "down",
@@ -405,9 +446,9 @@
    },
    "external": []
   },
-  "price": 3710.60009765625
+  "price": 3697.89990234375
  },
- "reads_since_rebuild": 0,
+ "reads_since_rebuild": 1,
  "builds": {
   "b50": {
    "first_check": "2026-12-17T03:02:17+00:00",
@@ -430,9 +471,16 @@
    "side": "above",
    "t": "2026-12-18T01:31:47+00:00",
    "why": "primary invalidated"
+  },
+  {
+   "level": 3704.4,
+   "side": "below",
+   "t": "2026-12-18T02:51:21+00:00",
+   "why": "pending condition met"
   }
  ],
  "bypasses": [
-  "2026-12-18T01:31:47+00:00"
+  "2026-12-18T01:31:47+00:00",
+  "2026-12-18T02:51:21+00:00"
  ]
 }

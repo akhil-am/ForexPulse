@@ -5884,7 +5884,7 @@
     "2026-12-17T21:51:20+00:00-2": {
      "role": "less likely",
      "dir": "up",
-     "status": "open",
+     "status": "invalidated",
      "area": "weaker than expected",
      "stalled": false
     }
@@ -6059,7 +6059,7 @@
     "2026-12-18T00:51:15+00:00-2": {
      "role": "less likely",
      "dir": "up",
-     "status": "open",
+     "status": "invalidated",
      "area": "observed",
      "stalled": false
     }
@@ -6136,8 +6136,8 @@
     "2026-12-18T01:21:22+00:00-1": {
      "role": "alternative",
      "dir": "up",
-     "status": "open",
-     "area": null,
+     "status": "invalidated",
+     "area": "opposite (rejected instead)",
      "stalled": false
     },
     "2026-12-18T01:21:22+00:00-2": {
@@ -6225,14 +6225,14 @@
     "2026-12-18T01:31:47+00:00-0": {
      "role": "primary",
      "dir": "up",
-     "status": "open",
+     "status": "invalidated",
      "area": null,
      "stalled": false
     },
     "2026-12-18T01:31:47+00:00-1": {
      "role": "alternative",
      "dir": "down",
-     "status": "open",
+     "status": "fulfilled",
      "area": null,
      "stalled": false
     }
@@ -6303,14 +6303,14 @@
     "2026-12-18T02:21:13+00:00-0": {
      "role": "primary",
      "dir": "up",
-     "status": "open",
+     "status": "invalidated",
      "area": null,
      "stalled": false
     },
     "2026-12-18T02:21:13+00:00-1": {
      "role": "alternative",
      "dir": "down",
-     "status": "open",
+     "status": "fulfilled",
      "area": null,
      "stalled": false
     }
@@ -6378,6 +6378,77 @@
   ],
   "ref": {
    "Gold": 3706.7
+  },
+  "out": {},
+  "review": {
+   "scenarios": {
+    "2026-12-18T02:41:35+00:00-0": {
+     "role": "alternative",
+     "dir": "down",
+     "status": "open",
+     "area": null,
+     "stalled": false
+    }
+   }
+  }
+ },
+ {
+  "id": "chart|2026-12-18T02:51:21+00:00",
+  "t": "2026-12-18T02:51:21+00:00",
+  "day": "day|2026-12-18T02:01:56+00:00",
+  "trigger": "GOLD 15m BOS down through 3,704.4 with displacement; GOLD 15m bear displacement on RVOL 2.2 against the 1H trend; GOLD pending condition met: 15m close below Asia low",
+  "tier": "decisive technical event",
+  "strategy": "3",
+  "bias": {
+   "Gold": "flat"
+  },
+  "strength": {
+   "Gold": "normal"
+  },
+  "assessment": {
+   "Gold": {
+    "structure": "Bullish",
+    "pressure": "Bearish",
+    "stage": "emerging opposing pressure",
+    "regime": "expanding",
+    "evidence": "moderate",
+    "control": "Bears",
+    "control_trend": "strengthening",
+    "momentum": "strong",
+    "efficiency": "improving",
+    "opposing": "none",
+    "vulnerability": "moderate",
+    "continuation": "strong"
+   }
+  },
+  "usage": {
+   "prompt": 15821,
+   "cached": 0,
+   "answer": 1447,
+   "thinking": 1976,
+   "seconds": 24.8
+  },
+  "data_age": {
+   "Gold": 6
+  },
+  "timing": {
+   "data_age_min": 6,
+   "detected_after_close_min": 6,
+   "waited_min": 0,
+   "gemini_s": 24.8
+  },
+  "thesis": {
+   "Gold": {
+    "id": "T20261218-0251-15m",
+    "verdict": "new"
+   }
+  },
+  "flags": {
+   "Gold": []
+  },
+  "rejected": [],
+  "ref": {
+   "Gold": 3697.9
   },
   "out": {}
  }
