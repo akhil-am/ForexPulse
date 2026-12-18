@@ -127,40 +127,40 @@
     "seconds": 13.5
    },
    "actual value lookup": {
-    "calls": 1,
+    "calls": 2,
     "failed": 0,
-    "prompt": 431,
-    "cached": 0,
-    "answer": 32,
-    "thinking": 609,
-    "searches": 1,
+    "prompt": 4538,
+    "cached": 2988,
+    "answer": 72,
+    "thinking": 5872,
+    "searches": 3,
     "retries": 0,
-    "usd": 0.002727,
-    "seconds": 6.9
+    "usd": 0.023677,
+    "seconds": 38.8
    },
    "post-release analysis": {
-    "calls": 1,
+    "calls": 2,
     "failed": 0,
-    "prompt": 4284,
-    "cached": 0,
-    "answer": 178,
-    "thinking": 1977,
-    "searches": 0,
+    "prompt": 8896,
+    "cached": 1025,
+    "answer": 444,
+    "thinking": 4683,
+    "searches": 2,
     "retries": 0,
-    "usd": 0.011294,
-    "seconds": 16.4
+    "usd": 0.025206,
+    "seconds": 38.6
    },
    "weekly_recap.message": {
-    "calls": 1,
+    "calls": 2,
     "failed": 0,
-    "prompt": 2327,
+    "prompt": 4655,
     "cached": 0,
-    "answer": 139,
-    "thinking": 2215,
+    "answer": 266,
+    "thinking": 5252,
     "searches": 0,
     "retries": 0,
-    "usd": 0.010573,
-    "seconds": 17.9
+    "usd": 0.024184,
+    "seconds": 42.3
    }
   }
  },
@@ -1364,6 +1364,54 @@
    "searches": 0,
    "attempts": 1,
    "usd": 0.010573
+  },
+  {
+   "t": "2026-12-18T03:46:43+00:00",
+   "day": "2026-12-18",
+   "purpose": "actual value lookup",
+   "model": "gemini-3.8-flash",
+   "ok": true,
+   "prompt": 4107,
+   "cached": 2988,
+   "answer": 40,
+   "thinking": 5263,
+   "seconds": 31.9,
+   "grounded": true,
+   "searches": 2,
+   "attempts": 1,
+   "usd": 0.02095
+  },
+  {
+   "t": "2026-12-18T03:47:35+00:00",
+   "day": "2026-12-18",
+   "purpose": "post-release analysis",
+   "model": "gemini-3.8-flash",
+   "ok": true,
+   "prompt": 4612,
+   "cached": 1025,
+   "answer": 266,
+   "thinking": 2706,
+   "seconds": 22.2,
+   "grounded": true,
+   "searches": 2,
+   "attempts": 1,
+   "usd": 0.013912
+  },
+  {
+   "t": "2026-12-18T03:47:59+00:00",
+   "day": "2026-12-18",
+   "purpose": "weekly_recap.message",
+   "model": "gemini-3.8-flash",
+   "ok": true,
+   "prompt": 2328,
+   "cached": 0,
+   "answer": 127,
+   "thinking": 3037,
+   "seconds": 24.4,
+   "grounded": true,
+   "searches": 0,
+   "attempts": 1,
+   "usd": 0.013611
   }
  ]
 }
