@@ -1,8 +1,30 @@
 {
- "last_check": "2026-12-18T09:21:24+00:00",
- "checked": "2026-12-18T09:00:00+00:00",
- "early_kinds": [],
- "carry": [],
+ "last_check": "2026-12-18T09:32:01+00:00",
+ "checked": "2026-12-18T09:15:00+00:00",
+ "early_kinds": [
+  "pending near"
+ ],
+ "carry": [
+  {
+   "key": "pending-near-2026-12-18T09:21:24+00:00-15m close below London low 3,669.2",
+   "tier": "early",
+   "kind": "pending near",
+   "what": "price is at the pending level 3,669.2 (15m close below London low 3,669.2)",
+   "dir": null,
+   "range_pos": null,
+   "weakens": null,
+   "t": "2026-12-18T09:15:00+00:00",
+   "bar": 15,
+   "level": 3669.2,
+   "strength": null,
+   "near": true,
+   "atr": 13.834535041763681,
+   "market": "GOLD",
+   "first_seen": "2026-12-18T09:32:01+00:00",
+   "why": "early: needs a second kind of sign, the same sign again, or one at a key area against the view, 30 min after the last read",
+   "eligible_at": null
+  }
+ ],
  "avoided": {
   "2026-12-16": {
    "early sign not yet confirmed": 34,
@@ -21,12 +43,19 @@
   "2026-12-18": {
    "no new candle since the last check": 14,
    "no material change since the last read": 3,
-   "early sign not yet confirmed": 10,
+   "early sign not yet confirmed": 11,
    "same development at an area just read": 31,
    "waiting for the minimum gap (kept for the next check)": 1
   }
  },
- "open": [],
+ "open": [
+  {
+   "what": "price is at the pending level 3,669.2 (15m close below London low 3,669.2)",
+   "tier": "early",
+   "first_seen": "2026-12-18T09:32:01+00:00",
+   "why": "early: needs a second kind of sign, the same sign again, or one at a key area against the view, 30 min after the last read"
+  }
+ ],
  "attempted": "2026-12-18T09:21:24+00:00",
  "api": {
   "day": "2026-12-18",
