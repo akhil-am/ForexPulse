@@ -6556,7 +6556,7 @@
     "2026-12-18T02:51:21+00:00-1": {
      "role": "alternative",
      "dir": "up",
-     "status": "open",
+     "status": "invalidated",
      "area": "weaker than expected",
      "stalled": true
     }
@@ -6876,7 +6876,7 @@
     "2026-12-18T06:11:32+00:00-1": {
      "role": "alternative",
      "dir": "up",
-     "status": "open",
+     "status": "invalidated",
      "area": "weaker than expected",
      "stalled": false
     }
@@ -7017,14 +7017,14 @@
     "2026-12-18T07:31:40+00:00-0": {
      "role": "primary",
      "dir": "down",
-     "status": "open",
+     "status": "fulfilled",
      "area": "observed",
      "stalled": false
     },
     "2026-12-18T07:31:40+00:00-1": {
      "role": "alternative",
      "dir": "up",
-     "status": "open",
+     "status": "invalidated",
      "area": "weaker than expected",
      "stalled": false
     }
@@ -7090,6 +7090,66 @@
   ],
   "ref": {
    "Gold": 3686.4
+  },
+  "out": {}
+ },
+ {
+  "id": "chart|2026-12-18T09:21:24+00:00",
+  "t": "2026-12-18T09:21:24+00:00",
+  "day": "day|2026-12-18T09:02:00+00:00",
+  "trigger": "GOLD swept yesterday's low 3,671.0 and closed back (RVOL 4.2); GOLD swept equal lows 1H 3,670.2 and closed back (RVOL 4.2); GOLD 15m expansion down out of consolidation (RVOL 4.2)",
+  "tier": "decisive technical event",
+  "strategy": "3",
+  "bias": {
+   "Gold": "down"
+  },
+  "strength": {
+   "Gold": "slight"
+  },
+  "assessment": {
+   "Gold": {
+    "structure": "Bearish",
+    "pressure": "Bearish",
+    "stage": "established",
+    "regime": "expanding",
+    "evidence": "moderate",
+    "control": "Bears",
+    "control_trend": "steady",
+    "momentum": "strong",
+    "efficiency": "improving",
+    "opposing": "emerging",
+    "vulnerability": "low",
+    "continuation": "moderate"
+   }
+  },
+  "usage": {
+   "prompt": 15803,
+   "cached": 0,
+   "answer": 1122,
+   "thinking": 3755,
+   "seconds": 31.3
+  },
+  "data_age": {
+   "Gold": 6
+  },
+  "timing": {
+   "data_age_min": 6,
+   "detected_after_close_min": 6,
+   "waited_min": 0,
+   "gemini_s": 31.3
+  },
+  "thesis": {
+   "Gold": {
+    "id": "T20261218-0921-15m",
+    "verdict": "new"
+   }
+  },
+  "flags": {
+   "Gold": []
+  },
+  "rejected": [],
+  "ref": {
+   "Gold": 3673.9
   },
   "out": {}
  }
