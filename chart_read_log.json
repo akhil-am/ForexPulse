@@ -4771,6 +4771,12 @@
      "area": null,
      "stalled": false
     }
+   },
+   "stage": {
+    "stage": "emerging opposing pressure",
+    "pressure": "Bearish",
+    "verdict": "not confirmed within 12h",
+    "checked": "2026-12-18T02:21:13+00:00"
    }
   }
  },
@@ -5863,7 +5869,7 @@
      "role": "alternative",
      "dir": "down",
      "status": "open",
-     "area": null,
+     "area": "observed",
      "stalled": false
     },
     "2026-12-17T21:51:20+00:00-2": {
@@ -6045,7 +6051,7 @@
      "role": "less likely",
      "dir": "up",
      "status": "open",
-     "area": null,
+     "area": "observed",
      "stalled": false
     }
    }
@@ -6111,7 +6117,11 @@
   "ref": {
    "Gold": 3719.0
   },
-  "out": {},
+  "out": {
+   "1h": {
+    "Gold": 0.02
+   }
+  },
   "review": {
    "scenarios": {
     "2026-12-18T01:21:22+00:00-1": {
@@ -6215,5 +6225,65 @@
     }
    }
   }
+ },
+ {
+  "id": "chart|2026-12-18T02:21:13+00:00",
+  "t": "2026-12-18T02:21:13+00:00",
+  "day": "day|2026-12-18T02:01:56+00:00",
+  "trigger": "GOLD rejected from the 15m bear OB 3,727.1-3,734.7 (+1.0 ATR away)",
+  "tier": "significant technical event",
+  "strategy": "3",
+  "bias": {
+   "Gold": "up"
+  },
+  "strength": {
+   "Gold": "slight"
+  },
+  "assessment": {
+   "Gold": {
+    "structure": "Bullish",
+    "pressure": "Bullish",
+    "stage": "failed transition",
+    "regime": "consolidating",
+    "evidence": "moderate",
+    "control": "Bulls",
+    "control_trend": "steady",
+    "momentum": "moderate",
+    "efficiency": "stable",
+    "opposing": "emerging",
+    "vulnerability": "moderate",
+    "continuation": "weak"
+   }
+  },
+  "usage": {
+   "prompt": 16024,
+   "cached": 0,
+   "answer": 1519,
+   "thinking": 2122,
+   "seconds": 23.5
+  },
+  "data_age": {
+   "Gold": 6
+  },
+  "timing": {
+   "data_age_min": 6,
+   "detected_after_close_min": 36,
+   "waited_min": 0,
+   "gemini_s": 23.5
+  },
+  "thesis": {
+   "Gold": {
+    "id": "T20261218-0131-15m",
+    "verdict": "weakened"
+   }
+  },
+  "flags": {
+   "Gold": []
+  },
+  "rejected": [],
+  "ref": {
+   "Gold": 3719.7
+  },
+  "out": {}
  }
 ]
