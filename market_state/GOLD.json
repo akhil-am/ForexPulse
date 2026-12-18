@@ -2,9 +2,9 @@
  "asset": "Gold",
  "symbol": "GC=F",
  "source": "bridge GC=F 1h/15m, completed candles",
- "updated": "2026-12-18T14:02:29+00:00",
- "last_candle": "2026-12-18T13:45:00+00:00",
- "price": 3657.300048828125,
+ "updated": "2026-12-18T14:21:24+00:00",
+ "last_candle": "2026-12-18T14:00:00+00:00",
+ "price": 3653.0,
  "zones": {
   "GOLD-1H-FVG-bear-20261210T1500Z": {
    "tf": "1H",
@@ -146,7 +146,7 @@
    "first_seen": "2026-12-16T04:02:12+00:00",
    "state": "touched 4x, 73% in",
    "displacement": false,
-   "rvol": 1.7,
+   "rvol": 1.5,
    "history": [
     [
      "2026-12-16T04:02:12+00:00",
@@ -262,7 +262,7 @@
    "first_seen": "2026-12-18T07:02:20+00:00",
    "state": "fresh",
    "displacement": false,
-   "rvol": 0.8,
+   "rvol": 0.7,
    "history": [
     [
      "2026-12-18T07:02:20+00:00",
@@ -422,7 +422,7 @@
    "first_seen": "2026-12-17T03:02:17+00:00",
    "state": "touched 1x, 18% in",
    "displacement": false,
-   "rvol": 0.8,
+   "rvol": 0.6,
    "history": [
     [
      "2026-12-17T03:02:17+00:00",
@@ -444,7 +444,7 @@
    "first_seen": "2026-12-18T07:02:20+00:00",
    "state": "touched 1x, 24% in",
    "displacement": false,
-   "rvol": 0.8,
+   "rvol": 0.7,
    "history": [
     [
      "2026-12-18T07:02:20+00:00",
@@ -1821,7 +1821,7 @@
     "dir": "down",
     "level": 3679.5,
     "t": "2026-12-18T07:00:00+00:00",
-    "vol": 1.6,
+    "vol": 1.5,
     "disp": false,
     "failed": null
    }
@@ -1839,8 +1839,8 @@
     "dir": "down",
     "level": 3661.0,
     "t": "2026-12-18T13:00:00+00:00",
-    "vol": 2.7,
-    "disp": false,
+    "vol": 3.0,
+    "disp": true,
     "failed": null
    }
   },
@@ -1867,11 +1867,11 @@
   {
    "tf": "1H",
    "kind": "IFVG",
-   "side": "bear",
-   "lo": 3659.60009765625,
-   "hi": 3662.10009765625,
-   "failed": "2026-12-18T13:00:00+00:00",
-   "retested": false
+   "side": "bull",
+   "lo": 3648.699951171875,
+   "hi": 3654.10009765625,
+   "failed": "2026-12-16T19:00:00+00:00",
+   "retested": true
   },
   {
    "tf": "4H",
@@ -2210,7 +2210,7 @@
   }
  ],
  "measures_now": {
-  "t": "2026-12-18T14:02:29+00:00",
+  "t": "2026-12-18T14:21:24+00:00",
   "leg_1h": {
    "dir": "down",
    "atr": 4.8,
@@ -2224,21 +2224,21 @@
    "vol": 1.4
   },
   "effort": {
-   "vol": 1.5,
-   "body": 1.4,
-   "progress": 1.4,
-   "per_vol": 1.4
+   "vol": 1.6,
+   "body": 1.2,
+   "progress": 3.2,
+   "per_vol": 1.33
   },
   "regime": {
    "1H": "consolidating",
    "15m": "mixed"
   },
-  "flow": 1.8,
+  "flow": 2.0,
   "pressure_tests": 0
  },
  "freshness": {
-  "last_candle_end": "2026-12-18T14:00+00:00",
-  "age_minutes": 2,
+  "last_candle_end": "2026-12-18T14:15+00:00",
+  "age_minutes": 6,
   "missing_24h": 0,
   "duplicates": 0,
   "volume": true,
@@ -4863,7 +4863,9 @@
    "invalidation_direction": "above",
    "status": "open",
    "thesis": "T20261218-1402-15m",
-   "revision": 0
+   "revision": 0,
+   "checked_to": "2026-12-18T14:00:00+00:00",
+   "straddle": "the 15m candle to 7:45 pm was forming at the read: its close counted, its range not"
   },
   {
    "id": "2026-12-18T14:02:29+00:00-1",
@@ -4889,15 +4891,12 @@
    "invalidation_direction": "below",
    "status": "open",
    "thesis": null,
-   "revision": null
+   "revision": null,
+   "checked_to": "2026-12-18T14:00:00+00:00",
+   "straddle": "the 15m candle to 7:45 pm was forming at the read: its close counted, its range not"
   }
  ],
  "narrative": [
-  {
-   "key": "liq-yesterday's low-20261218T0900",
-   "t": "2026-12-18T09:00:00+00:00",
-   "text": "took yesterday's low 3,671.0, then rejected"
-  },
   {
    "key": "liq-equal lows 1H-20261218T0900",
    "t": "2026-12-18T09:00:00+00:00",
@@ -5192,6 +5191,11 @@
    "key": "read-2026-12-18T14:02:29+00:00",
    "t": "2026-12-18T14:02:29+00:00",
    "text": "AI read: Bearish Normal, established, thesis T20261218-1402-15m new, Bears strengthening - primary: Price rejects shallow pullbacks toward 3,666.5-3,667.5 bear FVG and extends downward into discount"
+  },
+  {
+   "key": "pending-near-2026-12-18T14:02:29+00:00-15m close below 3,649.5",
+   "t": "2026-12-18T14:21:24+00:00",
+   "text": "[early] price is at the pending level 3,649.5 (15m close below 3,649.5)"
   }
  ],
  "theses": [
@@ -6232,7 +6236,7 @@
    "kind": "high",
    "t": "2026-12-17T18:00:00+00:00",
    "outcome": "accepted",
-   "away": 0.2,
+   "away": 0.1,
    "closes_beyond": 2,
    "bars": 4
   },
@@ -6242,7 +6246,7 @@
    "kind": "high",
    "t": "2026-12-17T18:00:00+00:00",
    "outcome": "accepted",
-   "away": 0.2,
+   "away": 0.1,
    "closes_beyond": 2,
    "bars": 4
   },
@@ -6271,10 +6275,10 @@
    "level": 3661.0,
    "kind": "low",
    "t": "2026-12-18T13:30:00+00:00",
-   "outcome": "rejected",
-   "away": -0.6,
-   "closes_beyond": 1,
-   "bars": 1
+   "outcome": "accepted",
+   "away": -1.2,
+   "closes_beyond": 2,
+   "bars": 2
   }
  ]
 }
