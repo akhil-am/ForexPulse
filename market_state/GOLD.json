@@ -2,7 +2,7 @@
  "asset": "Gold",
  "symbol": "GC=F",
  "source": "bridge GC=F 1h/15m, completed candles",
- "updated": "2026-12-18T19:32:44+00:00",
+ "updated": "2026-12-18T19:41:23+00:00",
  "last_candle": "2026-12-18T19:15:00+00:00",
  "price": 3668.300048828125,
  "zones": {
@@ -644,28 +644,6 @@
     ]
    ]
   },
-  "GOLD-15m-FVG-bull-20261218T1730Z": {
-   "tf": "15m",
-   "kind": "FVG",
-   "side": "bull",
-   "lo": 3666.2,
-   "hi": 3669.8999,
-   "created": "2026-12-18T17:30:00+00:00",
-   "first_seen": "2026-12-18T18:02:37+00:00",
-   "state": "touched 1x, 54% in",
-   "displacement": true,
-   "rvol": 0.9,
-   "history": [
-    [
-     "2026-12-18T18:02:37+00:00",
-     "fresh"
-    ],
-    [
-     "2026-12-18T19:31:35+00:00",
-     "touched 1x, 54% in"
-    ]
-   ]
-  },
   "GOLD-15m-OB-bear-20261217T1800Z": {
    "tf": "15m",
    "kind": "OB",
@@ -792,38 +770,22 @@
    "hi": 3666.2,
    "created": "2026-12-18T17:15:00+00:00",
    "first_seen": "2026-12-18T18:02:37+00:00",
-   "state": "fresh",
+   "state": "touched 1x, 13% in",
    "displacement": true,
    "rvol": 0.9,
    "history": [
     [
      "2026-12-18T18:02:37+00:00",
      "fresh"
+    ],
+    [
+     "2026-12-18T19:41:23+00:00",
+     "touched 1x, 13% in"
     ]
    ]
   }
  },
  "retired": [
-  {
-   "tf": "4H",
-   "kind": "OB",
-   "side": "bear",
-   "lo": 3869.517,
-   "hi": 3911.1432,
-   "created": "2026-11-17T11:00:00+00:00",
-   "first_seen": "2026-12-16T04:02:12+00:00",
-   "state": "touched 1x, 28% in",
-   "displacement": true,
-   "rvol": null,
-   "history": [
-    [
-     "2026-12-16T04:02:12+00:00",
-     "touched 1x, 28% in"
-    ]
-   ],
-   "id": "GOLD-4H-OB-bear-20261117T1100Z",
-   "ended": "2026-12-17T12:03:13+00:00"
-  },
   {
    "tf": "15m",
    "kind": "OB",
@@ -1851,6 +1813,30 @@
    ],
    "id": "GOLD-1H-FVG-bull-20261218T1700Z",
    "ended": "2026-12-18T19:21:24+00:00"
+  },
+  {
+   "tf": "15m",
+   "kind": "FVG",
+   "side": "bull",
+   "lo": 3666.2,
+   "hi": 3669.8999,
+   "created": "2026-12-18T17:30:00+00:00",
+   "first_seen": "2026-12-18T18:02:37+00:00",
+   "state": "touched 1x, 54% in",
+   "displacement": true,
+   "rvol": 0.9,
+   "history": [
+    [
+     "2026-12-18T18:02:37+00:00",
+     "fresh"
+    ],
+    [
+     "2026-12-18T19:31:35+00:00",
+     "touched 1x, 54% in"
+    ]
+   ],
+   "id": "GOLD-15m-FVG-bull-20261218T1730Z",
+   "ended": "2026-12-18T19:41:23+00:00"
   }
  ],
  "liquidity": {
@@ -2324,7 +2310,7 @@
   }
  ],
  "measures_now": {
-  "t": "2026-12-18T19:32:44+00:00",
+  "t": "2026-12-18T19:41:23+00:00",
   "leg_1h": {
    "dir": "down",
    "atr": 2.4,
@@ -2347,12 +2333,12 @@
    "1H": "mixed",
    "15m": "consolidating"
   },
-  "flow": 0.3,
+  "flow": 0.4,
   "pressure_tests": 0
  },
  "freshness": {
   "last_candle_end": "2026-12-18T19:30+00:00",
-  "age_minutes": 2,
+  "age_minutes": 11,
   "missing_24h": 0,
   "duplicates": 0,
   "volume": true,
