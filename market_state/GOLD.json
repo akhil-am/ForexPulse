@@ -2,9 +2,9 @@
  "asset": "Gold",
  "symbol": "GC=F",
  "source": "bridge GC=F 1h/15m, completed candles",
- "updated": "2026-12-18T10:02:19+00:00",
- "last_candle": "2026-12-18T09:45:00+00:00",
- "price": 3666.699951171875,
+ "updated": "2026-12-18T10:23:14+00:00",
+ "last_candle": "2026-12-18T10:00:00+00:00",
+ "price": 3663.699951171875,
  "zones": {
   "GOLD-1H-FVG-bear-20261210T1500Z": {
    "tf": "1H",
@@ -1746,7 +1746,7 @@
   },
   "GOLD-LOL-2026-12-18": {
    "name": "today's London low (session still open)",
-   "level": 3665.3999,
+   "level": 3662.7,
    "kind": "low",
    "status": "untaken"
   },
@@ -1828,10 +1828,10 @@
  "failed_areas": [
   {
    "tf": "1H",
-   "kind": "breaker",
+   "kind": "IFVG",
    "side": "bull",
-   "lo": 3654.10009765625,
-   "hi": 3669.5,
+   "lo": 3669.5,
+   "hi": 3672.89990234375,
    "failed": "2026-12-16T20:00:00+00:00",
    "retested": true
   },
@@ -2172,7 +2172,7 @@
   }
  ],
  "measures_now": {
-  "t": "2026-12-18T10:02:19+00:00",
+  "t": "2026-12-18T10:23:14+00:00",
   "leg_1h": {
    "dir": "down",
    "atr": 3.1,
@@ -2186,21 +2186,21 @@
    "vol": 1.7
   },
   "effort": {
-   "vol": 1.6,
-   "body": 1.5,
-   "progress": 3.5,
-   "per_vol": null
+   "vol": 1.7,
+   "body": 2.0,
+   "progress": 4.2,
+   "per_vol": 4.88
   },
   "regime": {
    "1H": "consolidating",
-   "15m": "mixed"
+   "15m": "trending"
   },
-  "flow": 2.7,
+  "flow": 1.9,
   "pressure_tests": 0
  },
  "freshness": {
-  "last_candle_end": "2026-12-18T10:00+00:00",
-  "age_minutes": 2,
+  "last_candle_end": "2026-12-18T10:15+00:00",
+  "age_minutes": 8,
   "missing_24h": 0,
   "duplicates": 0,
   "volume": true,
@@ -4803,10 +4803,10 @@
    "status": "open",
    "thesis": "T20261218-0921-15m",
    "revision": 0,
-   "checked_to": "2026-12-18T09:45:00+00:00",
+   "checked_to": "2026-12-18T10:00:00+00:00",
    "straddle": "the 15m candle to 3:00 pm was forming at the read: its close counted, its range not",
-   "bars": 2,
-   "best": 0.73
+   "bars": 3,
+   "best": 0.97
   },
   {
    "id": "2026-12-18T09:21:24+00:00-1",
@@ -4868,7 +4868,9 @@
    "invalidation_direction": null,
    "status": "open",
    "thesis": "T20261218-0921-15m",
-   "revision": 1
+   "revision": 1,
+   "checked_to": "2026-12-18T10:00:00+00:00",
+   "straddle": "the 15m candle to 3:45 pm was forming at the read: its close counted, its range not"
   },
   {
    "id": "2026-12-18T10:02:19+00:00-1",
@@ -4894,15 +4896,12 @@
    "invalidation_direction": null,
    "status": "open",
    "thesis": null,
-   "revision": null
+   "revision": null,
+   "checked_to": "2026-12-18T10:00:00+00:00",
+   "straddle": "the 15m candle to 3:45 pm was forming at the read: its close counted, its range not"
   }
  ],
  "narrative": [
-  {
-   "key": "exp-2026-12-18T02:51:21+00:00-1-open-True-False",
-   "t": "2026-12-18T04:51:19+00:00",
-   "text": "expectation alternative bullish 1H (read 8:21 am): \"Buyers defend 1H bull OB 3,680.2-3,695.4, rejecting higher to reclaim 3,711.1 bear FVG\"; at its area expected rejection, got weak reaction - weaker than expected; open,"
-  },
   {
    "key": "exp-2026-12-18T02:51:21+00:00-0-expired-True-True",
    "t": "2026-12-18T05:00:00+00:00",
@@ -5197,6 +5196,11 @@
    "key": "read-2026-12-18T10:02:19+00:00",
    "t": "2026-12-18T10:02:19+00:00",
    "text": "AI read: Bearish Normal, established, thesis T20261218-0921-15m maintained, Bears strengthening - primary: Sellers maintain downward pressure through 3,665.4 London low to sweep last week's low at 3,662.3"
+  },
+  {
+   "key": "pending-near-2026-12-18T10:02:19+00:00-15m close below last week's low 3,662.3",
+   "t": "2026-12-18T10:23:14+00:00",
+   "text": "[early] price is at the pending level 3,662.3 (15m close below last week's low 3,662.3)"
   }
  ],
  "theses": [
@@ -6267,9 +6271,9 @@
    "kind": "low",
    "t": "2026-12-18T09:00:00+00:00",
    "outcome": "accepted",
-   "away": -0.7,
-   "closes_beyond": 2,
-   "bars": 3
+   "away": -1.2,
+   "closes_beyond": 3,
+   "bars": 4
   }
  ]
 }
