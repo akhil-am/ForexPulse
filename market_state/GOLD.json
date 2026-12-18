@@ -2,9 +2,9 @@
  "asset": "Gold",
  "symbol": "GC=F",
  "source": "bridge GC=F 1h/15m, completed candles",
- "updated": "2026-12-18T11:31:44+00:00",
- "last_candle": "2026-12-18T11:15:00+00:00",
- "price": 3669.60009765625,
+ "updated": "2026-12-18T11:51:24+00:00",
+ "last_candle": "2026-12-18T11:30:00+00:00",
+ "price": 3667.199951171875,
  "zones": {
   "GOLD-1H-FVG-bear-20261210T1500Z": {
    "tf": "1H",
@@ -2180,7 +2180,7 @@
   }
  ],
  "measures_now": {
-  "t": "2026-12-18T11:31:44+00:00",
+  "t": "2026-12-18T11:51:24+00:00",
   "leg_1h": {
    "dir": "down",
    "atr": 3.2,
@@ -2194,21 +2194,21 @@
    "vol": 1.0
   },
   "effort": {
-   "vol": 1.0,
+   "vol": 0.7,
    "body": 1.0,
-   "progress": 0.2,
-   "per_vol": 0.07
+   "progress": 0.1,
+   "per_vol": 0.06
   },
   "regime": {
    "1H": "consolidating",
    "15m": "mixed"
   },
-  "flow": 0.9,
+  "flow": 0.8,
   "pressure_tests": 0
  },
  "freshness": {
-  "last_candle_end": "2026-12-18T11:30+00:00",
-  "age_minutes": 1,
+  "last_candle_end": "2026-12-18T11:45+00:00",
+  "age_minutes": 6,
   "missing_24h": 0,
   "duplicates": 0,
   "volume": true,
@@ -4758,9 +4758,9 @@
    "status": "open",
    "thesis": null,
    "revision": null,
-   "checked_to": "2026-12-18T11:15:00+00:00",
+   "checked_to": "2026-12-18T11:30:00+00:00",
    "straddle": "the 15m candle to 3:45 pm was forming at the read: its close counted, its range not",
-   "bars": 5,
+   "bars": 6,
    "touch": "2026-12-18T10:15:00+00:00",
    "best": 0.83,
    "area_result": {
@@ -4828,13 +4828,14 @@
    "status": "open",
    "thesis": null,
    "revision": null,
-   "checked_to": "2026-12-18T11:15:00+00:00",
+   "checked_to": "2026-12-18T11:30:00+00:00",
    "straddle": "the 15m candle to 4:15 pm was forming at the read: its close counted, its range not",
-   "bars": 3,
+   "bars": 4,
    "touch": "2026-12-18T10:45:00+00:00",
    "touch_after": [
     3668.60009765625,
-    3669.60009765625
+    3669.60009765625,
+    3667.199951171875
    ],
    "best": 0.43
   },
@@ -4862,7 +4863,9 @@
    "invalidation_direction": "above",
    "status": "open",
    "thesis": "T20261218-1131-15m",
-   "revision": 0
+   "revision": 0,
+   "checked_to": "2026-12-18T11:30:00+00:00",
+   "straddle": "the 15m candle to 5:15 pm was forming at the read: its close counted, its range not"
   },
   {
    "id": "2026-12-18T11:31:44+00:00-1",
@@ -4888,7 +4891,9 @@
    "invalidation_direction": "below",
    "status": "open",
    "thesis": null,
-   "revision": null
+   "revision": null,
+   "checked_to": "2026-12-18T11:30:00+00:00",
+   "straddle": "the 15m candle to 5:15 pm was forming at the read: its close counted, its range not"
   }
  ],
  "narrative": [
@@ -6235,7 +6240,7 @@
    "kind": "low",
    "t": "2026-12-18T10:15:00+00:00",
    "outcome": "rejected",
-   "away": 1.1,
+   "away": 1.0,
    "closes_beyond": 0,
    "bars": 4
   }
