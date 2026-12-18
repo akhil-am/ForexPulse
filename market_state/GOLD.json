@@ -2,9 +2,9 @@
  "asset": "Gold",
  "symbol": "GC=F",
  "source": "bridge GC=F 1h/15m, completed candles",
- "updated": "2026-12-18T12:31:49+00:00",
+ "updated": "2026-12-18T12:41:22+00:00",
  "last_candle": "2026-12-18T12:15:00+00:00",
- "price": 3674.39990234375,
+ "price": 3672.300048828125,
  "zones": {
   "GOLD-1H-FVG-bear-20261210T1500Z": {
    "tf": "1H",
@@ -551,7 +551,7 @@
    "kind": "FVG",
    "side": "bull",
    "lo": 3670.0,
-   "hi": 3673.5,
+   "hi": 3672.0,
    "created": "2026-12-18T12:00:00+00:00",
    "first_seen": "2026-12-18T12:31:49+00:00",
    "state": "fresh",
@@ -1865,18 +1865,18 @@
     "t": "2026-12-18T12:00:00+00:00",
     "vol": 1.3,
     "disp": false,
-    "failed": null
+    "failed": "2026-12-18T12:15:00+00:00"
    }
   }
  },
  "failed_areas": [
   {
    "tf": "1H",
-   "kind": "breaker",
+   "kind": "IFVG",
    "side": "bear",
-   "lo": 3673.699951171875,
-   "hi": 3686.39990234375,
-   "failed": "2026-12-18T09:00:00+00:00",
+   "lo": 3666.39990234375,
+   "hi": 3672.39990234375,
+   "failed": "2026-12-18T11:00:00+00:00",
    "retested": false
   },
   {
@@ -2216,7 +2216,7 @@
   }
  ],
  "measures_now": {
-  "t": "2026-12-18T12:31:49+00:00",
+  "t": "2026-12-18T12:41:22+00:00",
   "leg_1h": {
    "dir": "down",
    "atr": 3.2,
@@ -2230,21 +2230,21 @@
    "vol": 0.8
   },
   "effort": {
-   "vol": 0.6,
-   "body": 0.7,
-   "progress": 1.4,
-   "per_vol": 0.65
+   "vol": 0.7,
+   "body": 0.8,
+   "progress": 1.1,
+   "per_vol": 0.43
   },
   "regime": {
    "1H": "consolidating",
    "15m": "consolidating"
   },
-  "flow": 1.0,
+  "flow": 1.4,
   "pressure_tests": 0
  },
  "freshness": {
   "last_candle_end": "2026-12-18T12:30+00:00",
-  "age_minutes": 1,
+  "age_minutes": 11,
   "missing_24h": 0,
   "duplicates": 0,
   "volume": true,
@@ -4973,11 +4973,6 @@
  ],
  "narrative": [
   {
-   "key": "pending-near-2026-12-18T06:11:32+00:00-15m close above lower high",
-   "t": "2026-12-18T06:31:40+00:00",
-   "text": "[early] price is at the pending level 3,698.5 (15m close above lower high)"
-  },
-  {
    "key": "exp-2026-12-18T04:31:36+00:00-0-expired-True-False",
    "t": "2026-12-18T06:45:00+00:00",
    "text": "expectation primary bearish 15m (read 10:01 am): \"Sellers press through 1H bull OB 3,680.2-3,695.4, driving toward the 1H protected low at 3,679.5\"; at its area expected continuation, got weak reaction - observed; neithe"
@@ -5271,6 +5266,11 @@
    "key": "no-new-low-20261218T1215",
    "t": "2026-12-18T12:31:49+00:00",
    "text": "[early] 15m made a higher low 3,664.1 in a 1H downtrend"
+  },
+  {
+   "key": "compress-GOLD-1H-FVG-bear-20261218T0900Z",
+   "t": "2026-12-18T12:41:22+00:00",
+   "text": "[early] 15m compressing at the 1H bear FVG 3,672.6-3,682.3"
   }
  ],
  "theses": [
