@@ -1,12 +1,12 @@
 {
- "generated_at": "2026-12-18T12:45:25.874393+00:00",
+ "generated_at": "2026-12-18T22:00:52.603384+00:00",
  "providers": [
   {
    "name": "Yahoo Finance",
    "status": "CONNECTED",
    "mode": "delayed",
-   "last_success": "2026-12-18T12:42:38.540175+00:00",
-   "latest_data": "2026-12-18T12:30:00+00:00",
+   "last_success": "2026-12-18T21:57:58.800502+00:00",
+   "latest_data": "2026-12-18T21:45:00+00:00",
    "errors": [],
    "rate_limit": null,
    "key_env": null,
@@ -24,8 +24,8 @@
    "name": "FRED",
    "status": "CONNECTED",
    "mode": "historical",
-   "last_success": "2026-12-18T12:42:45.578519+00:00",
-   "latest_data": "2026-12-17T00:00:00+00:00",
+   "last_success": "2026-12-18T21:58:05.901230+00:00",
+   "latest_data": "2026-12-18T00:00:00+00:00",
    "errors": [],
    "rate_limit": null,
    "key_env": "FRED_API_KEY",
@@ -55,8 +55,8 @@
    "name": "CFTC COT",
    "status": "CONNECTED",
    "mode": "historical",
-   "last_success": "2026-12-18T12:42:39.594997+00:00",
-   "latest_data": "2026-12-14T00:00:00+00:00",
+   "last_success": "2026-12-18T21:57:58.752027+00:00",
+   "latest_data": "2026-12-16T00:00:00+00:00",
    "errors": [],
    "rate_limit": null,
    "key_env": null,
@@ -87,11 +87,11 @@
    "key_env": null,
    "key_present": true,
    "availability": {
-    "articles:gold": "empty",
-    "articles:monetary_policy": "empty",
-    "articles:oil_energy": "rate",
-    "articles:geopolitics": "rate",
-    "tone:gold": "rate",
+    "articles:gold": "rate",
+    "articles:monetary_policy": "rate",
+    "articles:oil_energy": "empty",
+    "articles:geopolitics": "empty",
+    "tone:gold": "empty",
     "tone:monetary_policy": "timeout",
     "tone:oil_energy": "timeout",
     "tone:geopolitics": "timeout"
@@ -102,9 +102,9 @@
   {
    "name": "Twelve Data",
    "status": "DELAYED",
-   "mode": "delayed",
-   "last_success": "2026-12-18T12:42:37.350116+00:00",
-   "latest_data": "2026-12-18T00:00:00+00:00",
+   "mode": "live",
+   "last_success": "2026-12-18T21:57:57.351025+00:00",
+   "latest_data": "2026-12-19T00:00:00+00:00",
    "errors": [],
    "rate_limit": "5 remaining",
    "key_env": "TWELVEDATA_API_KEY",
@@ -117,14 +117,14 @@
    "stale": [
     {
      "endpoint": "Gold spot (XAU/USD)",
-     "latest": "2026-12-17T20:00:00+00:00",
-     "age_h": 16.8,
+     "latest": "2026-12-18T20:00:00+00:00",
+     "age_h": 2.0,
      "max_age_h": 0.5
     },
     {
      "endpoint": "EUR/USD",
-     "latest": "2026-12-17T20:00:00+00:00",
-     "age_h": 16.8,
+     "latest": "2026-12-18T20:00:00+00:00",
+     "age_h": 2.0,
      "max_age_h": 0.5
     }
    ],
