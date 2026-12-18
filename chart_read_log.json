@@ -5169,6 +5169,9 @@
    },
    "4h": {
     "Gold": 0.73
+   },
+   "24h": {
+    "Gold": -0.78
    }
   },
   "review": {
@@ -7680,6 +7683,9 @@
   "out": {
    "1h": {
     "Gold": -0.47
+   },
+   "4h": {
+    "Gold": -0.2
    }
   }
  },
@@ -7910,7 +7916,7 @@
     "2026-12-18T14:51:23+00:00-0": {
      "role": "primary",
      "dir": "down",
-     "status": "open",
+     "status": "invalidated",
      "area": "opposite (rejected instead)",
      "stalled": false
     },
@@ -8154,5 +8160,65 @@
     }
    }
   }
+ },
+ {
+  "id": "chart|2026-12-18T17:02:34+00:00",
+  "t": "2026-12-18T17:02:34+00:00",
+  "day": "day|2026-12-18T17:02:00+00:00",
+  "trigger": "GOLD swept last week's low 3,662.3 and closed back (RVOL 0.5) (inside a 15m range); GOLD 1H regime reading trending -> mixed; GOLD swept last week's low 3,662.3 and closed back (RVOL 0.7) (inside a 15m range)",
+  "tier": "early warning",
+  "strategy": "3",
+  "bias": {
+   "Gold": "down"
+  },
+  "strength": {
+   "Gold": "slight"
+  },
+  "assessment": {
+   "Gold": {
+    "structure": "Bearish",
+    "pressure": "Bullish",
+    "stage": "emerging opposing pressure",
+    "regime": "correcting",
+    "evidence": "moderate",
+    "control": "Neither",
+    "control_trend": "deteriorating",
+    "momentum": "weak",
+    "efficiency": "deteriorating",
+    "opposing": "emerging",
+    "vulnerability": "moderate",
+    "continuation": "poor"
+   }
+  },
+  "usage": {
+   "prompt": 15950,
+   "cached": 0,
+   "answer": 1095,
+   "thinking": 4704,
+   "seconds": 40.3
+  },
+  "data_age": {
+   "Gold": 2
+  },
+  "timing": {
+   "data_age_min": 2,
+   "detected_after_close_min": 3,
+   "waited_min": 11,
+   "gemini_s": 40.3
+  },
+  "thesis": {
+   "Gold": {
+    "id": "T20261218-1702-15m",
+    "verdict": "replaced"
+   }
+  },
+  "flags": {
+   "Gold": []
+  },
+  "rejected": [],
+  "ref": {
+   "Gold": 3668.7
+  },
+  "out": {}
  }
 ]
