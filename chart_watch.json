@@ -1,11 +1,27 @@
 {
- "last_check": "2026-12-18T12:41:22+00:00",
- "checked": "2026-12-18T12:15:00+00:00",
+ "last_check": "2026-12-18T12:51:26+00:00",
+ "checked": "2026-12-18T12:30:00+00:00",
  "early_kinds": [
-  "compression at area",
-  "momentum fading"
+  "sweep"
  ],
  "carry": [
+  {
+   "key": "sweep-yesterday's low-20261218T1230",
+   "tier": "early",
+   "kind": "sweep",
+   "what": "swept yesterday's low 3,671.0 and closed back (RVOL 0.5) (inside a 15m range)",
+   "dir": "up",
+   "range_pos": null,
+   "weakens": null,
+   "t": "2026-12-18T12:30:00+00:00",
+   "bar": 15,
+   "level": 3671.0,
+   "strength": 0.5,
+   "near": true,
+   "atr": 13.603965149971007,
+   "market": "GOLD",
+   "first_seen": "2026-12-18T12:51:26+00:00"
+  },
   {
    "key": "fade-20261218T1145",
    "tier": "early",
@@ -23,7 +39,8 @@
    "market": "GOLD",
    "first_seen": "2026-12-18T12:31:49+00:00",
    "why": "early: needs a second kind of sign, the same sign again, or one at a key area against the view, 30 min after the last read",
-   "eligible_at": null
+   "eligible_at": null,
+   "carried": true
   },
   {
    "key": "compress-GOLD-1H-FVG-bear-20261218T0900Z",
@@ -42,7 +59,8 @@
    "market": "GOLD",
    "first_seen": "2026-12-18T12:41:22+00:00",
    "why": "early: needs a second kind of sign, the same sign again, or one at a key area against the view, 30 min after the last read",
-   "eligible_at": null
+   "eligible_at": null,
+   "carried": true
   },
   {
    "key": "no-new-low-20261218T1215",
@@ -83,12 +101,17 @@
   "2026-12-18": {
    "no new candle since the last check": 19,
    "no material change since the last read": 3,
-   "early sign not yet confirmed": 15,
-   "same development at an area just read": 33,
+   "early sign not yet confirmed": 16,
+   "same development at an area just read": 34,
    "waiting for the minimum gap (kept for the next check)": 1
   }
  },
  "open": [
+  {
+   "what": "swept yesterday's low 3,671.0 and closed back (RVOL 0.5) (inside a 15m range)",
+   "tier": "early",
+   "first_seen": "2026-12-18T12:51:26+00:00"
+  },
   {
    "what": "15m push down smaller or less efficient (5.4 -> 1.3 ATR, eff 0.77 -> 0.59)",
    "tier": "early",
