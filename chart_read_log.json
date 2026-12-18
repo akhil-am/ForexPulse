@@ -3053,6 +3053,9 @@
    },
    "4h": {
     "Gold": -0.01
+   },
+   "24h": {
+    "Gold": 0.22
    }
   },
   "review": {
@@ -6313,5 +6316,69 @@
     }
    }
   }
+ },
+ {
+  "id": "chart|2026-12-18T02:41:35+00:00",
+  "t": "2026-12-18T02:41:35+00:00",
+  "day": "day|2026-12-18T02:01:56+00:00",
+  "trigger": "GOLD pending condition met: 15m close below 15m bull FVG distal edge; GOLD 15m made a lower high 3,731.8 in a 1H uptrend",
+  "tier": "significant technical event",
+  "strategy": "3",
+  "bias": {
+   "Gold": "flat"
+  },
+  "strength": {
+   "Gold": "normal"
+  },
+  "assessment": {
+   "Gold": {
+    "structure": "Bullish",
+    "pressure": "Bearish",
+    "stage": "emerging opposing pressure",
+    "regime": "consolidating",
+    "evidence": "moderate",
+    "control": "Neither",
+    "control_trend": "deteriorating",
+    "momentum": "weak",
+    "efficiency": "deteriorating",
+    "opposing": "emerging",
+    "vulnerability": "moderate",
+    "continuation": "poor"
+   }
+  },
+  "usage": {
+   "prompt": 16261,
+   "cached": 0,
+   "answer": 1421,
+   "thinking": 1315,
+   "seconds": 16.5
+  },
+  "data_age": {
+   "Gold": 11
+  },
+  "timing": {
+   "data_age_min": 11,
+   "detected_after_close_min": 12,
+   "waited_min": 10,
+   "gemini_s": 16.5
+  },
+  "thesis": {
+   "Gold": {
+    "id": null,
+    "verdict": null
+   }
+  },
+  "flags": {
+   "Gold": [
+    "no valid primary scenario although the evidence is not insufficient"
+   ]
+  },
+  "rejected": [
+   "GOLD: scenario rejected - invalidation 3 is outside real prices: {\"role\": \"primary\", \"direction\": \"Neutral\", \"path\": \"Price tests 3,704.4-3,709.7 bull OB, sweeping Asia low 3,704.4 befo"
+  ],
+  "ref": {
+   "Gold": 3706.7
+  },
+  "out": {}
  }
 ]
