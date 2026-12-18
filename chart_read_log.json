@@ -6153,7 +6153,7 @@
      "role": "less likely",
      "dir": "down",
      "status": "open",
-     "area": null,
+     "area": "observed",
      "stalled": false
     },
     "2026-12-18T01:21:22+00:00-0": {
@@ -6467,7 +6467,11 @@
   "ref": {
    "Gold": 3697.9
   },
-  "out": {},
+  "out": {
+   "1h": {
+    "Gold": -0.06
+   }
+  },
   "review": {
    "scenarios": {
     "2026-12-18T02:51:21+00:00-0": {
@@ -6486,5 +6490,65 @@
     }
    }
   }
+ },
+ {
+  "id": "chart|2026-12-18T03:51:28+00:00",
+  "t": "2026-12-18T03:51:28+00:00",
+  "day": "day|2026-12-18T03:51:11+00:00",
+  "trigger": "chart changed since the last read: a 1H/4H area closed through or filled, price reached a 1H/4H area",
+  "tier": "material change",
+  "strategy": "3",
+  "bias": {
+   "Gold": "flat"
+  },
+  "strength": {
+   "Gold": "normal"
+  },
+  "assessment": {
+   "Gold": {
+    "structure": "Bullish",
+    "pressure": "Bearish",
+    "stage": "emerging opposing pressure",
+    "regime": "consolidating",
+    "evidence": "moderate",
+    "control": "Bears",
+    "control_trend": "steady",
+    "momentum": "moderate",
+    "efficiency": "stable",
+    "opposing": "none",
+    "vulnerability": "moderate",
+    "continuation": "moderate"
+   }
+  },
+  "usage": {
+   "prompt": 15705,
+   "cached": 0,
+   "answer": 817,
+   "thinking": 606,
+   "seconds": 13.9
+  },
+  "data_age": {
+   "Gold": 6
+  },
+  "timing": {
+   "data_age_min": 6,
+   "detected_after_close_min": null,
+   "waited_min": null,
+   "gemini_s": 13.9
+  },
+  "thesis": {
+   "Gold": {
+    "id": "T20261218-0251-15m",
+    "verdict": "maintained"
+   }
+  },
+  "flags": {
+   "Gold": []
+  },
+  "rejected": [],
+  "ref": {
+   "Gold": 3695.0
+  },
+  "out": {}
  }
 ]
