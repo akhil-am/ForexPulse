@@ -4423,6 +4423,9 @@
    },
    "4h": {
     "Gold": -0.09
+   },
+   "24h": {
+    "Gold": -0.64
    }
   },
   "review": {
@@ -7298,7 +7301,7 @@
     "2026-12-18T10:02:19+00:00-1": {
      "role": "alternative",
      "dir": "up",
-     "status": "open",
+     "status": "expired",
      "area": "as expected",
      "stalled": false
     }
@@ -7461,5 +7464,65 @@
     }
    }
   }
+ },
+ {
+  "id": "chart|2026-12-18T12:21:32+00:00",
+  "t": "2026-12-18T12:21:32+00:00",
+  "day": "day|2026-12-18T12:02:02+00:00",
+  "trigger": "GOLD 15m CHoCH up through 3,672.6 (inside a 15m range); GOLD swept yesterday's low 3,671.0 and closed back (RVOL 0.8) (inside a 15m range)",
+  "tier": "early warning",
+  "strategy": "3",
+  "bias": {
+   "Gold": "down"
+  },
+  "strength": {
+   "Gold": "slight"
+  },
+  "assessment": {
+   "Gold": {
+    "structure": "Bearish",
+    "pressure": "Neutral",
+    "stage": "emerging opposing pressure",
+    "regime": "consolidating",
+    "evidence": "moderate",
+    "control": "Bears",
+    "control_trend": "deteriorating",
+    "momentum": "weak",
+    "efficiency": "deteriorating",
+    "opposing": "emerging",
+    "vulnerability": "moderate",
+    "continuation": "weak"
+   }
+  },
+  "usage": {
+   "prompt": 15326,
+   "cached": 0,
+   "answer": 1401,
+   "thinking": 987,
+   "seconds": 25.9
+  },
+  "data_age": {
+   "Gold": 6
+  },
+  "timing": {
+   "data_age_min": 6,
+   "detected_after_close_min": 7,
+   "waited_min": 0,
+   "gemini_s": 25.9
+  },
+  "thesis": {
+   "Gold": {
+    "id": "T20261218-1131-15m",
+    "verdict": "maintained"
+   }
+  },
+  "flags": {
+   "Gold": []
+  },
+  "rejected": [],
+  "ref": {
+   "Gold": 3673.2
+  },
+  "out": {}
  }
 ]
