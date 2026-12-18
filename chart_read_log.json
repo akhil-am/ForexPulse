@@ -5770,6 +5770,12 @@
      "area": null,
      "stalled": false
     }
+   },
+   "stage": {
+    "stage": "developing weakness",
+    "pressure": "Bullish",
+    "verdict": "not confirmed within 12h",
+    "checked": "2026-12-18T09:02:20+00:00"
    }
   }
  },
@@ -6549,7 +6555,7 @@
      "dir": "up",
      "status": "open",
      "area": "weaker than expected",
-     "stalled": false
+     "stalled": true
     }
    }
   }
@@ -7009,17 +7015,79 @@
      "role": "primary",
      "dir": "down",
      "status": "open",
-     "area": null,
+     "area": "observed",
      "stalled": false
     },
     "2026-12-18T07:31:40+00:00-1": {
      "role": "alternative",
      "dir": "up",
      "status": "open",
-     "area": null,
+     "area": "weaker than expected",
      "stalled": false
     }
    }
   }
+ },
+ {
+  "id": "chart|2026-12-18T09:02:20+00:00",
+  "t": "2026-12-18T09:02:20+00:00",
+  "day": "day|2026-12-18T09:02:00+00:00",
+  "trigger": "GOLD the alternative scenario expected rejection at its area; got weak reaction (weaker than expected); GOLD 15m made a lower high 3,693.8 in a 1H uptrend; GOLD 15m break down through 3,689.1 failed (inside a 15m range)",
+  "tier": "early warning",
+  "strategy": "3",
+  "bias": {
+   "Gold": "flat"
+  },
+  "strength": {
+   "Gold": "normal"
+  },
+  "assessment": {
+   "Gold": {
+    "structure": "Bearish",
+    "pressure": "Bearish",
+    "stage": "confirmed transition",
+    "regime": "consolidating",
+    "evidence": "moderate",
+    "control": "Bears",
+    "control_trend": "deteriorating",
+    "momentum": "weak",
+    "efficiency": "deteriorating",
+    "opposing": "emerging",
+    "vulnerability": "moderate",
+    "continuation": "weak"
+   }
+  },
+  "usage": {
+   "prompt": 15670,
+   "cached": 0,
+   "answer": 1385,
+   "thinking": 1120,
+   "seconds": 18.9
+  },
+  "data_age": {
+   "Gold": 2
+  },
+  "timing": {
+   "data_age_min": 2,
+   "detected_after_close_min": 62,
+   "waited_min": 71,
+   "gemini_s": 18.9
+  },
+  "thesis": {
+   "Gold": {
+    "id": "T20261218-0731-15m",
+    "verdict": "maintained"
+   }
+  },
+  "flags": {
+   "Gold": []
+  },
+  "rejected": [
+   "GOLD: scenario rejected - expects a rejection at a bear area that does not defend a bullish move: {\"role\": \"alternative\", \"direction\": \"Bullish\", \"path\": \"Buyers defend 1H bull OB 3,673.7-3,686.4 and push through 3,693"
+  ],
+  "ref": {
+   "Gold": 3686.4
+  },
+  "out": {}
  }
 ]
