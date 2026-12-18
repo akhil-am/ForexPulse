@@ -5945,7 +5945,7 @@
     "2026-12-17T23:21:27+00:00-1": {
      "role": "alternative",
      "dir": "down",
-     "status": "open",
+     "status": "invalidated",
      "area": "observed",
      "stalled": false
     }
@@ -6023,7 +6023,7 @@
     "2026-12-18T00:51:15+00:00-1": {
      "role": "alternative",
      "dir": "down",
-     "status": "open",
+     "status": "invalidated",
      "area": null,
      "stalled": false
     },
@@ -6096,6 +6096,91 @@
   "rejected": [],
   "ref": {
    "Gold": 3719.0
+  },
+  "out": {},
+  "review": {
+   "scenarios": {
+    "2026-12-18T01:21:22+00:00-1": {
+     "role": "alternative",
+     "dir": "up",
+     "status": "open",
+     "area": null,
+     "stalled": false
+    },
+    "2026-12-18T01:21:22+00:00-2": {
+     "role": "less likely",
+     "dir": "down",
+     "status": "open",
+     "area": null,
+     "stalled": false
+    },
+    "2026-12-18T01:21:22+00:00-0": {
+     "role": "primary",
+     "dir": "flat",
+     "status": "invalidated",
+     "area": null,
+     "stalled": false
+    }
+   }
+  }
+ },
+ {
+  "id": "chart|2026-12-18T01:31:47+00:00",
+  "t": "2026-12-18T01:31:47+00:00",
+  "day": "day|2026-12-18T01:01:59+00:00",
+  "trigger": "GOLD pending condition met: 15m close above Asia high; GOLD the primary scenario was invalidated (invalidated by a 15m close 3,723.9 above 3,723.8 at 7:00 am)",
+  "tier": "decisive technical event",
+  "strategy": "3",
+  "bias": {
+   "Gold": "up"
+  },
+  "strength": {
+   "Gold": "slight"
+  },
+  "assessment": {
+   "Gold": {
+    "structure": "Bullish",
+    "pressure": "Bullish",
+    "stage": "failed transition",
+    "regime": "expanding",
+    "evidence": "moderate",
+    "control": "Bulls",
+    "control_trend": "strengthening",
+    "momentum": "moderate",
+    "efficiency": "improving",
+    "opposing": "emerging",
+    "vulnerability": "low",
+    "continuation": "moderate"
+   }
+  },
+  "usage": {
+   "prompt": 16092,
+   "cached": 0,
+   "answer": 1477,
+   "thinking": 1079,
+   "seconds": 17.8
+  },
+  "data_age": {
+   "Gold": 1
+  },
+  "timing": {
+   "data_age_min": 1,
+   "detected_after_close_min": 2,
+   "waited_min": 0,
+   "gemini_s": 17.8
+  },
+  "thesis": {
+   "Gold": {
+    "id": "T20261218-0131-15m",
+    "verdict": "new"
+   }
+  },
+  "flags": {
+   "Gold": []
+  },
+  "rejected": [],
+  "ref": {
+   "Gold": 3723.9
   },
   "out": {}
  }
