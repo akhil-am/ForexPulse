@@ -2771,6 +2771,9 @@
    },
    "4h": {
     "Gold": 0.28
+   },
+   "24h": {
+    "Gold": 0.9
    }
   },
   "review": {
@@ -5761,6 +5764,9 @@
   "out": {
    "1h": {
     "Gold": -0.13
+   },
+   "4h": {
+    "Gold": -0.0
    }
   },
   "review": {
@@ -6010,7 +6016,7 @@
     "2026-12-18T00:51:15+00:00-0": {
      "role": "primary",
      "dir": "flat",
-     "status": "open",
+     "status": "fulfilled",
      "area": null,
      "stalled": false
     },
@@ -6030,5 +6036,67 @@
     }
    }
   }
+ },
+ {
+  "id": "chart|2026-12-18T01:21:22+00:00",
+  "t": "2026-12-18T01:21:22+00:00",
+  "day": "day|2026-12-18T01:01:59+00:00",
+  "trigger": "GOLD 15m expansion down out of consolidation (RVOL 1.5); GOLD the primary scenario reached its objective (reached its objective 3,714.7 in the 15m candle to 6:45 am): what follows decides",
+  "tier": "significant technical event",
+  "strategy": "3",
+  "bias": {
+   "Gold": "flat"
+  },
+  "strength": {
+   "Gold": "normal"
+  },
+  "assessment": {
+   "Gold": {
+    "structure": "Bullish",
+    "pressure": "Neutral",
+    "stage": "potential transition",
+    "regime": "consolidating",
+    "evidence": "moderate",
+    "control": "Neither",
+    "control_trend": "steady",
+    "momentum": "weak",
+    "efficiency": "deteriorating",
+    "opposing": "emerging",
+    "vulnerability": "moderate",
+    "continuation": "poor"
+   }
+  },
+  "usage": {
+   "prompt": 16199,
+   "cached": 0,
+   "answer": 1603,
+   "thinking": 560,
+   "seconds": 14.6
+  },
+  "data_age": {
+   "Gold": 6
+  },
+  "timing": {
+   "data_age_min": 6,
+   "detected_after_close_min": 6,
+   "waited_min": 0,
+   "gemini_s": 14.6
+  },
+  "thesis": {
+   "Gold": {
+    "id": "T20261218-0121-15m",
+    "verdict": "new"
+   }
+  },
+  "flags": {
+   "Gold": [
+    "cites 3,714.7, which is not in the facts"
+   ]
+  },
+  "rejected": [],
+  "ref": {
+   "Gold": 3719.0
+  },
+  "out": {}
  }
 ]
