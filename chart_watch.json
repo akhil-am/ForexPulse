@@ -1,8 +1,48 @@
 {
- "last_check": "2026-12-18T05:51:12+00:00",
- "checked": "2026-12-18T05:30:00+00:00",
- "early_kinds": [],
- "carry": [],
+ "last_check": "2026-12-18T06:02:17+00:00",
+ "checked": "2026-12-18T05:45:00+00:00",
+ "early_kinds": [
+  "no new extreme",
+  "pending near"
+ ],
+ "carry": [
+  {
+   "key": "pending-near-2026-12-18T05:31:31+00:00-15m close below Asia low",
+   "tier": "early",
+   "kind": "pending near",
+   "what": "price is at the pending level 3,688.3 (15m close below Asia low)",
+   "dir": null,
+   "range_pos": null,
+   "weakens": null,
+   "t": "2026-12-18T05:45:00+00:00",
+   "bar": 15,
+   "level": 3688.3,
+   "strength": null,
+   "near": true,
+   "atr": 15.049066391601874,
+   "market": "GOLD",
+   "first_seen": "2026-12-18T06:02:17+00:00",
+   "why": "early: needs a second kind of sign, the same sign again, or one at a key area against the view, 30 min after the last read",
+   "eligible_at": null
+  },
+  {
+   "key": "no-new-high-20261218T0545",
+   "tier": "early",
+   "kind": "no new extreme",
+   "what": "15m made a lower high 3,698.5 in a 1H uptrend",
+   "dir": null,
+   "range_pos": null,
+   "weakens": "up",
+   "t": "2026-12-18T05:45:00+00:00",
+   "bar": 15,
+   "level": 3698.5,
+   "strength": null,
+   "near": true,
+   "atr": 15.049066391601874,
+   "market": "GOLD",
+   "first_seen": "2026-12-18T06:02:17+00:00"
+  }
+ ],
  "avoided": {
   "2026-12-16": {
    "early sign not yet confirmed": 34,
@@ -21,10 +61,23 @@
   "2026-12-18": {
    "no new candle since the last check": 11,
    "no material change since the last read": 2,
-   "early sign not yet confirmed": 2
+   "early sign not yet confirmed": 3,
+   "same development at an area just read": 1
   }
  },
- "open": [],
+ "open": [
+  {
+   "what": "price is at the pending level 3,688.3 (15m close below Asia low)",
+   "tier": "early",
+   "first_seen": "2026-12-18T06:02:17+00:00",
+   "why": "early: needs a second kind of sign, the same sign again, or one at a key area against the view, 30 min after the last read"
+  },
+  {
+   "what": "15m made a lower high 3,698.5 in a 1H uptrend",
+   "tier": "early",
+   "first_seen": "2026-12-18T06:02:17+00:00"
+  }
+ ],
  "attempted": "2026-12-18T05:31:31+00:00",
  "api": {
   "day": "2026-12-18",
@@ -449,14 +502,7 @@
    "commit": "ceae642c1e1473e8a46a5a2ebdd56250d84e443e"
   }
  },
- "bypass_levels": [
-  {
-   "level": 3704.4,
-   "side": "below",
-   "t": "2026-12-18T02:51:21+00:00",
-   "why": "pending condition met"
-  }
- ],
+ "bypass_levels": [],
  "bypasses": [
   "2026-12-18T01:31:47+00:00",
   "2026-12-18T02:51:21+00:00"
