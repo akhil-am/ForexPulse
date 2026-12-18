@@ -1,8 +1,70 @@
 {
- "last_check": "2026-12-18T13:11:20+00:00",
- "checked": "2026-12-18T12:45:00+00:00",
- "early_kinds": [],
- "carry": [],
+ "last_check": "2026-12-18T13:21:25+00:00",
+ "checked": "2026-12-18T13:00:00+00:00",
+ "early_kinds": [
+  "compression at area",
+  "sweep",
+  "unexpected reaction"
+ ],
+ "carry": [
+  {
+   "key": "sweep-yesterday's low-20261218T1300",
+   "tier": "early",
+   "kind": "sweep",
+   "what": "swept yesterday's low 3,671.0 and closed back (RVOL 1.1) (inside a 15m range)",
+   "dir": "up",
+   "range_pos": null,
+   "weakens": null,
+   "t": "2026-12-18T13:00:00+00:00",
+   "bar": 15,
+   "level": 3671.0,
+   "strength": 1.1,
+   "near": true,
+   "atr": 13.448213758611486,
+   "market": "GOLD",
+   "first_seen": "2026-12-18T13:21:25+00:00",
+   "why": "early: needs a second kind of sign, the same sign again, or one at a key area against the view, 30 min after the last read",
+   "eligible_at": null
+  },
+  {
+   "key": "compress-GOLD-15m-OB-bull-20261218T1145Z",
+   "tier": "early",
+   "kind": "compression at area",
+   "what": "15m compressing at the 15m bull OB 3,664.1-3,670.0",
+   "dir": null,
+   "range_pos": null,
+   "weakens": null,
+   "t": "2026-12-18T13:00:00+00:00",
+   "bar": 15,
+   "level": 3667.05,
+   "strength": null,
+   "near": true,
+   "atr": 13.448213758611486,
+   "market": "GOLD",
+   "first_seen": "2026-12-18T13:21:25+00:00",
+   "why": "early: needs a second kind of sign, the same sign again, or one at a key area against the view, 30 min after the last read",
+   "eligible_at": null
+  },
+  {
+   "key": "expect-2026-12-18T11:31:44+00:00-0-area",
+   "tier": "early",
+   "kind": "unexpected reaction",
+   "what": "the primary scenario expected rejection at its area; got weak reaction (weaker than expected)",
+   "dir": null,
+   "range_pos": null,
+   "weakens": null,
+   "t": "2026-12-18T12:00:00+00:00",
+   "bar": 15,
+   "level": null,
+   "strength": null,
+   "near": true,
+   "atr": 13.448213758611486,
+   "market": "GOLD",
+   "first_seen": "2026-12-18T13:21:25+00:00",
+   "why": "early: needs a second kind of sign, the same sign again, or one at a key area against the view, 30 min after the last read",
+   "eligible_at": null
+  }
+ ],
  "avoided": {
   "2026-12-16": {
    "early sign not yet confirmed": 34,
@@ -21,12 +83,31 @@
   "2026-12-18": {
    "no new candle since the last check": 20,
    "no material change since the last read": 3,
-   "early sign not yet confirmed": 16,
+   "early sign not yet confirmed": 17,
    "same development at an area just read": 34,
    "waiting for the minimum gap (kept for the next check)": 1
   }
  },
- "open": [],
+ "open": [
+  {
+   "what": "swept yesterday's low 3,671.0 and closed back (RVOL 1.1) (inside a 15m range)",
+   "tier": "early",
+   "first_seen": "2026-12-18T13:21:25+00:00",
+   "why": "early: needs a second kind of sign, the same sign again, or one at a key area against the view, 30 min after the last read"
+  },
+  {
+   "what": "15m compressing at the 15m bull OB 3,664.1-3,670.0",
+   "tier": "early",
+   "first_seen": "2026-12-18T13:21:25+00:00",
+   "why": "early: needs a second kind of sign, the same sign again, or one at a key area against the view, 30 min after the last read"
+  },
+  {
+   "what": "the primary scenario expected rejection at its area; got weak reaction (weaker than expected)",
+   "tier": "early",
+   "first_seen": "2026-12-18T13:21:25+00:00",
+   "why": "early: needs a second kind of sign, the same sign again, or one at a key area against the view, 30 min after the last read"
+  }
+ ],
  "attempted": "2026-12-18T13:02:13+00:00",
  "api": {
   "day": "2026-12-18",
