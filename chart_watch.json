@@ -1,8 +1,50 @@
 {
- "last_check": "2026-12-18T21:11:24+00:00",
- "checked": "2026-12-18T20:45:00+00:00",
- "early_kinds": [],
- "carry": [],
+ "last_check": "2026-12-18T21:21:23+00:00",
+ "checked": "2026-12-18T21:00:00+00:00",
+ "early_kinds": [
+  "failed break",
+  "rejection"
+ ],
+ "carry": [
+  {
+   "key": "15m-failed-20261218T2045",
+   "tier": "early",
+   "kind": "failed break",
+   "what": "15m break down through 3,665.6 failed (inside a 15m range)",
+   "dir": "up",
+   "range_pos": "middle",
+   "weakens": null,
+   "t": "2026-12-18T21:00:00+00:00",
+   "bar": 15,
+   "level": 3665.6001,
+   "strength": null,
+   "near": true,
+   "atr": 13.496064474346486,
+   "market": "GOLD",
+   "first_seen": "2026-12-18T21:21:23+00:00",
+   "why": "early: needs a second kind of sign, the same sign again, or one at a key area against the view, 30 min after the last read",
+   "eligible_at": null
+  },
+  {
+   "key": "reject-GOLD-15m-OB-bull-20261218T1715Z-20261218T2045",
+   "tier": "early",
+   "kind": "rejection",
+   "what": "rejected from the 15m bull OB 3,661.6-3,666.2 (+1.0 ATR away) (middle of the 1H range: rotation)",
+   "dir": "up",
+   "range_pos": "middle",
+   "weakens": null,
+   "t": "2026-12-18T20:45:00+00:00",
+   "bar": 15,
+   "level": 3663.9,
+   "strength": 1.0,
+   "near": true,
+   "atr": 13.496064474346486,
+   "market": "GOLD",
+   "first_seen": "2026-12-18T21:21:23+00:00",
+   "why": "early: needs a second kind of sign, the same sign again, or one at a key area against the view, 30 min after the last read",
+   "eligible_at": null
+  }
+ ],
  "avoided": {
   "2026-12-16": {
    "early sign not yet confirmed": 34,
@@ -21,12 +63,25 @@
   "2026-12-18": {
    "no new candle since the last check": 29,
    "no material change since the last read": 3,
-   "early sign not yet confirmed": 36,
+   "early sign not yet confirmed": 37,
    "same development at an area just read": 36,
    "waiting for the minimum gap (kept for the next check)": 2
   }
  },
- "open": [],
+ "open": [
+  {
+   "what": "15m break down through 3,665.6 failed (inside a 15m range)",
+   "tier": "early",
+   "first_seen": "2026-12-18T21:21:23+00:00",
+   "why": "early: needs a second kind of sign, the same sign again, or one at a key area against the view, 30 min after the last read"
+  },
+  {
+   "what": "rejected from the 15m bull OB 3,661.6-3,666.2 (+1.0 ATR away) (middle of the 1H range: rotation)",
+   "tier": "early",
+   "first_seen": "2026-12-18T21:21:23+00:00",
+   "why": "early: needs a second kind of sign, the same sign again, or one at a key area against the view, 30 min after the last read"
+  }
+ ],
  "attempted": "2026-12-18T21:02:07+00:00",
  "api": {
   "day": "2026-12-18",
