@@ -3406,6 +3406,9 @@
    },
    "4h": {
     "Gold": 0.09
+   },
+   "24h": {
+    "Gold": -0.13
    }
   },
   "review": {
@@ -6749,5 +6752,65 @@
     }
    }
   }
+ },
+ {
+  "id": "chart|2026-12-18T06:11:32+00:00",
+  "t": "2026-12-18T06:11:32+00:00",
+  "day": "day|2026-12-18T06:02:06+00:00",
+  "trigger": "GOLD price is at the pending level 3,688.3 (15m close below Asia low); GOLD 15m push up smaller or less efficient (3.8 -> 1.3 ATR, eff 0.54 -> 1.0)",
+  "tier": "early warning",
+  "strategy": "3",
+  "bias": {
+   "Gold": "flat"
+  },
+  "strength": {
+   "Gold": "normal"
+  },
+  "assessment": {
+   "Gold": {
+    "structure": "Bullish",
+    "pressure": "Bearish",
+    "stage": "emerging opposing pressure",
+    "regime": "consolidating",
+    "evidence": "moderate",
+    "control": "Bears",
+    "control_trend": "deteriorating",
+    "momentum": "weak",
+    "efficiency": "deteriorating",
+    "opposing": "emerging",
+    "vulnerability": "moderate",
+    "continuation": "poor"
+   }
+  },
+  "usage": {
+   "prompt": 16309,
+   "cached": 0,
+   "answer": 1377,
+   "thinking": 718,
+   "seconds": 14.4
+  },
+  "data_age": {
+   "Gold": 11
+  },
+  "timing": {
+   "data_age_min": 11,
+   "detected_after_close_min": 2,
+   "waited_min": 9,
+   "gemini_s": 14.4
+  },
+  "thesis": {
+   "Gold": {
+    "id": "T20261218-0251-15m",
+    "verdict": "maintained"
+   }
+  },
+  "flags": {
+   "Gold": []
+  },
+  "rejected": [],
+  "ref": {
+   "Gold": 3691.5
+  },
+  "out": {}
  }
 ]
