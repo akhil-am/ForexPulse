@@ -1,12 +1,12 @@
 {
- "taken_at": "2026-12-17T22:06:05.546784+00:00",
+ "taken_at": "2026-12-18T05:22:51.390869+00:00",
  "providers": [
   {
    "name": "Yahoo Finance",
    "status": "CONNECTED",
    "mode": "delayed",
-   "last_success": "2026-12-17T22:03:21.707310+00:00",
-   "latest_data": "2026-12-17T21:50:00+00:00",
+   "last_success": "2026-12-18T05:19:51.030146+00:00",
+   "latest_data": "2026-12-18T05:05:00+00:00",
    "errors": [],
    "rate_limit": null,
    "key_env": null,
@@ -24,7 +24,7 @@
    "name": "FRED",
    "status": "CONNECTED",
    "mode": "historical",
-   "last_success": "2026-12-17T22:03:29.288442+00:00",
+   "last_success": "2026-12-18T05:19:58.077991+00:00",
    "latest_data": "2026-12-17T00:00:00+00:00",
    "errors": [],
    "rate_limit": null,
@@ -55,7 +55,7 @@
    "name": "CFTC COT",
    "status": "CONNECTED",
    "mode": "historical",
-   "last_success": "2026-12-17T22:03:24.971271+00:00",
+   "last_success": "2026-12-18T05:19:54.224342+00:00",
    "latest_data": "2026-12-14T00:00:00+00:00",
    "errors": [],
    "rate_limit": null,
@@ -87,11 +87,11 @@
    "key_env": null,
    "key_present": true,
    "availability": {
-    "articles:gold": "rate",
+    "articles:gold": "empty",
     "articles:monetary_policy": "rate",
     "articles:oil_energy": "empty",
     "articles:geopolitics": "empty",
-    "tone:gold": "timeout",
+    "tone:gold": "rate",
     "tone:monetary_policy": "timeout",
     "tone:oil_energy": "timeout",
     "tone:geopolitics": "timeout"
@@ -102,8 +102,8 @@
   {
    "name": "Twelve Data",
    "status": "DELAYED",
-   "mode": "live",
-   "last_success": "2026-12-17T22:03:21.195260+00:00",
+   "mode": "delayed",
+   "last_success": "2026-12-18T05:19:50.230671+00:00",
    "latest_data": "2026-12-18T00:00:00+00:00",
    "errors": [],
    "rate_limit": "5 remaining",
@@ -118,13 +118,13 @@
     {
      "endpoint": "Gold spot (XAU/USD)",
      "latest": "2026-12-17T20:00:00+00:00",
-     "age_h": 2.1,
+     "age_h": 9.4,
      "max_age_h": 0.5
     },
     {
      "endpoint": "EUR/USD",
      "latest": "2026-12-17T20:00:00+00:00",
-     "age_h": 2.1,
+     "age_h": 9.4,
      "max_age_h": 0.5
     }
    ],
