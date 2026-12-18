@@ -4141,6 +4141,9 @@
    },
    "4h": {
     "Gold": -0.41
+   },
+   "24h": {
+    "Gold": -1.08
    }
   },
   "review": {
@@ -7186,7 +7189,7 @@
     "2026-12-18T09:21:24+00:00-0": {
      "role": "primary",
      "dir": "down",
-     "status": "open",
+     "status": "fulfilled",
      "area": null,
      "stalled": false
     },
@@ -7266,7 +7269,7 @@
     "2026-12-18T10:02:19+00:00-0": {
      "role": "primary",
      "dir": "down",
-     "status": "open",
+     "status": "fulfilled",
      "area": null,
      "stalled": false
     },
@@ -7279,5 +7282,69 @@
     }
    }
   }
+ },
+ {
+  "id": "chart|2026-12-18T10:31:35+00:00",
+  "t": "2026-12-18T10:31:35+00:00",
+  "day": "day|2026-12-18T10:02:07+00:00",
+  "trigger": "GOLD swept last week's low 3,662.3 and closed back (RVOL 0.6); GOLD the primary scenario reached its objective (reached its objective 3,662.3 in the 15m candle to 4:00 pm): what follows decides",
+  "tier": "significant technical event",
+  "strategy": "3",
+  "bias": {
+   "Gold": "down"
+  },
+  "strength": {
+   "Gold": "slight"
+  },
+  "assessment": {
+   "Gold": {
+    "structure": "Bearish",
+    "pressure": "Bearish",
+    "stage": "developing weakness",
+    "regime": "trending",
+    "evidence": "moderate",
+    "control": "Bears",
+    "control_trend": "deteriorating",
+    "momentum": "moderate",
+    "efficiency": "deteriorating",
+    "opposing": "emerging",
+    "vulnerability": "low",
+    "continuation": "weak"
+   }
+  },
+  "usage": {
+   "prompt": 15605,
+   "cached": 0,
+   "answer": 1409,
+   "thinking": 699,
+   "seconds": 16.4
+  },
+  "data_age": {
+   "Gold": 1
+  },
+  "timing": {
+   "data_age_min": 1,
+   "detected_after_close_min": 2,
+   "waited_min": 0,
+   "gemini_s": 16.4
+  },
+  "thesis": {
+   "Gold": {
+    "id": null,
+    "verdict": null
+   }
+  },
+  "flags": {
+   "Gold": [
+    "no valid primary scenario although the evidence is not insufficient"
+   ]
+  },
+  "rejected": [
+   "GOLD: scenario rejected - expects a rejection at a bull area that does not defend a bearish move: {\"role\": \"primary\", \"direction\": \"Bearish\", \"path\": \"Price retests broken support cluster near 3,671.0-3,674.9 before ro"
+  ],
+  "ref": {
+   "Gold": 3662.7
+  },
+  "out": {}
  }
 ]
