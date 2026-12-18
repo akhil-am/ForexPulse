@@ -6807,6 +6807,12 @@
      "area": "observed",
      "stalled": false
     }
+   },
+   "stage": {
+    "stage": "emerging opposing pressure",
+    "pressure": "Bearish",
+    "verdict": "confirmed: 1H structure turned",
+    "checked": "2026-12-18T16:31:43+00:00"
    }
   }
  },
@@ -7596,6 +7602,9 @@
   "out": {
    "1h": {
     "Gold": -0.13
+   },
+   "4h": {
+    "Gold": -0.22
    }
   },
   "review": {
@@ -7908,7 +7917,7 @@
     "2026-12-18T14:51:23+00:00-1": {
      "role": "alternative",
      "dir": "up",
-     "status": "open",
+     "status": "fulfilled",
      "area": "as expected",
      "stalled": false
     }
@@ -7978,7 +7987,11 @@
   "ref": {
    "Gold": 3654.9
   },
-  "out": {},
+  "out": {
+   "1h": {
+    "Gold": 0.29
+   }
+  },
   "review": {
    "scenarios": {
     "2026-12-18T15:22:55+00:00-0": {
@@ -7986,7 +7999,7 @@
      "dir": "down",
      "status": "open",
      "area": null,
-     "stalled": false
+     "stalled": true
     }
    }
   }
@@ -8063,5 +8076,65 @@
     }
    }
   }
+ },
+ {
+  "id": "chart|2026-12-18T16:31:43+00:00",
+  "t": "2026-12-18T16:31:43+00:00",
+  "day": "day|2026-12-18T16:01:58+00:00",
+  "trigger": "GOLD pending condition met: 15m close above 1H bear FVG proximal edge; GOLD swept last week's low 3,662.3 and closed back (RVOL 0.8) (inside a 15m range); GOLD swept today's London low 3,661.0 and closed back (RVOL 0.8) (inside a 15m range)",
+  "tier": "significant technical event",
+  "strategy": "3",
+  "bias": {
+   "Gold": "down"
+  },
+  "strength": {
+   "Gold": "slight"
+  },
+  "assessment": {
+   "Gold": {
+    "structure": "Bearish",
+    "pressure": "Bullish",
+    "stage": "emerging opposing pressure",
+    "regime": "correcting",
+    "evidence": "moderate",
+    "control": "Bears",
+    "control_trend": "deteriorating",
+    "momentum": "weak",
+    "efficiency": "deteriorating",
+    "opposing": "emerging",
+    "vulnerability": "moderate",
+    "continuation": "weak"
+   }
+  },
+  "usage": {
+   "prompt": 15962,
+   "cached": 0,
+   "answer": 819,
+   "thinking": 1252,
+   "seconds": 20.2
+  },
+  "data_age": {
+   "Gold": 1
+  },
+  "timing": {
+   "data_age_min": 1,
+   "detected_after_close_min": 2,
+   "waited_min": 10,
+   "gemini_s": 20.2
+  },
+  "thesis": {
+   "Gold": {
+    "id": "T20261218-1451-15m",
+    "verdict": "weakened"
+   }
+  },
+  "flags": {
+   "Gold": []
+  },
+  "rejected": [],
+  "ref": {
+   "Gold": 3665.4
+  },
+  "out": {}
  }
 ]
