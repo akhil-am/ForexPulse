@@ -1,11 +1,11 @@
 {
- "generated_at": "2026-12-19T17:05:03.812158+00:00",
+ "generated_at": "2026-12-19T21:18:45.585352+00:00",
  "providers": [
   {
    "name": "Yahoo Finance",
    "status": "CONNECTED",
    "mode": "delayed",
-   "last_success": "2026-12-19T17:02:12.847860+00:00",
+   "last_success": "2026-12-19T21:16:11.786513+00:00",
    "latest_data": "2026-12-18T21:55:00+00:00",
    "errors": [],
    "rate_limit": null,
@@ -24,7 +24,7 @@
    "name": "FRED",
    "status": "CONNECTED",
    "mode": "historical",
-   "last_success": "2026-12-19T17:02:20.611181+00:00",
+   "last_success": "2026-12-19T21:16:19.216716+00:00",
    "latest_data": "2026-12-19T00:00:00+00:00",
    "errors": [],
    "rate_limit": null,
@@ -55,7 +55,7 @@
    "name": "CFTC COT",
    "status": "CONNECTED",
    "mode": "historical",
-   "last_success": "2026-12-19T17:02:15.888182+00:00",
+   "last_success": "2026-12-19T21:16:15.037435+00:00",
    "latest_data": "2026-12-16T00:00:00+00:00",
    "errors": [],
    "rate_limit": null,
@@ -74,10 +74,10 @@
   },
   {
    "name": "GDELT",
-   "status": "DELAYED",
-   "mode": "delayed",
-   "last_success": "2026-12-19T17:04:36.908835+00:00",
-   "latest_data": "2026-12-19T08:30:00+00:00",
+   "status": "FAILED",
+   "mode": "unknown",
+   "last_success": null,
+   "latest_data": null,
    "errors": [
     "tone:monetary_policy: GDELT: time budget reached, skipped",
     "tone:oil_energy: GDELT: time budget reached, skipped",
@@ -88,36 +88,23 @@
    "key_present": true,
    "availability": {
     "articles:gold": "rate",
-    "articles:monetary_policy": "rate",
-    "articles:oil_energy": "ok",
-    "articles:geopolitics": "ok",
-    "tone:gold": "empty",
+    "articles:monetary_policy": "empty",
+    "articles:oil_energy": "rate",
+    "articles:geopolitics": "empty",
+    "tone:gold": "timeout",
     "tone:monetary_policy": "timeout",
     "tone:oil_energy": "timeout",
     "tone:geopolitics": "timeout"
    },
-   "stale": [
-    {
-     "endpoint": "articles:oil_energy",
-     "latest": "2026-12-19T08:30:00+00:00",
-     "age_h": 8.6,
-     "max_age_h": 6
-    },
-    {
-     "endpoint": "articles:geopolitics",
-     "latest": "2026-12-19T08:30:00+00:00",
-     "age_h": 8.6,
-     "max_age_h": 6
-    }
-   ],
+   "stale": [],
    "source": "https://www.gdeltproject.org"
   },
   {
    "name": "Twelve Data",
-   "status": "DELAYED",
-   "mode": "delayed",
-   "last_success": "2026-12-19T17:02:12.207144+00:00",
-   "latest_data": "2026-12-19T00:00:00+00:00",
+   "status": "CONNECTED",
+   "mode": "live",
+   "last_success": "2026-12-19T21:16:11.393156+00:00",
+   "latest_data": "2026-12-20T00:00:00+00:00",
    "errors": [],
    "rate_limit": "5 remaining",
    "key_env": "TWELVEDATA_API_KEY",
@@ -127,20 +114,7 @@
     "EUR/USD": "ok",
     "Gold history (daily, 30d)": "ok"
    },
-   "stale": [
-    {
-     "endpoint": "Gold spot (XAU/USD)",
-     "latest": "2026-12-18T20:00:00+00:00",
-     "age_h": 2.0,
-     "max_age_h": 0.5
-    },
-    {
-     "endpoint": "EUR/USD",
-     "latest": "2026-12-18T20:00:00+00:00",
-     "age_h": 2.0,
-     "max_age_h": 0.5
-    }
-   ],
+   "stale": [],
    "source": "https://twelvedata.com"
   },
   {
