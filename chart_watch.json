@@ -1,8 +1,50 @@
 {
- "last_check": "2026-12-20T23:51:18+00:00",
- "checked": "2026-12-20T23:30:00+00:00",
- "early_kinds": [],
- "carry": [],
+ "last_check": "2026-12-21T00:02:31+00:00",
+ "checked": "2026-12-20T23:45:00+00:00",
+ "early_kinds": [
+  "pending near",
+  "regime change"
+ ],
+ "carry": [
+  {
+   "key": "pending-near-2026-12-20T23:41:33+00:00-15m close above 15m swing high",
+   "tier": "early",
+   "kind": "pending near",
+   "what": "price is at the pending level 3,693.8 (15m close above 15m swing high)",
+   "dir": null,
+   "range_pos": "above the box",
+   "weakens": null,
+   "t": "2026-12-20T23:45:00+00:00",
+   "bar": 15,
+   "level": 3693.8,
+   "strength": null,
+   "near": true,
+   "atr": 13.598641201333658,
+   "market": "GOLD",
+   "first_seen": "2026-12-21T00:02:31+00:00",
+   "why": "early: needs a second kind of sign, the same sign again, or one at a key area against the view, 30 min after the last read",
+   "eligible_at": null
+  },
+  {
+   "key": "regime-1H-mixed-consolidating-20261220",
+   "tier": "early",
+   "kind": "regime change",
+   "what": "1H regime reading mixed -> consolidating",
+   "dir": null,
+   "range_pos": "above the box",
+   "weakens": null,
+   "t": "2026-12-20T23:45:00+00:00",
+   "bar": 15,
+   "level": null,
+   "strength": null,
+   "near": true,
+   "atr": 13.598641201333658,
+   "market": "GOLD",
+   "first_seen": "2026-12-21T00:02:31+00:00",
+   "why": "early: needs a second kind of sign, the same sign again, or one at a key area against the view, 30 min after the last read",
+   "eligible_at": null
+  }
+ ],
  "avoided": {
   "2026-12-16": {
    "early sign not yet confirmed": 34,
@@ -27,9 +69,25 @@
   },
   "2026-12-20": {
    "waiting for the minimum gap (kept for the next check)": 1
+  },
+  "2026-12-21": {
+   "early sign not yet confirmed": 1
   }
  },
- "open": [],
+ "open": [
+  {
+   "what": "price is at the pending level 3,693.8 (15m close above 15m swing high)",
+   "tier": "early",
+   "first_seen": "2026-12-21T00:02:31+00:00",
+   "why": "early: needs a second kind of sign, the same sign again, or one at a key area against the view, 30 min after the last read"
+  },
+  {
+   "what": "1H regime reading mixed -> consolidating",
+   "tier": "early",
+   "first_seen": "2026-12-21T00:02:31+00:00",
+   "why": "early: needs a second kind of sign, the same sign again, or one at a key area against the view, 30 min after the last read"
+  }
+ ],
  "attempted": "2026-12-20T23:41:33+00:00",
  "api": {
   "day": "2026-12-20",
