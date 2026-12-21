@@ -1,67 +1,10 @@
 {
- "last_check": "2026-12-21T08:31:36+00:00",
+ "last_check": "2026-12-21T08:41:09+00:00",
  "checked": "2026-12-21T08:15:00+00:00",
  "early_kinds": [
-  "15m shift",
-  "pending near",
-  "sweep"
+  "pending near"
  ],
  "carry": [
-  {
-   "key": "15m-BOS-down-20261221T0815",
-   "tier": "early",
-   "kind": "15m shift",
-   "what": "15m BOS down through 3,664.2 (inside a 15m range)",
-   "dir": "down",
-   "range_pos": null,
-   "weakens": null,
-   "t": "2026-12-21T08:15:00+00:00",
-   "bar": 15,
-   "level": 3664.2,
-   "strength": null,
-   "near": true,
-   "atr": 14.81987904870995,
-   "market": "GOLD",
-   "first_seen": "2026-12-21T08:31:36+00:00"
-  },
-  {
-   "key": "sweep-today's Asia low-20261221T0815",
-   "tier": "early",
-   "kind": "sweep",
-   "what": "swept today's Asia low 3,661.6 and closed back (RVOL 0.7)",
-   "dir": "up",
-   "range_pos": null,
-   "weakens": null,
-   "t": "2026-12-21T08:15:00+00:00",
-   "bar": 15,
-   "level": 3661.6001,
-   "strength": 0.7,
-   "near": true,
-   "atr": 14.81987904870995,
-   "market": "GOLD",
-   "first_seen": "2026-12-21T08:31:36+00:00",
-   "why": "early: needs a second kind of sign, the same sign again, or one at a key area against the view, 30 min after the last read",
-   "eligible_at": null
-  },
-  {
-   "key": "sweep-equal lows 1H-20261221T0815",
-   "tier": "early",
-   "kind": "sweep",
-   "what": "swept equal lows 1H 3,661.6 and closed back (RVOL 0.7)",
-   "dir": "up",
-   "range_pos": null,
-   "weakens": null,
-   "t": "2026-12-21T08:15:00+00:00",
-   "bar": 15,
-   "level": 3661.6001,
-   "strength": 0.7,
-   "near": true,
-   "atr": 14.81987904870995,
-   "market": "GOLD",
-   "first_seen": "2026-12-21T08:31:36+00:00",
-   "why": "early: needs a second kind of sign, the same sign again, or one at a key area against the view, 30 min after the last read",
-   "eligible_at": null
-  },
   {
    "key": "pending-2026-12-21T08:21:17+00:00-1H close below protected low",
    "tier": "significant",
@@ -75,7 +18,7 @@
    "level": 3664.3,
    "strength": null,
    "near": true,
-   "atr": 14.81987904870995,
+   "atr": 14.21411948435178,
    "market": "GOLD",
    "decisive": "pending condition met",
    "side": "below",
@@ -97,9 +40,67 @@
    "level": 3661.6,
    "strength": null,
    "near": true,
-   "atr": 14.81987904870995,
+   "atr": 14.21411948435178,
    "market": "GOLD",
    "first_seen": "2026-12-21T08:31:36+00:00"
+  },
+  {
+   "key": "15m-BOS-down-20261221T0815",
+   "tier": "early",
+   "kind": "15m shift",
+   "what": "15m BOS down through 3,664.2 (inside a 15m range)",
+   "dir": "down",
+   "range_pos": null,
+   "weakens": null,
+   "t": "2026-12-21T08:15:00+00:00",
+   "bar": 15,
+   "level": 3664.2,
+   "strength": null,
+   "near": true,
+   "atr": 14.81987904870995,
+   "market": "GOLD",
+   "first_seen": "2026-12-21T08:31:36+00:00",
+   "carried": true
+  },
+  {
+   "key": "sweep-today's Asia low-20261221T0815",
+   "tier": "early",
+   "kind": "sweep",
+   "what": "swept today's Asia low 3,661.6 and closed back (RVOL 0.7)",
+   "dir": "up",
+   "range_pos": null,
+   "weakens": null,
+   "t": "2026-12-21T08:15:00+00:00",
+   "bar": 15,
+   "level": 3661.6001,
+   "strength": 0.7,
+   "near": true,
+   "atr": 14.81987904870995,
+   "market": "GOLD",
+   "first_seen": "2026-12-21T08:31:36+00:00",
+   "why": "early: needs a second kind of sign, the same sign again, or one at a key area against the view, 30 min after the last read",
+   "eligible_at": null,
+   "carried": true
+  },
+  {
+   "key": "sweep-equal lows 1H-20261221T0815",
+   "tier": "early",
+   "kind": "sweep",
+   "what": "swept equal lows 1H 3,661.6 and closed back (RVOL 0.7)",
+   "dir": "up",
+   "range_pos": null,
+   "weakens": null,
+   "t": "2026-12-21T08:15:00+00:00",
+   "bar": 15,
+   "level": 3661.6001,
+   "strength": 0.7,
+   "near": true,
+   "atr": 14.81987904870995,
+   "market": "GOLD",
+   "first_seen": "2026-12-21T08:31:36+00:00",
+   "why": "early: needs a second kind of sign, the same sign again, or one at a key area against the view, 30 min after the last read",
+   "eligible_at": null,
+   "carried": true
   }
  ],
  "avoided": {
@@ -130,12 +131,25 @@
   "2026-12-21": {
    "early sign not yet confirmed": 16,
    "no new candle since the last check": 10,
-   "same development at an area just read": 5,
-   "waiting for the minimum gap (kept for the next check)": 2,
+   "same development at an area just read": 7,
+   "waiting for the minimum gap (kept for the next check)": 3,
    "no material change since the last read": 2
   }
  },
  "open": [
+  {
+   "what": "pending condition met: 1H close below protected low",
+   "tier": "significant",
+   "first_seen": "2026-12-21T08:31:36+00:00",
+   "decisive": "pending condition met",
+   "why": "significant: 20 min after the last read",
+   "eligible_at": "2026-12-21T08:41:17+00:00"
+  },
+  {
+   "what": "price is at the pending level 3,661.6 (15m close below equal lows cluster)",
+   "tier": "early",
+   "first_seen": "2026-12-21T08:31:36+00:00"
+  },
   {
    "what": "15m BOS down through 3,664.2 (inside a 15m range)",
    "tier": "early",
@@ -152,19 +166,6 @@
    "tier": "early",
    "first_seen": "2026-12-21T08:31:36+00:00",
    "why": "early: needs a second kind of sign, the same sign again, or one at a key area against the view, 30 min after the last read"
-  },
-  {
-   "what": "pending condition met: 1H close below protected low",
-   "tier": "significant",
-   "first_seen": "2026-12-21T08:31:36+00:00",
-   "decisive": "pending condition met",
-   "why": "significant: 20 min after the last read",
-   "eligible_at": "2026-12-21T08:41:17+00:00"
-  },
-  {
-   "what": "price is at the pending level 3,661.6 (15m close below equal lows cluster)",
-   "tier": "early",
-   "first_seen": "2026-12-21T08:31:36+00:00"
   }
  ],
  "attempted": "2026-12-21T08:21:17+00:00",
