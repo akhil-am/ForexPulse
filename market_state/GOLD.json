@@ -2,9 +2,9 @@
  "asset": "Gold",
  "symbol": "GC=F",
  "source": "bridge GC=F 1h/15m, completed candles",
- "updated": "2026-12-21T18:21:14+00:00",
- "last_candle": "2026-12-21T18:00:00+00:00",
- "price": 3632.300048828125,
+ "updated": "2026-12-21T18:31:41+00:00",
+ "last_candle": "2026-12-21T18:15:00+00:00",
+ "price": 3633.0,
  "zones": {
   "GOLD-1H-FVG-bear-20261214T0100Z": {
    "tf": "1H",
@@ -186,7 +186,7 @@
    "first_seen": "2026-12-18T07:02:20+00:00",
    "state": "touched 1x, 64% in",
    "displacement": false,
-   "rvol": 0.7,
+   "rvol": 0.8,
    "history": [
     [
      "2026-12-18T07:02:20+00:00",
@@ -366,7 +366,7 @@
    "first_seen": "2026-12-17T03:02:17+00:00",
    "state": "touched 1x, 100% in, far edge swept",
    "displacement": false,
-   "rvol": 0.6,
+   "rvol": 0.8,
    "history": [
     [
      "2026-12-17T03:02:17+00:00",
@@ -400,7 +400,7 @@
    "first_seen": "2026-12-18T07:02:20+00:00",
    "state": "touched 3x, 48% in",
    "displacement": false,
-   "rvol": 0.7,
+   "rvol": 0.8,
    "history": [
     [
      "2026-12-18T07:02:20+00:00",
@@ -461,6 +461,24 @@
     [
      "2026-12-21T15:02:14+00:00",
      "touched 1x, 23% in"
+    ]
+   ]
+  },
+  "GOLD-15m-FVG-bear-20261221T1800Z": {
+   "tf": "15m",
+   "kind": "FVG",
+   "side": "bear",
+   "lo": 3633.3999,
+   "hi": 3638.5,
+   "created": "2026-12-21T18:00:00+00:00",
+   "first_seen": "2026-12-21T18:31:41+00:00",
+   "state": "fresh",
+   "displacement": false,
+   "rvol": 0.8,
+   "history": [
+    [
+     "2026-12-21T18:31:41+00:00",
+     "fresh"
     ]
    ]
   },
@@ -564,6 +582,24 @@
    "history": [
     [
      "2026-12-21T14:02:28+00:00",
+     "fresh"
+    ]
+   ]
+  },
+  "GOLD-15m-OB-bear-20261221T1730Z": {
+   "tf": "15m",
+   "kind": "OB",
+   "side": "bear",
+   "lo": 3637.3999,
+   "hi": 3642.2,
+   "created": "2026-12-21T17:30:00+00:00",
+   "first_seen": "2026-12-21T18:31:41+00:00",
+   "state": "fresh",
+   "displacement": false,
+   "rvol": 0.8,
+   "history": [
+    [
+     "2026-12-21T18:31:41+00:00",
      "fresh"
     ]
    ]
@@ -1534,7 +1570,7 @@
    "name": "last week's low",
    "level": 3632.7,
    "kind": "low",
-   "status": "swept 2026-12-21T14:30:00+00:00"
+   "status": "swept 2026-12-21T18:15:00+00:00"
   },
   "GOLD-ASH-2026-12-21": {
    "name": "today's Asia high",
@@ -1593,7 +1629,7 @@
     "dir": "down",
     "level": 3644.199951171875,
     "t": "2026-12-21T11:00:00+00:00",
-    "vol": 1.9,
+    "vol": 2.2,
     "disp": false,
     "failed": null
    }
@@ -1629,7 +1665,7 @@
     "dir": "down",
     "level": 3637.10009765625,
     "t": "2026-12-21T18:00:00+00:00",
-    "vol": 0.7,
+    "vol": 0.8,
     "disp": false,
     "failed": null
    }
@@ -1982,7 +2018,7 @@
   }
  ],
  "measures_now": {
-  "t": "2026-12-21T18:21:14+00:00",
+  "t": "2026-12-21T18:31:41+00:00",
   "leg_1h": {
    "dir": "down",
    "atr": 5.5,
@@ -1996,10 +2032,10 @@
    "vol": 0.9
   },
   "effort": {
-   "vol": 0.4,
+   "vol": 0.3,
    "body": 0.8,
-   "progress": 2.0,
-   "per_vol": 5.38
+   "progress": 1.6,
+   "per_vol": null
   },
   "regime": {
    "1H": "consolidating",
@@ -2009,8 +2045,8 @@
   "pressure_tests": 0
  },
  "freshness": {
-  "last_candle_end": "2026-12-21T18:15+00:00",
-  "age_minutes": 6,
+  "last_candle_end": "2026-12-21T18:30+00:00",
+  "age_minutes": 1,
   "missing_24h": 0,
   "duplicates": 0,
   "volume": true,
@@ -4335,8 +4371,10 @@
    "status": "open",
    "thesis": "T20261221-1451-1H",
    "revision": 2,
-   "checked_to": "2026-12-21T18:00:00+00:00",
-   "straddle": "the 15m candle to 11:45 pm was forming at the read: its close counted, its range not"
+   "checked_to": "2026-12-21T18:15:00+00:00",
+   "straddle": "the 15m candle to 11:45 pm was forming at the read: its close counted, its range not",
+   "bars": 1,
+   "best": 0.8
   },
   {
    "id": "2026-12-21T18:02:18+00:00-1",
@@ -4370,11 +4408,6 @@
   }
  ],
  "narrative": [
-  {
-   "key": "liq-today's London low-20261221T1200",
-   "t": "2026-12-21T12:00:00+00:00",
-   "text": "took today's London low 3,657.5, then accepted"
-  },
   {
    "key": "pending-near-2026-12-21T11:11:22+00:00-15m close below London low",
    "t": "2026-12-21T12:03:57+00:00",
@@ -4669,6 +4702,11 @@
    "key": "compress-GOLD-4H-OB-bull-20261125T2300Z",
    "t": "2026-12-21T18:21:14+00:00",
    "text": "[early] 15m compressing at the 4H bull OB 3,578.8-3,634.7"
+  },
+  {
+   "key": "sweep-last week's low-20261221T1815",
+   "t": "2026-12-21T18:31:41+00:00",
+   "text": "[early] swept last week's low 3,632.7 and closed back (RVOL 0.4) (inside a 15m range)"
   }
  ],
  "theses": [
