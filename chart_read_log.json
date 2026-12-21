@@ -10248,11 +10248,71 @@
     "2026-12-21T08:21:17+00:00-1": {
      "role": "alternative",
      "dir": "up",
-     "status": "open",
+     "status": "invalidated",
      "area": null,
      "stalled": false
     }
    }
   }
+ },
+ {
+  "id": "chart|2026-12-21T08:51:26+00:00",
+  "t": "2026-12-21T08:51:26+00:00",
+  "day": "day|2026-12-21T08:02:07+00:00",
+  "trigger": "GOLD pending condition met: 1H close below protected low; GOLD pending condition met: 15m close below equal lows cluster; GOLD swept today's Asia low 3,661.6 and closed back (RVOL 0.7)",
+  "tier": "significant technical event",
+  "strategy": "3",
+  "bias": {
+   "Gold": "down"
+  },
+  "strength": {
+   "Gold": "normal"
+  },
+  "assessment": {
+   "Gold": {
+    "structure": "Bullish",
+    "pressure": "Bearish",
+    "stage": "confirmed transition",
+    "regime": "transitioning",
+    "evidence": "moderate",
+    "control": "Bears",
+    "control_trend": "strengthening",
+    "momentum": "moderate",
+    "efficiency": "improving",
+    "opposing": "none",
+    "vulnerability": "high",
+    "continuation": "moderate"
+   }
+  },
+  "usage": {
+   "prompt": 16107,
+   "cached": 0,
+   "answer": 1481,
+   "thinking": 2672,
+   "seconds": 27.5
+  },
+  "data_age": {
+   "Gold": 6
+  },
+  "timing": {
+   "data_age_min": 6,
+   "detected_after_close_min": 0,
+   "waited_min": 20,
+   "gemini_s": 27.5
+  },
+  "thesis": {
+   "Gold": {
+    "id": "T20261221-0302-1H",
+    "verdict": "strengthened"
+   }
+  },
+  "flags": {
+   "Gold": []
+  },
+  "rejected": [],
+  "ref": {
+   "Gold": 3659.5
+  },
+  "out": {}
  }
 ]
