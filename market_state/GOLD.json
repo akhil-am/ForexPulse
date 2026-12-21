@@ -2,9 +2,9 @@
  "asset": "Gold",
  "symbol": "GC=F",
  "source": "bridge GC=F 1h/15m, completed candles",
- "updated": "2026-12-21T17:41:24+00:00",
- "last_candle": "2026-12-21T17:15:00+00:00",
- "price": 3637.39990234375,
+ "updated": "2026-12-21T17:51:23+00:00",
+ "last_candle": "2026-12-21T17:30:00+00:00",
+ "price": 3642.0,
  "zones": {
   "GOLD-1H-FVG-bear-20261214T0100Z": {
    "tf": "1H",
@@ -220,7 +220,7 @@
    "first_seen": "2026-12-18T07:02:20+00:00",
    "state": "touched 1x, 64% in",
    "displacement": false,
-   "rvol": 0.8,
+   "rvol": 0.7,
    "history": [
     [
      "2026-12-18T07:02:20+00:00",
@@ -400,7 +400,7 @@
    "first_seen": "2026-12-17T03:02:17+00:00",
    "state": "touched 1x, 100% in, far edge swept",
    "displacement": false,
-   "rvol": 0.8,
+   "rvol": 0.6,
    "history": [
     [
      "2026-12-17T03:02:17+00:00",
@@ -434,7 +434,7 @@
    "first_seen": "2026-12-18T07:02:20+00:00",
    "state": "touched 3x, 48% in",
    "displacement": false,
-   "rvol": 0.8,
+   "rvol": 0.7,
    "history": [
     [
      "2026-12-18T07:02:20+00:00",
@@ -1611,7 +1611,7 @@
     "dir": "down",
     "level": 3644.199951171875,
     "t": "2026-12-21T11:00:00+00:00",
-    "vol": 2.2,
+    "vol": 1.9,
     "disp": false,
     "failed": null
    }
@@ -2000,7 +2000,7 @@
   }
  ],
  "measures_now": {
-  "t": "2026-12-21T17:41:24+00:00",
+  "t": "2026-12-21T17:51:23+00:00",
   "leg_1h": {
    "dir": "down",
    "atr": 5.5,
@@ -2014,21 +2014,21 @@
    "vol": 3.1
   },
   "effort": {
-   "vol": 0.5,
-   "body": 0.8,
-   "progress": 0.3,
-   "per_vol": 0.22
+   "vol": 0.4,
+   "body": 0.6,
+   "progress": 0.0,
+   "per_vol": 0.08
   },
   "regime": {
    "1H": "consolidating",
    "15m": "consolidating"
   },
-  "flow": 0.5,
+  "flow": 0.4,
   "pressure_tests": 0
  },
  "freshness": {
-  "last_candle_end": "2026-12-21T17:30+00:00",
-  "age_minutes": 11,
+  "last_candle_end": "2026-12-21T17:45+00:00",
+  "age_minutes": 6,
   "missing_24h": 0,
   "duplicates": 0,
   "volume": true,
@@ -4442,9 +4442,9 @@
    "status": "open",
    "thesis": "T20261221-1451-1H",
    "revision": 0,
-   "checked_to": "2026-12-21T17:15:00+00:00",
+   "checked_to": "2026-12-21T17:30:00+00:00",
    "straddle": "the 15m candle to 8:30 pm was forming at the read: its close counted, its range not",
-   "bars": 10,
+   "bars": 11,
    "best": 0.97
   },
   {
@@ -4472,9 +4472,9 @@
    "status": "open",
    "thesis": null,
    "revision": null,
-   "checked_to": "2026-12-21T17:15:00+00:00",
+   "checked_to": "2026-12-21T17:30:00+00:00",
    "straddle": "the 15m candle to 8:30 pm was forming at the read: its close counted, its range not",
-   "bars": 10,
+   "bars": 11,
    "best": 0.06
   },
   {
@@ -4502,10 +4502,10 @@
    "status": "open",
    "thesis": "T20261221-1451-1H",
    "revision": 1,
-   "checked_to": "2026-12-21T17:15:00+00:00",
+   "checked_to": "2026-12-21T17:30:00+00:00",
    "straddle": "the 15m candle to 9:45 pm was forming at the read: its close counted, its range not",
-   "bars": 5,
-   "best": 0.52
+   "bars": 6,
+   "best": 0.53
   },
   {
    "id": "2026-12-21T16:02:26+00:00-1",
@@ -4532,18 +4532,13 @@
    "status": "open",
    "thesis": null,
    "revision": null,
-   "checked_to": "2026-12-21T17:15:00+00:00",
+   "checked_to": "2026-12-21T17:30:00+00:00",
    "straddle": "the 15m candle to 9:45 pm was forming at the read: its close counted, its range not",
-   "bars": 5,
+   "bars": 6,
    "best": 0.37
   }
  ],
  "narrative": [
-  {
-   "key": "fade-20261221T0945",
-   "t": "2026-12-21T10:31:44+00:00",
-   "text": "[early] 15m push up smaller or less efficient (3.4 -> 1.7 ATR, eff 0.78 -> 0.76)"
-  },
   {
    "key": "no-new-high-20261221T1015",
    "t": "2026-12-21T10:31:44+00:00",
@@ -4838,6 +4833,11 @@
    "key": "sweep-yesterday's low-20261221T1645",
    "t": "2026-12-21T17:02:17+00:00",
    "text": "[early] swept yesterday's low 3,644.2 and closed back (RVOL 0.2) (inside a 15m range)"
+  },
+  {
+   "key": "compress-GOLD-4H-OB-bull-20261216T1500Z",
+   "t": "2026-12-21T17:51:23+00:00",
+   "text": "[early] 15m compressing at the 4H bull OB 3,632.7-3,667.2"
   }
  ],
  "theses": [
