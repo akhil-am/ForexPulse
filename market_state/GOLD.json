@@ -2,9 +2,9 @@
  "asset": "Gold",
  "symbol": "GC=F",
  "source": "bridge GC=F 1h/15m, completed candles",
- "updated": "2026-12-21T16:02:26+00:00",
- "last_candle": "2026-12-21T15:45:00+00:00",
- "price": 3642.60009765625,
+ "updated": "2026-12-21T16:21:20+00:00",
+ "last_candle": "2026-12-21T16:00:00+00:00",
+ "price": 3648.89990234375,
  "zones": {
   "GOLD-1H-FVG-bear-20261214T0100Z": {
    "tf": "1H",
@@ -220,7 +220,7 @@
    "first_seen": "2026-12-18T07:02:20+00:00",
    "state": "touched 1x, 64% in",
    "displacement": false,
-   "rvol": 0.7,
+   "rvol": 0.8,
    "history": [
     [
      "2026-12-18T07:02:20+00:00",
@@ -400,7 +400,7 @@
    "first_seen": "2026-12-17T03:02:17+00:00",
    "state": "touched 1x, 100% in, far edge swept",
    "displacement": false,
-   "rvol": 0.6,
+   "rvol": 0.8,
    "history": [
     [
      "2026-12-17T03:02:17+00:00",
@@ -434,7 +434,7 @@
    "first_seen": "2026-12-18T07:02:20+00:00",
    "state": "touched 3x, 48% in",
    "displacement": false,
-   "rvol": 0.7,
+   "rvol": 0.8,
    "history": [
     [
      "2026-12-18T07:02:20+00:00",
@@ -1540,7 +1540,7 @@
    "name": "yesterday's low",
    "level": 3644.2,
    "kind": "low",
-   "status": "swept 2026-12-21T14:30:00+00:00"
+   "status": "swept 2026-12-21T16:00:00+00:00"
   },
   "GOLD-PWH-2026-W51": {
    "name": "last week's high",
@@ -1605,7 +1605,7 @@
     "dir": "down",
     "level": 3644.199951171875,
     "t": "2026-12-21T11:00:00+00:00",
-    "vol": 1.9,
+    "vol": 2.2,
     "disp": false,
     "failed": null
    }
@@ -1650,10 +1650,10 @@
  "failed_areas": [
   {
    "tf": "1H",
-   "kind": "breaker",
+   "kind": "IFVG",
    "side": "bear",
-   "lo": 3646.39990234375,
-   "hi": 3661.60009765625,
+   "lo": 3649.5,
+   "hi": 3651.5,
    "failed": "2026-12-21T13:00:00+00:00",
    "retested": true
   },
@@ -1994,7 +1994,7 @@
   }
  ],
  "measures_now": {
-  "t": "2026-12-21T16:02:26+00:00",
+  "t": "2026-12-21T16:21:20+00:00",
   "leg_1h": {
    "dir": "down",
    "atr": 3.6,
@@ -2008,10 +2008,10 @@
    "vol": 3.1
   },
   "effort": {
-   "vol": 1.9,
+   "vol": 1.5,
    "body": 0.8,
-   "progress": 0.4,
-   "per_vol": 0.08
+   "progress": 1.3,
+   "per_vol": 0.29
   },
   "regime": {
    "1H": "consolidating",
@@ -2021,8 +2021,8 @@
   "pressure_tests": 0
  },
  "freshness": {
-  "last_candle_end": "2026-12-21T16:00+00:00",
-  "age_minutes": 2,
+  "last_candle_end": "2026-12-21T16:15+00:00",
+  "age_minutes": 6,
   "missing_24h": 0,
   "duplicates": 0,
   "volume": true,
@@ -4436,9 +4436,9 @@
    "status": "open",
    "thesis": "T20261221-1451-1H",
    "revision": 0,
-   "checked_to": "2026-12-21T15:45:00+00:00",
+   "checked_to": "2026-12-21T16:00:00+00:00",
    "straddle": "the 15m candle to 8:30 pm was forming at the read: its close counted, its range not",
-   "bars": 4,
+   "bars": 5,
    "best": 0.97
   },
   {
@@ -4466,10 +4466,10 @@
    "status": "open",
    "thesis": null,
    "revision": null,
-   "checked_to": "2026-12-21T15:45:00+00:00",
+   "checked_to": "2026-12-21T16:00:00+00:00",
    "straddle": "the 15m candle to 8:30 pm was forming at the read: its close counted, its range not",
-   "bars": 4,
-   "best": 0.0
+   "bars": 5,
+   "best": 0.06
   },
   {
    "id": "2026-12-21T16:02:26+00:00-0",
@@ -4495,7 +4495,9 @@
    "invalidation_direction": "above",
    "status": "open",
    "thesis": "T20261221-1451-1H",
-   "revision": 1
+   "revision": 1,
+   "checked_to": "2026-12-21T16:00:00+00:00",
+   "straddle": "the 15m candle to 9:45 pm was forming at the read: its close counted, its range not"
   },
   {
    "id": "2026-12-21T16:02:26+00:00-1",
@@ -4521,20 +4523,12 @@
    "invalidation_direction": "below",
    "status": "open",
    "thesis": null,
-   "revision": null
+   "revision": null,
+   "checked_to": "2026-12-21T16:00:00+00:00",
+   "straddle": "the 15m candle to 9:45 pm was forming at the read: its close counted, its range not"
   }
  ],
  "narrative": [
-  {
-   "key": "read-2026-12-21T09:31:54+00:00",
-   "t": "2026-12-21T09:31:54+00:00",
-   "text": "AI read: Bearish Normal, confirmed transition, thesis T20261221-0302-1H maintained, Bears steady - primary: Price sustains below 3,661.6 and breaks London low 3,657.5 to reach yesterday's low 3,644.2"
-  },
-  {
-   "key": "sweep-today's Asia low-20261221T0930",
-   "t": "2026-12-21T09:51:28+00:00",
-   "text": "[early] swept today's Asia low 3,661.6 and closed back (RVOL 1.3)"
-  },
   {
    "key": "compress-GOLD-4H-OB-bull-20261216T1500Z",
    "t": "2026-12-21T09:51:28+00:00",
@@ -4824,6 +4818,16 @@
    "key": "read-2026-12-21T16:02:26+00:00",
    "t": "2026-12-21T16:02:26+00:00",
    "text": "AI read: Bearish Slight, emerging opposing pressure, thesis T20261221-1451-1H maintained, Bears deteriorating - primary: Price pulls back into overhead 15m supply 3,651.6-3,657.2, rejects with lower highs, and retests we"
+  },
+  {
+   "key": "sweep-yesterday's low-20261221T1600",
+   "t": "2026-12-21T16:21:20+00:00",
+   "text": "[early] swept yesterday's low 3,644.2 and closed back (RVOL 0.5) (inside a 15m range)"
+  },
+  {
+   "key": "effort-20261221T1600",
+   "t": "2026-12-21T16:21:20+00:00",
+   "text": "[early] 15m volume 1.5x with bodies 0.8x and progress 1.3 vs 2.9 ATR"
   }
  ],
  "theses": [
