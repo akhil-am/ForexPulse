@@ -1,8 +1,30 @@
 {
- "last_check": "2026-12-21T01:41:19+00:00",
- "checked": "2026-12-21T01:15:00+00:00",
- "early_kinds": [],
- "carry": [],
+ "last_check": "2026-12-21T01:53:02+00:00",
+ "checked": "2026-12-21T01:30:00+00:00",
+ "early_kinds": [
+  "momentum fading"
+ ],
+ "carry": [
+  {
+   "key": "fade-20261221T0100",
+   "tier": "early",
+   "kind": "momentum fading",
+   "what": "15m push up smaller or less efficient (1.3 -> 7.2 ATR, eff 0.78 -> 0.42)",
+   "dir": null,
+   "range_pos": null,
+   "weakens": "up",
+   "t": "2026-12-21T01:00:00+00:00",
+   "bar": 15,
+   "level": null,
+   "strength": null,
+   "near": true,
+   "atr": 14.16762278484809,
+   "market": "GOLD",
+   "first_seen": "2026-12-21T01:53:02+00:00",
+   "why": "early: needs a second kind of sign, the same sign again, or one at a key area against the view, 30 min after the last read",
+   "eligible_at": null
+  }
+ ],
  "avoided": {
   "2026-12-16": {
    "early sign not yet confirmed": 34,
@@ -29,12 +51,19 @@
    "waiting for the minimum gap (kept for the next check)": 1
   },
   "2026-12-21": {
-   "early sign not yet confirmed": 1,
+   "early sign not yet confirmed": 2,
    "no new candle since the last check": 3,
    "same development at an area just read": 1
   }
  },
- "open": [],
+ "open": [
+  {
+   "what": "15m push up smaller or less efficient (1.3 -> 7.2 ATR, eff 0.78 -> 0.42)",
+   "tier": "early",
+   "first_seen": "2026-12-21T01:53:02+00:00",
+   "why": "early: needs a second kind of sign, the same sign again, or one at a key area against the view, 30 min after the last read"
+  }
+ ],
  "attempted": "2026-12-21T01:21:22+00:00",
  "api": {
   "day": "2026-12-21",
