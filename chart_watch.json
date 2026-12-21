@@ -1,11 +1,7 @@
 {
- "last_check": "2026-12-21T11:21:15+00:00",
- "checked": "2026-12-21T11:00:00+00:00",
- "early_kinds": [
-  "pending near",
-  "pressure on protected swing",
-  "sweep"
- ],
+ "last_check": "2026-12-21T11:31:35+00:00",
+ "checked": "2026-12-21T11:15:00+00:00",
+ "early_kinds": [],
  "carry": [
   {
    "key": "sweep-today's Asia low-20261221T1100",
@@ -22,7 +18,8 @@
    "near": true,
    "atr": 13.73204534646024,
    "market": "GOLD",
-   "first_seen": "2026-12-21T11:21:15+00:00"
+   "first_seen": "2026-12-21T11:21:15+00:00",
+   "carried": true
   },
   {
    "key": "pending-near-2026-12-21T11:11:22+00:00-15m close above lower high",
@@ -41,7 +38,8 @@
    "market": "GOLD",
    "first_seen": "2026-12-21T11:21:15+00:00",
    "why": "early: needs a second kind of sign, the same sign again, or one at a key area against the view, 30 min after the last read",
-   "eligible_at": null
+   "eligible_at": null,
+   "carried": true
   },
   {
    "key": "pressure-low-3664.30-20261221T11",
@@ -58,7 +56,8 @@
    "near": true,
    "atr": 13.73204534646024,
    "market": "GOLD",
-   "first_seen": "2026-12-21T11:21:15+00:00"
+   "first_seen": "2026-12-21T11:21:15+00:00",
+   "carried": true
   }
  ],
  "avoided": {
@@ -87,9 +86,9 @@
    "waiting for the minimum gap (kept for the next check)": 1
   },
   "2026-12-21": {
-   "early sign not yet confirmed": 24,
+   "early sign not yet confirmed": 25,
    "no new candle since the last check": 12,
-   "same development at an area just read": 14,
+   "same development at an area just read": 16,
    "waiting for the minimum gap (kept for the next check)": 3,
    "no material change since the last read": 2
   }
@@ -608,14 +607,7 @@
    "commit": "ceae642c1e1473e8a46a5a2ebdd56250d84e443e"
   }
  },
- "bypass_levels": [
-  {
-   "level": 3664.3,
-   "side": "below",
-   "t": "2026-12-21T08:21:17+00:00",
-   "why": "pending condition met"
-  }
- ],
+ "bypass_levels": [],
  "bypasses": [
   "2026-12-21T08:21:17+00:00"
  ]
