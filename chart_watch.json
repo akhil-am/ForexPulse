@@ -1,8 +1,30 @@
 {
- "last_check": "2026-12-21T04:11:34+00:00",
- "checked": "2026-12-21T03:45:00+00:00",
- "early_kinds": [],
- "carry": [],
+ "last_check": "2026-12-21T04:22:04+00:00",
+ "checked": "2026-12-21T04:00:00+00:00",
+ "early_kinds": [
+  "pressure on protected swing"
+ ],
+ "carry": [
+  {
+   "key": "pressure-low-3664.30-20261221T04",
+   "tier": "early",
+   "kind": "pressure on protected swing",
+   "what": "5 of the last 8 15m candles tested the 1H protected low 3,664.3",
+   "dir": "down",
+   "range_pos": null,
+   "weakens": null,
+   "t": "2026-12-21T04:00:00+00:00",
+   "bar": 15,
+   "level": 3664.3,
+   "strength": 5,
+   "near": true,
+   "atr": 15.548377629497995,
+   "market": "GOLD",
+   "first_seen": "2026-12-21T04:22:04+00:00",
+   "why": "early: needs a second kind of sign, the same sign again, or one at a key area against the view, 30 min after the last read",
+   "eligible_at": null
+  }
+ ],
  "avoided": {
   "2026-12-16": {
    "early sign not yet confirmed": 34,
@@ -29,13 +51,20 @@
    "waiting for the minimum gap (kept for the next check)": 1
   },
   "2026-12-21": {
-   "early sign not yet confirmed": 6,
+   "early sign not yet confirmed": 7,
    "no new candle since the last check": 6,
    "same development at an area just read": 1,
    "waiting for the minimum gap (kept for the next check)": 1
   }
  },
- "open": [],
+ "open": [
+  {
+   "what": "5 of the last 8 15m candles tested the 1H protected low 3,664.3",
+   "tier": "early",
+   "first_seen": "2026-12-21T04:22:04+00:00",
+   "why": "early: needs a second kind of sign, the same sign again, or one at a key area against the view, 30 min after the last read"
+  }
+ ],
  "attempted": "2026-12-21T03:41:21+00:00",
  "api": {
   "day": "2026-12-21",
@@ -514,18 +543,6 @@
   }
  },
  "bypass_levels": [
-  {
-   "level": 3692.6,
-   "side": "below",
-   "t": "2026-12-21T01:21:22+00:00",
-   "why": "pending condition met"
-  },
-  {
-   "level": 3692.6,
-   "side": "below",
-   "t": "2026-12-21T01:21:22+00:00",
-   "why": "primary invalidated"
-  },
   {
    "level": 3684.4,
    "side": "below",
