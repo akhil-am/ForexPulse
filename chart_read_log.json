@@ -10177,7 +10177,7 @@
      "role": "primary",
      "dir": "down",
      "status": "open",
-     "area": null,
+     "area": "observed",
      "stalled": false
     },
     "2026-12-21T08:11:16+00:00-1": {
@@ -10342,5 +10342,69 @@
     }
    }
   }
+ },
+ {
+  "id": "chart|2026-12-21T09:31:54+00:00",
+  "t": "2026-12-21T09:31:54+00:00",
+  "day": "day|2026-12-21T09:01:53+00:00",
+  "trigger": "GOLD price is at the pending level 3,657.9 (15m close below London low); GOLD 3 of the last 8 15m candles tested the 1H protected low 3,664.3; GOLD closed through the respected 1H bull OB 3,664.3-3,674.9 (1H ranging: areas get crossed both ways)",
+  "tier": "early warning",
+  "strategy": "3",
+  "bias": {
+   "Gold": "down"
+  },
+  "strength": {
+   "Gold": "normal"
+  },
+  "assessment": {
+   "Gold": {
+    "structure": "Bullish",
+    "pressure": "Bearish",
+    "stage": "confirmed transition",
+    "regime": "transitioning",
+    "evidence": "moderate",
+    "control": "Bears",
+    "control_trend": "steady",
+    "momentum": "moderate",
+    "efficiency": "stable",
+    "opposing": "emerging",
+    "vulnerability": "high",
+    "continuation": "moderate"
+   }
+  },
+  "usage": {
+   "prompt": 16175,
+   "cached": 0,
+   "answer": 1412,
+   "thinking": 857,
+   "seconds": 16.1
+  },
+  "data_age": {
+   "Gold": 1
+  },
+  "timing": {
+   "data_age_min": 1,
+   "detected_after_close_min": 0,
+   "waited_min": 30,
+   "gemini_s": 16.1
+  },
+  "thesis": {
+   "Gold": {
+    "id": "T20261221-0302-1H",
+    "verdict": "maintained"
+   }
+  },
+  "flags": {
+   "Gold": [
+    "cites 3,674.9, which is not in the facts"
+   ]
+  },
+  "rejected": [
+   "GOLD: scenario rejected - expects a rejection at a bear area that does not defend a bullish move: {\"role\": \"alternative\", \"direction\": \"Bullish\", \"path\": \"Bounce from 15m bull FVG 3,656.2-3,659.4 rotates upward to rete"
+  ],
+  "ref": {
+   "Gold": 3660.2
+  },
+  "out": {}
  }
 ]
