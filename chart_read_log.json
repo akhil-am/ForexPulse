@@ -10418,7 +10418,11 @@
   "ref": {
    "Gold": 3660.2
   },
-  "out": {}
+  "out": {
+   "1h": {
+    "Gold": 0.05
+   }
+  }
  },
  {
   "id": "chart|2026-12-21T10:02:11+00:00",
@@ -10497,5 +10501,65 @@
     }
    }
   }
+ },
+ {
+  "id": "chart|2026-12-21T10:41:21+00:00",
+  "t": "2026-12-21T10:41:21+00:00",
+  "day": "day|2026-12-21T10:02:00+00:00",
+  "trigger": "GOLD 15m push up smaller or less efficient (3.4 -> 1.7 ATR, eff 0.78 -> 0.76); GOLD 15m made a lower high 3,668.7 in a 1H uptrend",
+  "tier": "early warning",
+  "strategy": "3",
+  "bias": {
+   "Gold": "down"
+  },
+  "strength": {
+   "Gold": "slight"
+  },
+  "assessment": {
+   "Gold": {
+    "structure": "Bullish",
+    "pressure": "Bearish",
+    "stage": "confirmed transition",
+    "regime": "consolidating",
+    "evidence": "moderate",
+    "control": "Bears",
+    "control_trend": "deteriorating",
+    "momentum": "weak",
+    "efficiency": "deteriorating",
+    "opposing": "emerging",
+    "vulnerability": "moderate",
+    "continuation": "weak"
+   }
+  },
+  "usage": {
+   "prompt": 16155,
+   "cached": 0,
+   "answer": 8235,
+   "thinking": 1664,
+   "seconds": 50.3
+  },
+  "data_age": {
+   "Gold": 11
+  },
+  "timing": {
+   "data_age_min": 11,
+   "detected_after_close_min": 32,
+   "waited_min": 10,
+   "gemini_s": 50.3
+  },
+  "thesis": {
+   "Gold": {
+    "id": "T20261221-0302-1H",
+    "verdict": "maintained"
+   }
+  },
+  "flags": {
+   "Gold": []
+  },
+  "rejected": [],
+  "ref": {
+   "Gold": 3662.4
+  },
+  "out": {}
  }
 ]
