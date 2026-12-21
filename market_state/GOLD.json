@@ -2,9 +2,9 @@
  "asset": "Gold",
  "symbol": "GC=F",
  "source": "bridge GC=F 1h/15m, completed candles",
- "updated": "2026-12-21T20:21:16+00:00",
- "last_candle": "2026-12-21T20:00:00+00:00",
- "price": 3629.5,
+ "updated": "2026-12-21T20:31:53+00:00",
+ "last_candle": "2026-12-21T20:15:00+00:00",
+ "price": 3630.5,
  "zones": {
   "GOLD-1H-FVG-bear-20261214T0100Z": {
    "tf": "1H",
@@ -186,7 +186,7 @@
    "first_seen": "2026-12-18T07:02:20+00:00",
    "state": "touched 1x, 64% in",
    "displacement": false,
-   "rvol": 0.7,
+   "rvol": 0.8,
    "history": [
     [
      "2026-12-18T07:02:20+00:00",
@@ -208,7 +208,7 @@
    "first_seen": "2026-12-21T19:02:22+00:00",
    "state": "fresh",
    "displacement": false,
-   "rvol": 1.9,
+   "rvol": 2.2,
    "history": [
     [
      "2026-12-21T19:02:22+00:00",
@@ -384,7 +384,7 @@
    "first_seen": "2026-12-17T03:02:17+00:00",
    "state": "touched 1x, 100% in, far edge swept",
    "displacement": false,
-   "rvol": 0.6,
+   "rvol": 0.8,
    "history": [
     [
      "2026-12-17T03:02:17+00:00",
@@ -418,7 +418,7 @@
    "first_seen": "2026-12-18T07:02:20+00:00",
    "state": "touched 3x, 48% in",
    "displacement": false,
-   "rvol": 0.7,
+   "rvol": 0.8,
    "history": [
     [
      "2026-12-18T07:02:20+00:00",
@@ -448,7 +448,7 @@
    "first_seen": "2026-12-21T19:02:22+00:00",
    "state": "fresh",
    "displacement": false,
-   "rvol": 1.9,
+   "rvol": 2.2,
    "history": [
     [
      "2026-12-21T19:02:22+00:00",
@@ -497,6 +497,24 @@
     [
      "2026-12-21T15:02:14+00:00",
      "touched 1x, 23% in"
+    ]
+   ]
+  },
+  "GOLD-15m-FVG-bear-20261221T2000Z": {
+   "tf": "15m",
+   "kind": "FVG",
+   "side": "bear",
+   "lo": 3631.7,
+   "hi": 3633.6001,
+   "created": "2026-12-21T20:00:00+00:00",
+   "first_seen": "2026-12-21T20:31:53+00:00",
+   "state": "fresh",
+   "displacement": false,
+   "rvol": 2.0,
+   "history": [
+    [
+     "2026-12-21T20:31:53+00:00",
+     "fresh"
     ]
    ]
   },
@@ -600,6 +618,24 @@
    "history": [
     [
      "2026-12-21T14:02:28+00:00",
+     "fresh"
+    ]
+   ]
+  },
+  "GOLD-15m-OB-bear-20261221T1945Z": {
+   "tf": "15m",
+   "kind": "OB",
+   "side": "bear",
+   "lo": 3633.6001,
+   "hi": 3637.1001,
+   "created": "2026-12-21T19:45:00+00:00",
+   "first_seen": "2026-12-21T20:31:53+00:00",
+   "state": "fresh",
+   "displacement": false,
+   "rvol": 2.0,
+   "history": [
+    [
+     "2026-12-21T20:31:53+00:00",
      "fresh"
     ]
    ]
@@ -1625,7 +1661,7 @@
     "dir": "down",
     "level": 3644.199951171875,
     "t": "2026-12-21T11:00:00+00:00",
-    "vol": 1.9,
+    "vol": 2.2,
     "disp": false,
     "failed": null
    }
@@ -1660,8 +1696,8 @@
     "kind": "BOS",
     "dir": "down",
     "level": 3630.699951171875,
-    "t": "2026-12-21T20:00:00+00:00",
-    "vol": 1.2,
+    "t": "2026-12-21T20:15:00+00:00",
+    "vol": 0.5,
     "disp": false,
     "failed": null
    }
@@ -1688,33 +1724,6 @@
   }
  ],
  "measures": [
-  {
-   "t": "2026-12-21T10:41:21+00:00",
-   "leg_1h": {
-    "dir": "down",
-    "atr": 3.3,
-    "eff": 0.5,
-    "vol": 0.8
-   },
-   "leg_15m": {
-    "dir": "up",
-    "atr": 1.7,
-    "eff": 0.76,
-    "vol": 1.2
-   },
-   "effort": {
-    "vol": 1.0,
-    "body": 1.0,
-    "progress": 0.2,
-    "per_vol": 0.09
-   },
-   "regime": {
-    "1H": "consolidating",
-    "15m": "mixed"
-   },
-   "flow": 1.0,
-   "pressure_tests": 2
-  },
   {
    "t": "2026-12-21T11:11:22+00:00",
    "leg_1h": {
@@ -2011,10 +2020,37 @@
    },
    "flow": 0.3,
    "pressure_tests": 0
+  },
+  {
+   "t": "2026-12-21T20:31:53+00:00",
+   "leg_1h": {
+    "dir": "down",
+    "atr": 5.5,
+    "eff": 0.54,
+    "vol": 0.7
+   },
+   "leg_15m": {
+    "dir": "up",
+    "atr": 1.9,
+    "eff": 1.0,
+    "vol": 0.4
+   },
+   "effort": {
+    "vol": 0.7,
+    "body": 1.0,
+    "progress": 0.8,
+    "per_vol": 0.78
+   },
+   "regime": {
+    "1H": "mixed",
+    "15m": "consolidating"
+   },
+   "flow": 0.6,
+   "pressure_tests": 0
   }
  ],
  "measures_now": {
-  "t": "2026-12-21T20:21:16+00:00",
+  "t": "2026-12-21T20:31:53+00:00",
   "leg_1h": {
    "dir": "down",
    "atr": 5.5,
@@ -2028,10 +2064,10 @@
    "vol": 0.4
   },
   "effort": {
-   "vol": 0.8,
-   "body": 1.3,
-   "progress": 0.4,
-   "per_vol": 0.23
+   "vol": 0.7,
+   "body": 1.0,
+   "progress": 0.8,
+   "per_vol": 0.78
   },
   "regime": {
    "1H": "mixed",
@@ -2041,8 +2077,8 @@
   "pressure_tests": 0
  },
  "freshness": {
-  "last_candle_end": "2026-12-21T20:15+00:00",
-  "age_minutes": 6,
+  "last_candle_end": "2026-12-21T20:30+00:00",
+  "age_minutes": 1,
   "missing_24h": 0,
   "duplicates": 0,
   "volume": true,
@@ -2222,6 +2258,15 @@
    "created": "2026-12-21T13:30:00+00:00",
    "state": "touched 1x, 23% in"
   },
+  "GOLD-15m-FVG-bear-20261221T2000Z": {
+   "tf": "15m",
+   "kind": "FVG",
+   "side": "bear",
+   "lo": 3631.7,
+   "hi": 3633.6001,
+   "created": "2026-12-21T20:00:00+00:00",
+   "state": "fresh"
+  },
   "GOLD-15m-OB-bear-20261221T0045Z": {
    "tf": "15m",
    "kind": "OB",
@@ -2257,69 +2302,51 @@
    "hi": 3665.5,
    "created": "2026-12-21T13:00:00+00:00",
    "state": "fresh"
+  },
+  "GOLD-15m-OB-bear-20261221T1945Z": {
+   "tf": "15m",
+   "kind": "OB",
+   "side": "bear",
+   "lo": 3633.6001,
+   "hi": 3637.1001,
+   "created": "2026-12-21T19:45:00+00:00",
+   "state": "fresh"
   }
  },
  "last_read": {
-  "t": "2026-12-21T19:51:29+00:00",
-  "trigger": "GOLD swept last week's low 3,632.7 and closed back (RVOL 0.3) (inside a 15m range)",
+  "t": "2026-12-21T20:31:53+00:00",
+  "trigger": "GOLD 15m BOS down with the 1H trend; GOLD price is at the pending level 3,628.3 (15m close below 1H equal lows); GOLD 1H regime reading consolidating -> mixed",
   "call": "Bearish",
   "strength": "Slight",
-  "why": "1H downtrend intact below 3,708.0, but repeated low-volume sweeps of 3,632.7 and a failed 15m breakdown reflect stalling downside momentum; invalidated above 3,649.8",
-  "changed": "Last week's low 3,632.7 swept again on 0.3 RVOL",
-  "pending": [
-   {
-    "condition": "15m close below 1H equal lows",
-    "level": 3628.3,
-    "direction": "below",
-    "zone": null
-   },
-   {
-    "condition": "15m close above protected swing high",
-    "level": 3649.8,
-    "direction": "above",
-    "zone": "GOLD-4H-FVG-bear-20261221T1100Z"
-   }
-  ],
+  "why": "1H downtrend is intact with a fresh 15m BOS down through 3,630.7, pressing into 4H support toward 3,628.3; invalidated above 3,643.1",
+  "changed": "",
+  "pending": [],
   "strategy": "3",
   "structure": "Bearish",
-  "pressure": "Neutral",
-  "stage": "developing weakness",
+  "pressure": "Bearish",
+  "stage": "established",
   "regime": "consolidating",
   "evidence": "moderate",
-  "primary": "Prolonged 15m consolidation below breaker candidate 3,640.5-3,649.5 before eventually resolving lower to test 1H equal lows at 3,628.3",
-  "alternative": "Repeated sweep of 3,632.7 sparks short-covering toward 4H bear FVG at 3,649.8",
-  "changes_view": "15m close above 3,649.8 breaks internal structure and shifts bias to Neutral",
-  "draw": "1H equal lows at 3,628.3",
-  "evidence_for": [
-   "1H and 4H trend sequences remain down.",
-   "Downside BOS on 4H at 3,644.2.",
-   "Price holds below 3,640.5 breaker level."
-  ],
-  "evidence_against": [
-   "15m break below 3,637.1 failed.",
-   "Last week's low 3,632.7 swept and rejected.",
-   "15m RVOL contracted to 0.3."
-  ],
+  "primary": "Fresh 15m bear supply keeps upside capped, resolving consolidation lower through 1H equal lows at 3,628.3",
+  "alternative": "",
+  "changes_view": "",
+  "draw": "",
+  "evidence_for": [],
+  "evidence_against": [],
   "control": "Bears",
-  "control_trend": "deteriorating",
+  "control_trend": "steady",
   "momentum": "weak",
   "efficiency": "deteriorating",
   "opposing": "emerging",
   "vulnerability": "moderate",
-  "continuation": "poor",
-  "control_note": "Bearish structure intact but bearish momentum is deteriorating amid poor continuation and repeated low-volume range sweeps",
+  "continuation": "weak",
+  "control_note": "",
   "view_changes": [
    {
-    "level": 3628.3,
-    "direction": "below",
-    "source": "pending",
-    "text": "15m close below 1H equal lows"
-   },
-   {
-    "level": 3649.8,
+    "level": 3643.1,
     "direction": "above",
-    "source": "pending",
-    "text": "15m close above protected swing high"
+    "source": "primary invalidation",
+    "text": "Rejection from 15m bear FVG 3,631.7-3,633.6 leads to continuation down through 1H equal lows liquidity"
    }
   ],
   "view_changes_rejected": [],
@@ -2330,42 +2357,6 @@
   }
  },
  "reads": [
-  {
-   "t": "2026-12-21T10:41:21+00:00",
-   "trigger": "GOLD 15m push up smaller or less efficient (3.4 -> 1.7 ATR, eff 0.78 -> 0.76); GOLD 15m made a lower high 3,668.7 in a 1H uptrend",
-   "call": "Bearish",
-   "strength": "Slight",
-   "why": "Price holds below 1H protected low 3,664.3 with a new 15m lower high at 3,668.7, targeting 3,644.2 unless a 15m close above 3,673.7 occurs",
-   "changed": "",
-   "pending": [],
-   "strategy": "3",
-   "structure": "Bullish",
-   "pressure": "Bearish",
-   "stage": "confirmed transition",
-   "regime": "consolidating",
-   "evidence": "moderate",
-   "primary": "Rejection from 3,668.7 presses through 3,657.5 to reach yesterday's low 3,644.2",
-   "alternative": "",
-   "changes_view": "",
-   "draw": "",
-   "evidence_for": [],
-   "evidence_against": [],
-   "control": "Bears",
-   "control_trend": "deteriorating",
-   "momentum": "weak",
-   "efficiency": "deteriorating",
-   "opposing": "emerging",
-   "vulnerability": "moderate",
-   "continuation": "weak",
-   "control_note": "",
-   "view_changes": [],
-   "view_changes_rejected": [],
-   "thesis": {
-    "id": "T20261221-0302-1H",
-    "verdict": "maintained",
-    "flags": []
-   }
-  },
   {
    "t": "2026-12-21T11:11:22+00:00",
    "trigger": "GOLD swept today's Asia low 3,661.6 and closed back (RVOL 2.6); GOLD last 15m candle on RVOL 2.6 with a small body: heavy two-way trade",
@@ -2958,6 +2949,49 @@
      "direction": "above",
      "source": "pending",
      "text": "15m close above protected swing high"
+    }
+   ],
+   "view_changes_rejected": [],
+   "thesis": {
+    "id": "T20261221-1451-1H",
+    "verdict": "maintained",
+    "flags": []
+   }
+  },
+  {
+   "t": "2026-12-21T20:31:53+00:00",
+   "trigger": "GOLD 15m BOS down with the 1H trend; GOLD price is at the pending level 3,628.3 (15m close below 1H equal lows); GOLD 1H regime reading consolidating -> mixed",
+   "call": "Bearish",
+   "strength": "Slight",
+   "why": "1H downtrend is intact with a fresh 15m BOS down through 3,630.7, pressing into 4H support toward 3,628.3; invalidated above 3,643.1",
+   "changed": "",
+   "pending": [],
+   "strategy": "3",
+   "structure": "Bearish",
+   "pressure": "Bearish",
+   "stage": "established",
+   "regime": "consolidating",
+   "evidence": "moderate",
+   "primary": "Fresh 15m bear supply keeps upside capped, resolving consolidation lower through 1H equal lows at 3,628.3",
+   "alternative": "",
+   "changes_view": "",
+   "draw": "",
+   "evidence_for": [],
+   "evidence_against": [],
+   "control": "Bears",
+   "control_trend": "steady",
+   "momentum": "weak",
+   "efficiency": "deteriorating",
+   "opposing": "emerging",
+   "vulnerability": "moderate",
+   "continuation": "weak",
+   "control_note": "",
+   "view_changes": [
+    {
+     "level": 3643.1,
+     "direction": "above",
+     "source": "primary invalidation",
+     "text": "Rejection from 15m bear FVG 3,631.7-3,633.6 leads to continuation down through 1H equal lows liquidity"
     }
    ],
    "view_changes_rejected": [],
@@ -4340,9 +4374,9 @@
    "status": "open",
    "thesis": "T20261221-1451-1H",
    "revision": 2,
-   "checked_to": "2026-12-21T20:00:00+00:00",
+   "checked_to": "2026-12-21T20:15:00+00:00",
    "straddle": "the 15m candle to 11:45 pm was forming at the read: its close counted, its range not",
-   "bars": 8,
+   "bars": 9,
    "best": 0.96
   },
   {
@@ -4400,9 +4434,9 @@
    "status": "open",
    "thesis": "T20261221-1451-1H",
    "revision": 3,
-   "checked_to": "2026-12-21T20:00:00+00:00",
+   "checked_to": "2026-12-21T20:15:00+00:00",
    "straddle": "the 15m candle to 12:15 am was forming at the read: its close counted, its range not",
-   "bars": 6,
+   "bars": 7,
    "touch": "2026-12-21T18:45:00+00:00",
    "best": 0.93,
    "area_result": {
@@ -4436,14 +4470,15 @@
    "status": "open",
    "thesis": "T20261221-1451-1H",
    "revision": 4,
-   "checked_to": "2026-12-21T20:00:00+00:00",
+   "checked_to": "2026-12-21T20:15:00+00:00",
    "straddle": "the 15m candle to 12:45 am was forming at the read: its close counted, its range not",
-   "bars": 4,
+   "bars": 5,
    "best": 0.93,
    "touch": "2026-12-21T19:30:00+00:00",
    "touch_after": [
     3635.5,
-    3629.5
+    3629.5,
+    3630.5
    ]
   },
   {
@@ -4471,25 +4506,69 @@
    "status": "open",
    "thesis": "T20261221-1451-1H",
    "revision": 5,
-   "checked_to": "2026-12-21T20:00:00+00:00",
+   "checked_to": "2026-12-21T20:15:00+00:00",
    "straddle": "the 15m candle to 1:30 am was forming at the read: its close counted, its range not",
-   "bars": 1,
+   "bars": 2,
    "touch": "2026-12-21T20:00:00+00:00",
-   "touch_after": [],
+   "touch_after": [
+    3630.5
+   ],
    "best": 0.93
+  },
+  {
+   "id": "2026-12-21T20:31:53+00:00-0",
+   "made": "2026-12-21T20:31:53+00:00",
+   "price": 3630.5,
+   "atr15": 5.899491789428025,
+   "atr1h": 13.068689091577564,
+   "role": "primary",
+   "dir": "down",
+   "horizon": "1H",
+   "path": "Rejection from 15m bear FVG 3,631.7-3,633.6 leads to continuation down through 1H equal lows liquidity",
+   "area": "GOLD-15m-FVG-bear-20261221T2000Z",
+   "objective": 3628.3,
+   "area_box": {
+    "lo": 3631.699951171875,
+    "hi": 3633.60009765625,
+    "side": "bear",
+    "kind": "FVG",
+    "tf": "15m"
+   },
+   "expected_reaction": "continuation",
+   "invalidation": 3643.1,
+   "invalidation_direction": "above",
+   "status": "open",
+   "thesis": "T20261221-1451-1H",
+   "revision": 6
+  },
+  {
+   "id": "2026-12-21T20:31:53+00:00-1",
+   "made": "2026-12-21T20:31:53+00:00",
+   "price": 3630.5,
+   "atr15": 5.899491789428025,
+   "atr1h": 13.068689091577564,
+   "role": "alternative",
+   "dir": "up",
+   "horizon": "15m",
+   "path": "Bounce from 4H bull OB absorbs lower liquidity and pushes upward through 3,637.1 toward breaker at 3,640.5",
+   "area": "GOLD-4H-OB-bull-20261201T2300Z",
+   "objective": 3640.5,
+   "area_box": {
+    "lo": 3595.800048828125,
+    "hi": 3635.0,
+    "side": "bull",
+    "kind": "OB",
+    "tf": "4H"
+   },
+   "expected_reaction": "rejection",
+   "invalidation": 3628.3,
+   "invalidation_direction": "below",
+   "status": "open",
+   "thesis": null,
+   "revision": null
   }
  ],
  "narrative": [
-  {
-   "key": "exp-2026-12-21T12:19:36+00:00-0-open-True-False",
-   "t": "2026-12-21T13:51:35+00:00",
-   "text": "expectation primary bearish 1H (read 5:49 pm): \"Sustained pressure beneath 3,657.5 extends through 15m bull OB 3,648.0-3,655.3 toward yesterday's low 3,644.2\"; at its area expected continuation, got weak reaction - obser"
-  },
-  {
-   "key": "read-2026-12-21T13:51:35+00:00",
-   "t": "2026-12-21T13:51:35+00:00",
-   "text": "AI read: Bearish Slight, emerging opposing pressure, thesis T20261221-0302-1H maintained, Bears deteriorating - primary: Sustained pressure breaches 3,648.0-3,655.3 to test yesterday's low 3,644.2"
-  },
   {
    "key": "exp-2026-12-21T04:33:37+00:00-0-fulfilled-True-False",
    "t": "2026-12-21T14:00:00+00:00",
@@ -4779,6 +4858,16 @@
    "key": "pending-near-2026-12-21T19:51:29+00:00-15m close below 1H equal lows",
    "t": "2026-12-21T20:21:16+00:00",
    "text": "[early] price is at the pending level 3,628.3 (15m close below 1H equal lows)"
+  },
+  {
+   "key": "15m-BOS-down-20261221T2015",
+   "t": "2026-12-21T20:31:53+00:00",
+   "text": "[early] 15m BOS down with the 1H trend"
+  },
+  {
+   "key": "read-2026-12-21T20:31:53+00:00",
+   "t": "2026-12-21T20:31:53+00:00",
+   "text": "AI read: Bearish Slight, established, thesis T20261221-1451-1H maintained, Bears steady - primary: Rejection from 15m bear FVG 3,631.7-3,633.6 leads to continuation down through 1H equal lows liquidity"
   }
  ],
  "theses": [
@@ -5929,30 +6018,22 @@
    "current": {
     "dir": "down",
     "horizon": "1H",
-    "path": "Price consolidates tightly under 3,640.5 before grinding lower through 3,630.7 toward 1H equal lows liquidity",
-    "area": "GOLD-4H-OB-bull-20261125T2300Z",
+    "path": "Rejection from 15m bear FVG 3,631.7-3,633.6 leads to continuation down through 1H equal lows liquidity",
+    "area": "GOLD-15m-FVG-bear-20261221T2000Z",
     "objective": 3628.3,
-    "invalidation": null,
-    "invalidation_direction": null,
+    "invalidation": 3643.1,
+    "invalidation_direction": "above",
     "expected_reaction": "continuation"
    },
    "reading": {
     "structure": "Bearish",
-    "pressure": "Neutral",
-    "stage": "developing weakness",
-    "evidence_for": [
-     "1H and 4H trend sequences remain down.",
-     "Downside BOS on 4H at 3,644.2.",
-     "Price holds below 3,640.5 breaker level."
-    ],
-    "evidence_against": [
-     "15m break below 3,637.1 failed.",
-     "Last week's low 3,632.7 swept and rejected.",
-     "15m RVOL contracted to 0.3."
-    ]
+    "pressure": "Bearish",
+    "stage": "established",
+    "evidence_for": [],
+    "evidence_against": []
    },
    "original_expectation": "2026-12-21T14:51:33+00:00-0",
-   "current_expectation": "2026-12-21T19:51:29+00:00-0",
+   "current_expectation": "2026-12-21T20:31:53+00:00-0",
    "revisions": [
     {
      "t": "2026-12-21T14:51:33+00:00",
@@ -6014,6 +6095,18 @@
       "invalidation"
      ],
      "expectation": "2026-12-21T19:51:29+00:00-0"
+    },
+    {
+     "t": "2026-12-21T20:31:53+00:00",
+     "verdict": "maintained",
+     "reason": "Downtrend continues via fresh 15m BOS down, maintaining slow descent toward 3,628.3 despite low volume",
+     "path": "Rejection from 15m bear FVG 3,631.7-3,633.6 leads to continuation down through 1H equal lows liquidity",
+     "changes": [
+      "area",
+      "invalidation_direction",
+      "invalidation"
+     ],
+     "expectation": "2026-12-21T20:31:53+00:00-0"
     }
    ],
    "original_outcome": {
