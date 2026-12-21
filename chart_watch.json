@@ -1,8 +1,63 @@
 {
- "last_check": "2026-12-21T02:11:21+00:00",
- "checked": "2026-12-21T01:45:00+00:00",
- "early_kinds": [],
+ "last_check": "2026-12-21T02:21:34+00:00",
+ "checked": "2026-12-21T02:00:00+00:00",
+ "early_kinds": [
+  "15m shift"
+ ],
  "carry": [
+  {
+   "key": "15m-CHoCH-down-20261221T0200",
+   "tier": "early",
+   "kind": "15m shift",
+   "what": "15m CHoCH down through 3,685.9 (inside a 15m range)",
+   "dir": "down",
+   "range_pos": null,
+   "weakens": null,
+   "t": "2026-12-21T02:00:00+00:00",
+   "bar": 15,
+   "level": 3685.8999,
+   "strength": null,
+   "near": true,
+   "atr": 14.733537060320185,
+   "market": "GOLD",
+   "first_seen": "2026-12-21T02:21:34+00:00"
+  },
+  {
+   "key": "range-failed-above-20261221T0130",
+   "tier": "significant",
+   "kind": "failed range breakout",
+   "what": "breakout above the 1H range 3,644.2-3,683.7 failed (closed back inside)",
+   "dir": "down",
+   "range_pos": null,
+   "weakens": null,
+   "t": "2026-12-21T01:30:00+00:00",
+   "bar": 15,
+   "level": 3683.7,
+   "strength": null,
+   "near": true,
+   "atr": 14.733537060320185,
+   "market": "GOLD",
+   "first_seen": "2026-12-21T02:21:34+00:00"
+  },
+  {
+   "key": "expect-2026-12-21T01:21:22+00:00-0-invalidated",
+   "tier": "significant",
+   "kind": "expectation failed",
+   "what": "the primary scenario was invalidated (invalidated by a 15m close 3,679.8 below 3,684.4 at 7:45 am)",
+   "dir": "down",
+   "range_pos": null,
+   "weakens": null,
+   "t": "2026-12-21T02:15:00+00:00",
+   "bar": 15,
+   "level": 3684.4,
+   "strength": null,
+   "near": true,
+   "atr": 14.733537060320185,
+   "market": "GOLD",
+   "decisive": "primary invalidated",
+   "side": "below",
+   "first_seen": "2026-12-21T02:21:34+00:00"
+  },
   {
    "key": "fade-20261221T0100",
    "tier": "early",
@@ -19,8 +74,6 @@
    "atr": 14.16762278484809,
    "market": "GOLD",
    "first_seen": "2026-12-21T01:53:02+00:00",
-   "why": "early: needs a second kind of sign, the same sign again, or one at a key area against the view, 30 min after the last read",
-   "eligible_at": null,
    "carried": true
   }
  ],
@@ -57,13 +110,28 @@
  },
  "open": [
   {
+   "what": "15m CHoCH down through 3,685.9 (inside a 15m range)",
+   "tier": "early",
+   "first_seen": "2026-12-21T02:21:34+00:00"
+  },
+  {
+   "what": "breakout above the 1H range 3,644.2-3,683.7 failed (closed back inside)",
+   "tier": "significant",
+   "first_seen": "2026-12-21T02:21:34+00:00"
+  },
+  {
+   "what": "the primary scenario was invalidated (invalidated by a 15m close 3,679.8 below 3,684.4 at 7:45 am)",
+   "tier": "significant",
+   "first_seen": "2026-12-21T02:21:34+00:00",
+   "decisive": "primary invalidated"
+  },
+  {
    "what": "15m push up smaller or less efficient (1.3 -> 7.2 ATR, eff 0.78 -> 0.42)",
    "tier": "early",
-   "first_seen": "2026-12-21T01:53:02+00:00",
-   "why": "early: needs a second kind of sign, the same sign again, or one at a key area against the view, 30 min after the last read"
+   "first_seen": "2026-12-21T01:53:02+00:00"
   }
  ],
- "attempted": "2026-12-21T01:21:22+00:00",
+ "attempted": "2026-12-21T02:21:34+00:00",
  "api": {
   "day": "2026-12-21",
   "calls": 4,
@@ -554,5 +622,9 @@
  "bypasses": [
   "2026-12-21T00:32:07+00:00",
   "2026-12-21T01:21:22+00:00"
- ]
+ ],
+ "ai_down": {
+  "since": "2026-12-21T02:21:34+00:00",
+  "error": "Gemini returned no answer (blocked or empty): "
+ }
 }
