@@ -1,11 +1,27 @@
 {
- "last_check": "2026-12-21T16:31:39+00:00",
+ "last_check": "2026-12-21T16:41:30+00:00",
  "checked": "2026-12-21T16:15:00+00:00",
  "early_kinds": [
-  "effort without result",
-  "sweep"
+  "effort without result"
  ],
  "carry": [
+  {
+   "key": "effort-20261221T1615",
+   "tier": "early",
+   "kind": "effort without result",
+   "what": "15m volume 1.3x with bodies 0.7x and progress 0.4 vs 2.0 ATR",
+   "dir": null,
+   "range_pos": null,
+   "weakens": null,
+   "t": "2026-12-21T16:15:00+00:00",
+   "bar": 15,
+   "level": null,
+   "strength": null,
+   "near": true,
+   "atr": 14.666053172631495,
+   "market": "GOLD",
+   "first_seen": "2026-12-21T16:31:39+00:00"
+  },
   {
    "key": "sweep-yesterday's low-20261221T1615",
    "tier": "early",
@@ -21,26 +37,8 @@
    "near": true,
    "atr": 14.657142422777182,
    "market": "GOLD",
-   "first_seen": "2026-12-21T16:31:39+00:00"
-  },
-  {
-   "key": "effort-20261221T1615",
-   "tier": "early",
-   "kind": "effort without result",
-   "what": "15m volume 1.3x with bodies 0.8x and progress 0.3 vs 2.0 ATR",
-   "dir": null,
-   "range_pos": null,
-   "weakens": null,
-   "t": "2026-12-21T16:15:00+00:00",
-   "bar": 15,
-   "level": null,
-   "strength": null,
-   "near": true,
-   "atr": 14.657142422777182,
-   "market": "GOLD",
    "first_seen": "2026-12-21T16:31:39+00:00",
-   "why": "early: needs a second kind of sign, the same sign again, or one at a key area against the view, 30 min after the last read",
-   "eligible_at": null
+   "carried": true
   },
   {
    "key": "sweep-yesterday's low-20261221T1600",
@@ -76,8 +74,6 @@
    "atr": 14.666053172631495,
    "market": "GOLD",
    "first_seen": "2026-12-21T16:21:20+00:00",
-   "why": "early: needs a second kind of sign, the same sign again, or one at a key area against the view, 30 min after the last read",
-   "eligible_at": null,
    "carried": true
   }
  ],
@@ -109,22 +105,21 @@
   "2026-12-21": {
    "early sign not yet confirmed": 35,
    "no new candle since the last check": 19,
-   "same development at an area just read": 36,
+   "same development at an area just read": 38,
    "waiting for the minimum gap (kept for the next check)": 3,
    "no material change since the last read": 2
   }
  },
  "open": [
   {
-   "what": "swept yesterday's low 3,644.2 and closed back (RVOL 0.3) (inside a 15m range)",
+   "what": "15m volume 1.3x with bodies 0.7x and progress 0.4 vs 2.0 ATR",
    "tier": "early",
    "first_seen": "2026-12-21T16:31:39+00:00"
   },
   {
-   "what": "15m volume 1.3x with bodies 0.8x and progress 0.3 vs 2.0 ATR",
+   "what": "swept yesterday's low 3,644.2 and closed back (RVOL 0.3) (inside a 15m range)",
    "tier": "early",
-   "first_seen": "2026-12-21T16:31:39+00:00",
-   "why": "early: needs a second kind of sign, the same sign again, or one at a key area against the view, 30 min after the last read"
+   "first_seen": "2026-12-21T16:31:39+00:00"
   },
   {
    "what": "swept yesterday's low 3,644.2 and closed back (RVOL 0.5) (inside a 15m range)",
@@ -134,11 +129,10 @@
   {
    "what": "15m volume 1.5x with bodies 0.8x and progress 1.3 vs 2.9 ATR",
    "tier": "early",
-   "first_seen": "2026-12-21T16:21:20+00:00",
-   "why": "early: needs a second kind of sign, the same sign again, or one at a key area against the view, 30 min after the last read"
+   "first_seen": "2026-12-21T16:21:20+00:00"
   }
  ],
- "attempted": "2026-12-21T16:02:26+00:00",
+ "attempted": "2026-12-21T16:41:30+00:00",
  "api": {
   "day": "2026-12-21",
   "calls": 24,
@@ -649,5 +643,9 @@
  ],
  "bypasses": [
   "2026-12-21T14:02:28+00:00"
- ]
+ ],
+ "ai_down": {
+  "since": "2026-12-21T16:41:30+00:00",
+  "error": "HTTPSConnectionPool(host='generativelanguage.googleapis.com', port=443): Read timed out. (read timeout=60)"
+ }
 }
