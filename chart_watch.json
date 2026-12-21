@@ -1,8 +1,66 @@
 {
- "last_check": "2026-12-21T11:11:22+00:00",
- "checked": "2026-12-21T10:45:00+00:00",
- "early_kinds": [],
- "carry": [],
+ "last_check": "2026-12-21T11:21:15+00:00",
+ "checked": "2026-12-21T11:00:00+00:00",
+ "early_kinds": [
+  "pending near",
+  "pressure on protected swing",
+  "sweep"
+ ],
+ "carry": [
+  {
+   "key": "sweep-today's Asia low-20261221T1100",
+   "tier": "early",
+   "kind": "sweep",
+   "what": "swept today's Asia low 3,661.6 and closed back (RVOL 0.8)",
+   "dir": "up",
+   "range_pos": null,
+   "weakens": null,
+   "t": "2026-12-21T11:00:00+00:00",
+   "bar": 15,
+   "level": 3661.6001,
+   "strength": 0.8,
+   "near": true,
+   "atr": 13.73204534646024,
+   "market": "GOLD",
+   "first_seen": "2026-12-21T11:21:15+00:00"
+  },
+  {
+   "key": "pending-near-2026-12-21T11:11:22+00:00-15m close above lower high",
+   "tier": "early",
+   "kind": "pending near",
+   "what": "price is at the pending level 3,668.7 (15m close above lower high)",
+   "dir": null,
+   "range_pos": null,
+   "weakens": null,
+   "t": "2026-12-21T11:00:00+00:00",
+   "bar": 15,
+   "level": 3668.7,
+   "strength": null,
+   "near": true,
+   "atr": 13.73204534646024,
+   "market": "GOLD",
+   "first_seen": "2026-12-21T11:21:15+00:00",
+   "why": "early: needs a second kind of sign, the same sign again, or one at a key area against the view, 30 min after the last read",
+   "eligible_at": null
+  },
+  {
+   "key": "pressure-low-3664.30-20261221T11",
+   "tier": "early",
+   "kind": "pressure on protected swing",
+   "what": "3 of the last 8 15m candles tested the 1H protected low 3,664.3",
+   "dir": "down",
+   "range_pos": null,
+   "weakens": null,
+   "t": "2026-12-21T11:00:00+00:00",
+   "bar": 15,
+   "level": 3664.3,
+   "strength": 3,
+   "near": true,
+   "atr": 13.73204534646024,
+   "market": "GOLD",
+   "first_seen": "2026-12-21T11:21:15+00:00"
+  }
+ ],
  "avoided": {
   "2026-12-16": {
    "early sign not yet confirmed": 34,
@@ -29,14 +87,31 @@
    "waiting for the minimum gap (kept for the next check)": 1
   },
   "2026-12-21": {
-   "early sign not yet confirmed": 23,
+   "early sign not yet confirmed": 24,
    "no new candle since the last check": 12,
-   "same development at an area just read": 12,
+   "same development at an area just read": 14,
    "waiting for the minimum gap (kept for the next check)": 3,
    "no material change since the last read": 2
   }
  },
- "open": [],
+ "open": [
+  {
+   "what": "swept today's Asia low 3,661.6 and closed back (RVOL 0.8)",
+   "tier": "early",
+   "first_seen": "2026-12-21T11:21:15+00:00"
+  },
+  {
+   "what": "price is at the pending level 3,668.7 (15m close above lower high)",
+   "tier": "early",
+   "first_seen": "2026-12-21T11:21:15+00:00",
+   "why": "early: needs a second kind of sign, the same sign again, or one at a key area against the view, 30 min after the last read"
+  },
+  {
+   "what": "3 of the last 8 15m candles tested the 1H protected low 3,664.3",
+   "tier": "early",
+   "first_seen": "2026-12-21T11:21:15+00:00"
+  }
+ ],
  "attempted": "2026-12-21T11:11:22+00:00",
  "api": {
   "day": "2026-12-21",
