@@ -9499,6 +9499,9 @@
   "out": {
    "1h": {
     "Gold": -0.33
+   },
+   "4h": {
+    "Gold": -0.33
    }
   },
   "review": {
@@ -9835,5 +9838,65 @@
     }
    }
   }
+ },
+ {
+  "id": "chart|2026-12-21T05:21:20+00:00",
+  "t": "2026-12-21T05:21:20+00:00",
+  "day": "day|2026-12-21T05:03:40+00:00",
+  "trigger": "GOLD 4 of the last 8 15m candles tested the 1H protected low 3,664.3; GOLD price is at the pending level 3,685.9 (15m close above 1H bear FVG distal edge)",
+  "tier": "early warning",
+  "strategy": "3",
+  "bias": {
+   "Gold": "flat"
+  },
+  "strength": {
+   "Gold": "normal"
+  },
+  "assessment": {
+   "Gold": {
+    "structure": "Bullish",
+    "pressure": "Bearish",
+    "stage": "potential transition",
+    "regime": "consolidating",
+    "evidence": "moderate",
+    "control": "Neither",
+    "control_trend": "steady",
+    "momentum": "weak",
+    "efficiency": "deteriorating",
+    "opposing": "emerging",
+    "vulnerability": "high",
+    "continuation": "weak"
+   }
+  },
+  "usage": {
+   "prompt": 16006,
+   "cached": 0,
+   "answer": 1443,
+   "thinking": 569,
+   "seconds": 12.6
+  },
+  "data_age": {
+   "Gold": 6
+  },
+  "timing": {
+   "data_age_min": 6,
+   "detected_after_close_min": 6,
+   "waited_min": 17,
+   "gemini_s": 12.6
+  },
+  "thesis": {
+   "Gold": {
+    "id": "T20261221-0302-1H",
+    "verdict": "maintained"
+   }
+  },
+  "flags": {
+   "Gold": []
+  },
+  "rejected": [],
+  "ref": {
+   "Gold": 3680.3
+  },
+  "out": {}
  }
 ]
