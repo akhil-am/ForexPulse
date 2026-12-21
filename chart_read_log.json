@@ -9060,7 +9060,7 @@
     "2026-12-20T23:21:26+00:00-0": {
      "role": "alternative",
      "dir": "down",
-     "status": "open",
+     "status": "invalidated",
      "area": null,
      "stalled": false
     }
@@ -9131,7 +9131,7 @@
     "2026-12-20T23:41:33+00:00-0": {
      "role": "primary",
      "dir": "up",
-     "status": "open",
+     "status": "fulfilled",
      "area": null,
      "stalled": false
     }
@@ -9195,6 +9195,86 @@
   "rejected": [],
   "ref": {
    "Gold": 3691.4
+  },
+  "out": {},
+  "review": {
+   "scenarios": {
+    "2026-12-21T00:21:21+00:00-0": {
+     "role": "primary",
+     "dir": "up",
+     "status": "open",
+     "area": null,
+     "stalled": false
+    },
+    "2026-12-21T00:21:21+00:00-1": {
+     "role": "alternative",
+     "dir": "down",
+     "status": "invalidated",
+     "area": null,
+     "stalled": false
+    }
+   }
+  }
+ },
+ {
+  "id": "chart|2026-12-21T00:32:07+00:00",
+  "t": "2026-12-21T00:32:07+00:00",
+  "day": "day|2026-12-21T00:02:09+00:00",
+  "trigger": "GOLD pending condition met: 15m close above 15m swing high; GOLD the alternative scenario was invalidated (invalidated by a 15m close 3,697.2 above 3,693.8 at 6:00 am)",
+  "tier": "decisive technical event",
+  "strategy": "3",
+  "bias": {
+   "Gold": "up"
+  },
+  "strength": {
+   "Gold": "normal"
+  },
+  "assessment": {
+   "Gold": {
+    "structure": "Bullish",
+    "pressure": "Bullish",
+    "stage": "confirmed transition",
+    "regime": "expanding",
+    "evidence": "moderate",
+    "control": "Bulls",
+    "control_trend": "strengthening",
+    "momentum": "strong",
+    "efficiency": "improving",
+    "opposing": "none",
+    "vulnerability": "low",
+    "continuation": "strong"
+   }
+  },
+  "usage": {
+   "prompt": 16228,
+   "cached": 0,
+   "answer": 1453,
+   "thinking": 612,
+   "seconds": 16.4
+  },
+  "data_age": {
+   "Gold": 2
+  },
+  "timing": {
+   "data_age_min": 2,
+   "detected_after_close_min": 2,
+   "waited_min": 0,
+   "gemini_s": 16.4
+  },
+  "thesis": {
+   "Gold": {
+    "id": "T20261220-2341-15m",
+    "verdict": "maintained"
+   }
+  },
+  "flags": {
+   "Gold": [
+    "cites 3,693.8, which is not in the facts"
+   ]
+  },
+  "rejected": [],
+  "ref": {
+   "Gold": 3697.2
   },
   "out": {}
  }
