@@ -2,9 +2,9 @@
  "asset": "Gold",
  "symbol": "GC=F",
  "source": "bridge GC=F 1h/15m, completed candles",
- "updated": "2026-12-21T16:51:22+00:00",
- "last_candle": "2026-12-21T16:30:00+00:00",
- "price": 3644.60009765625,
+ "updated": "2026-12-21T17:02:17+00:00",
+ "last_candle": "2026-12-21T16:45:00+00:00",
+ "price": 3645.0,
  "zones": {
   "GOLD-1H-FVG-bear-20261214T0100Z": {
    "tf": "1H",
@@ -1540,7 +1540,7 @@
    "name": "yesterday's low",
    "level": 3644.2,
    "kind": "low",
-   "status": "swept 2026-12-21T16:30:00+00:00"
+   "status": "swept 2026-12-21T16:45:00+00:00"
   },
   "GOLD-PWH-2026-W51": {
    "name": "last week's high",
@@ -1584,6 +1584,12 @@
    "kind": "high",
    "status": "untaken"
   },
+  "GOLD-EQL-1H-20261221T1400Z": {
+   "name": "equal lows 1H",
+   "level": 3628.3273,
+   "kind": "low",
+   "status": "untaken"
+  },
   "GOLD-EQH-4H-20261220T2300Z": {
    "name": "equal highs 4H",
    "level": 3708.0,
@@ -1617,7 +1623,7 @@
     "lower low"
    ],
    "swing_high": 3708.0,
-   "swing_low": 3657.5,
+   "swing_low": 3629.39990234375,
    "last_event": {
     "kind": "CHoCH",
     "dir": "down",
@@ -1994,12 +2000,12 @@
   }
  ],
  "measures_now": {
-  "t": "2026-12-21T16:51:22+00:00",
+  "t": "2026-12-21T17:02:17+00:00",
   "leg_1h": {
    "dir": "down",
-   "atr": 3.6,
-   "eff": 0.43,
-   "vol": 0.6
+   "atr": 5.5,
+   "eff": 0.54,
+   "vol": 0.7
   },
   "leg_15m": {
    "dir": "up",
@@ -2008,21 +2014,21 @@
    "vol": 3.1
   },
   "effort": {
-   "vol": 0.8,
-   "body": 0.7,
-   "progress": 0.0,
-   "per_vol": 0.03
+   "vol": 0.6,
+   "body": 0.6,
+   "progress": 0.4,
+   "per_vol": 0.38
   },
   "regime": {
    "1H": "consolidating",
    "15m": "consolidating"
   },
-  "flow": 0.8,
+  "flow": 0.6,
   "pressure_tests": 0
  },
  "freshness": {
-  "last_candle_end": "2026-12-21T16:45+00:00",
-  "age_minutes": 6,
+  "last_candle_end": "2026-12-21T17:00+00:00",
+  "age_minutes": 2,
   "missing_24h": 0,
   "duplicates": 0,
   "volume": true,
@@ -4436,9 +4442,9 @@
    "status": "open",
    "thesis": "T20261221-1451-1H",
    "revision": 0,
-   "checked_to": "2026-12-21T16:30:00+00:00",
+   "checked_to": "2026-12-21T16:45:00+00:00",
    "straddle": "the 15m candle to 8:30 pm was forming at the read: its close counted, its range not",
-   "bars": 7,
+   "bars": 8,
    "best": 0.97
   },
   {
@@ -4466,9 +4472,9 @@
    "status": "open",
    "thesis": null,
    "revision": null,
-   "checked_to": "2026-12-21T16:30:00+00:00",
+   "checked_to": "2026-12-21T16:45:00+00:00",
    "straddle": "the 15m candle to 8:30 pm was forming at the read: its close counted, its range not",
-   "bars": 7,
+   "bars": 8,
    "best": 0.06
   },
   {
@@ -4496,9 +4502,9 @@
    "status": "open",
    "thesis": "T20261221-1451-1H",
    "revision": 1,
-   "checked_to": "2026-12-21T16:30:00+00:00",
+   "checked_to": "2026-12-21T16:45:00+00:00",
    "straddle": "the 15m candle to 9:45 pm was forming at the read: its close counted, its range not",
-   "bars": 2,
+   "bars": 3,
    "best": 0.0
   },
   {
@@ -4526,18 +4532,13 @@
    "status": "open",
    "thesis": null,
    "revision": null,
-   "checked_to": "2026-12-21T16:30:00+00:00",
+   "checked_to": "2026-12-21T16:45:00+00:00",
    "straddle": "the 15m candle to 9:45 pm was forming at the read: its close counted, its range not",
-   "bars": 2,
+   "bars": 3,
    "best": 0.37
   }
  ],
  "narrative": [
-  {
-   "key": "sweep-today's Asia low-20261221T1015",
-   "t": "2026-12-21T10:31:44+00:00",
-   "text": "[early] swept today's Asia low 3,661.6 and closed back (RVOL 0.5)"
-  },
   {
    "key": "fade-20261221T0945",
    "t": "2026-12-21T10:31:44+00:00",
@@ -4832,6 +4833,11 @@
    "key": "sweep-yesterday's low-20261221T1630",
    "t": "2026-12-21T16:51:22+00:00",
    "text": "[early] swept yesterday's low 3,644.2 and closed back (RVOL 0.5) (inside a 15m range)"
+  },
+  {
+   "key": "sweep-yesterday's low-20261221T1645",
+   "t": "2026-12-21T17:02:17+00:00",
+   "text": "[early] swept yesterday's low 3,644.2 and closed back (RVOL 0.2) (inside a 15m range)"
   }
  ],
  "theses": [
