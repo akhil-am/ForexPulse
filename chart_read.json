@@ -1,62 +1,73 @@
 {
  "version": 3,
  "strategy": "3",
- "built": "2026-12-21T20:31:53+00:00",
- "trigger": "GOLD 15m BOS down with the 1H trend; GOLD price is at the pending level 3,628.3 (15m close below 1H equal lows); GOLD 1H regime reading consolidating -> mixed",
+ "built": "2026-12-21T21:02:18+00:00",
+ "trigger": "GOLD swept last week's low 3,632.7 and closed back (RVOL 0.3) (inside a 15m range); GOLD 1H regime reading mixed -> trending; GOLD swept last week's low 3,632.7 and closed back (RVOL 1.3) (inside a 15m range)",
  "tier": "early warning",
- "rebuild": false,
+ "rebuild": true,
  "timing": {
-  "data_age_min": 1,
+  "data_age_min": 2,
   "detected_after_close_min": 2,
-  "waited_min": 30,
-  "gemini_s": 9.0
+  "waited_min": 11,
+  "gemini_s": 16.4
  },
  "events": [
-  "15m BOS down with the 1H trend",
-  "price is at the pending level 3,628.3 (15m close below 1H equal lows)",
-  "1H regime reading consolidating -> mixed",
-  "15m BOS down with the 1H trend",
-  "15m compressing at the 4H bull OB 3,595.8-3,635.0"
+  "swept last week's low 3,632.7 and closed back (RVOL 0.3) (inside a 15m range)",
+  "1H regime reading mixed -> trending",
+  "swept last week's low 3,632.7 and closed back (RVOL 1.3) (inside a 15m range)"
  ],
  "calls": {
   "Gold": {
    "bias": "down",
    "strength": "slight",
-   "line": "1H downtrend is intact with a fresh 15m BOS down through 3,630.7, pressing into 4H support toward 3,628.3; invalidated above 3,643.1",
+   "line": "1H downtrend holds below 3,708.0 but descent stalls as 3,632.7 is repeatedly swept inside 4H support; invalidated above 3,643.1",
    "structure": "Bearish",
-   "pressure": "Bearish",
-   "stage": "established",
+   "pressure": "Neutral",
+   "stage": "developing weakness",
    "regime": "consolidating",
    "evidence": "moderate",
-   "primary": "Fresh 15m bear supply keeps upside capped, resolving consolidation lower through 1H equal lows at 3,628.3",
-   "alternative": "",
-   "changes_view": "",
-   "draw": "",
-   "changed": "",
-   "pending": [],
-   "macro_relation": null,
+   "primary": "Corrective bounce into breaker candidate 3,640.5-3,649.5 rejects, resuming downward pressure toward 1H equal lows at 3,628.3",
+   "alternative": "Failed continuation below 3,632.7 prompts a relief rally through 3,643.1 toward 3,649.8",
+   "changes_view": "A 15m close above 3,643.1 shifts internal structure bullish",
+   "draw": "1H equal lows at 3,628.3",
+   "changed": "15m bear FVG and OB eliminated; 3,632.7 swept repeatedly",
+   "pending": [
+    {
+     "condition": "15m close below 1H equal lows",
+     "level": 3628.3,
+     "direction": "below",
+     "zone": null
+    },
+    {
+     "condition": "15m close above swing high",
+     "level": 3643.1,
+     "direction": "above",
+     "zone": null
+    }
+   ],
+   "macro_relation": "supports",
    "control": "Bears",
-   "control_trend": "steady",
+   "control_trend": "deteriorating",
    "momentum": "weak",
    "efficiency": "deteriorating",
    "opposing": "emerging",
    "vulnerability": "moderate",
    "continuation": "weak",
-   "control_note": "",
-   "case_continuation": "",
-   "case_reversal": "",
-   "case_range": "",
-   "unknowns": "",
+   "control_note": "Bearish structure intact but bearish momentum deteriorating as price churns inside 4H support with falling efficiency",
+   "case_continuation": "1H and 4H external structures are downward with multiple unmitigated lower levels",
+   "case_reversal": "Repeated failed breakdowns and closes back above last week's low 3,632.7",
+   "case_range": "15m efficiency at 0.15 with repeated sweeps of 3,632.7 indicates two-sided absorption",
+   "unknowns": "Whether 4H support absorption can generate an impulsive departure upward",
    "scenarios": [
     {
      "role": "primary",
      "dir": "down",
      "horizon": "1H",
-     "path": "Rejection from 15m bear FVG 3,631.7-3,633.6 leads to continuation down through 1H equal lows liquidity",
-     "expected_reaction": "continuation",
-     "strengthens": "15m close below 3,628.3 with expanding volume",
-     "weakens": "15m close back above 3,633.6",
-     "area": "GOLD-15m-FVG-bear-20261221T2000Z",
+     "path": "Price pulls back towards 3,640.5 before sellers cap upside and rotate down through 1H equal lows 3,628.3",
+     "expected_reaction": "rejection",
+     "strengthens": "Displacement down below 3,632.7 on expanding RVOL",
+     "weakens": "Sustained acceptance above 3,637.1",
+     "area": null,
      "objective": 3628.3,
      "invalidation": 3643.1,
      "invalidation_direction": "above"
@@ -65,61 +76,69 @@
      "role": "alternative",
      "dir": "up",
      "horizon": "15m",
-     "path": "Bounce from 4H bull OB absorbs lower liquidity and pushes upward through 3,637.1 toward breaker at 3,640.5",
-     "expected_reaction": "rejection",
-     "strengthens": "Displacement close above 3,633.6 on elevated RVOL",
-     "weakens": "Failure to hold 3,630.5",
-     "area": "GOLD-4H-OB-bull-20261201T2300Z",
-     "objective": 3640.5,
-     "invalidation": 3628.3,
+     "path": "Absorption at 4H support drives a relief rally through 3,643.1 to test 4H bear FVG 3,649.8-3,657.5",
+     "expected_reaction": "continuation",
+     "strengthens": "15m close displacing above 3,643.1",
+     "weakens": "Rejection back below 3,632.7",
+     "area": "GOLD-4H-FVG-bear-20261221T1100Z",
+     "objective": 3649.8,
+     "invalidation": 3628.8,
      "invalidation_direction": "below"
     }
    ],
    "flags": [],
-   "thesis_verdict": "maintained",
-   "thesis_reason": "Downtrend continues via fresh 15m BOS down, maintaining slow descent toward 3,628.3 despite low volume",
+   "thesis_verdict": "modified",
+   "thesis_reason": "Prior overhead 15m zones invalidated; modified path to allow deeper retest towards 3,640.5 while thesis holds below 3,643.1",
    "watch_next": [
-    "15m close below equal lows 3,628.3",
-    "Reaction inside 15m FVG 3,631.7-3,633.6",
-    "Volume expansion out of 15m range"
+    "Reaction around 3,637.1 to 3,640.5",
+    "Decisive break of 3,628.3 equal lows",
+    "Volume behaviour on current 15m bounce"
    ],
-   "macro_note": "",
-   "evidence_for": [],
-   "evidence_against": [],
+   "macro_note": "Macro view Slightly bearish aligns with chart 1H technical structure",
+   "evidence_for": [
+    "1H structure remains bearish from 3,708.0",
+    "4H bear FVG capped prior bounce",
+    "15m protected high at 3,649.8 intact"
+   ],
+   "evidence_against": [
+    "Swept 3,632.7 twice without downward displacement",
+    "15m effort vs result shows declining progress",
+    "Recent 15m bear OB closed through"
+   ],
    "thesis": {
     "id": "T20261221-1451-1H",
-    "verdict": "maintained"
+    "verdict": "modified"
    }
   }
  },
  "bars": {
-  "Gold": "2026-12-21T20:15:00+00:00"
+  "Gold": "2026-12-21T20:45:00+00:00"
  },
  "rejected": [],
  "usage": {
-  "prompt": 15805,
+  "prompt": 15733,
   "cached": 0,
-  "answer": 777,
-  "thinking": 461,
-  "seconds": 9.0,
+  "answer": 1278,
+  "thinking": 988,
+  "seconds": 16.4,
   "model": "gemini-3.8-flash"
  },
  "freshness": {
   "Gold": {
-   "last_candle_end": "2026-12-21T20:30+00:00",
-   "age_minutes": 1,
+   "last_candle_end": "2026-12-21T21:00+00:00",
+   "age_minutes": 2,
    "missing_24h": 0,
    "duplicates": 0,
    "volume": true,
    "rolled": true,
    "roll_window": false,
-   "session": "New York"
+   "session": "after hours"
   }
  },
- "facts": "What code found since the last read (early warning): [early] 15m BOS down with the 1H trend; [early] price is at the pending level 3,628.3 (15m close below 1H equal lows); [early] 1H regime reading consolidating -> mixed; [early] 15m BOS down with the 1H trend; [early] 15m compressing at the 4H bull OB 3,595.8-3,635.0\n\nGOLD (GC=F): last completed 15m close 3,630.5 at 1:45 am IST (that candle ended 1 min before this read; 0 candles missing and 0 repeated in the data; New York session)\n  (prices before the last contract switch are put on today's contract)\n  4H structure: trend down (from the last break), swings: lower high, lower low, last swings 3,644.2 / 3,708.0, protected high 3,708.0, BOS down through 3,679.5 at 12:30 pm (no disp, RVOL 1.6); BOS down through 3,644.2 at 4:30 pm (no disp, RVOL 2.2)\n  1H structure: trend down (from the last break), swings: higher high, lower low, last swings 3,629.4 / 3,708.0, protected high 3,708.0, CHoCH up through 3,680.9 at 4:30 am (no disp, RVOL 0.4, FAILED - closed back at 7:30 am); CHoCH down through 3,657.5 at 5:30 pm (no disp, RVOL 1.1)\n  1H legs, oldest first: down 1.2 ATR in 2 candles, efficiency 1.00, RVOL 0.8, 46% of the leg before | up 3.2 ATR in 4 candles, efficiency 0.45, RVOL 0.8, 267% of the leg before | down 5.5 ATR in 13 candles, efficiency 0.54, RVOL 0.7, 1 disp, 172% of the leg before | NOW up 0.4 ATR in 5 candles, efficiency 0.43, RVOL 1.5, 7% of the leg before; volume on down legs falling (0.8 then 0.7)\n  1H leg comparison: up legs weaker (size down (3.2 -> 0.4), pace down (0.8 -> 0.08), volume up (0.8 -> 1.5)); latest no new extreme [still open]; down legs weaker (size up (1.2 -> 5.5), pace down (0.58 -> 0.43), efficiency down (1.0 -> 0.54)); latest made a new extreme; legs against the down trend not strengthening\n  Regime measures: 1H efficiency 0.44, ATR 0.8x normal, overlap 67% (code reads: mixed); 15m efficiency 0.06, ATR 0.9x normal, overlap 69% (code reads: consolidating)\n  1H dealing range 3,629.4-3,708.0: price at 1% (discount)\n  Liquidity: today's Asia low 3,661.6 (+0.86%, taken today) \u00b7 today's London low 3,657.5 (+0.74%, taken today) \u00b7 yesterday's low 3,644.2 (+0.38%, taken today) \u00b7 last week's low 3,632.7 (+0.06%, taken today) \u00b7 equal lows 1H 3,628.3 (-0.06%)\n  Liquidity taken in the last 24h, and what followed: today's London high 3,673.7 at 1:30 am -> rejected (+0.4 ATR back); today's Asia low 3,661.6 at 1:45 pm -> rejected (+0.1 ATR back); today's London low 3,657.5 at 5:30 pm -> accepted (3 of 5 closes beyond); yesterday's low 3,644.2 at 7:15 pm -> accepted (3 of 5 closes beyond); last week's low 3,632.7 at 8:00 pm -> rejected (+1.4 ATR back)\n  4H zones: bear OB 3,661.6-3,688.0 [GOLD-4H-OB-bear-20261221T0300Z] (+0.86%; fresh, no disp, RVOL 2.2, 0.9 ATR tall, broke structure, formed in a range) \u00b7 bear FVG 3,649.8-3,657.5 [GOLD-4H-FVG-bear-20261221T1100Z] (+0.53%; fresh, no disp, RVOL 2.2, 0.2 ATR tall, broke structure, formed in a range) \u00b7 bull OB 3,595.8-3,635.0 [GOLD-4H-OB-bull-20261201T2300Z] (price inside; touched 2x, 14% in, no disp, RVOL 0.8, 0.9 ATR tall) \u00b7 bull OB 3,578.8-3,634.7 [GOLD-4H-OB-bull-20261125T2300Z] (price inside; touched 5x, 71% in, no disp, RVOL n/a, 1.1 ATR tall, broke structure, took liquidity first)\n  1H zones: bear OB 3,712.6-3,731.8 [GOLD-1H-OB-bear-20261218T0100Z] (+2.26%; fresh, disp, RVOL 1.1, 1.2 ATR tall) \u00b7 bear FVG 3,700.2-3,712.6 [GOLD-1H-FVG-bear-20261218T0200Z] (+1.92%; touched 1x, 63% in, disp, RVOL 1.1, 0.8 ATR tall) \u00b7 bear OB 3,684.4-3,705.5 [GOLD-1H-OB-bear-20261221T0000Z] (+1.48%; touched 1x, 17% in, disp, RVOL 1.1, 1.4 ATR tall)\n  15m zones: bear FVG 3,651.6-3,657.2 [GOLD-15m-FVG-bear-20261221T1330Z] (+0.58%; touched 1x, 23% in, no disp, RVOL 2.2, 1.0 ATR tall, broke structure, formed in a range) \u00b7 bear OB 3,633.6-3,637.1 [GOLD-15m-OB-bear-20261221T1945Z] (+0.09%; fresh, no disp, RVOL 2.0, 0.6 ATR tall, broke structure, formed in a range) \u00b7 bear FVG 3,631.7-3,633.6 [GOLD-15m-FVG-bear-20261221T2000Z] (+0.03%; fresh, no disp, RVOL 2.0, 0.3 ATR tall, broke structure, formed in a range)\n  Inducement candidate (hypothesis): untaken 15m swing high 3,643.1 sits between price and the 4H bear FVG 3,649.8-3,657.5\n  Failed areas: 1H block 3,640.5-3,649.5 closed through at 10:30 pm, now a bear breaker candidate, retested from the other side \u00b7 4H gap 3,591.9-3,640.5 closed through at 4:30 pm, now a bull inverse FVG candidate, retested from the other side\n  15m (last 8h) structure: trend down (from the last break), swings: lower high, lower low, last swings 3,630.7 / 3,643.1, protected high 3,643.1, BOS down through 3,637.1 at 11:30 pm (no disp, RVOL 0.8, FAILED - closed back at 12:00 am); BOS down through 3,630.7 at 1:45 am (no disp, RVOL 0.5)\n  15m legs, oldest first: up 3.6 ATR in 1 candles, efficiency 1.00, RVOL 3.1, 52% of the leg before | down 2.9 ATR in 14 candles, efficiency 0.13, RVOL 0.8, 81% of the leg before | up 1.9 ATR in 1 candles, efficiency 1.00, RVOL 0.4, 66% of the leg before | NOW down 1.9 ATR in 7 candles, efficiency 0.59, RVOL 0.5, 100% of the leg before; volume on up legs falling (3.1 then 0.4)\n  15m leg comparison: up legs weaker (size down (3.6 -> 1.9), pace down (3.58 -> 1.91), volume down (3.1 -> 0.4)); latest no new extreme; down legs stronger (size down (2.9 -> 1.9), pace up (0.21 -> 0.28), efficiency up (0.13 -> 0.59), volume down (0.8 -> 0.5)); latest made a new extreme [still open]; legs against the down trend deeper (52% -> 66% of the leg before)\n  15m last 12 candles: range 2.1 ATR, efficiency 0.16 - consolidating\n  15m, last 8h: swept today's Asia low 3,661.6 at 6:30 pm, closed back above (RVOL 5.2, close at 81% of the candle); swept today's London low 3,657.5 at 6:45 pm, closed back above (RVOL 2.0, close at 12% of the candle); swept yesterday's low 3,644.2 at 10:15 pm, closed back above (RVOL 0.4, close at 46% of the candle); swept last week's low 3,632.7 at 1:00 am, closed back above (RVOL 0.5, close at 25% of the candle); new bear OB 3,654.3-3,665.5 at 6:30 pm (no disp, RVOL 2.2, fresh); new bear FVG 3,651.6-3,657.2 at 7:00 pm (no disp, RVOL 2.2, 23% in); new bear OB 3,643.3-3,646.1 at 10:15 pm (no disp, RVOL 0.8, fresh); new bear FVG 3,641.1-3,643.3 at 10:30 pm (no disp, RVOL 0.8, 91% in); new bear OB 3,633.6-3,637.1 at 1:15 am (no disp, RVOL 2.0, fresh); new bear FVG 3,631.7-3,633.6 at 1:30 am (no disp, RVOL 2.0, fresh)\n  At 4H bull OB 3,578.8-3,634.7 from 12:30 am: aggressive approach (approach overlap 49%, bodies 85%, RVOL 0.7); touch 1% into the zone, closed at 81% of the candle, RVOL 0.4; then -1.0 ATR away over 4 candles, best RVOL 2.0, 3 of 5 closes inside the zone, 15m BOS down through 3,630.7 (no disp, RVOL 0.5) - weak reaction\n    earlier visits to this area: 11:30 pm strong rejection +2.6 ATR, 8:00 pm weak reaction -0.5 ATR, 11:30 pm modest rejection +0.8 ATR - reactions weakening\n  At 4H bull OB 3,595.8-3,635.0 from 12:30 am: aggressive approach (approach overlap 49%, bodies 85%, RVOL 0.7); touch 3% into the zone, closed at 81% of the candle, RVOL 0.4; then -1.0 ATR away over 4 candles, best RVOL 2.0, 4 of 5 closes inside the zone, 15m BOS down through 3,630.7 (no disp, RVOL 0.5) - weak reaction\n    earlier visits to this area: 11:30 pm strong rejection +2.6 ATR, 8:00 pm weak reaction -0.5 ATR, 11:30 pm modest rejection +0.8 ATR - reactions weakening\n  At 15m bear FVG 3,631.7-3,633.6 from 1:45 am: mixed approach (approach overlap 72%, bodies 50%, RVOL 0.6); touch 0% into the zone, closed at 54% of the candle, RVOL 0.5; no candle after yet, 0 of 1 closes inside the zone - no departure yet\n  15m now: last hour RVOL 0.6 (median), 0.9x the usual volume for this time of day, price -0.15% over 2h\n  15m effort against result, last 2h against the 2h before: volume 0.7x, bodies 1.0x, ranges 1.1x, net progress 0.8 ATR against 1.5 ATR, progress per unit of volume 0.78x\n  Memory: previous read at 1:21 am (GOLD swept last week's low 3,632.7 and closed back (RVOL 0.3): view Bearish Slight; 1H structure Bearish; pressure Neutral (developing weakness); regime consolidating; \"1H downtrend intact below 3,708.0, but repeated low-volume sweeps of 3,632.7 and a failed 15m breakdown reflect stalling downside momentum; invalidated above 3,649.8\"\n  Its primary scenario: \"Prolonged 15m consolidation below breaker candidate 3,640.5-3,649.5 before eventually resolving lower to test 1H equal lows at 3,628.3\"; it would change if: \"15m close above 3,649.8 breaks internal structure and shifts bias to Neutral\"\n  Its evidence for: 1H and 4H trend sequences remain down.; Downside BOS on 4H at 3,644.2.; Price holds below 3,640.5 breaker level. | against: 15m break below 3,637.1 failed.; Last week's low 3,632.7 swept and rejected.; 15m RVOL contracted to 0.3.\n  Measures since that read: progress per unit of volume None -> 0.78; 1H regime reading consolidating -> mixed\n  Its control assessment: Bears in control, deteriorating; momentum weak, efficiency deteriorating, opposing participation emerging, vulnerability moderate, continuation poor - \"Bearish structure intact but bearish momentum is deteriorating amid poor continuation and repeated low-volume range sweeps\"\n  Earlier reads, oldest first: 9:32 pm Bearish Slight, pressure Neutral (emerging opposing pressure), Bears deteriorating; 11:32 pm Bearish Slight, pressure Neutral (developing weakness), Bears deteriorating; 12:11 am Bearish Slight, pressure Neutral (developing weakness), Bears deteriorating; 12:41 am Bearish Slight, pressure Neutral (developing weakness), Bears deteriorating\n  ACTIVE 1H THESIS T20261221-1451-1H (bearish, since 8:21 pm): 9:32 pm maintained [area changed] (Active 1H bearish thesis remains valid below 3,665.5 as price consolidates following the 3,632.7 liquidity sweep); 11:32 pm maintained [expected_reaction, objective changed] (Active 1H bearish thesis remains valid below protected 3,665.5 despite 15m compression following the 3,632.7 sweep); 12:11 am maintained [area, invalidation changed] (Downtrend structure remains intact with 15m BOS down, though lack of displacement keeps progress slow toward 3,628.3); 12:41 am maintained [area changed] (Downtrend intact below 3,649.8, though decaying 15m efficiency and failed 3,637.1 break delay progression toward 3,628.3); 1:21 am maintained [invalidation_direction, invalidation changed] (Thesis maintained as 1H downtrend holds below 3,649.8, though low volume and absorption at 3,632.7 slow progress to 3,628.3)\n    original assessment, checked by code: primary bearish 1H (read 8:21 pm): \"Corrective bounce into 15m bear OB 3,654.3-3,665.5 rejects, resuming downward pressure toward 3,632.7\"; reached its objective 3,632.7 in the 15m candle to 11:45 pm\n    latest material revision, checked by code: primary bearish 1H (read 1:21 am): \"Price consolidates tightly under 3,640.5 before grinding lower through 3,630.7 toward 1H equal lows liquidity\"; open, 2 of 48 candles used, 93% of the way to its objective\n  thesis_verdict refers to the active thesis at your primary scenario's horizon; the others continue and are tracked by code - say how they interact. Before keeping a thesis, name the strongest evidence that it is wrong, and anything it expected that has not happened.\n  Earlier scenario, checked by code: alternative bullish 15m (read 9:32 pm): \"Absorption at 3,632.7 powers extension through 3,652.9 toward London low resistance at 3,657.5\"; neither objective nor invalidation within its 15m horizon (8 candles)\n  Earlier scenario, checked by code (its thesis was replaced): primary bearish 1H (read 11:32 pm): \"Consolidation below breaker candidate 3,640.5-3,649.5 rejects upward probes, resolving downward through 3,637.1 toward multi-timeframe lows\"; open, 9 of 48 candles used, 96% of the way to its objective\n  Earlier scenario, checked by code: alternative bullish 15m (read 11:32 pm): \"Higher low at 3,637.1 confirms short-term absorption, pushing through 3,649.8 to test 15m bear supply 3,654.3-3,665.5\"; invalidated by a 15m close 3,632.3 below 3,637.1 at 11:45 pm\n  Earlier scenario, checked by code (its thesis was replaced): primary bearish 1H (read 12:11 am): \"Price rejects overhead 15m FVG 3,636.9-3,638.5, continuing lower to test 1H equal lows liquidity at 3,628.3\"; at its area expected continuation, got weak reaction - observed; open, 7 of 48 candles used, 93% of the way to its objective\n  Earlier scenario, checked by code (its thesis was replaced): primary bearish 1H (read 12:41 am): \"Price grinds through 15m range consolidation, failing to reclaim 3,640.5 and extending lower to test 1H equal lows\"; open, 5 of 48 candles used, 93% of the way to its objective\n  Story of the last 24h, oldest first (code observations and earlier reads): 11:45 pm expectation alternative bullish 15m (read 11:32 pm): \"Higher low at 3,637.1 confirms short-term absorption, pushing through 3,649.8 to test 15m bear supply 3,654.3-3,665.5\"; invalidated by a 15m close 3,632.3 below 3,637 | 11:51 pm [early] 15m BOS down with the 1H trend | 11:51 pm [early] 15m compressing at the 4H bull OB 3,578.8-3,634.7 | 12:01 am [early] swept last week's low 3,632.7 and closed back (RVOL 0.4) (inside a 15m range) | 12:11 am AI read: Bearish Slight, developing weakness, thesis T20261221-1451-1H maintained, Bears deteriorating - primary: Price rejects overhead 15m FVG 3,636.9-3,638.5, continuing lower to test 1H equal lows liquidity at 3,628. | 12:21 am [early] 15m break down through 3,637.1 failed (inside a 15m range) | 12:32 am [early] 15m push down smaller or less efficient (6.9 -> 2.9 ATR, eff 0.69 -> 0.13) | 12:41 am AI read: Bearish Slight, developing weakness, thesis T20261221-1451-1H maintained, Bears deteriorating - primary: Price grinds through 15m range consolidation, failing to reclaim 3,640.5 and extending lower to test 1H eq | 1:21 am [early] swept last week's low 3,632.7 and closed back (RVOL 0.3) (inside a 15m range) | 1:21 am AI read: Bearish Slight, developing weakness, thesis T20261221-1451-1H maintained, Bears deteriorating - primary: Price consolidates tightly under 3,640.5 before grinding lower through 3,630.7 toward 1H equal lows liquid | 1:32 am [early] 1H regime reading consolidating -> mixed | 1:32 am expectation primary bearish 1H (read 12:11 am): \"Price rejects overhead 15m FVG 3,636.9-3,638.5, continuing lower to test 1H equal lows liquidity at 3,628.3\"; at its area expected continuation, got weak reaction - observ | 1:41 am [early] 15m compressing at the 4H bull OB 3,595.8-3,635.0 | 1:51 am [early] 15m BOS down with the 1H trend | 1:51 am [early] price is at the pending level 3,628.3 (15m close below 1H equal lows) | 2:01 am [early] 15m BOS down with the 1H trend\n  Pending from that read: \"15m close below 1H equal lows\" - not met yet (last close 3,630.5)\n  Pending from that read: \"15m close above protected swing high\" - not met yet (last close 3,630.5)\n  Changes since that read: new 15m bear FVG 3,631.7-3,633.6; new 15m bear OB 3,633.6-3,637.1; last week's low 3,632.7 swept at 1:00 am\n\nMarket Bias (separate macro view from news and data, NOT chart evidence), made 1:31 am IST, 30 min before this read: Gold Slightly bearish. Its reason: \"Yields holding near 5% keep non-yielding gold depressed, though Middle East escalations limit deeper downside.\". Use it only for macro_relation and macro_note.",
- "day": "day|2026-12-21T20:01:55+00:00",
+ "facts": "Reassessment read: form the view from the current facts first, as if new to this chart; only then compare it with the previous read in Memory and say plainly what changed and why. Do not keep a conclusion only because it was the previous one.\n\nWhat code found since the last read (early warning): [early] swept last week's low 3,632.7 and closed back (RVOL 0.3) (inside a 15m range); [early] 1H regime reading mixed -> trending; [early] swept last week's low 3,632.7 and closed back (RVOL 1.3) (inside a 15m range)\n\nGOLD (GC=F): last completed 15m close 3,632.9 at 2:15 am IST (that candle ended 2 min before this read; 0 candles missing and 0 repeated in the data; after hours session)\n  (prices before the last contract switch are put on today's contract)\n  4H structure: trend down (from the last break), swings: lower high, lower low, last swings 3,644.2 / 3,708.0, protected high 3,708.0, BOS down through 3,679.5 at 12:30 pm (no disp, RVOL 1.5); BOS down through 3,644.2 at 4:30 pm (no disp, RVOL 1.9)\n  1H structure: trend down (from the last break), swings: higher high, lower low, last swings 3,629.4 / 3,708.0, protected high 3,708.0, CHoCH up through 3,680.9 at 4:30 am (no disp, RVOL 0.4, FAILED - closed back at 7:30 am); CHoCH down through 3,657.5 at 5:30 pm (no disp, RVOL 1.1)\n  1H legs, oldest first: down 1.2 ATR in 2 candles, efficiency 1.00, RVOL 0.8, 46% of the leg before | up 3.2 ATR in 4 candles, efficiency 0.44, RVOL 0.8, 267% of the leg before | down 5.5 ATR in 13 candles, efficiency 0.54, RVOL 0.7, 1 disp, 172% of the leg before | NOW up 0.3 ATR in 6 candles, efficiency 0.48, RVOL 1.4, 5% of the leg before; volume on down legs falling (0.8 then 0.7)\n  1H leg comparison: up legs weaker (size down (3.2 -> 0.3), pace down (0.8 -> 0.04), volume up (0.8 -> 1.4)); latest no new extreme [still open]; down legs weaker (size up (1.2 -> 5.5), pace down (0.58 -> 0.43), efficiency down (1.0 -> 0.54)); latest made a new extreme; legs against the down trend not strengthening\n  Regime measures: 1H efficiency 0.58, ATR 0.8x normal, overlap 68% (code reads: trending); 15m efficiency 0.24, ATR 0.9x normal, overlap 66% (code reads: consolidating)\n  1H dealing range 3,629.4-3,708.0: price at 4% (discount)\n  Liquidity: today's London high 3,673.7 (+1.12%) \u00b7 today's Asia low 3,661.6 (+0.79%, taken today) \u00b7 today's London low 3,657.5 (+0.68%, taken today) \u00b7 yesterday's low 3,644.2 (+0.31%, taken today) \u00b7 last week's low 3,632.7 (-0.01%, taken today) \u00b7 equal lows 1H 3,628.3 (-0.13%)\n  Liquidity taken in the last 24h, and what followed: today's London high 3,673.7 at 1:30 am -> rejected (+0.4 ATR back); today's Asia low 3,661.6 at 1:45 pm -> rejected (+0.1 ATR back); today's London low 3,657.5 at 5:30 pm -> accepted (3 of 5 closes beyond); yesterday's low 3,644.2 at 7:15 pm -> accepted (3 of 5 closes beyond); last week's low 3,632.7 at 8:00 pm -> rejected (+1.4 ATR back)\n  4H zones: bull OB 3,632.7-3,667.2 [GOLD-4H-OB-bull-20261216T1500Z] (price inside; touched 1x, 100% in, no disp, RVOL 0.6, 1.0 ATR tall, took liquidity first, formed in a range, far edge swept, closed back) \u00b7 bear FVG 3,649.8-3,657.5 [GOLD-4H-FVG-bear-20261221T1100Z] (+0.47%; fresh, no disp, RVOL 1.9, 0.2 ATR tall, broke structure, formed in a range) \u00b7 bull OB 3,595.8-3,635.0 [GOLD-4H-OB-bull-20261201T2300Z] (price inside; touched 2x, 14% in, no disp, RVOL 0.8, 0.9 ATR tall) \u00b7 bull OB 3,578.8-3,634.7 [GOLD-4H-OB-bull-20261125T2300Z] (price inside; touched 5x, 71% in, no disp, RVOL n/a, 1.1 ATR tall, broke structure, took liquidity first)\n  1H zones: bear OB 3,712.6-3,731.8 [GOLD-1H-OB-bear-20261218T0100Z] (+2.19%; fresh, disp, RVOL 1.1, 1.2 ATR tall) \u00b7 bear FVG 3,700.2-3,712.6 [GOLD-1H-FVG-bear-20261218T0200Z] (+1.85%; touched 1x, 63% in, disp, RVOL 1.1, 0.8 ATR tall) \u00b7 bear OB 3,684.4-3,705.5 [GOLD-1H-OB-bear-20261221T0000Z] (+1.42%; touched 1x, 17% in, disp, RVOL 1.1, 1.4 ATR tall)\n  15m zones: bear OB 3,668.1-3,671.8 [GOLD-15m-OB-bear-20261221T0730Z] (+0.97%; touched 1x, 16% in, no disp, RVOL 3.0, 0.6 ATR tall, broke structure) \u00b7 bear OB 3,654.3-3,665.5 [GOLD-15m-OB-bear-20261221T1300Z] (+0.59%; fresh, no disp, RVOL 2.2, 1.9 ATR tall, broke structure, formed in a range) \u00b7 bear FVG 3,651.6-3,657.2 [GOLD-15m-FVG-bear-20261221T1330Z] (+0.51%; touched 1x, 23% in, no disp, RVOL 2.2, 1.0 ATR tall, broke structure, formed in a range)\n  Inducement candidate (hypothesis): untaken 15m swing high 3,643.1 sits between price and the 4H bear FVG 3,649.8-3,657.5\n  Failed areas: 1H block 3,640.5-3,649.5 closed through at 10:30 pm, now a bear breaker candidate, retested from the other side \u00b7 4H gap 3,591.9-3,640.5 closed through at 4:30 pm, now a bull inverse FVG candidate, retested from the other side\n  15m (last 8h) structure: trend down (from the last break), swings: lower high, lower low, last swings 3,628.8 / 3,643.1, protected high 3,649.8, BOS down through 3,651.1 at 7:15 pm (no disp, RVOL 4.9); BOS down through 3,637.1 at 11:30 pm (no disp, RVOL 0.8, FAILED - closed back at 12:00 am)\n  15m legs, oldest first: down 2.9 ATR in 14 candles, efficiency 0.13, RVOL 0.8, 81% of the leg before | up 1.9 ATR in 1 candles, efficiency 1.00, RVOL 0.4, 66% of the leg before | down 2.2 ATR in 6 candles, efficiency 0.59, RVOL 0.5, 116% of the leg before | NOW up 0.7 ATR in 3 candles, efficiency 0.59, RVOL 0.9, 32% of the leg before; volume on down legs falling (0.8 then 0.5)\n  15m leg comparison: up legs weaker (size down (1.9 -> 0.7), pace down (1.91 -> 0.22), efficiency down (1.0 -> 0.59), volume up (0.4 -> 0.9)); latest no new extreme [still open]; down legs stronger (size down (2.9 -> 2.2), pace up (0.21 -> 0.37), efficiency up (0.13 -> 0.59), volume down (0.8 -> 0.5)); latest made a new extreme; legs against the down trend not strengthening\n  15m last 12 candles: range 2.2 ATR, efficiency 0.15 - consolidating\n  15m, last 8h: swept today's Asia low 3,661.6 at 6:30 pm, closed back above (RVOL 5.2, close at 81% of the candle); swept today's London low 3,657.5 at 6:45 pm, closed back above (RVOL 2.0, close at 12% of the candle); swept yesterday's low 3,644.2 at 10:15 pm, closed back above (RVOL 0.4, close at 54% of the candle); swept last week's low 3,632.7 at 2:15 am, closed back above (RVOL 0.3, close at 21% of the candle); new bear OB 3,654.3-3,665.5 at 6:30 pm (no disp, RVOL 2.2, fresh); new bear FVG 3,651.6-3,657.2 at 7:00 pm (no disp, RVOL 2.2, 23% in); new bear OB 3,643.3-3,646.1 at 10:15 pm (no disp, RVOL 0.8, fresh); new bear FVG 3,641.1-3,643.3 at 10:30 pm (no disp, RVOL 0.8, 91% in); new bear OB 3,633.6-3,637.1 at 1:15 am (no disp, RVOL 2.0, 77% in)\n  At 4H bull OB 3,578.8-3,634.7 from 12:30 am: aggressive approach (approach overlap 49%, bodies 84%, RVOL 0.7); touch 1% into the zone, closed at 79% of the candle, RVOL 0.4; then -1.0 ATR away over 4 candles, best RVOL 2.0, 3 of 5 closes inside the zone - weak reaction\n    earlier visits to this area: 11:30 pm strong rejection +2.6 ATR, 8:00 pm weak reaction -0.5 ATR, 11:30 pm modest rejection +0.8 ATR - reactions weakening\n  At 4H bull OB 3,595.8-3,635.0 from 12:30 am: aggressive approach (approach overlap 49%, bodies 84%, RVOL 0.7); touch 3% into the zone, closed at 79% of the candle, RVOL 0.4; then -1.0 ATR away over 4 candles, best RVOL 2.0, 4 of 5 closes inside the zone - weak reaction\n    earlier visits to this area: 11:30 pm strong rejection +2.6 ATR, 8:00 pm weak reaction -0.5 ATR, 11:30 pm modest rejection +0.8 ATR - reactions weakening\n  At 4H bear FVG 3,649.8-3,657.5 from 9:30 pm: aggressive approach (approach overlap 54%, bodies 62%, RVOL 1.8); touch 0% into the zone, closed at 68% of the candle, RVOL 0.9; then +1.1 ATR away over 4 candles, best RVOL 0.8, 0 of 5 closes inside the zone, 15m BOS down through 3,637.1 (no disp, RVOL 0.8) - strong rejection\n  15m now: last hour RVOL 1.2 (median), 1.5x the usual volume for this time of day, price -0.07% over 2h\n  15m effort against result, last 2h against the 2h before: volume 0.8x, bodies 0.4x, ranges 0.8x, net progress 0.4 ATR against 1.4 ATR, progress per unit of volume 0.35x\n  Memory: previous read at 2:01 am (GOLD 15m BOS down with the 1H trend; GOLD price is at the pe): view Bearish Slight; 1H structure Bearish; pressure Bearish (established); regime consolidating; \"1H downtrend is intact with a fresh 15m BOS down through 3,630.7, pressing into 4H support toward 3,628.3; invalidated above 3,643.1\"\n  Its primary scenario: \"Fresh 15m bear supply keeps upside capped, resolving consolidation lower through 1H equal lows at 3,628.3\"; it would change if: \"\"\n  Measures since that read: last completed 15M leg up 1.9 ATR (eff 1.0) -> down 2.2 ATR (eff 0.59); progress per unit of volume 0.78 -> 0.35; 1H regime reading mixed -> trending\n  Its control assessment: Bears in control, steady; momentum weak, efficiency deteriorating, opposing participation emerging, vulnerability moderate, continuation weak\n  Earlier reads, oldest first: 11:32 pm Bearish Slight, pressure Neutral (developing weakness), Bears deteriorating; 12:11 am Bearish Slight, pressure Neutral (developing weakness), Bears deteriorating; 12:41 am Bearish Slight, pressure Neutral (developing weakness), Bears deteriorating; 1:21 am Bearish Slight, pressure Neutral (developing weakness), Bears deteriorating\n  ACTIVE 1H THESIS T20261221-1451-1H (bearish, since 8:21 pm): 11:32 pm maintained [expected_reaction, objective changed] (Active 1H bearish thesis remains valid below protected 3,665.5 despite 15m compression following the 3,632.7 sweep); 12:11 am maintained [area, invalidation changed] (Downtrend structure remains intact with 15m BOS down, though lack of displacement keeps progress slow toward 3,628.3); 12:41 am maintained [area changed] (Downtrend intact below 3,649.8, though decaying 15m efficiency and failed 3,637.1 break delay progression toward 3,628.3); 1:21 am maintained [invalidation_direction, invalidation changed] (Thesis maintained as 1H downtrend holds below 3,649.8, though low volume and absorption at 3,632.7 slow progress to 3,628.3); 2:01 am maintained [area, invalidation_direction, invalidation changed] (Downtrend continues via fresh 15m BOS down, maintaining slow descent toward 3,628.3 despite low volume)\n    original assessment, checked by code: primary bearish 1H (read 8:21 pm): \"Corrective bounce into 15m bear OB 3,654.3-3,665.5 rejects, resuming downward pressure toward 3,632.7\"; reached its objective 3,632.7 in the 15m candle to 11:45 pm\n    latest material revision, checked by code: primary bearish 1H (read 2:01 am): \"Rejection from 15m bear FVG 3,631.7-3,633.6 leads to continuation down through 1H equal lows liquidity\"; open, 1 of 48 candles used, 0% of the way to its objective\n  thesis_verdict refers to the active thesis at your primary scenario's horizon; the others continue and are tracked by code - say how they interact. Before keeping a thesis, name the strongest evidence that it is wrong, and anything it expected that has not happened.\n  Other scenario from that read, checked by code: alternative bullish 15m (read 2:01 am): \"Bounce from 4H bull OB absorbs lower liquidity and pushes upward through 3,637.1 toward breaker at 3,640.5\"; open, 1 of 8 candles used, 43% of the way to its objective\n  Earlier scenario, checked by code (its thesis was replaced): primary bearish 1H (read 11:32 pm): \"Consolidation below breaker candidate 3,640.5-3,649.5 rejects upward probes, resolving downward through 3,637.1 toward multi-timeframe lows\"; open, 11 of 48 candles used, 96% of the way to its objective\n  Earlier scenario, checked by code: alternative bullish 15m (read 11:32 pm): \"Higher low at 3,637.1 confirms short-term absorption, pushing through 3,649.8 to test 15m bear supply 3,654.3-3,665.5\"; invalidated by a 15m close 3,632.3 below 3,637.1 at 11:45 pm\n  Earlier scenario, checked by code (its thesis was replaced): primary bearish 1H (read 12:11 am): \"Price rejects overhead 15m FVG 3,636.9-3,638.5, continuing lower to test 1H equal lows liquidity at 3,628.3\"; at its area expected continuation, got weak reaction - observed; open, 9 of 48 candles used, 93% of the way to its objective\n  Earlier scenario, checked by code (its thesis was replaced): primary bearish 1H (read 12:41 am): \"Price grinds through 15m range consolidation, failing to reclaim 3,640.5 and extending lower to test 1H equal lows\"; at its area expected continuation, got weak reaction - observed; open, 7 of 48 candles used, 93% of the way to its objective\n  Earlier scenario, checked by code (its thesis was replaced): primary bearish 1H (read 1:21 am): \"Price consolidates tightly under 3,640.5 before grinding lower through 3,630.7 toward 1H equal lows liquidity\"; open, 4 of 48 candles used, 93% of the way to its objective\n  Story of the last 24h, oldest first (code observations and earlier reads): 12:21 am [early] 15m break down through 3,637.1 failed (inside a 15m range) | 12:32 am [early] 15m push down smaller or less efficient (6.9 -> 2.9 ATR, eff 0.69 -> 0.13) | 12:41 am AI read: Bearish Slight, developing weakness, thesis T20261221-1451-1H maintained, Bears deteriorating - primary: Price grinds through 15m range consolidation, failing to reclaim 3,640.5 and extending lower to test 1H eq | 1:21 am [early] swept last week's low 3,632.7 and closed back (RVOL 0.3) (inside a 15m range) | 1:21 am AI read: Bearish Slight, developing weakness, thesis T20261221-1451-1H maintained, Bears deteriorating - primary: Price consolidates tightly under 3,640.5 before grinding lower through 3,630.7 toward 1H equal lows liquid | 1:32 am [early] 1H regime reading consolidating -> mixed | 1:32 am expectation primary bearish 1H (read 12:11 am): \"Price rejects overhead 15m FVG 3,636.9-3,638.5, continuing lower to test 1H equal lows liquidity at 3,628.3\"; at its area expected continuation, got weak reaction - observ | 1:41 am [early] 15m compressing at the 4H bull OB 3,595.8-3,635.0 | 1:51 am [early] 15m BOS down with the 1H trend | 1:51 am [early] price is at the pending level 3,628.3 (15m close below 1H equal lows) | 2:01 am [early] 15m BOS down with the 1H trend | 2:01 am AI read: Bearish Slight, established, thesis T20261221-1451-1H maintained, Bears steady - primary: Rejection from 15m bear FVG 3,631.7-3,633.6 leads to continuation down through 1H equal lows liquidity | 2:21 am [early] swept last week's low 3,632.7 and closed back (RVOL 1.3) (inside a 15m range) | 2:21 am expectation primary bearish 1H (read 12:41 am): \"Price grinds through 15m range consolidation, failing to reclaim 3,640.5 and extending lower to test 1H equal lows\"; at its area expected continuation, got weak reaction - | 2:32 am [early] swept last week's low 3,632.7 and closed back (RVOL 0.3) (inside a 15m range) | 2:32 am [early] 1H regime reading mixed -> trending\n  Changes since that read: 15m bear FVG 3,631.7-3,633.6 gone (traded through); 15m bear OB 3,633.6-3,637.1 gone (closed through); last week's low 3,632.7 swept at 2:15 am\n\nMarket Bias (separate macro view from news and data, NOT chart evidence), made 2:31 am IST, 0 min before this read: Gold Slightly bearish. Its reason: \"Ten-year Treasury yields steady at 5.01% maintain real-rate pressure, offsetting support from fresh Hormuz mine incidents.\". Use it only for macro_relation and macro_note.",
+ "day": "day|2026-12-21T21:01:55+00:00",
  "macro": {
-  "t": "2026-12-21T20:01:55+00:00",
+  "t": "2026-12-21T21:01:55+00:00",
   "bias": "down",
   "strength": "slight"
  }
