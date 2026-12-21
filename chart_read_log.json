@@ -8804,6 +8804,9 @@
   "out": {
    "1h": {
     "Gold": 0.21
+   },
+   "4h": {
+    "na": true
    }
   },
   "review": {
@@ -9289,7 +9292,7 @@
     "2026-12-21T00:32:07+00:00-0": {
      "role": "primary",
      "dir": "up",
-     "status": "open",
+     "status": "fulfilled",
      "area": null,
      "stalled": false
     },
@@ -9302,5 +9305,65 @@
     }
    }
   }
+ },
+ {
+  "id": "chart|2026-12-21T01:02:17+00:00",
+  "t": "2026-12-21T01:02:17+00:00",
+  "day": "day|2026-12-21T01:01:59+00:00",
+  "trigger": "GOLD pending condition met: 15m close above 15m swing high; GOLD the primary scenario reached its objective (reached its objective 3,700.2 in the 15m candle to 6:30 am): what follows decides",
+  "tier": "significant technical event",
+  "strategy": "3",
+  "bias": {
+   "Gold": "up"
+  },
+  "strength": {
+   "Gold": "normal"
+  },
+  "assessment": {
+   "Gold": {
+    "structure": "Bullish",
+    "pressure": "Bullish",
+    "stage": "confirmed transition",
+    "regime": "expanding",
+    "evidence": "strong",
+    "control": "Bulls",
+    "control_trend": "strengthening",
+    "momentum": "strong",
+    "efficiency": "improving",
+    "opposing": "none",
+    "vulnerability": "low",
+    "continuation": "strong"
+   }
+  },
+  "usage": {
+   "prompt": 16106,
+   "cached": 0,
+   "answer": 1510,
+   "thinking": 624,
+   "seconds": 13.4
+  },
+  "data_age": {
+   "Gold": 2
+  },
+  "timing": {
+   "data_age_min": 2,
+   "detected_after_close_min": 0,
+   "waited_min": 11,
+   "gemini_s": 13.4
+  },
+  "thesis": {
+   "Gold": {
+    "id": "T20261221-0102-15m",
+    "verdict": "new"
+   }
+  },
+  "flags": {
+   "Gold": []
+  },
+  "rejected": [],
+  "ref": {
+   "Gold": 3701.0
+  },
+  "out": {}
  }
 ]
