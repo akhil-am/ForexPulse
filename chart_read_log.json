@@ -8619,6 +8619,9 @@
    },
    "4h": {
     "Gold": -0.04
+   },
+   "24h": {
+    "na": true
    }
   },
   "review": {
@@ -11162,14 +11165,14 @@
     "2026-12-21T14:51:33+00:00-0": {
      "role": "primary",
      "dir": "down",
-     "status": "open",
+     "status": "fulfilled",
      "area": null,
      "stalled": false
     },
     "2026-12-21T14:51:33+00:00-1": {
      "role": "alternative",
      "dir": "up",
-     "status": "open",
+     "status": "invalidated",
      "area": null,
      "stalled": false
     }
@@ -11244,14 +11247,14 @@
     "2026-12-21T16:02:26+00:00-0": {
      "role": "primary",
      "dir": "down",
-     "status": "open",
+     "status": "fulfilled",
      "area": null,
      "stalled": false
     },
     "2026-12-21T16:02:26+00:00-1": {
      "role": "alternative",
      "dir": "up",
-     "status": "open",
+     "status": "expired",
      "area": null,
      "stalled": false
     }
@@ -11316,6 +11319,24 @@
   "ref": {
    "Gold": 3640.1
   },
-  "out": {}
+  "out": {},
+  "review": {
+   "scenarios": {
+    "2026-12-21T18:02:18+00:00-0": {
+     "role": "primary",
+     "dir": "down",
+     "status": "open",
+     "area": null,
+     "stalled": false
+    },
+    "2026-12-21T18:02:18+00:00-1": {
+     "role": "alternative",
+     "dir": "up",
+     "status": "invalidated",
+     "area": null,
+     "stalled": false
+    }
+   }
+  }
  }
 ]

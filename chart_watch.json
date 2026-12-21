@@ -1,8 +1,70 @@
 {
- "last_check": "2026-12-21T18:11:21+00:00",
- "checked": "2026-12-21T17:45:00+00:00",
- "early_kinds": [],
- "carry": [],
+ "last_check": "2026-12-21T18:21:14+00:00",
+ "checked": "2026-12-21T18:00:00+00:00",
+ "early_kinds": [
+  "compression at area",
+  "continuation",
+  "expectation failed"
+ ],
+ "carry": [
+  {
+   "key": "15m-BOS-down-20261221T1800",
+   "tier": "early",
+   "kind": "continuation",
+   "what": "15m BOS down with the 1H trend",
+   "dir": "down",
+   "range_pos": null,
+   "weakens": null,
+   "t": "2026-12-21T18:00:00+00:00",
+   "bar": 15,
+   "level": 3637.1001,
+   "strength": null,
+   "near": true,
+   "atr": 13.681419847716677,
+   "market": "GOLD",
+   "first_seen": "2026-12-21T18:21:14+00:00",
+   "why": "early: needs a second kind of sign, the same sign again, or one at a key area against the view, 30 min after the last read",
+   "eligible_at": null
+  },
+  {
+   "key": "compress-GOLD-4H-OB-bull-20261125T2300Z",
+   "tier": "early",
+   "kind": "compression at area",
+   "what": "15m compressing at the 4H bull OB 3,578.8-3,634.7",
+   "dir": null,
+   "range_pos": null,
+   "weakens": null,
+   "t": "2026-12-21T18:00:00+00:00",
+   "bar": 15,
+   "level": 3606.75,
+   "strength": null,
+   "near": true,
+   "atr": 13.681419847716677,
+   "market": "GOLD",
+   "first_seen": "2026-12-21T18:21:14+00:00",
+   "why": "early: needs a second kind of sign, the same sign again, or one at a key area against the view, 30 min after the last read",
+   "eligible_at": null
+  },
+  {
+   "key": "expect-2026-12-21T18:02:18+00:00-1-invalidated",
+   "tier": "early",
+   "kind": "expectation failed",
+   "what": "the alternative scenario was invalidated (invalidated by a 15m close 3,632.3 below 3,637.1 at 11:45 pm)",
+   "dir": "down",
+   "range_pos": null,
+   "weakens": null,
+   "t": "2026-12-21T18:15:00+00:00",
+   "bar": 15,
+   "level": 3637.1,
+   "strength": null,
+   "near": true,
+   "atr": 13.681419847716677,
+   "market": "GOLD",
+   "first_seen": "2026-12-21T18:21:14+00:00",
+   "why": "early: needs a second kind of sign, the same sign again, or one at a key area against the view, 30 min after the last read",
+   "eligible_at": null
+  }
+ ],
  "avoided": {
   "2026-12-16": {
    "early sign not yet confirmed": 34,
@@ -29,14 +91,33 @@
    "waiting for the minimum gap (kept for the next check)": 1
   },
   "2026-12-21": {
-   "early sign not yet confirmed": 42,
+   "early sign not yet confirmed": 43,
    "no new candle since the last check": 20,
    "same development at an area just read": 65,
    "waiting for the minimum gap (kept for the next check)": 3,
    "no material change since the last read": 3
   }
  },
- "open": [],
+ "open": [
+  {
+   "what": "15m BOS down with the 1H trend",
+   "tier": "early",
+   "first_seen": "2026-12-21T18:21:14+00:00",
+   "why": "early: needs a second kind of sign, the same sign again, or one at a key area against the view, 30 min after the last read"
+  },
+  {
+   "what": "15m compressing at the 4H bull OB 3,578.8-3,634.7",
+   "tier": "early",
+   "first_seen": "2026-12-21T18:21:14+00:00",
+   "why": "early: needs a second kind of sign, the same sign again, or one at a key area against the view, 30 min after the last read"
+  },
+  {
+   "what": "the alternative scenario was invalidated (invalidated by a 15m close 3,632.3 below 3,637.1 at 11:45 pm)",
+   "tier": "early",
+   "first_seen": "2026-12-21T18:21:14+00:00",
+   "why": "early: needs a second kind of sign, the same sign again, or one at a key area against the view, 30 min after the last read"
+  }
+ ],
  "attempted": "2026-12-21T18:02:18+00:00",
  "api": {
   "day": "2026-12-21",
