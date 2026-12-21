@@ -1,8 +1,68 @@
 {
- "last_check": "2026-12-21T10:21:17+00:00",
- "checked": "2026-12-21T10:00:00+00:00",
- "early_kinds": [],
- "carry": [],
+ "last_check": "2026-12-21T10:31:44+00:00",
+ "checked": "2026-12-21T10:15:00+00:00",
+ "early_kinds": [
+  "momentum fading",
+  "no new extreme",
+  "sweep"
+ ],
+ "carry": [
+  {
+   "key": "sweep-today's Asia low-20261221T1015",
+   "tier": "early",
+   "kind": "sweep",
+   "what": "swept today's Asia low 3,661.6 and closed back (RVOL 0.5)",
+   "dir": "up",
+   "range_pos": null,
+   "weakens": null,
+   "t": "2026-12-21T10:15:00+00:00",
+   "bar": 15,
+   "level": 3661.6001,
+   "strength": 0.5,
+   "near": true,
+   "atr": 14.203733630322565,
+   "market": "GOLD",
+   "first_seen": "2026-12-21T10:31:44+00:00"
+  },
+  {
+   "key": "fade-20261221T0945",
+   "tier": "early",
+   "kind": "momentum fading",
+   "what": "15m push up smaller or less efficient (3.4 -> 1.7 ATR, eff 0.78 -> 0.76)",
+   "dir": null,
+   "range_pos": null,
+   "weakens": "up",
+   "t": "2026-12-21T09:45:00+00:00",
+   "bar": 15,
+   "level": null,
+   "strength": null,
+   "near": true,
+   "atr": 14.203733630322565,
+   "market": "GOLD",
+   "first_seen": "2026-12-21T10:31:44+00:00",
+   "why": "early: needs a second kind of sign, the same sign again, or one at a key area against the view, 30 min after the last read",
+   "eligible_at": null
+  },
+  {
+   "key": "no-new-high-20261221T1015",
+   "tier": "early",
+   "kind": "no new extreme",
+   "what": "15m made a lower high 3,668.7 in a 1H uptrend",
+   "dir": null,
+   "range_pos": null,
+   "weakens": "up",
+   "t": "2026-12-21T10:15:00+00:00",
+   "bar": 15,
+   "level": 3668.7,
+   "strength": null,
+   "near": true,
+   "atr": 14.203733630322565,
+   "market": "GOLD",
+   "first_seen": "2026-12-21T10:31:44+00:00",
+   "why": "early: needs a second kind of sign, the same sign again, or one at a key area against the view, 30 min after the last read",
+   "eligible_at": null
+  }
+ ],
  "avoided": {
   "2026-12-16": {
    "early sign not yet confirmed": 34,
@@ -29,14 +89,32 @@
    "waiting for the minimum gap (kept for the next check)": 1
   },
   "2026-12-21": {
-   "early sign not yet confirmed": 20,
+   "early sign not yet confirmed": 21,
    "no new candle since the last check": 12,
-   "same development at an area just read": 10,
+   "same development at an area just read": 11,
    "waiting for the minimum gap (kept for the next check)": 3,
    "no material change since the last read": 2
   }
  },
- "open": [],
+ "open": [
+  {
+   "what": "swept today's Asia low 3,661.6 and closed back (RVOL 0.5)",
+   "tier": "early",
+   "first_seen": "2026-12-21T10:31:44+00:00"
+  },
+  {
+   "what": "15m push up smaller or less efficient (3.4 -> 1.7 ATR, eff 0.78 -> 0.76)",
+   "tier": "early",
+   "first_seen": "2026-12-21T10:31:44+00:00",
+   "why": "early: needs a second kind of sign, the same sign again, or one at a key area against the view, 30 min after the last read"
+  },
+  {
+   "what": "15m made a lower high 3,668.7 in a 1H uptrend",
+   "tier": "early",
+   "first_seen": "2026-12-21T10:31:44+00:00",
+   "why": "early: needs a second kind of sign, the same sign again, or one at a key area against the view, 30 min after the last read"
+  }
+ ],
  "attempted": "2026-12-21T10:02:11+00:00",
  "api": {
   "day": "2026-12-21",
