@@ -1,10 +1,29 @@
 {
- "last_check": "2026-12-21T18:51:20+00:00",
- "checked": "2026-12-21T18:30:00+00:00",
+ "last_check": "2026-12-21T19:02:22+00:00",
+ "checked": "2026-12-21T18:45:00+00:00",
  "early_kinds": [
-  "failed break"
+  "momentum fading"
  ],
  "carry": [
+  {
+   "key": "fade-20261221T1815",
+   "tier": "early",
+   "kind": "momentum fading",
+   "what": "15m push down smaller or less efficient (6.9 -> 2.9 ATR, eff 0.69 -> 0.13)",
+   "dir": null,
+   "range_pos": null,
+   "weakens": "down",
+   "t": "2026-12-21T18:15:00+00:00",
+   "bar": 15,
+   "level": null,
+   "strength": null,
+   "near": true,
+   "atr": 13.589900321763702,
+   "market": "GOLD",
+   "first_seen": "2026-12-21T19:02:22+00:00",
+   "why": "early: needs a second kind of sign, the same sign again, or one at a key area against the view, 30 min after the last read",
+   "eligible_at": null
+  },
   {
    "key": "15m-failed-20261221T1800",
    "tier": "early",
@@ -22,7 +41,8 @@
    "market": "GOLD",
    "first_seen": "2026-12-21T18:51:20+00:00",
    "why": "early: needs a second kind of sign, the same sign again, or one at a key area against the view, 30 min after the last read",
-   "eligible_at": null
+   "eligible_at": null,
+   "carried": true
   }
  ],
  "avoided": {
@@ -51,7 +71,7 @@
    "waiting for the minimum gap (kept for the next check)": 1
   },
   "2026-12-21": {
-   "early sign not yet confirmed": 45,
+   "early sign not yet confirmed": 46,
    "no new candle since the last check": 20,
    "same development at an area just read": 65,
    "waiting for the minimum gap (kept for the next check)": 3,
@@ -59,6 +79,12 @@
   }
  },
  "open": [
+  {
+   "what": "15m push down smaller or less efficient (6.9 -> 2.9 ATR, eff 0.69 -> 0.13)",
+   "tier": "early",
+   "first_seen": "2026-12-21T19:02:22+00:00",
+   "why": "early: needs a second kind of sign, the same sign again, or one at a key area against the view, 30 min after the last read"
+  },
   {
    "what": "15m break down through 3,637.1 failed (inside a 15m range)",
    "tier": "early",
