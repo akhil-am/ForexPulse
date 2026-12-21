@@ -2,9 +2,9 @@
  "asset": "Gold",
  "symbol": "GC=F",
  "source": "bridge GC=F 1h/15m, completed candles",
- "updated": "2026-12-21T15:31:42+00:00",
- "last_candle": "2026-12-21T15:15:00+00:00",
- "price": 3636.39990234375,
+ "updated": "2026-12-21T15:51:17+00:00",
+ "last_candle": "2026-12-21T15:30:00+00:00",
+ "price": 3636.199951171875,
  "zones": {
   "GOLD-1H-FVG-bear-20261214T0100Z": {
    "tf": "1H",
@@ -220,7 +220,7 @@
    "first_seen": "2026-12-18T07:02:20+00:00",
    "state": "touched 1x, 64% in",
    "displacement": false,
-   "rvol": 0.7,
+   "rvol": 0.8,
    "history": [
     [
      "2026-12-18T07:02:20+00:00",
@@ -400,7 +400,7 @@
    "first_seen": "2026-12-17T03:02:17+00:00",
    "state": "touched 1x, 100% in, far edge swept",
    "displacement": false,
-   "rvol": 0.6,
+   "rvol": 0.8,
    "history": [
     [
      "2026-12-17T03:02:17+00:00",
@@ -434,7 +434,7 @@
    "first_seen": "2026-12-18T07:02:20+00:00",
    "state": "touched 3x, 48% in",
    "displacement": false,
-   "rvol": 0.7,
+   "rvol": 0.8,
    "history": [
     [
      "2026-12-18T07:02:20+00:00",
@@ -1605,7 +1605,7 @@
     "dir": "down",
     "level": 3644.199951171875,
     "t": "2026-12-21T11:00:00+00:00",
-    "vol": 1.9,
+    "vol": 2.2,
     "disp": false,
     "failed": null
    }
@@ -1994,7 +1994,7 @@
   }
  ],
  "measures_now": {
-  "t": "2026-12-21T15:31:42+00:00",
+  "t": "2026-12-21T15:51:17+00:00",
   "leg_1h": {
    "dir": "down",
    "atr": 3.6,
@@ -2008,21 +2008,21 @@
    "vol": 3.1
   },
   "effort": {
-   "vol": 3.3,
-   "body": 1.1,
-   "progress": 3.8,
-   "per_vol": 1.45
+   "vol": 3.0,
+   "body": 0.9,
+   "progress": 2.6,
+   "per_vol": 0.68
   },
   "regime": {
    "1H": "consolidating",
    "15m": "mixed"
   },
-  "flow": 3.3,
+  "flow": 2.4,
   "pressure_tests": 0
  },
  "freshness": {
-  "last_candle_end": "2026-12-21T15:30+00:00",
-  "age_minutes": 1,
+  "last_candle_end": "2026-12-21T15:45+00:00",
+  "age_minutes": 6,
   "missing_24h": 0,
   "duplicates": 0,
   "volume": true,
@@ -4499,9 +4499,9 @@
    "status": "open",
    "thesis": "T20261221-1451-1H",
    "revision": 0,
-   "checked_to": "2026-12-21T15:15:00+00:00",
+   "checked_to": "2026-12-21T15:30:00+00:00",
    "straddle": "the 15m candle to 8:30 pm was forming at the read: its close counted, its range not",
-   "bars": 2,
+   "bars": 3,
    "best": 0.97
   },
   {
@@ -4529,18 +4529,13 @@
    "status": "open",
    "thesis": null,
    "revision": null,
-   "checked_to": "2026-12-21T15:15:00+00:00",
+   "checked_to": "2026-12-21T15:30:00+00:00",
    "straddle": "the 15m candle to 8:30 pm was forming at the read: its close counted, its range not",
-   "bars": 2,
+   "bars": 3,
    "best": 0.0
   }
  ],
  "narrative": [
-  {
-   "key": "pending-near-2026-12-21T08:51:26+00:00-15m close below London low",
-   "t": "2026-12-21T09:02:12+00:00",
-   "text": "[early] price is at the pending level 3,657.9 (15m close below London low)"
-  },
   {
    "key": "pressure-low-3664.30-20261221T09",
    "t": "2026-12-21T09:21:21+00:00",
@@ -4835,6 +4830,11 @@
    "key": "read-2026-12-21T14:51:33+00:00",
    "t": "2026-12-21T14:51:33+00:00",
    "text": "AI read: Bearish Slight, emerging opposing pressure, thesis T20261221-1451-1H new, Bears deteriorating - primary: Corrective bounce into 15m bear OB 3,654.3-3,665.5 rejects, resuming downward pressure toward 3,632.7"
+  },
+  {
+   "key": "pending-near-2026-12-21T14:51:33+00:00-15m close below weekly low sweep",
+   "t": "2026-12-21T15:51:17+00:00",
+   "text": "[early] price is at the pending level 3,632.7 (15m close below weekly low sweep)"
   }
  ],
  "theses": [
@@ -6068,9 +6068,9 @@
    "kind": "low",
    "t": "2026-12-21T14:30:00+00:00",
    "outcome": "rejected",
-   "away": 0.6,
+   "away": 0.5,
    "closes_beyond": 0,
-   "bars": 3
+   "bars": 4
   }
  ]
 }
