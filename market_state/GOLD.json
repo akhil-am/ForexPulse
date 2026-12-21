@@ -2,8 +2,8 @@
  "asset": "Gold",
  "symbol": "GC=F",
  "source": "bridge GC=F 1h/15m, completed candles",
- "updated": "2026-12-21T14:21:22+00:00",
- "last_candle": "2026-12-21T14:00:00+00:00",
+ "updated": "2026-12-21T14:31:51+00:00",
+ "last_candle": "2026-12-21T14:15:00+00:00",
  "price": 3641.300048828125,
  "zones": {
   "GOLD-1H-FVG-bear-20261214T0100Z": {
@@ -1998,7 +1998,7 @@
   }
  ],
  "measures_now": {
-  "t": "2026-12-21T14:21:22+00:00",
+  "t": "2026-12-21T14:31:51+00:00",
   "leg_1h": {
    "dir": "down",
    "atr": 3.6,
@@ -2012,21 +2012,21 @@
    "vol": 5.2
   },
   "effort": {
-   "vol": 2.2,
-   "body": 2.9,
-   "progress": 3.4,
-   "per_vol": null
+   "vol": 2.1,
+   "body": 2.6,
+   "progress": 2.7,
+   "per_vol": 0.95
   },
   "regime": {
    "1H": "consolidating",
    "15m": "mixed"
   },
-  "flow": 2.2,
+  "flow": 3.0,
   "pressure_tests": 0
  },
  "freshness": {
-  "last_candle_end": "2026-12-21T14:15+00:00",
-  "age_minutes": 6,
+  "last_candle_end": "2026-12-21T14:30+00:00",
+  "age_minutes": 1,
   "missing_24h": 0,
   "duplicates": 0,
   "volume": true,
@@ -4468,8 +4468,12 @@
    "status": "open",
    "thesis": "T20261221-0302-1H",
    "revision": 13,
-   "checked_to": "2026-12-21T14:00:00+00:00",
-   "straddle": "the 15m candle to 7:45 pm was forming at the read: its close counted, its range not"
+   "checked_to": "2026-12-21T14:15:00+00:00",
+   "straddle": "the 15m candle to 7:45 pm was forming at the read: its close counted, its range not",
+   "bars": 1,
+   "touch": "2026-12-21T14:15:00+00:00",
+   "touch_after": [],
+   "best": 0.65
   }
  ],
  "narrative": [
@@ -5999,10 +6003,10 @@
    "level": 3644.199951171875,
    "kind": "low",
    "t": "2026-12-21T13:45:00+00:00",
-   "outcome": "rejected",
+   "outcome": "accepted",
    "away": -0.5,
-   "closes_beyond": 1,
-   "bars": 1
+   "closes_beyond": 2,
+   "bars": 2
   }
  ]
 }
