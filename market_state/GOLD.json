@@ -2,9 +2,9 @@
  "asset": "Gold",
  "symbol": "GC=F",
  "source": "bridge GC=F 1h/15m, completed candles",
- "updated": "2026-12-22T08:02:13+00:00",
+ "updated": "2026-12-22T08:11:25+00:00",
  "last_candle": "2026-12-22T07:45:00+00:00",
- "price": 3611.39990234375,
+ "price": 3612.39990234375,
  "zones": {
   "GOLD-1H-FVG-bear-20261214T0100Z": {
    "tf": "1H",
@@ -1631,11 +1631,11 @@
   },
   {
    "tf": "4H",
-   "kind": "IFVG",
-   "side": "bull",
-   "lo": 3591.942380091514,
-   "hi": 3640.522952783725,
-   "failed": "2026-11-27T11:00:00+00:00",
+   "kind": "breaker",
+   "side": "bear",
+   "lo": 3632.699951171875,
+   "hi": 3667.199951171875,
+   "failed": "2026-12-21T23:00:00+00:00",
    "retested": true
   }
  ],
@@ -1966,7 +1966,7 @@
   }
  ],
  "measures_now": {
-  "t": "2026-12-22T08:02:13+00:00",
+  "t": "2026-12-22T08:11:25+00:00",
   "leg_1h": {
    "dir": "up",
    "atr": 1.9,
@@ -1982,8 +1982,8 @@
   "effort": {
    "vol": 0.9,
    "body": 1.0,
-   "progress": 1.7,
-   "per_vol": 3.03
+   "progress": 1.5,
+   "per_vol": 2.79
   },
   "regime": {
    "1H": "mixed",
@@ -1994,7 +1994,7 @@
  },
  "freshness": {
   "last_candle_end": "2026-12-22T08:00+00:00",
-  "age_minutes": 2,
+  "age_minutes": 11,
   "missing_24h": 0,
   "duplicates": 0,
   "volume": true,
@@ -6321,7 +6321,7 @@
    "kind": "low",
    "t": "2026-12-22T07:00:00+00:00",
    "outcome": "rejected",
-   "away": 0.5,
+   "away": 0.6,
    "closes_beyond": 0,
    "bars": 3
   }
