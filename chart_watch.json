@@ -1,8 +1,49 @@
 {
- "last_check": "2026-12-22T01:51:15+00:00",
- "checked": "2026-12-22T01:30:00+00:00",
- "early_kinds": [],
- "carry": [],
+ "last_check": "2026-12-22T02:02:22+00:00",
+ "checked": "2026-12-22T01:45:00+00:00",
+ "early_kinds": [
+  "regime change"
+ ],
+ "carry": [
+  {
+   "key": "reject-GOLD-15m-OB-bull-20261222T0100Z-20261222T0115",
+   "tier": "significant",
+   "kind": "rejection",
+   "what": "rejected from the 15m bull OB 3,620.3-3,632.2 (+1.2 ATR away)",
+   "dir": "up",
+   "range_pos": null,
+   "weakens": null,
+   "t": "2026-12-22T01:15:00+00:00",
+   "bar": 15,
+   "level": 3626.25,
+   "strength": 1.2,
+   "near": true,
+   "atr": 12.86263135572589,
+   "market": "GOLD",
+   "first_seen": "2026-12-22T02:02:22+00:00",
+   "why": "significant: 20 min after the last read",
+   "eligible_at": "2026-12-22T02:11:15+00:00"
+  },
+  {
+   "key": "regime-1H-mixed-trending-20261222",
+   "tier": "early",
+   "kind": "regime change",
+   "what": "1H regime reading mixed -> trending",
+   "dir": null,
+   "range_pos": null,
+   "weakens": null,
+   "t": "2026-12-22T01:45:00+00:00",
+   "bar": 15,
+   "level": null,
+   "strength": null,
+   "near": true,
+   "atr": 12.86263135572589,
+   "market": "GOLD",
+   "first_seen": "2026-12-22T02:02:22+00:00",
+   "why": "early: needs a second kind of sign, the same sign again, or one at a key area against the view, 30 min after the last read",
+   "eligible_at": null
+  }
+ ],
  "avoided": {
   "2026-12-16": {
    "early sign not yet confirmed": 34,
@@ -38,10 +79,25 @@
   "2026-12-22": {
    "no new candle since the last check": 1,
    "early sign not yet confirmed": 3,
-   "same development at an area just read": 3
+   "same development at an area just read": 3,
+   "waiting for the minimum gap (kept for the next check)": 1
   }
  },
- "open": [],
+ "open": [
+  {
+   "what": "rejected from the 15m bull OB 3,620.3-3,632.2 (+1.2 ATR away)",
+   "tier": "significant",
+   "first_seen": "2026-12-22T02:02:22+00:00",
+   "why": "significant: 20 min after the last read",
+   "eligible_at": "2026-12-22T02:11:15+00:00"
+  },
+  {
+   "what": "1H regime reading mixed -> trending",
+   "tier": "early",
+   "first_seen": "2026-12-22T02:02:22+00:00",
+   "why": "early: needs a second kind of sign, the same sign again, or one at a key area against the view, 30 min after the last read"
+  }
+ ],
  "attempted": "2026-12-22T01:51:15+00:00",
  "api": {
   "day": "2026-12-22",
