@@ -2,9 +2,9 @@
  "asset": "Gold",
  "symbol": "GC=F",
  "source": "bridge GC=F 1h/15m, completed candles",
- "updated": "2026-12-22T05:21:34+00:00",
- "last_candle": "2026-12-22T05:00:00+00:00",
- "price": 3615.89990234375,
+ "updated": "2026-12-22T05:31:44+00:00",
+ "last_candle": "2026-12-22T05:15:00+00:00",
+ "price": 3621.60009765625,
  "zones": {
   "GOLD-1H-FVG-bear-20261214T0100Z": {
    "tf": "1H",
@@ -482,16 +482,38 @@
    "tf": "15m",
    "kind": "FVG",
    "side": "bear",
-   "lo": 3616.8999,
+   "lo": 3619.8999,
    "hi": 3630.0,
    "created": "2026-12-22T03:45:00+00:00",
    "first_seen": "2026-12-22T05:21:34+00:00",
-   "state": "fresh",
+   "state": "touched 1x, 41% in",
    "displacement": false,
    "rvol": 0.5,
    "history": [
     [
      "2026-12-22T05:21:34+00:00",
+     "fresh"
+    ],
+    [
+     "2026-12-22T05:31:44+00:00",
+     "touched 1x, 41% in"
+    ]
+   ]
+  },
+  "GOLD-15m-FVG-bear-20261222T0500Z": {
+   "tf": "15m",
+   "kind": "FVG",
+   "side": "bear",
+   "lo": 3624.0,
+   "hi": 3626.7,
+   "created": "2026-12-22T05:00:00+00:00",
+   "first_seen": "2026-12-22T05:31:44+00:00",
+   "state": "fresh",
+   "displacement": false,
+   "rvol": 1.0,
+   "history": [
+    [
+     "2026-12-22T05:31:44+00:00",
      "fresh"
     ]
    ]
@@ -1626,6 +1648,12 @@
    "kind": "high",
    "status": "untaken"
   },
+  "GOLD-EQL-1H-20261222T0100Z": {
+   "name": "equal lows 1H",
+   "level": 3620.3,
+   "kind": "low",
+   "status": "swept 2026-12-22T05:15:00+00:00"
+  },
   "GOLD-EQH-4H-20261220T2300Z": {
    "name": "equal highs 4H",
    "level": 3708.0,
@@ -1683,7 +1711,7 @@
     "dir": "down",
     "level": 3625.0,
     "t": "2026-12-22T05:00:00+00:00",
-    "vol": 0.7,
+    "vol": 1.0,
     "disp": false,
     "failed": null
    }
@@ -2036,7 +2064,7 @@
   }
  ],
  "measures_now": {
-  "t": "2026-12-22T05:21:34+00:00",
+  "t": "2026-12-22T05:31:44+00:00",
   "leg_1h": {
    "dir": "down",
    "atr": 2.1,
@@ -2051,20 +2079,20 @@
   },
   "effort": {
    "vol": 0.9,
-   "body": 1.3,
-   "progress": 2.1,
-   "per_vol": 1.52
+   "body": 1.2,
+   "progress": 1.8,
+   "per_vol": 2.2
   },
   "regime": {
    "1H": "trending",
    "15m": "consolidating"
   },
-  "flow": 0.9,
+  "flow": 0.8,
   "pressure_tests": 1
  },
  "freshness": {
-  "last_candle_end": "2026-12-22T05:15+00:00",
-  "age_minutes": 6,
+  "last_candle_end": "2026-12-22T05:30+00:00",
+  "age_minutes": 1,
   "missing_24h": 4,
   "duplicates": 0,
   "volume": true,
@@ -4592,14 +4620,15 @@
    "status": "open",
    "thesis": null,
    "revision": null,
-   "checked_to": "2026-12-22T05:00:00+00:00",
+   "checked_to": "2026-12-22T05:15:00+00:00",
    "straddle": "the 15m candle to 10:15 am was forming at the read: its close counted, its range not",
-   "bars": 2,
+   "bars": 3,
    "touch": "2026-12-22T04:45:00+00:00",
    "touch_after": [
-    3615.89990234375
+    3615.89990234375,
+    3621.60009765625
    ],
-   "best": 0.02
+   "best": 0.44
   },
   {
    "id": "2026-12-22T04:31:39+00:00-0",
@@ -4657,8 +4686,12 @@
    "status": "open",
    "thesis": "T20261222-0502-15m",
    "revision": 0,
-   "checked_to": "2026-12-22T05:00:00+00:00",
-   "straddle": "the 15m candle to 10:45 am was forming at the read: its close counted, its range not"
+   "checked_to": "2026-12-22T05:15:00+00:00",
+   "straddle": "the 15m candle to 10:45 am was forming at the read: its close counted, its range not",
+   "bars": 1,
+   "touch": "2026-12-22T05:15:00+00:00",
+   "touch_after": [],
+   "best": 0.0
   },
   {
    "id": "2026-12-22T05:02:16+00:00-1",
@@ -4685,21 +4718,15 @@
    "status": "open",
    "thesis": null,
    "revision": null,
-   "checked_to": "2026-12-22T05:00:00+00:00",
-   "straddle": "the 15m candle to 10:45 am was forming at the read: its close counted, its range not"
+   "checked_to": "2026-12-22T05:15:00+00:00",
+   "straddle": "the 15m candle to 10:45 am was forming at the read: its close counted, its range not",
+   "bars": 1,
+   "touch": "2026-12-22T05:15:00+00:00",
+   "touch_after": [],
+   "best": 0.7
   }
  ],
  "narrative": [
-  {
-   "key": "sweep-yesterday's low-20261222T0130",
-   "t": "2026-12-22T01:51:15+00:00",
-   "text": "[early] swept yesterday's low 3,628.8 and closed back (RVOL 1.5) (inside a 15m range)"
-  },
-  {
-   "key": "sweep-last week's low-20261222T0130",
-   "t": "2026-12-22T01:51:15+00:00",
-   "text": "[early] swept last week's low 3,632.7 and closed back (RVOL 1.5) (inside a 15m range)"
-  },
   {
    "key": "disp-bull-20261222T0130",
    "t": "2026-12-22T01:51:15+00:00",
@@ -4976,6 +5003,11 @@
    "text": "thesis T20261222-0431-15m fulfilled: reached its objective 3,616.3 in the 15m candle to 10:30 am"
   },
   {
+   "key": "liq-equal lows 1H-20261222T0500",
+   "t": "2026-12-22T05:00:00+00:00",
+   "text": "took equal lows 1H 3,620.3, then rejected"
+  },
+  {
    "key": "pressure-high-3646.40-20261222T04",
    "t": "2026-12-22T05:02:16+00:00",
    "text": "[early] 4 of the last 8 15m candles tested the 1H protected high 3,646.4"
@@ -4989,6 +5021,11 @@
    "key": "15m-CHoCH-down-20261222T0500",
    "t": "2026-12-22T05:21:34+00:00",
    "text": "[early] 15m CHoCH down through 3,625.0 (inside a 15m range)"
+  },
+  {
+   "key": "sweep-equal lows 1H-20261222T0515",
+   "t": "2026-12-22T05:31:44+00:00",
+   "text": "[early] swept equal lows 1H 3,620.3 and closed back (RVOL 0.5) (inside a 15m range)"
   }
  ],
  "theses": [
@@ -6230,6 +6267,16 @@
    "away": 0.2,
    "closes_beyond": 2,
    "bars": 4
+  },
+  {
+   "name": "equal lows 1H",
+   "level": 3620.300048828125,
+   "kind": "low",
+   "t": "2026-12-22T05:00:00+00:00",
+   "outcome": "rejected",
+   "away": 0.2,
+   "closes_beyond": 1,
+   "bars": 1
   }
  ]
 }
