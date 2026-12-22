@@ -13592,6 +13592,89 @@
   "ref": {
    "Gold": 3603.3
   },
+  "out": {},
+  "review": {
+   "scenarios": {
+    "2026-12-22T10:02:21+00:00-0": {
+     "role": "primary",
+     "dir": "down",
+     "status": "open",
+     "area": null,
+     "stalled": false
+    },
+    "2026-12-22T10:02:21+00:00-1": {
+     "role": "alternative",
+     "dir": "up",
+     "status": "open",
+     "area": null,
+     "stalled": false
+    }
+   }
+  }
+ },
+ {
+  "id": "chart|2026-12-22T10:21:41+00:00",
+  "t": "2026-12-22T10:21:41+00:00",
+  "day": "day|2026-12-22T10:01:51+00:00",
+  "trigger": "GOLD pending condition met: 15m close below London low",
+  "tier": "decisive technical event",
+  "strategy": "3",
+  "bias": {
+   "Gold": "down"
+  },
+  "strength": {
+   "Gold": "slight"
+  },
+  "assessment": {
+   "Gold": {
+    "structure": "Bearish",
+    "pressure": "Bearish",
+    "stage": "failed transition",
+    "regime": "trending",
+    "evidence": "moderate",
+    "control": "Bears",
+    "control_trend": "steady",
+    "momentum": "moderate",
+    "efficiency": "improving",
+    "opposing": "none",
+    "vulnerability": "low",
+    "continuation": "moderate"
+   }
+  },
+  "usage": {
+   "prompt": 15482,
+   "cached": 0,
+   "answer": 1376,
+   "thinking": 590,
+   "seconds": 13.7
+  },
+  "data_age": {
+   "Gold": 6
+  },
+  "timing": {
+   "data_age_min": 6,
+   "detected_after_close_min": 7,
+   "waited_min": 0,
+   "gemini_s": 13.7
+  },
+  "feed": {
+   "Gold": "live"
+  },
+  "thesis": {
+   "Gold": {
+    "id": "T20261222-1002-15m",
+    "verdict": "maintained"
+   }
+  },
+  "flags": {
+   "Gold": [
+    "cites 3,600.0, which is not in the facts"
+   ]
+  },
+  "rejected": [],
+  "ref": {
+   "Gold": 3602.7
+  },
   "out": {}
  }
 ]
