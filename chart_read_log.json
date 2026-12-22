@@ -12003,6 +12003,9 @@
    },
    "4h": {
     "Gold": -0.18
+   },
+   "24h": {
+    "Gold": -0.53
    }
   },
   "review": {
@@ -13922,6 +13925,12 @@
      "area": null,
      "stalled": false
     }
+   },
+   "stage": {
+    "stage": "emerging opposing pressure",
+    "pressure": "Neutral",
+    "verdict": "not confirmed within 12h",
+    "checked": "2026-12-22T23:21:24+00:00"
    }
   }
  },
@@ -14786,7 +14795,7 @@
     "2026-12-22T17:25:47+00:00-1": {
      "role": "alternative",
      "dir": "down",
-     "status": "open",
+     "status": "invalidated",
      "area": null,
      "stalled": false
     }
@@ -14876,7 +14885,7 @@
     "2026-12-22T17:31:43+00:00-1": {
      "role": "alternative",
      "dir": "down",
-     "status": "open",
+     "status": "invalidated",
      "area": null,
      "stalled": false
     }
@@ -15042,7 +15051,7 @@
     "2026-12-22T19:31:46+00:00-1": {
      "role": "alternative",
      "dir": "down",
-     "status": "open",
+     "status": "invalidated",
      "area": "observed",
      "stalled": false
     }
@@ -15205,14 +15214,14 @@
     "2026-12-22T21:02:31+00:00-0": {
      "role": "primary",
      "dir": "up",
-     "status": "open",
+     "status": "fulfilled",
      "area": null,
      "stalled": false
     },
     "2026-12-22T21:02:31+00:00-1": {
      "role": "alternative",
      "dir": "down",
-     "status": "open",
+     "status": "invalidated",
      "area": null,
      "stalled": false
     }
@@ -15286,14 +15295,14 @@
     "2026-12-22T21:51:17+00:00-0": {
      "role": "primary",
      "dir": "up",
-     "status": "open",
+     "status": "fulfilled",
      "area": null,
      "stalled": false
     },
     "2026-12-22T21:51:17+00:00-1": {
      "role": "alternative",
      "dir": "down",
-     "status": "open",
+     "status": "invalidated",
      "area": null,
      "stalled": false
     }
@@ -15362,6 +15371,80 @@
   ],
   "ref": {
    "Gold": 3615.8
+  },
+  "out": {},
+  "review": {
+   "scenarios": {
+    "2026-12-22T22:21:43+00:00-0": {
+     "role": "primary",
+     "dir": "up",
+     "status": "fulfilled",
+     "area": null,
+     "stalled": false
+    }
+   }
+  }
+ },
+ {
+  "id": "chart|2026-12-22T23:21:24+00:00",
+  "t": "2026-12-22T23:21:24+00:00",
+  "day": "day|2026-12-22T23:02:06+00:00",
+  "trigger": "GOLD pending condition met: 15m close above swing high; GOLD the primary scenario reached its objective (reached its objective 3,620.8 in the 15m candle to 4:45 am): what follows decides; GOLD 15m BOS up with the 1H trend",
+  "tier": "significant technical event",
+  "strategy": "3",
+  "bias": {
+   "Gold": "up"
+  },
+  "strength": {
+   "Gold": "slight"
+  },
+  "assessment": {
+   "Gold": {
+    "structure": "Bullish",
+    "pressure": "Bullish",
+    "stage": "established",
+    "regime": "consolidating",
+    "evidence": "moderate",
+    "control": "Bulls",
+    "control_trend": "steady",
+    "momentum": "moderate",
+    "efficiency": "improving",
+    "opposing": "none",
+    "vulnerability": "low",
+    "continuation": "moderate"
+   }
+  },
+  "usage": {
+   "prompt": 15798,
+   "cached": 0,
+   "answer": 816,
+   "thinking": 495,
+   "seconds": 10.6
+  },
+  "data_age": {
+   "Gold": 6
+  },
+  "timing": {
+   "data_age_min": 6,
+   "detected_after_close_min": 6,
+   "waited_min": 0,
+   "gemini_s": 10.6
+  },
+  "feed": {
+   "Gold": "live"
+  },
+  "thesis": {
+   "Gold": {
+    "id": "T20261222-2321-15m",
+    "verdict": "new"
+   }
+  },
+  "flags": {
+   "Gold": []
+  },
+  "rejected": [],
+  "ref": {
+   "Gold": 3620.4
   },
   "out": {}
  }
