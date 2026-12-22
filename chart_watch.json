@@ -1,8 +1,30 @@
 {
- "last_check": "2026-12-22T22:02:22+00:00",
- "checked": "2026-12-22T21:30:00+00:00",
- "early_kinds": [],
- "carry": [],
+ "last_check": "2026-12-22T22:11:26+00:00",
+ "checked": "2026-12-22T21:45:00+00:00",
+ "early_kinds": [
+  "pending near"
+ ],
+ "carry": [
+  {
+   "key": "pending-near-2026-12-22T21:51:17+00:00-15m close above 15m swing high",
+   "tier": "early",
+   "kind": "pending near",
+   "what": "price is at the pending level 3,617.1 (15m close above 15m swing high)",
+   "dir": null,
+   "range_pos": null,
+   "weakens": null,
+   "t": "2026-12-22T21:45:00+00:00",
+   "bar": 15,
+   "level": 3617.1,
+   "strength": null,
+   "near": true,
+   "atr": 13.715889043150693,
+   "market": "GOLD",
+   "first_seen": "2026-12-22T22:11:26+00:00",
+   "why": "early: needs a second kind of sign, the same sign again, or one at a key area against the view, 30 min after the last read",
+   "eligible_at": null
+  }
+ ],
  "avoided": {
   "2026-12-16": {
    "early sign not yet confirmed": 34,
@@ -37,13 +59,20 @@
   },
   "2026-12-22": {
    "no new candle since the last check": 26,
-   "early sign not yet confirmed": 47,
+   "early sign not yet confirmed": 48,
    "same development at an area just read": 28,
    "waiting for the minimum gap (kept for the next check)": 3,
    "no material change since the last read": 1
   }
  },
- "open": [],
+ "open": [
+  {
+   "what": "price is at the pending level 3,617.1 (15m close above 15m swing high)",
+   "tier": "early",
+   "first_seen": "2026-12-22T22:11:26+00:00",
+   "why": "early: needs a second kind of sign, the same sign again, or one at a key area against the view, 30 min after the last read"
+  }
+ ],
  "attempted": "2026-12-22T21:51:17+00:00",
  "api": {
   "day": "2026-12-22",
@@ -581,10 +610,10 @@
  ],
  "feed": {
   "configured": "bridge",
-  "mode": "live",
-  "why": "the newest candle lacks a minute: waiting for it",
-  "since": "2026-12-22T08:51:20+00:00",
-  "checked": "2026-12-22T22:02:22+00:00",
+  "mode": "delayed",
+  "why": "newest bar ended 22 Dec 21:59 UTC: not live",
+  "since": "2026-12-22T22:11:26+00:00",
+  "checked": "2026-12-22T22:11:26+00:00",
   "last_live": "2026-12-22T22:02:22+00:00"
  }
 }
