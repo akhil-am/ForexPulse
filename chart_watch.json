@@ -1,8 +1,70 @@
 {
- "last_check": "2026-12-22T03:41:11+00:00",
- "checked": "2026-12-22T03:15:00+00:00",
- "early_kinds": [],
- "carry": [],
+ "last_check": "2026-12-22T03:51:37+00:00",
+ "checked": "2026-12-22T03:30:00+00:00",
+ "early_kinds": [
+  "failed break",
+  "momentum fading",
+  "no new extreme"
+ ],
+ "carry": [
+  {
+   "key": "15m-failed-20261222T0315",
+   "tier": "early",
+   "kind": "failed break",
+   "what": "15m break up through 3,636.0 failed (inside a 15m range)",
+   "dir": "down",
+   "range_pos": null,
+   "weakens": null,
+   "t": "2026-12-22T03:30:00+00:00",
+   "bar": 15,
+   "level": 3636.0,
+   "strength": null,
+   "near": true,
+   "atr": 12.69387197317404,
+   "market": "GOLD",
+   "first_seen": "2026-12-22T03:51:37+00:00",
+   "why": "early: needs a second kind of sign, the same sign again, or one at a key area against the view, 30 min after the last read",
+   "eligible_at": null
+  },
+  {
+   "key": "fade-20261222T0300",
+   "tier": "early",
+   "kind": "momentum fading",
+   "what": "15m push down smaller or less efficient (5.0 -> 2.0 ATR, eff 0.75 -> 0.1)",
+   "dir": null,
+   "range_pos": null,
+   "weakens": "down",
+   "t": "2026-12-22T03:00:00+00:00",
+   "bar": 15,
+   "level": null,
+   "strength": null,
+   "near": true,
+   "atr": 12.69387197317404,
+   "market": "GOLD",
+   "first_seen": "2026-12-22T03:51:37+00:00",
+   "why": "early: needs a second kind of sign, the same sign again, or one at a key area against the view, 30 min after the last read",
+   "eligible_at": null
+  },
+  {
+   "key": "no-new-low-20261222T0330",
+   "tier": "early",
+   "kind": "no new extreme",
+   "what": "15m made a higher low 3,625.0 in a 1H downtrend",
+   "dir": null,
+   "range_pos": null,
+   "weakens": "down",
+   "t": "2026-12-22T03:30:00+00:00",
+   "bar": 15,
+   "level": 3625.0,
+   "strength": null,
+   "near": true,
+   "atr": 12.69387197317404,
+   "market": "GOLD",
+   "first_seen": "2026-12-22T03:51:37+00:00",
+   "why": "early: needs a second kind of sign, the same sign again, or one at a key area against the view, 30 min after the last read",
+   "eligible_at": null
+  }
+ ],
  "avoided": {
   "2026-12-16": {
    "early sign not yet confirmed": 34,
@@ -37,12 +99,31 @@
   },
   "2026-12-22": {
    "no new candle since the last check": 3,
-   "early sign not yet confirmed": 9,
+   "early sign not yet confirmed": 10,
    "same development at an area just read": 10,
    "waiting for the minimum gap (kept for the next check)": 1
   }
  },
- "open": [],
+ "open": [
+  {
+   "what": "15m break up through 3,636.0 failed (inside a 15m range)",
+   "tier": "early",
+   "first_seen": "2026-12-22T03:51:37+00:00",
+   "why": "early: needs a second kind of sign, the same sign again, or one at a key area against the view, 30 min after the last read"
+  },
+  {
+   "what": "15m push down smaller or less efficient (5.0 -> 2.0 ATR, eff 0.75 -> 0.1)",
+   "tier": "early",
+   "first_seen": "2026-12-22T03:51:37+00:00",
+   "why": "early: needs a second kind of sign, the same sign again, or one at a key area against the view, 30 min after the last read"
+  },
+  {
+   "what": "15m made a higher low 3,625.0 in a 1H downtrend",
+   "tier": "early",
+   "first_seen": "2026-12-22T03:51:37+00:00",
+   "why": "early: needs a second kind of sign, the same sign again, or one at a key area against the view, 30 min after the last read"
+  }
+ ],
  "attempted": "2026-12-22T03:31:44+00:00",
  "api": {
   "day": "2026-12-22",
@@ -663,20 +744,7 @@
    "commit": "ceae642c1e1473e8a46a5a2ebdd56250d84e443e"
   }
  },
- "bypass_levels": [
-  {
-   "level": 3636.5,
-   "side": "below",
-   "t": "2026-12-22T00:51:19+00:00",
-   "why": "pending condition met"
-  },
-  {
-   "level": 3636.5,
-   "side": "below",
-   "t": "2026-12-22T00:51:19+00:00",
-   "why": "primary invalidated"
-  }
- ],
+ "bypass_levels": [],
  "bypasses": [
   "2026-12-21T23:31:48+00:00",
   "2026-12-22T00:51:19+00:00"
