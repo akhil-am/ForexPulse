@@ -1,8 +1,89 @@
 {
- "last_check": "2026-12-22T04:11:22+00:00",
- "checked": "2026-12-22T03:45:00+00:00",
- "early_kinds": [],
- "carry": [],
+ "last_check": "2026-12-22T04:21:25+00:00",
+ "checked": "2026-12-22T04:00:00+00:00",
+ "early_kinds": [
+  "15m shift",
+  "pending near",
+  "sweep"
+ ],
+ "carry": [
+  {
+   "key": "15m-CHoCH-down-20261222T0400",
+   "tier": "early",
+   "kind": "15m shift",
+   "what": "15m CHoCH down through 3,625.0 (inside a 15m range)",
+   "dir": "down",
+   "range_pos": null,
+   "weakens": null,
+   "t": "2026-12-22T04:00:00+00:00",
+   "bar": 15,
+   "level": 3625.0,
+   "strength": null,
+   "near": true,
+   "atr": 13.158591915938397,
+   "market": "GOLD",
+   "first_seen": "2026-12-22T04:21:25+00:00",
+   "why": "early: needs a second kind of sign, the same sign again, or one at a key area against the view, 30 min after the last read",
+   "eligible_at": null
+  },
+  {
+   "key": "sweep-equal lows 1H-20261222T0400",
+   "tier": "early",
+   "kind": "sweep",
+   "what": "swept equal lows 1H 3,620.3 and closed back (RVOL 0.8) (inside a 15m range)",
+   "dir": "up",
+   "range_pos": null,
+   "weakens": null,
+   "t": "2026-12-22T04:00:00+00:00",
+   "bar": 15,
+   "level": 3620.3,
+   "strength": 0.8,
+   "near": true,
+   "atr": 13.158591915938397,
+   "market": "GOLD",
+   "first_seen": "2026-12-22T04:21:25+00:00",
+   "why": "early: needs a second kind of sign, the same sign again, or one at a key area against the view, 30 min after the last read",
+   "eligible_at": null
+  },
+  {
+   "key": "reject-GOLD-15m-FVG-bear-20261222T0330Z-20261222T0345",
+   "tier": "significant",
+   "kind": "rejection",
+   "what": "rejected from the 15m bear FVG 3,631.8-3,633.5 (+1.0 ATR away)",
+   "dir": "down",
+   "range_pos": null,
+   "weakens": null,
+   "t": "2026-12-22T03:45:00+00:00",
+   "bar": 15,
+   "level": 3632.65,
+   "strength": 1.0,
+   "near": true,
+   "atr": 13.158591915938397,
+   "market": "GOLD",
+   "first_seen": "2026-12-22T04:21:25+00:00",
+   "why": "significant: 20 min after the last read",
+   "eligible_at": "2026-12-22T04:22:13+00:00"
+  },
+  {
+   "key": "pending-near-2026-12-22T04:02:13+00:00-15m close below session low",
+   "tier": "early",
+   "kind": "pending near",
+   "what": "price is at the pending level 3,620.3 (15m close below session low)",
+   "dir": null,
+   "range_pos": null,
+   "weakens": null,
+   "t": "2026-12-22T04:00:00+00:00",
+   "bar": 15,
+   "level": 3620.3,
+   "strength": null,
+   "near": true,
+   "atr": 13.158591915938397,
+   "market": "GOLD",
+   "first_seen": "2026-12-22T04:21:25+00:00",
+   "why": "early: needs a second kind of sign, the same sign again, or one at a key area against the view, 30 min after the last read",
+   "eligible_at": null
+  }
+ ],
  "avoided": {
   "2026-12-16": {
    "early sign not yet confirmed": 34,
@@ -39,10 +120,36 @@
    "no new candle since the last check": 4,
    "early sign not yet confirmed": 10,
    "same development at an area just read": 10,
-   "waiting for the minimum gap (kept for the next check)": 1
+   "waiting for the minimum gap (kept for the next check)": 2
   }
  },
- "open": [],
+ "open": [
+  {
+   "what": "15m CHoCH down through 3,625.0 (inside a 15m range)",
+   "tier": "early",
+   "first_seen": "2026-12-22T04:21:25+00:00",
+   "why": "early: needs a second kind of sign, the same sign again, or one at a key area against the view, 30 min after the last read"
+  },
+  {
+   "what": "swept equal lows 1H 3,620.3 and closed back (RVOL 0.8) (inside a 15m range)",
+   "tier": "early",
+   "first_seen": "2026-12-22T04:21:25+00:00",
+   "why": "early: needs a second kind of sign, the same sign again, or one at a key area against the view, 30 min after the last read"
+  },
+  {
+   "what": "rejected from the 15m bear FVG 3,631.8-3,633.5 (+1.0 ATR away)",
+   "tier": "significant",
+   "first_seen": "2026-12-22T04:21:25+00:00",
+   "why": "significant: 20 min after the last read",
+   "eligible_at": "2026-12-22T04:22:13+00:00"
+  },
+  {
+   "what": "price is at the pending level 3,620.3 (15m close below session low)",
+   "tier": "early",
+   "first_seen": "2026-12-22T04:21:25+00:00",
+   "why": "early: needs a second kind of sign, the same sign again, or one at a key area against the view, 30 min after the last read"
+  }
+ ],
  "attempted": "2026-12-22T04:02:13+00:00",
  "api": {
   "day": "2026-12-22",
