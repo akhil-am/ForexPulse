@@ -2,9 +2,9 @@
  "asset": "Gold",
  "symbol": "GC=F",
  "source": "bridge GC=F 1h/15m, completed candles",
- "updated": "2026-12-22T05:41:18+00:00",
- "last_candle": "2026-12-22T05:15:00+00:00",
- "price": 3620.199951171875,
+ "updated": "2026-12-22T05:51:30+00:00",
+ "last_candle": "2026-12-22T05:30:00+00:00",
+ "price": 3617.699951171875,
  "zones": {
   "GOLD-1H-FVG-bear-20261214T0100Z": {
    "tf": "1H",
@@ -1674,10 +1674,10 @@
    "trend": "down",
    "swings": [
     "higher high",
-    "higher low"
+    "lower low"
    ],
    "swing_high": 3646.39990234375,
-   "swing_low": 3637.5,
+   "swing_low": 3611.199951171875,
    "last_event": {
     "kind": "CHoCH",
     "dir": "down",
@@ -2036,7 +2036,7 @@
   }
  ],
  "measures_now": {
-  "t": "2026-12-22T05:41:18+00:00",
+  "t": "2026-12-22T05:51:30+00:00",
   "leg_1h": {
    "dir": "down",
    "atr": 5.6,
@@ -2045,26 +2045,26 @@
   },
   "leg_15m": {
    "dir": "down",
-   "atr": 1.7,
-   "eff": 0.22,
-   "vol": 1.3
+   "atr": 6.7,
+   "eff": 0.78,
+   "vol": 1.0
   },
   "effort": {
    "vol": 1.3,
-   "body": 1.8,
-   "progress": 3.8,
-   "per_vol": 1.67
+   "body": 1.4,
+   "progress": 4.9,
+   "per_vol": 1.71
   },
   "regime": {
    "1H": "mixed",
    "15m": "consolidating"
   },
-  "flow": 0.8,
+  "flow": 1.0,
   "pressure_tests": 0
  },
  "freshness": {
-  "last_candle_end": "2026-12-22T05:30+00:00",
-  "age_minutes": 11,
+  "last_candle_end": "2026-12-22T05:45+00:00",
+  "age_minutes": 6,
   "missing_24h": 17,
   "duplicates": 0,
   "volume": true,
@@ -4566,13 +4566,14 @@
    "status": "open",
    "thesis": null,
    "revision": null,
-   "checked_to": "2026-12-22T05:15:00+00:00",
+   "checked_to": "2026-12-22T05:30:00+00:00",
    "straddle": "the 15m candle to 10:15 am was forming at the read: its close counted, its range not",
-   "bars": 3,
+   "bars": 4,
    "touch": "2026-12-22T04:45:00+00:00",
    "touch_after": [
     3615.89990234375,
-    3621.60009765625
+    3621.60009765625,
+    3617.699951171875
    ],
    "best": 0.44
   },
@@ -4632,11 +4633,13 @@
    "status": "open",
    "thesis": "T20261222-0502-15m",
    "revision": 0,
-   "checked_to": "2026-12-22T05:15:00+00:00",
+   "checked_to": "2026-12-22T05:30:00+00:00",
    "straddle": "the 15m candle to 10:45 am was forming at the read: its close counted, its range not",
-   "bars": 1,
+   "bars": 2,
    "touch": "2026-12-22T05:15:00+00:00",
-   "touch_after": [],
+   "touch_after": [
+    3617.699951171875
+   ],
    "best": 0.0
   },
   {
@@ -4664,12 +4667,14 @@
    "status": "open",
    "thesis": null,
    "revision": null,
-   "checked_to": "2026-12-22T05:15:00+00:00",
+   "checked_to": "2026-12-22T05:30:00+00:00",
    "straddle": "the 15m candle to 10:45 am was forming at the read: its close counted, its range not",
-   "bars": 1,
+   "bars": 2,
    "touch": "2026-12-22T05:15:00+00:00",
-   "touch_after": [],
-   "best": 0.7
+   "touch_after": [
+    3617.699951171875
+   ],
+   "best": 0.71
   },
   {
    "id": "2026-12-22T05:41:18+00:00-0",
@@ -4695,7 +4700,9 @@
    "invalidation_direction": "above",
    "status": "open",
    "thesis": "T20261222-0502-15m",
-   "revision": 1
+   "revision": 1,
+   "checked_to": "2026-12-22T05:30:00+00:00",
+   "straddle": "the 15m candle to 11:15 am was forming at the read: its close counted, its range not"
   },
   {
    "id": "2026-12-22T05:41:18+00:00-1",
@@ -4721,15 +4728,12 @@
    "invalidation_direction": "below",
    "status": "open",
    "thesis": null,
-   "revision": null
+   "revision": null,
+   "checked_to": "2026-12-22T05:30:00+00:00",
+   "straddle": "the 15m candle to 11:15 am was forming at the read: its close counted, its range not"
   }
  ],
  "narrative": [
-  {
-   "key": "thesis-T20261222-0121-15m-replaced",
-   "t": "2026-12-22T01:51:15+00:00",
-   "text": "thesis T20261222-0121-15m replaced"
-  },
   {
    "key": "read-2026-12-22T01:51:15+00:00",
    "t": "2026-12-22T01:51:15+00:00",
@@ -5024,6 +5028,11 @@
    "key": "read-2026-12-22T05:41:18+00:00",
    "t": "2026-12-22T05:41:18+00:00",
    "text": "AI read: Bearish Slight, established, thesis T20261222-0502-15m maintained, Bears steady - primary: Sellers defend 15m bear FVG 3,619.9-3,638.7 and push through 3,616.4 toward the session low"
+  },
+  {
+   "key": "fade-20261222T0500",
+   "t": "2026-12-22T05:51:30+00:00",
+   "text": "[early] 15m push down smaller or less efficient (1.2 -> 6.7 ATR, eff 1.0 -> 0.78)"
   }
  ],
  "theses": [
@@ -6275,9 +6284,9 @@
    "kind": "low",
    "t": "2026-12-22T05:00:00+00:00",
    "outcome": "accepted",
-   "away": -1.6,
-   "closes_beyond": 2,
-   "bars": 1
+   "away": -2.0,
+   "closes_beyond": 3,
+   "bars": 2
   }
  ]
 }
