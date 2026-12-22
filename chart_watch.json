@@ -1,70 +1,8 @@
 {
- "last_check": "2026-12-22T03:51:37+00:00",
- "checked": "2026-12-22T03:30:00+00:00",
- "early_kinds": [
-  "failed break",
-  "momentum fading",
-  "no new extreme"
- ],
- "carry": [
-  {
-   "key": "15m-failed-20261222T0315",
-   "tier": "early",
-   "kind": "failed break",
-   "what": "15m break up through 3,636.0 failed (inside a 15m range)",
-   "dir": "down",
-   "range_pos": null,
-   "weakens": null,
-   "t": "2026-12-22T03:30:00+00:00",
-   "bar": 15,
-   "level": 3636.0,
-   "strength": null,
-   "near": true,
-   "atr": 12.69387197317404,
-   "market": "GOLD",
-   "first_seen": "2026-12-22T03:51:37+00:00",
-   "why": "early: needs a second kind of sign, the same sign again, or one at a key area against the view, 30 min after the last read",
-   "eligible_at": null
-  },
-  {
-   "key": "fade-20261222T0300",
-   "tier": "early",
-   "kind": "momentum fading",
-   "what": "15m push down smaller or less efficient (5.0 -> 2.0 ATR, eff 0.75 -> 0.1)",
-   "dir": null,
-   "range_pos": null,
-   "weakens": "down",
-   "t": "2026-12-22T03:00:00+00:00",
-   "bar": 15,
-   "level": null,
-   "strength": null,
-   "near": true,
-   "atr": 12.69387197317404,
-   "market": "GOLD",
-   "first_seen": "2026-12-22T03:51:37+00:00",
-   "why": "early: needs a second kind of sign, the same sign again, or one at a key area against the view, 30 min after the last read",
-   "eligible_at": null
-  },
-  {
-   "key": "no-new-low-20261222T0330",
-   "tier": "early",
-   "kind": "no new extreme",
-   "what": "15m made a higher low 3,625.0 in a 1H downtrend",
-   "dir": null,
-   "range_pos": null,
-   "weakens": "down",
-   "t": "2026-12-22T03:30:00+00:00",
-   "bar": 15,
-   "level": 3625.0,
-   "strength": null,
-   "near": true,
-   "atr": 12.69387197317404,
-   "market": "GOLD",
-   "first_seen": "2026-12-22T03:51:37+00:00",
-   "why": "early: needs a second kind of sign, the same sign again, or one at a key area against the view, 30 min after the last read",
-   "eligible_at": null
-  }
- ],
+ "last_check": "2026-12-22T04:02:13+00:00",
+ "checked": "2026-12-22T03:45:00+00:00",
+ "early_kinds": [],
+ "carry": [],
  "avoided": {
   "2026-12-16": {
    "early sign not yet confirmed": 34,
@@ -104,34 +42,15 @@
    "waiting for the minimum gap (kept for the next check)": 1
   }
  },
- "open": [
-  {
-   "what": "15m break up through 3,636.0 failed (inside a 15m range)",
-   "tier": "early",
-   "first_seen": "2026-12-22T03:51:37+00:00",
-   "why": "early: needs a second kind of sign, the same sign again, or one at a key area against the view, 30 min after the last read"
-  },
-  {
-   "what": "15m push down smaller or less efficient (5.0 -> 2.0 ATR, eff 0.75 -> 0.1)",
-   "tier": "early",
-   "first_seen": "2026-12-22T03:51:37+00:00",
-   "why": "early: needs a second kind of sign, the same sign again, or one at a key area against the view, 30 min after the last read"
-  },
-  {
-   "what": "15m made a higher low 3,625.0 in a 1H downtrend",
-   "tier": "early",
-   "first_seen": "2026-12-22T03:51:37+00:00",
-   "why": "early: needs a second kind of sign, the same sign again, or one at a key area against the view, 30 min after the last read"
-  }
- ],
- "attempted": "2026-12-22T03:31:44+00:00",
+ "open": [],
+ "attempted": "2026-12-22T04:02:13+00:00",
  "api": {
   "day": "2026-12-22",
-  "calls": 8,
-  "prompt": 124598,
+  "calls": 9,
+  "prompt": 140573,
   "cached": 0,
-  "answer": 9865,
-  "thinking": 6890,
+  "answer": 11189,
+  "thinking": 8603,
   "seconds": [
    16.6,
    16.8,
@@ -140,14 +59,11 @@
    16.7,
    12.7,
    14.1,
-   24.1
+   24.1,
+   21.3
   ]
  },
  "seen": [
-  "sweep-today's London high-20261217T1700",
-  "15m-CHoCH-up-20261217T1730",
-  "disp-bull-20261217T1730",
-  "pending-2026-12-17T17:33:02+00:00-15m close above swing high 3,718.2",
   "pullback-20261217T1500",
   "expect-2026-12-17T17:33:02+00:00-1-invalidated",
   "accept-GOLD-1H-OB-bear-20261216T0300Z",
@@ -443,45 +359,13 @@
   "expect-2026-12-22T03:02:34+00:00-0-invalidated",
   "sweep-yesterday's low-20261222T0300",
   "sweep-last week's low-20261222T0300",
-  "pending-near-2026-12-22T03:02:34+00:00-15m close back above resistance"
+  "pending-near-2026-12-22T03:02:34+00:00-15m close back above resistance",
+  "reject-GOLD-15m-OB-bear-20261221T2345Z-20261222T0315",
+  "15m-failed-20261222T0315",
+  "fade-20261222T0300",
+  "no-new-low-20261222T0330"
  ],
  "areas": [
-  {
-   "kind": "no new extreme",
-   "dir": null,
-   "level": 3637.5,
-   "strength": null,
-   "t": "2026-12-22T00:41:25+00:00",
-   "bar": 15,
-   "fp": "{\"external\": [], \"protected\": [\"high\", 3708.0], \"regime\": \"consolidating\", \"trend\": [\"down\", \"down\"], \"zones\": {\"GOLD-1H-FVG-bear-20261214T0100Z\": true, \"GOLD-1H-FVG-bear-20261218T0200Z\": true, \"GOLD-1H-OB-bear-20261213T2300Z\": false, \"GOLD-1H-OB-bear-20261217T1900Z\": true, \"GOLD-1H-OB-bear-20261218T0100Z\": false, \"GOLD-1H-OB-bear-20261221T0000Z\": true, \"GOLD-4H-FVG-bear-20261210T1500Z\": true, \"GOLD-4H-FVG-bear-20261217T2300Z\": true, \"GOLD-4H-FVG-bear-20261221T1100Z\": false, \"GOLD-4H-OB-bear-20261210T0300Z\": false, \"GOLD-4H-OB-bear-20261214T1100Z\": true, \"GOLD-4H-OB-bear-20261215T1500Z\": true, \"GOLD-4H-OB-bear-20261217T1500Z\": true, \"GOLD-4H-OB-bear-20261221T0300Z\": false, \"GOLD-4H-OB-bull-20261125T2300Z\": true, \"GOLD-4H-OB-bull-20261201T2300Z\": true, \"GOLD-4H-OB-bull-20261216T1500Z\": true}}"
-  },
-  {
-   "kind": "pending met",
-   "dir": null,
-   "level": 3636.5,
-   "strength": null,
-   "t": "2026-12-22T00:51:19+00:00",
-   "bar": 15,
-   "fp": "{\"external\": [], \"protected\": [\"high\", 3708.0], \"regime\": \"consolidating\", \"trend\": [\"down\", \"down\"], \"zones\": {\"GOLD-1H-FVG-bear-20261214T0100Z\": true, \"GOLD-1H-FVG-bear-20261218T0200Z\": true, \"GOLD-1H-OB-bear-20261213T2300Z\": false, \"GOLD-1H-OB-bear-20261217T1900Z\": true, \"GOLD-1H-OB-bear-20261218T0100Z\": false, \"GOLD-1H-OB-bear-20261221T0000Z\": true, \"GOLD-4H-FVG-bear-20261210T1500Z\": true, \"GOLD-4H-FVG-bear-20261217T2300Z\": true, \"GOLD-4H-FVG-bear-20261221T1100Z\": false, \"GOLD-4H-OB-bear-20261210T0300Z\": false, \"GOLD-4H-OB-bear-20261214T1100Z\": true, \"GOLD-4H-OB-bear-20261215T1500Z\": true, \"GOLD-4H-OB-bear-20261217T1500Z\": true, \"GOLD-4H-OB-bear-20261221T0300Z\": false, \"GOLD-4H-OB-bull-20261125T2300Z\": true, \"GOLD-4H-OB-bull-20261201T2300Z\": true, \"GOLD-4H-OB-bull-20261216T1500Z\": true}}"
-  },
-  {
-   "kind": "expectation failed",
-   "dir": "down",
-   "level": 3636.5,
-   "strength": null,
-   "t": "2026-12-22T00:51:19+00:00",
-   "bar": 15,
-   "fp": "{\"external\": [], \"protected\": [\"high\", 3708.0], \"regime\": \"consolidating\", \"trend\": [\"down\", \"down\"], \"zones\": {\"GOLD-1H-FVG-bear-20261214T0100Z\": true, \"GOLD-1H-FVG-bear-20261218T0200Z\": true, \"GOLD-1H-OB-bear-20261213T2300Z\": false, \"GOLD-1H-OB-bear-20261217T1900Z\": true, \"GOLD-1H-OB-bear-20261218T0100Z\": false, \"GOLD-1H-OB-bear-20261221T0000Z\": true, \"GOLD-4H-FVG-bear-20261210T1500Z\": true, \"GOLD-4H-FVG-bear-20261217T2300Z\": true, \"GOLD-4H-FVG-bear-20261221T1100Z\": false, \"GOLD-4H-OB-bear-20261210T0300Z\": false, \"GOLD-4H-OB-bear-20261214T1100Z\": true, \"GOLD-4H-OB-bear-20261215T1500Z\": true, \"GOLD-4H-OB-bear-20261217T1500Z\": true, \"GOLD-4H-OB-bear-20261221T0300Z\": false, \"GOLD-4H-OB-bull-20261125T2300Z\": true, \"GOLD-4H-OB-bull-20261201T2300Z\": true, \"GOLD-4H-OB-bull-20261216T1500Z\": true}}"
-  },
-  {
-   "kind": "15m shift",
-   "dir": "down",
-   "level": 3637.5,
-   "strength": null,
-   "t": "2026-12-22T00:51:19+00:00",
-   "bar": 15,
-   "fp": "{\"external\": [], \"protected\": [\"high\", 3708.0], \"regime\": \"consolidating\", \"trend\": [\"down\", \"down\"], \"zones\": {\"GOLD-1H-FVG-bear-20261214T0100Z\": true, \"GOLD-1H-FVG-bear-20261218T0200Z\": true, \"GOLD-1H-OB-bear-20261213T2300Z\": false, \"GOLD-1H-OB-bear-20261217T1900Z\": true, \"GOLD-1H-OB-bear-20261218T0100Z\": false, \"GOLD-1H-OB-bear-20261221T0000Z\": true, \"GOLD-4H-FVG-bear-20261210T1500Z\": true, \"GOLD-4H-FVG-bear-20261217T2300Z\": true, \"GOLD-4H-FVG-bear-20261221T1100Z\": false, \"GOLD-4H-OB-bear-20261210T0300Z\": false, \"GOLD-4H-OB-bear-20261214T1100Z\": true, \"GOLD-4H-OB-bear-20261215T1500Z\": true, \"GOLD-4H-OB-bear-20261217T1500Z\": true, \"GOLD-4H-OB-bear-20261221T0300Z\": false, \"GOLD-4H-OB-bull-20261125T2300Z\": true, \"GOLD-4H-OB-bull-20261201T2300Z\": true, \"GOLD-4H-OB-bull-20261216T1500Z\": true}}"
-  },
   {
    "kind": "rejection",
    "dir": "down",
@@ -697,10 +581,37 @@
    "t": "2026-12-22T03:31:44+00:00",
    "bar": 15,
    "fp": "{\"external\": [], \"protected\": [\"high\", 3646.4], \"regime\": \"trending\", \"trend\": [\"down\", \"down\"], \"zones\": {\"GOLD-1H-FVG-bear-20261214T0100Z\": true, \"GOLD-1H-FVG-bear-20261218T0200Z\": true, \"GOLD-1H-OB-bear-20261213T2300Z\": false, \"GOLD-1H-OB-bear-20261217T1900Z\": true, \"GOLD-1H-OB-bear-20261218T0100Z\": false, \"GOLD-1H-OB-bear-20261221T0000Z\": true, \"GOLD-4H-FVG-bear-20261210T1500Z\": true, \"GOLD-4H-FVG-bear-20261217T2300Z\": true, \"GOLD-4H-FVG-bear-20261221T1100Z\": false, \"GOLD-4H-OB-bear-20261210T0300Z\": false, \"GOLD-4H-OB-bear-20261214T1100Z\": true, \"GOLD-4H-OB-bear-20261215T1500Z\": true, \"GOLD-4H-OB-bear-20261217T1500Z\": true, \"GOLD-4H-OB-bear-20261221T0300Z\": false, \"GOLD-4H-OB-bull-20261125T2300Z\": true, \"GOLD-4H-OB-bull-20261201T2300Z\": true}}"
+  },
+  {
+   "kind": "rejection",
+   "dir": "down",
+   "level": 3641.4,
+   "strength": 1.2,
+   "t": "2026-12-22T04:02:13+00:00",
+   "bar": 15,
+   "fp": "{\"external\": [], \"protected\": [\"high\", 3646.4], \"regime\": \"trending\", \"trend\": [\"down\", \"down\"], \"zones\": {\"GOLD-1H-FVG-bear-20261214T0100Z\": true, \"GOLD-1H-FVG-bear-20261218T0200Z\": true, \"GOLD-1H-OB-bear-20261213T2300Z\": false, \"GOLD-1H-OB-bear-20261217T1900Z\": true, \"GOLD-1H-OB-bear-20261218T0100Z\": false, \"GOLD-1H-OB-bear-20261221T0000Z\": true, \"GOLD-4H-FVG-bear-20261210T1500Z\": true, \"GOLD-4H-FVG-bear-20261217T2300Z\": true, \"GOLD-4H-FVG-bear-20261221T1100Z\": false, \"GOLD-4H-OB-bear-20261210T0300Z\": false, \"GOLD-4H-OB-bear-20261214T1100Z\": true, \"GOLD-4H-OB-bear-20261215T1500Z\": true, \"GOLD-4H-OB-bear-20261217T1500Z\": true, \"GOLD-4H-OB-bear-20261221T0300Z\": false, \"GOLD-4H-OB-bull-20261125T2300Z\": true, \"GOLD-4H-OB-bull-20261201T2300Z\": true}}"
+  },
+  {
+   "kind": "failed break",
+   "dir": "down",
+   "level": 3636.0,
+   "strength": null,
+   "t": "2026-12-22T04:02:13+00:00",
+   "bar": 15,
+   "fp": "{\"external\": [], \"protected\": [\"high\", 3646.4], \"regime\": \"trending\", \"trend\": [\"down\", \"down\"], \"zones\": {\"GOLD-1H-FVG-bear-20261214T0100Z\": true, \"GOLD-1H-FVG-bear-20261218T0200Z\": true, \"GOLD-1H-OB-bear-20261213T2300Z\": false, \"GOLD-1H-OB-bear-20261217T1900Z\": true, \"GOLD-1H-OB-bear-20261218T0100Z\": false, \"GOLD-1H-OB-bear-20261221T0000Z\": true, \"GOLD-4H-FVG-bear-20261210T1500Z\": true, \"GOLD-4H-FVG-bear-20261217T2300Z\": true, \"GOLD-4H-FVG-bear-20261221T1100Z\": false, \"GOLD-4H-OB-bear-20261210T0300Z\": false, \"GOLD-4H-OB-bear-20261214T1100Z\": true, \"GOLD-4H-OB-bear-20261215T1500Z\": true, \"GOLD-4H-OB-bear-20261217T1500Z\": true, \"GOLD-4H-OB-bear-20261221T0300Z\": false, \"GOLD-4H-OB-bull-20261125T2300Z\": true, \"GOLD-4H-OB-bull-20261201T2300Z\": true}}"
+  },
+  {
+   "kind": "no new extreme",
+   "dir": null,
+   "level": 3625.0,
+   "strength": null,
+   "t": "2026-12-22T04:02:13+00:00",
+   "bar": 15,
+   "fp": "{\"external\": [], \"protected\": [\"high\", 3646.4], \"regime\": \"trending\", \"trend\": [\"down\", \"down\"], \"zones\": {\"GOLD-1H-FVG-bear-20261214T0100Z\": true, \"GOLD-1H-FVG-bear-20261218T0200Z\": true, \"GOLD-1H-OB-bear-20261213T2300Z\": false, \"GOLD-1H-OB-bear-20261217T1900Z\": true, \"GOLD-1H-OB-bear-20261218T0100Z\": false, \"GOLD-1H-OB-bear-20261221T0000Z\": true, \"GOLD-4H-FVG-bear-20261210T1500Z\": true, \"GOLD-4H-FVG-bear-20261217T2300Z\": true, \"GOLD-4H-FVG-bear-20261221T1100Z\": false, \"GOLD-4H-OB-bear-20261210T0300Z\": false, \"GOLD-4H-OB-bear-20261214T1100Z\": true, \"GOLD-4H-OB-bear-20261215T1500Z\": true, \"GOLD-4H-OB-bear-20261217T1500Z\": true, \"GOLD-4H-OB-bear-20261221T0300Z\": false, \"GOLD-4H-OB-bull-20261125T2300Z\": true, \"GOLD-4H-OB-bull-20261201T2300Z\": true}}"
   }
  ],
  "read": {
-  "t": "2026-12-22T03:31:44+00:00",
+  "t": "2026-12-22T04:02:13+00:00",
   "fp": {
    "trend": [
     "down",
@@ -731,9 +642,9 @@
    },
    "external": []
   },
-  "price": 3639.10009765625
+  "price": 3630.5
  },
- "reads_since_rebuild": 4,
+ "reads_since_rebuild": 5,
  "builds": {
   "b50": {
    "first_check": "2026-12-17T03:02:17+00:00",
