@@ -34,7 +34,7 @@ Entry points are the workflows' `run:` lines: `news_analysis.py`, `news_monitor.
 | `actuals.py` | Official actuals (jobs, unemployment, wages, CPI) from the BLS public API; used when the calendar feed has none, before any web search |
 | `healthcheck.py` | Verifies secrets, Telegram, Gemini, cron-job.org timers, monitor cadence, recent runs and provider status; reports to the log and Telegram |
 | `bot_chart.py` | Six-hour price chart image |
-| `market_bridge.py` | Technical-view candles provider `bridge` (repo variable `MARKET_DATA=bridge`): live 1-minute futures bars from the NinjaTrader bridge spliced onto Yahoo's; falls back to Yahoo unchanged. Key: secret `BRIDGE_READ_KEY` |
+| `market_bridge.py` | Technical-view candles provider `bridge` (repo variable `MARKET_DATA=bridge`): live 1-minute futures bars from the NinjaTrader bridge spliced onto Yahoo's (which gives the depth). Asks for at most 500 bars (the bridge refuses more with HTTP 422). Uses a bridge candle only when all its minutes are there; an absent minute is never read as "no trades". Every frame states its source and up to when its candles are final (`attrs["source"]`, `attrs["as_of"]`); a fallback is logged as a warning, stored in `chart_watch.json` -> `feed`, shown in the app and reported by the health check. Key: secret `BRIDGE_READ_KEY`. Tests: `python -m unittest tests.test_bridge_offline` |
 | `backfill_history.py` | One-time 3-year history from FRED and Yahoo (optional Gemini forecasts) |
 | `providers/` | One module per data source, `base.py` plumbing, `hub.py` context, validation and status |
 | `docs/index.html` | Static dashboard (reads JSON from raw.githubusercontent.com) |

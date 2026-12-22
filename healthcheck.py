@@ -15,6 +15,7 @@ Health check: verifies, in one run, everything an alert depends on, and reports 
 A manual run always sends the report. The daily scheduled run sends it only when something is wrong.
 Exit code: 1 if any check failed (the workflow then shows red), otherwise 0.
 """
+import json
 import os
 import sys
 import time
@@ -247,6 +248,20 @@ def check_data_sources():
     return Check("Data sources", OK, f"{len(working)} providers working" + note)
 
 
+def check_market_feed():
+    """The technical view's candles: live from the bridge, or delayed Yahoo candles for hours without anyone noticing."""
+    feed = json.loads(Path("chart_watch.json").read_text()).get("feed") or {}
+    if feed.get("configured") != "bridge":
+        return Check("Technical view feed", OK, "Yahoo, about 10 min delayed (the live bridge is not switched on)"
+                     if feed else "not recorded yet")
+    if feed["mode"] == "live":
+        return Check("Technical view feed", OK, "live futures from the bridge")
+    said = f"{feed['mode']} since {datetime.fromisoformat(feed['since']).astimezone(IST):%a %I:%M %p} IST: {feed.get('why')}"
+    last = feed.get("last_live") or feed["since"]
+    long = datetime.fromisoformat(feed["checked"]) - datetime.fromisoformat(last) > timedelta(hours=3)
+    return Check("Technical view feed", WARN if long else OK, said)
+
+
 def check_contracts():
     """
     Can the bot read the individual futures contracts it uses to recognise a contract switch?
@@ -287,7 +302,7 @@ def check_rates():
 
 
 CHECKS = (check_secrets, check_telegram, check_push, check_github_token, check_gemini, check_official_actuals,
-          check_fed_statement, check_timers, check_monitor, check_alert_runs, check_data_sources, check_contracts,
+          check_fed_statement, check_timers, check_monitor, check_alert_runs, check_data_sources, check_market_feed, check_contracts,
           check_rates)
 
 

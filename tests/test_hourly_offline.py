@@ -6,11 +6,9 @@ Telegram, no push. Gemini is a stub that answers in the schema (or fails, on pur
 
 The numbered tests follow the 24 cases of the hourly-macro brief.
 """
-import hashlib
 import json
 import os
 import shutil
-import subprocess
 import sys
 import tempfile
 import types
@@ -384,11 +382,6 @@ class Compatibility(Base):
             gemini_client.generate, nm.raw_headlines, nm.detect_shocks, chart_read.watch = old
         self.assertEqual(len(watched), 1)
         self.assertEqual(mh.load()["failures"][-1]["trigger"], "hourly")
-        try:   # the technical engine itself is untouched by this build
-            base = subprocess.run(["git", "-C", ROOT, "show", "ceae642:chart_read.py"], capture_output=True, check=True).stdout
-            self.assertEqual(hashlib.md5(base).hexdigest(), hashlib.md5(Path(ROOT, "chart_read.py").read_bytes()).hexdigest())
-        except (subprocess.CalledProcessError, FileNotFoundError):
-            self.skipTest("git history not available")
 
     def test_18_dashboard(self):
         state = self.fresh(["Oil surges as OPEC cuts output", "Gold steady ahead of Fed"])

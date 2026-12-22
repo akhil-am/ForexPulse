@@ -323,7 +323,7 @@ var DATA = null, FAILED = false;
 var PENDING = {};       // alerts that arrived inside a notification, before the data file had them
 /* Shown in the footer so you can tell at a glance which build your phone is actually running.
    Bump it whenever this file changes; if the footer still shows the old one, you are on a cache. */
-var BUILD = "b50.1-h1";
+var BUILD = "b50.2";
 
 function esc(s){ return String(s == null ? "" : s).replace(/[&<>"]/g, function(c){
   return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]; }); }
@@ -586,7 +586,7 @@ function freshnessText(){
           (lag > 2 ? " · others " + lag + " min behind (free quotes)" : "") + rest;
       }
       var behind = behindMinutes();
-      return (behind <= 2 ? "Prices live" : "Prices " + behind + " min behind the exchange (free quotes are delayed)") + rest;
+      return "Prices " + behind + " min behind the exchange (free quotes, no live feed)" + rest;
     }
     return "Prices at the last trade, " + esc(stamp(LIVE_PRINT)) + rest;
   }
@@ -772,6 +772,14 @@ function techRow(key, v, macro, both){
       esc(both.verdict) + ".</b> " + esc(both.text) + "</p>" : "") + box + "</div>";
 }
 
+/* which feed the candles came from at the last read; delayed candles are never called live */
+function feedText(f){
+  if (!f) return "source not recorded for this read.";
+  if (f.mode === "live") return "live from the exchange feed (older history from Yahoo).";
+  if (f.mode === "partly live") return "partly live: one timeframe is about 10 minutes behind (Yahoo).";
+  return '<span class="warn">delayed about 10 minutes (Yahoo)' + (f.configured === "bridge" ? "; the live feed was not available" : "") + "</span>.";
+}
+
 function techBlock(){
   var t = DATA.technical;
   if (!t || !t.views) return "";
@@ -820,7 +828,7 @@ function techBlock(){
     '<div style="display:flex;flex-direction:column;gap:7px;padding:0 14px">' + rows + "</div>" +
     (after ? '<div style="padding:8px 16px 0">' + after + "</div>" : "") +
     '<p class="instruments" style="margin:10px 16px 0">Chart only: structure, liquidity and volume from COMEX gold futures, ' +
-    "about 10 minutes behind. Read from the chart alone; the Market Bias view is shown to it only to say how the two relate. Tap for scenarios." +
+    feedText(((t.freshness || {}).Gold || {}).feed) + " Read from the chart alone; the Market Bias view is shown to it only to say how the two relate. Tap for scenarios." +
     (function(){
       var f = (t.freshness || {}).Gold;
       return f && f.age_minutes != null ? " Data at the read: last candle " + f.age_minutes + " min old" +

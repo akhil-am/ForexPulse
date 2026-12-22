@@ -17,7 +17,7 @@ the macro view.
 Code finds the facts by fixed rules (the same chart always gives the same facts); Gemini judges them
 by the method in prompt(). The rules follow the user's smc-market-analyst skill:
   Candles:   completed only. An open candle is never read. Yahoo's prices are about 10 minutes late,
-             so the newest completed 15m candle is 10-25 minutes old.
+             so its newest candle is used only once final, 11-26 minutes old. The live bridge has no such wait.
   ATR:       Wilder's ATR(14), taken from the candles before the one being judged.
   RVOL:      a candle's volume / the median of the 20 completed candles before it, on the same
              contract. Fewer than 10 such candles, or no volume (the dollar index): none.
@@ -145,7 +145,7 @@ AFTER_DAY_GAP = timedelta(minutes=10)   # refresh(): a read requested this soon 
 READS_FUSE = int(os.environ.get("TECH_READS_FUSE") or 96)   # safety fuse: technical reads per UTC day, whatever starts them.
                                         # Not a budget: what is read is decided by the evidence; budgets only inform
 WATCH = Path("chart_watch.json")        # the event engine's own state: what it has seen, API use, back-off
-TECH_BUILD = "b50.1"                      # recorded with its first run and commit in chart_watch.json -> "builds"
+TECH_BUILD = "b50.2"                      # recorded with its first run and commit in chart_watch.json -> "builds"
 NY = "America/New_York"
 IST = timezone(timedelta(hours=5, minutes=30))
 OHLC = ["Open", "High", "Low", "Close"]
@@ -159,10 +159,20 @@ OHLC = ["Open", "High", "Low", "Close"]
 # code separates completed from forming candles by time alone, so a real-time feed that updates the open
 # candle on every tick works as is. Contract months follow rolls.py; a provider whose continuous series
 # switches contract must use the same contract codes (or none, and the roll is then found from the price gap).
-# Choose the provider with the repo variable MARKET_DATA; only "yahoo" (about 10 minutes behind) exists today.
+# Choose the provider with the repo variable MARKET_DATA: "yahoo" (about 10 minutes behind) or "bridge"
+# (market_bridge.py, live). A provider may say two things about its frame: attrs["as_of"], the time up to which
+# its candles are final (a delayed feed's newest candle still changes after the clock says it has closed), and
+# attrs["source"], where the candles came from. Without them a frame counts as final up to now, source unstated.
+YAHOO_SETTLES = timedelta(minutes=11)     # COMEX futures reach Yahoo 10 minutes late
+
+
 def _yahoo(symbol, interval, period):
     import yfinance as yf
-    return yf.Ticker(symbol).history(period=period, interval=interval)
+    frame = yf.Ticker(symbol).history(period=period, interval=interval)
+    if frame is not None:
+        frame.attrs["as_of"] = datetime.now(timezone.utc) - YAHOO_SETTLES
+        frame.attrs["source"] = {"feed": "yahoo", "live": False, "configured": "yahoo", "why": None}
+    return frame
 
 
 PROVIDERS = {"yahoo": _yahoo}
@@ -180,13 +190,47 @@ def _bars(symbol, interval, period, fetch):
     frame = fetch(symbol, interval, period)
     if frame is None or not len(frame):
         return None
+    told = {k: frame.attrs[k] for k in ("as_of", "source") if frame.attrs.get(k) is not None}
     frame = frame[OHLC + ["Volume"]].dropna(subset=OHLC).copy()
     index = frame.index
     frame.index = index.tz_convert("UTC") if index.tz is not None else index.tz_localize("UTC")
     duplicates = int(frame.index.duplicated().sum())
     frame = frame[~frame.index.duplicated(keep="last")].sort_index()     # Yahoo can repeat the newest candle
-    frame.attrs["duplicates"] = duplicates
+    frame.attrs = {**told, "duplicates": duplicates}
     return frame
+
+
+def _final(frame, now):
+    """The time up to which a frame's candles are final: now, or earlier for a delayed feed."""
+    as_of = frame.attrs.get("as_of")
+    return min(now, as_of) if as_of else now
+
+
+def feed_state(hourly, quarter):
+    """Where the candles came from, for the facts, the stored state, the log and the app. None when not stated."""
+    parts = {"1H": hourly.attrs.get("source"), "15m": quarter.attrs.get("source")}
+    if not all(parts.values()):
+        return None
+    live = [name for name, p in parts.items() if p["live"]]
+    mode = "live" if len(live) == 2 else "partly live" if live else "delayed"
+    lead = parts["15m"] if parts["15m"]["live"] or not live else parts["1H"]
+    why = next((p["why"] for p in (parts["15m"], parts["1H"]) if p.get("why")), None)
+    return {"mode": mode, "configured": lead.get("configured"), "why": why, "live": live,
+            **{k: lead[k] for k in ("contract", "newest_bar", "live_from") if lead.get(k)},
+            "yahoo_filled": sum(p.get("yahoo_filled") or 0 for p in parts.values()),
+            "partial": sum(p.get("partial") or 0 for p in parts.values())}
+
+
+def feed_text(feed, symbol):
+    """One line naming the source. Yahoo's candles are always called delayed."""
+    if not feed:
+        return f"{provider()[0]} {symbol} 1h/15m, completed candles"
+    if feed["mode"] == "delayed":
+        return f"Yahoo {symbol} 1h/15m, delayed about 10 minutes, completed candles" + (
+            f" (live bridge not used: {feed['why']})" if feed.get("configured") == "bridge" and feed.get("why") else "")
+    return (f"NinjaTrader bridge {feed.get('contract') or ''} live {' and '.join(feed['live'])} candles from "
+            f"{feed['live_from']}, Yahoo {symbol} (delayed) before that" + (" and for the other timeframe"
+            if feed["mode"] == "partly live" else "") + ", completed candles")
 
 
 def _completed(frame, step, now):
@@ -857,13 +901,15 @@ def read_asset(symbol, fetch=None, now=None, cache=None):
     found, trust_from = _switches(symbol, hourly, fetch, cache, now)
     forming = quarter.iloc[-1] if quarter.index[-1] + STEP["15m"] > now else None   # the candle still open
     forming_t = quarter.index[-1].to_pydatetime() if forming is not None else None
-    hourly = _completed(hourly, STEP["1H"], now)
-    quarter = _completed(quarter, STEP["15m"], now)
+    feed = feed_state(hourly, quarter)
+    final_h, final_q = _final(hourly, now), _final(quarter, now)    # a delayed feed's newest candle is not final yet
+    hourly = _completed(hourly, STEP["1H"], final_h)
+    quarter = _completed(quarter, STEP["15m"], final_q)
     if len(hourly) < 30 or len(quarter) < LTF_BARS:
         raise ValueError("too few completed candles")
     hourly, h_starts = _on_today_contract(hourly, found, trust_from)
     quarter, q_starts = _on_today_contract(quarter, found, trust_from)
-    four = _completed(_four_hour(hourly), STEP["4H"], now)
+    four = _completed(_four_hour(hourly), STEP["4H"], final_h)
     f_starts = sorted(set([0] + [int((four.index < when).sum()) for when, _ in found]))
     charts = {"1H": Chart(hourly, h_starts, "1H"), "4H": Chart(four, f_starts, "4H")}
     m15 = Chart(quarter, q_starts, "15m")
@@ -960,7 +1006,7 @@ def read_asset(symbol, fetch=None, now=None, cache=None):
     if forming is not None:
         made = m15.v is not None and float(forming["Volume"] or 0) > 0
         base = [v for v in (m15.v or [])[-VOL_BARS:] if v > 0]
-        minutes = max(0, int((now - forming_t).total_seconds() // 60))
+        minutes = max(0, int((final_q - forming_t).total_seconds() // 60))     # minutes of it the feed has shown
         share = max(1, min(15, minutes)) / 15         # how much of the candle has passed, so volume is compared fairly
         provisional = {"t": forming_t, "o": float(forming["Open"]), "h": float(forming["High"]),
                        "l": float(forming["Low"]), "c": float(forming["Close"]), "minutes": minutes,
@@ -980,6 +1026,8 @@ def read_asset(symbol, fetch=None, now=None, cache=None):
                  "volume": m15.v is not None, "rolled": bool(found), "roll_window": rolls.in_window(symbol, now)
                  if symbol in rolls.ROLLING else False, "session": next((n for n, (a, b) in SESSIONS_UTC.items()
                                                                          if a <= now.hour < b), "New York" if 12 <= now.hour < 21 else "after hours")}
+    if feed:
+        freshness["feed"] = feed
     # repeated pressure on the 1H protected swing: 15m candles testing it in the last 2 hours
     s1h = charts["1H"].structure()
     tests = 0
@@ -1133,6 +1181,10 @@ def _regime(r):
     return "  Regime measures: " + ("; ".join(out) or "n/a")
 
 
+FEED_SAID = {"live": "live exchange feed", "partly live": "live feed on one timeframe, the other about 10 min delayed",
+             "delayed": "delayed feed: price now may differ, about 10 min behind"}
+
+
 def facts(asset, r):
     """One market's chart read as the lines Gemini is given (the memory lines are added by _run)."""
     price = r["price"]
@@ -1140,7 +1192,8 @@ def facts(asset, r):
     head = (f"{LABEL[asset]} ({r['symbol']}): last completed 15m close {_px(price)} at {_clock(r['t'])} IST"
             + (f" (that candle ended {fr['age_minutes']} min before this read; {fr['missing_24h']} candles missing and "
                f"{fr['duplicates']} repeated in the data; {fr['session']} session"
-               f"{'; contract roll window' if fr.get('roll_window') else ''})" if fr else ""))
+               f"{'; contract roll window' if fr.get('roll_window') else ''}"
+               f"{'; ' + FEED_SAID[fr['feed']['mode']] if fr.get('feed') else ''})" if fr else ""))
     if r["stale"]:
         return head + " - no completed 15m candle in the last 90 minutes: market shut."
     lines = [head + ("" if r["volume"] else " - no volume data for this market")]
@@ -2315,7 +2368,7 @@ def state_after(asset, r, call, state, now, trigger, version, read=True, notes=(
     narrative = sorted((n for n in narrative if n["t"] >= cutoff), key=lambda n: n["t"])[-NARRATIVE_KEPT:]
     measures = _measures(r, stamp)
     kept = (state.get("reads", []) + ([call_read] if call_read else []))[-READS_KEPT:]
-    out = {"asset": asset, "symbol": r["symbol"], "source": f"{provider()[0]} {r['symbol']} 1h/15m, completed candles",
+    out = {"asset": asset, "symbol": r["symbol"], "source": feed_text((r.get("freshness") or {}).get("feed"), r["symbol"]),
            "updated": stamp, "last_candle": r["t"].isoformat(), "price": r["price"], "zones": zones,
            "retired": retired[-RETIRED_KEPT:], "liquidity": liquidity, "structure": structure,
            "failed_areas": [{"tf": z["tf"], "kind": z["kind"], "side": z["side"], "lo": z["lo"], "hi": z["hi"],
@@ -2482,6 +2535,7 @@ def _run(ask, ref, trigger, day_id, now, fetch, reads=None, events=(), tier="req
                                 for a in ref},
                  "usage": {k: usage.get(k) for k in ("prompt", "cached", "answer", "thinking", "seconds")},
                  "data_age": {a: (r.get("freshness") or {}).get("age_minutes") for a, r in reads.items()}, "timing": timing,
+                 "feed": {a: ((r.get("freshness") or {}).get("feed") or {}).get("mode") for a, r in reads.items()},
                  "thesis": {a: calls[a].get("thesis") for a in ref},
                  "flags": {a: calls[a].get("flags") or [] for a in ref}, "rejected": rejected,
                  "ref": ref, "out": {}}
@@ -3138,6 +3192,17 @@ def _count_avoided(ws, now, avoided):
     ws["avoided"] = {d: v for d, v in sorted(book.items())[-14:]}
 
 
+def _note_feed(ws, reads, now):
+    """Which feed the check used, since when, and when it was last live (chart_watch.json; the health check reads it)."""
+    feed = next(((r.get("freshness") or {}).get("feed") for r in reads.values()), None)
+    if not feed:
+        return
+    was, stamp = ws.get("feed") or {}, now.isoformat(timespec="seconds")
+    ws["feed"] = {"configured": feed.get("configured"), "mode": feed["mode"], "why": feed.get("why"),
+                  "since": was.get("since") if was.get("mode") == feed["mode"] else stamp, "checked": stamp,
+                  "last_live": stamp if feed["mode"] == "live" else was.get("last_live")}
+
+
 def watch(ask, snapshot_fn, day_entry, now=None, fetch=None, deadline=None):
     """
     Every monitor run: fetch gold's candles once, find events, keep the market's objective state current,
@@ -3178,6 +3243,7 @@ def watch(ask, snapshot_fn, day_entry, now=None, fetch=None, deadline=None):
         if not states or newest is None:
             return False                                   # market shut or no data
         ws["last_check"] = now.isoformat(timespec="seconds")
+        _note_feed(ws, reads, now)
         builds = ws.setdefault("builds", {})
         if TECH_BUILD not in builds:                       # B50: for comparing before and after
             builds[TECH_BUILD] = {"first_check": now.isoformat(timespec="seconds"),
