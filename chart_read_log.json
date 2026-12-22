@@ -12624,13 +12624,17 @@
   "ref": {
    "Gold": 3638.4
   },
-  "out": {},
+  "out": {
+   "1h": {
+    "Gold": -0.57
+   }
+  },
   "review": {
    "scenarios": {
     "2026-12-22T03:31:44+00:00-0": {
      "role": "primary",
      "dir": "flat",
-     "status": "open",
+     "status": "invalidated",
      "area": null,
      "stalled": false
     },
@@ -12708,18 +12712,78 @@
     "2026-12-22T04:02:13+00:00-0": {
      "role": "primary",
      "dir": "flat",
-     "status": "open",
+     "status": "fulfilled",
      "area": null,
      "stalled": false
     },
     "2026-12-22T04:02:13+00:00-1": {
      "role": "alternative",
      "dir": "down",
-     "status": "open",
+     "status": "fulfilled",
      "area": null,
      "stalled": false
     }
    }
   }
+ },
+ {
+  "id": "chart|2026-12-22T04:31:39+00:00",
+  "t": "2026-12-22T04:31:39+00:00",
+  "day": "day|2026-12-22T04:01:55+00:00",
+  "trigger": "GOLD pending condition met: 15m close below session low; GOLD the primary scenario reached its objective (reached its objective 3,625.0 in the 15m candle to 10:00 am): what follows decides; GOLD the alternative scenario reached its objective (reached its objective 3,620.3 in the 15m candle to 10:00 ",
+  "tier": "significant technical event",
+  "strategy": "3",
+  "bias": {
+   "Gold": "down"
+  },
+  "strength": {
+   "Gold": "normal"
+  },
+  "assessment": {
+   "Gold": {
+    "structure": "Bearish",
+    "pressure": "Bearish",
+    "stage": "established",
+    "regime": "trending",
+    "evidence": "strong",
+    "control": "Bears",
+    "control_trend": "strengthening",
+    "momentum": "moderate",
+    "efficiency": "improving",
+    "opposing": "none",
+    "vulnerability": "low",
+    "continuation": "moderate"
+   }
+  },
+  "usage": {
+   "prompt": 15789,
+   "cached": 0,
+   "answer": 1397,
+   "thinking": 504,
+   "seconds": 13.4
+  },
+  "data_age": {
+   "Gold": 1
+  },
+  "timing": {
+   "data_age_min": 1,
+   "detected_after_close_min": 2,
+   "waited_min": 10,
+   "gemini_s": 13.4
+  },
+  "thesis": {
+   "Gold": {
+    "id": "T20261222-0431-15m",
+    "verdict": "new"
+   }
+  },
+  "flags": {
+   "Gold": []
+  },
+  "rejected": [],
+  "ref": {
+   "Gold": 3616.6
+  },
+  "out": {}
  }
 ]
