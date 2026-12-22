@@ -13947,6 +13947,9 @@
   "out": {
    "1h": {
     "Gold": -0.3
+   },
+   "4h": {
+    "Gold": 0.13
    }
   },
   "review": {
@@ -14520,6 +14523,92 @@
   "rejected": [],
   "ref": {
    "Gold": 3616.9
+  },
+  "out": {},
+  "review": {
+   "scenarios": {
+    "2026-12-22T16:21:22+00:00-1": {
+     "role": "alternative",
+     "dir": "down",
+     "status": "open",
+     "area": null,
+     "stalled": false
+    },
+    "2026-12-22T16:21:22+00:00-0": {
+     "role": "primary",
+     "dir": "up",
+     "status": "invalidated",
+     "area": null,
+     "stalled": false
+    }
+   }
+  }
+ },
+ {
+  "id": "chart|2026-12-22T16:31:42+00:00",
+  "t": "2026-12-22T16:31:42+00:00",
+  "day": "day|2026-12-22T16:02:02+00:00",
+  "trigger": "GOLD the primary scenario was invalidated (invalidated by a 15m close 3,610.1 below 3,615.2 at 10:00 pm)",
+  "tier": "decisive technical event",
+  "strategy": "3",
+  "bias": {
+   "Gold": "flat"
+  },
+  "strength": {
+   "Gold": "normal"
+  },
+  "assessment": {
+   "Gold": {
+    "structure": "Bullish",
+    "pressure": "Bearish",
+    "stage": "emerging opposing pressure",
+    "regime": "consolidating",
+    "evidence": "moderate",
+    "control": "Neither",
+    "control_trend": "steady",
+    "momentum": "weak",
+    "efficiency": "deteriorating",
+    "opposing": "emerging",
+    "vulnerability": "moderate",
+    "continuation": "poor"
+   }
+  },
+  "usage": {
+   "prompt": 15460,
+   "cached": 0,
+   "answer": 1432,
+   "thinking": 3511,
+   "seconds": 35.5
+  },
+  "data_age": {
+   "Gold": 1
+  },
+  "timing": {
+   "data_age_min": 1,
+   "detected_after_close_min": 0,
+   "waited_min": 0,
+   "gemini_s": 35.5
+  },
+  "feed": {
+   "Gold": "live"
+  },
+  "thesis": {
+   "Gold": {
+    "id": null,
+    "verdict": null
+   }
+  },
+  "flags": {
+   "Gold": [
+    "no valid primary scenario although the evidence is not insufficient",
+    "cites 3,615.2, which is not in the facts"
+   ]
+  },
+  "rejected": [
+   "GOLD: scenario rejected - expects a rejection at a bull area that does not defend a bearish move: {\"role\": \"primary\", \"direction\": \"Bearish\", \"path\": \"Price extends current downward leg through 3,607.6 into 15m bull FV"
+  ],
+  "ref": {
+   "Gold": 3610.1
   },
   "out": {}
  }
