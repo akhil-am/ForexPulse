@@ -1,8 +1,48 @@
 {
- "last_check": "2026-12-22T02:11:29+00:00",
- "checked": "2026-12-22T01:45:00+00:00",
- "early_kinds": [],
- "carry": [],
+ "last_check": "2026-12-22T02:21:24+00:00",
+ "checked": "2026-12-22T02:00:00+00:00",
+ "early_kinds": [
+  "pending near",
+  "sweep"
+ ],
+ "carry": [
+  {
+   "key": "sweep-yesterday's low-20261222T0200",
+   "tier": "early",
+   "kind": "sweep",
+   "what": "swept yesterday's low 3,628.8 and closed back (RVOL 0.5) (inside a 15m range)",
+   "dir": "up",
+   "range_pos": null,
+   "weakens": null,
+   "t": "2026-12-22T02:00:00+00:00",
+   "bar": 15,
+   "level": 3628.8,
+   "strength": 0.5,
+   "near": true,
+   "atr": 12.858057819726923,
+   "market": "GOLD",
+   "first_seen": "2026-12-22T02:21:24+00:00",
+   "why": "early: needs a second kind of sign, the same sign again, or one at a key area against the view, 30 min after the last read",
+   "eligible_at": null
+  },
+  {
+   "key": "pending-near-2026-12-22T02:11:29+00:00-15m close back below swept low",
+   "tier": "early",
+   "kind": "pending near",
+   "what": "price is at the pending level 3,628.8 (15m close back below swept low)",
+   "dir": null,
+   "range_pos": null,
+   "weakens": null,
+   "t": "2026-12-22T02:00:00+00:00",
+   "bar": 15,
+   "level": 3628.8,
+   "strength": null,
+   "near": true,
+   "atr": 12.858057819726923,
+   "market": "GOLD",
+   "first_seen": "2026-12-22T02:21:24+00:00"
+  }
+ ],
  "avoided": {
   "2026-12-16": {
    "early sign not yet confirmed": 34,
@@ -37,12 +77,24 @@
   },
   "2026-12-22": {
    "no new candle since the last check": 1,
-   "early sign not yet confirmed": 3,
-   "same development at an area just read": 3,
+   "early sign not yet confirmed": 4,
+   "same development at an area just read": 4,
    "waiting for the minimum gap (kept for the next check)": 1
   }
  },
- "open": [],
+ "open": [
+  {
+   "what": "swept yesterday's low 3,628.8 and closed back (RVOL 0.5) (inside a 15m range)",
+   "tier": "early",
+   "first_seen": "2026-12-22T02:21:24+00:00",
+   "why": "early: needs a second kind of sign, the same sign again, or one at a key area against the view, 30 min after the last read"
+  },
+  {
+   "what": "price is at the pending level 3,628.8 (15m close back below swept low)",
+   "tier": "early",
+   "first_seen": "2026-12-22T02:21:24+00:00"
+  }
+ ],
  "attempted": "2026-12-22T02:11:29+00:00",
  "api": {
   "day": "2026-12-22",
