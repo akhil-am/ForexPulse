@@ -2,9 +2,9 @@
  "asset": "Gold",
  "symbol": "GC=F",
  "source": "bridge GC=F 1h/15m, completed candles",
- "updated": "2026-12-22T04:31:39+00:00",
- "last_candle": "2026-12-22T04:15:00+00:00",
- "price": 3616.60009765625,
+ "updated": "2026-12-22T04:51:14+00:00",
+ "last_candle": "2026-12-22T04:30:00+00:00",
+ "price": 3615.10009765625,
  "zones": {
   "GOLD-1H-FVG-bear-20261214T0100Z": {
    "tf": "1H",
@@ -1600,7 +1600,7 @@
   },
   "GOLD-ASL-2026-12-22": {
    "name": "today's Asia low (session still open)",
-   "level": 3616.3,
+   "level": 3610.3,
    "kind": "low",
    "status": "untaken"
   },
@@ -2020,7 +2020,7 @@
   }
  ],
  "measures_now": {
-  "t": "2026-12-22T04:31:39+00:00",
+  "t": "2026-12-22T04:51:14+00:00",
   "leg_1h": {
    "dir": "down",
    "atr": 2.1,
@@ -2036,19 +2036,19 @@
   "effort": {
    "vol": 1.0,
    "body": 1.3,
-   "progress": 2.6,
-   "per_vol": 2.79
+   "progress": 2.1,
+   "per_vol": 3.2
   },
   "regime": {
    "1H": "trending",
-   "15m": "mixed"
+   "15m": "consolidating"
   },
-  "flow": 0.8,
+  "flow": 1.2,
   "pressure_tests": 1
  },
  "freshness": {
-  "last_candle_end": "2026-12-22T04:30+00:00",
-  "age_minutes": 1,
+  "last_candle_end": "2026-12-22T04:45+00:00",
+  "age_minutes": 6,
   "missing_24h": 0,
   "duplicates": 0,
   "volume": true,
@@ -4578,7 +4578,9 @@
    "invalidation_direction": null,
    "status": "open",
    "thesis": "T20261222-0431-15m",
-   "revision": 0
+   "revision": 0,
+   "checked_to": "2026-12-22T04:30:00+00:00",
+   "straddle": "the 15m candle to 10:15 am was forming at the read: its close counted, its range not"
   },
   {
    "id": "2026-12-22T04:31:39+00:00-1",
@@ -4604,15 +4606,12 @@
    "invalidation_direction": null,
    "status": "open",
    "thesis": null,
-   "revision": null
+   "revision": null,
+   "checked_to": "2026-12-22T04:30:00+00:00",
+   "straddle": "the 15m candle to 10:15 am was forming at the read: its close counted, its range not"
   }
  ],
  "narrative": [
-  {
-   "key": "reject-GOLD-15m-FVG-bear-20261222T0030Z-20261222T0045",
-   "t": "2026-12-22T01:21:20+00:00",
-   "text": "[significant] rejected from the 15m bear FVG 3,634.7-3,638.7 (+1.6 ATR away)"
-  },
   {
    "key": "pending-2026-12-22T00:51:19+00:00-15m close below 1H equal lows",
    "t": "2026-12-22T01:21:20+00:00",
@@ -4907,6 +4906,11 @@
    "key": "read-2026-12-22T04:31:39+00:00",
    "t": "2026-12-22T04:31:39+00:00",
    "text": "AI read: Bearish Normal, established, thesis T20261222-0431-15m new, Bears strengthening - primary: Price holds below 3,621.2-3,626.7 supply and drives lower to establish acceptance below the session low"
+  },
+  {
+   "key": "pending-2026-12-22T04:31:39+00:00-15m close below Asia low",
+   "t": "2026-12-22T04:51:14+00:00",
+   "text": "[significant] pending condition met: 15m close below Asia low"
   }
  ],
  "theses": [
