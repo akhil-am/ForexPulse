@@ -11909,6 +11909,9 @@
    },
    "4h": {
     "Gold": -0.04
+   },
+   "24h": {
+    "Gold": -0.52
    }
   },
   "review": {
@@ -14931,7 +14934,7 @@
     "2026-12-22T18:31:52+00:00-1": {
      "role": "alternative",
      "dir": "down",
-     "status": "open",
+     "status": "invalidated",
      "area": "observed",
      "stalled": false
     }
@@ -15009,8 +15012,8 @@
     "2026-12-22T19:31:46+00:00-0": {
      "role": "primary",
      "dir": "flat",
-     "status": "open",
-     "area": null,
+     "status": "fulfilled",
+     "area": "observed",
      "stalled": false
     },
     "2026-12-22T19:31:46+00:00-1": {
@@ -15090,18 +15093,81 @@
     "2026-12-22T20:21:19+00:00-0": {
      "role": "primary",
      "dir": "flat",
-     "status": "open",
+     "status": "fulfilled",
      "area": null,
      "stalled": false
     },
     "2026-12-22T20:21:19+00:00-1": {
      "role": "alternative",
      "dir": "down",
-     "status": "open",
+     "status": "invalidated",
      "area": null,
      "stalled": false
     }
    }
   }
+ },
+ {
+  "id": "chart|2026-12-22T21:02:31+00:00",
+  "t": "2026-12-22T21:02:31+00:00",
+  "day": "day|2026-12-22T21:02:14+00:00",
+  "trigger": "GOLD rejected from the 15m bull OB 3,606.6-3,612.2 (+1.2 ATR away); GOLD pending condition met: 15m close above bear OB distal edge; GOLD the primary scenario reached its objective (reached its objective 3,614.7 in the 15m candle to 2:30 am): what follows decides",
+  "tier": "significant technical event",
+  "strategy": "3",
+  "bias": {
+   "Gold": "up"
+  },
+  "strength": {
+   "Gold": "slight"
+  },
+  "assessment": {
+   "Gold": {
+    "structure": "Bullish",
+    "pressure": "Bullish",
+    "stage": "failed transition",
+    "regime": "consolidating",
+    "evidence": "moderate",
+    "control": "Bulls",
+    "control_trend": "strengthening",
+    "momentum": "moderate",
+    "efficiency": "improving",
+    "opposing": "emerging",
+    "vulnerability": "moderate",
+    "continuation": "moderate"
+   }
+  },
+  "usage": {
+   "prompt": 16152,
+   "cached": 0,
+   "answer": 1457,
+   "thinking": 2075,
+   "seconds": 21.2
+  },
+  "data_age": {
+   "Gold": 2
+  },
+  "timing": {
+   "data_age_min": 2,
+   "detected_after_close_min": 33,
+   "waited_min": 31,
+   "gemini_s": 21.2
+  },
+  "feed": {
+   "Gold": "live"
+  },
+  "thesis": {
+   "Gold": {
+    "id": "T20261222-2102-15m",
+    "verdict": "new"
+   }
+  },
+  "flags": {
+   "Gold": []
+  },
+  "rejected": [],
+  "ref": {
+   "Gold": 3614.3
+  },
+  "out": {}
  }
 ]
