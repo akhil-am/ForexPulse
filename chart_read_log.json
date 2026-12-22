@@ -11102,6 +11102,9 @@
    },
    "4h": {
     "Gold": -0.36
+   },
+   "24h": {
+    "Gold": -1.61
    }
   },
   "review": {
@@ -11188,6 +11191,9 @@
    },
    "4h": {
     "Gold": -0.13
+   },
+   "24h": {
+    "Gold": -1.32
    }
   },
   "review": {
@@ -13661,6 +13667,9 @@
   "out": {
    "1h": {
     "Gold": 0.02
+   },
+   "4h": {
+    "Gold": -0.19
    }
   },
   "review": {
@@ -13983,7 +13992,11 @@
   "ref": {
    "Gold": 3595.6
   },
-  "out": {},
+  "out": {
+   "1h": {
+    "Gold": 0.02
+   }
+  },
   "review": {
    "scenarios": {
     "2026-12-22T13:02:24+00:00-0": {
@@ -14002,5 +14015,68 @@
     }
    }
   }
+ },
+ {
+  "id": "chart|2026-12-22T14:02:31+00:00",
+  "t": "2026-12-22T14:02:31+00:00",
+  "day": "day|2026-12-22T14:02:11+00:00",
+  "trigger": "GOLD 15m pullback against the 1H trend is 65% of the leg before; GOLD last 15m candle on RVOL 3.4 with a small body: heavy two-way trade",
+  "tier": "early warning",
+  "strategy": "3",
+  "bias": {
+   "Gold": "down"
+  },
+  "strength": {
+   "Gold": "slight"
+  },
+  "assessment": {
+   "Gold": {
+    "structure": "Bearish",
+    "pressure": "Bearish",
+    "stage": "developing weakness",
+    "regime": "correcting",
+    "evidence": "moderate",
+    "control": "Bears",
+    "control_trend": "deteriorating",
+    "momentum": "weak",
+    "efficiency": "deteriorating",
+    "opposing": "emerging",
+    "vulnerability": "moderate",
+    "continuation": "weak"
+   }
+  },
+  "usage": {
+   "prompt": 15392,
+   "cached": 0,
+   "answer": 799,
+   "thinking": 1298,
+   "seconds": 17.5
+  },
+  "data_age": {
+   "Gold": 2
+  },
+  "timing": {
+   "data_age_min": 2,
+   "detected_after_close_min": 3,
+   "waited_min": 41,
+   "gemini_s": 17.5
+  },
+  "feed": {
+   "Gold": "live"
+  },
+  "thesis": {
+   "Gold": {
+    "id": "T20261222-1302-15m",
+    "verdict": "weakened"
+   }
+  },
+  "flags": {
+   "Gold": []
+  },
+  "rejected": [],
+  "ref": {
+   "Gold": 3595.5
+  },
+  "out": {}
  }
 ]
