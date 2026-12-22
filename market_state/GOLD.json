@@ -2,9 +2,9 @@
  "asset": "Gold",
  "symbol": "GC=F",
  "source": "NinjaTrader bridge GC 02-27 live 1H and 15m candles from 2026-12-22T11:45:00+00:00, Yahoo GC=F (delayed) before that, completed candles",
- "updated": "2026-12-22T19:51:19+00:00",
- "last_candle": "2026-12-22T19:30:00+00:00",
- "price": 3613.7,
+ "updated": "2026-12-22T20:02:16+00:00",
+ "last_candle": "2026-12-22T19:45:00+00:00",
+ "price": 3611.1,
  "zones": {
   "GOLD-1H-FVG-bear-20261214T0100Z": {
    "tf": "1H",
@@ -58,13 +58,17 @@
    "hi": 3616.8,
    "created": "2026-12-22T16:00:00+00:00",
    "first_seen": "2026-12-22T18:02:22+00:00",
-   "state": "fresh",
+   "state": "touched 1x, 19% in",
    "displacement": false,
    "rvol": 1.1,
    "history": [
     [
      "2026-12-22T18:02:22+00:00",
      "fresh"
+    ],
+    [
+     "2026-12-22T20:02:16+00:00",
+     "touched 1x, 19% in"
     ]
    ]
   },
@@ -206,7 +210,7 @@
    "hi": 3638.4,
    "created": "2026-12-22T14:00:00+00:00",
    "first_seen": "2026-12-22T18:02:22+00:00",
-   "state": "touched 1x, 25% in",
+   "state": "touched 1x, 38% in",
    "displacement": false,
    "rvol": 1.1,
    "history": [
@@ -217,6 +221,10 @@
     [
      "2026-12-22T19:02:19+00:00",
      "touched 1x, 25% in"
+    ],
+    [
+     "2026-12-22T20:02:16+00:00",
+     "touched 1x, 38% in"
     ]
    ]
   },
@@ -1600,10 +1608,10 @@
    "trend": "up",
    "swings": [
     "higher high",
-    "lower low"
+    "higher low"
    ],
    "swing_high": 3638.4,
-   "swing_low": 3583.9,
+   "swing_low": 3602.1,
    "last_event": {
     "kind": "CHoCH",
     "dir": "up",
@@ -1645,11 +1653,11 @@
   },
   {
    "tf": "4H",
-   "kind": "breaker",
-   "side": "bear",
-   "lo": 3632.699951171875,
-   "hi": 3667.199951171875,
-   "failed": "2026-12-21T23:00:00+00:00",
+   "kind": "IFVG",
+   "side": "bull",
+   "lo": 3591.942380091514,
+   "hi": 3640.522952783725,
+   "failed": "2026-11-27T11:00:00+00:00",
    "retested": true
   }
  ],
@@ -1980,12 +1988,12 @@
   }
  ],
  "measures_now": {
-  "t": "2026-12-22T19:51:19+00:00",
+  "t": "2026-12-22T20:02:16+00:00",
   "leg_1h": {
-   "dir": "up",
-   "atr": 3.8,
+   "dir": "down",
+   "atr": 2.5,
    "eff": 1.0,
-   "vol": 3.7
+   "vol": 1.1
   },
   "leg_15m": {
    "dir": "down",
@@ -1996,19 +2004,19 @@
   "effort": {
    "vol": 0.6,
    "body": 0.6,
-   "progress": 0.8,
-   "per_vol": 0.69
+   "progress": 0.9,
+   "per_vol": 0.73
   },
   "regime": {
    "1H": "consolidating",
    "15m": "consolidating"
   },
-  "flow": 0.5,
+  "flow": 0.6,
   "pressure_tests": 0
  },
  "freshness": {
-  "last_candle_end": "2026-12-22T19:45+00:00",
-  "age_minutes": 6,
+  "last_candle_end": "2026-12-22T20:00+00:00",
+  "age_minutes": 2,
   "missing_24h": 0,
   "duplicates": 0,
   "volume": true,
@@ -2024,7 +2032,7 @@
     "15m"
    ],
    "contract": "GC 02-27",
-   "newest_bar": "2026-12-22T19:51+00:00",
+   "newest_bar": "2026-12-22T20:02+00:00",
    "live_from": "2026-12-22T11:45:00+00:00",
    "yahoo_filled": 0,
    "partial": 0
@@ -4362,9 +4370,9 @@
    "status": "open",
    "thesis": null,
    "revision": null,
-   "checked_to": "2026-12-22T19:30:00+00:00",
+   "checked_to": "2026-12-22T19:45:00+00:00",
    "straddle": "the 15m candle to 11:00 pm was forming at the read: its close counted, its range not",
-   "bars": 9,
+   "bars": 10,
    "best": 0.67
   },
   {
@@ -4431,9 +4439,9 @@
    "status": "open",
    "thesis": null,
    "revision": null,
-   "checked_to": "2026-12-22T19:30:00+00:00",
+   "checked_to": "2026-12-22T19:45:00+00:00",
    "straddle": "the 15m candle to 11:15 pm was forming at the read: its close counted, its range not",
-   "bars": 8,
+   "bars": 9,
    "best": 0.08
   },
   {
@@ -4499,16 +4507,16 @@
    "status": "open",
    "thesis": null,
    "revision": null,
-   "checked_to": "2026-12-22T19:30:00+00:00",
+   "checked_to": "2026-12-22T19:45:00+00:00",
    "straddle": "the 15m candle to 12:15 am was forming at the read: its close counted, its range not",
-   "bars": 4,
+   "bars": 5,
    "touch": "2026-12-22T18:45:00+00:00",
-   "touch_after": [
-    3610.3,
-    3609.5,
-    3613.7
-   ],
-   "best": 0.26
+   "best": 0.26,
+   "area_result": {
+    "t": "2026-12-22T18:45:00+00:00",
+    "verdict": "observed",
+    "word": "accepted (closed through)"
+   }
   },
   {
    "id": "2026-12-22T19:31:46+00:00-0",
@@ -4535,8 +4543,12 @@
    "status": "open",
    "thesis": "T20261222-1725-15m",
    "revision": 2,
-   "checked_to": "2026-12-22T19:30:00+00:00",
-   "straddle": "the 15m candle to 1:15 am was forming at the read: its close counted, its range not"
+   "checked_to": "2026-12-22T19:45:00+00:00",
+   "straddle": "the 15m candle to 1:15 am was forming at the read: its close counted, its range not",
+   "bars": 1,
+   "touch": "2026-12-22T19:45:00+00:00",
+   "touch_after": [],
+   "best": 0.78
   },
   {
    "id": "2026-12-22T19:31:46+00:00-1",
@@ -4563,16 +4575,13 @@
    "status": "open",
    "thesis": null,
    "revision": null,
-   "checked_to": "2026-12-22T19:30:00+00:00",
-   "straddle": "the 15m candle to 1:15 am was forming at the read: its close counted, its range not"
+   "checked_to": "2026-12-22T19:45:00+00:00",
+   "straddle": "the 15m candle to 1:15 am was forming at the read: its close counted, its range not",
+   "bars": 1,
+   "best": 0.0
   }
  ],
  "narrative": [
-  {
-   "key": "15m-CHoCH-up-20261222T1415",
-   "t": "2026-12-22T14:31:48+00:00",
-   "text": "[early] 15m CHoCH up through 3,609.7 (inside a 15m range)"
-  },
   {
    "key": "sweep-today's Asia low-20261222T1415",
    "t": "2026-12-22T14:31:48+00:00",
@@ -4867,6 +4876,11 @@
    "key": "pending-near-2026-12-22T19:31:46+00:00-15m close above bear OB proximal edge",
    "t": "2026-12-22T19:51:19+00:00",
    "text": "[early] price is at the pending level 3,615.3 (15m close above bear OB proximal edge)"
+  },
+  {
+   "key": "exp-2026-12-22T18:31:52+00:00-1-open-True-False",
+   "t": "2026-12-22T20:02:16+00:00",
+   "text": "expectation alternative bearish 1H (read 12:01 am): \"Failure at 15m bear FVG 3,607.3-3,609.4 forces downward continuation through 3,602.1 toward London low liquidity at 3,598.1\"; at its area expected continuation, got ac"
   }
  ],
  "theses": [
