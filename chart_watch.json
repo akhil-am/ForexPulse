@@ -1,8 +1,50 @@
 {
- "last_check": "2026-12-22T07:11:23+00:00",
- "checked": "2026-12-22T06:45:00+00:00",
- "early_kinds": [],
- "carry": [],
+ "last_check": "2026-12-22T07:21:39+00:00",
+ "checked": "2026-12-22T07:00:00+00:00",
+ "early_kinds": [
+  "failed break",
+  "sweep"
+ ],
+ "carry": [
+  {
+   "key": "15m-failed-20261222T0645",
+   "tier": "early",
+   "kind": "failed break",
+   "what": "15m break down through 3,611.2 failed (inside a 15m range)",
+   "dir": "up",
+   "range_pos": null,
+   "weakens": null,
+   "t": "2026-12-22T07:00:00+00:00",
+   "bar": 15,
+   "level": 3611.2,
+   "strength": null,
+   "near": true,
+   "atr": 14.012755264492162,
+   "market": "GOLD",
+   "first_seen": "2026-12-22T07:21:39+00:00",
+   "why": "early: needs a second kind of sign, the same sign again, or one at a key area against the view, 30 min after the last read",
+   "eligible_at": null
+  },
+  {
+   "key": "sweep-today's Asia low-20261222T0700",
+   "tier": "early",
+   "kind": "sweep",
+   "what": "swept today's Asia low 3,607.6 and closed back (RVOL 2.2) (inside a 15m range)",
+   "dir": "up",
+   "range_pos": null,
+   "weakens": null,
+   "t": "2026-12-22T07:00:00+00:00",
+   "bar": 15,
+   "level": 3607.6001,
+   "strength": 2.2,
+   "near": true,
+   "atr": 14.012755264492162,
+   "market": "GOLD",
+   "first_seen": "2026-12-22T07:21:39+00:00",
+   "why": "early: needs a second kind of sign, the same sign again, or one at a key area against the view, 30 min after the last read",
+   "eligible_at": null
+  }
+ ],
  "avoided": {
   "2026-12-16": {
    "early sign not yet confirmed": 34,
@@ -37,12 +79,25 @@
   },
   "2026-12-22": {
    "no new candle since the last check": 6,
-   "early sign not yet confirmed": 16,
+   "early sign not yet confirmed": 17,
    "same development at an area just read": 14,
    "waiting for the minimum gap (kept for the next check)": 2
   }
  },
- "open": [],
+ "open": [
+  {
+   "what": "15m break down through 3,611.2 failed (inside a 15m range)",
+   "tier": "early",
+   "first_seen": "2026-12-22T07:21:39+00:00",
+   "why": "early: needs a second kind of sign, the same sign again, or one at a key area against the view, 30 min after the last read"
+  },
+  {
+   "what": "swept today's Asia low 3,607.6 and closed back (RVOL 2.2) (inside a 15m range)",
+   "tier": "early",
+   "first_seen": "2026-12-22T07:21:39+00:00",
+   "why": "early: needs a second kind of sign, the same sign again, or one at a key area against the view, 30 min after the last read"
+  }
+ ],
  "attempted": "2026-12-22T07:02:18+00:00",
  "api": {
   "day": "2026-12-22",
