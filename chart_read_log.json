@@ -9516,6 +9516,9 @@
    },
    "4h": {
     "Gold": -0.43
+   },
+   "24h": {
+    "Gold": -1.88
    }
   },
   "review": {
@@ -11383,7 +11386,7 @@
     "2026-12-21T18:02:18+00:00-0": {
      "role": "primary",
      "dir": "down",
-     "status": "open",
+     "status": "fulfilled",
      "area": null,
      "stalled": false
     },
@@ -11470,7 +11473,7 @@
     "2026-12-21T18:41:12+00:00-0": {
      "role": "primary",
      "dir": "down",
-     "status": "open",
+     "status": "fulfilled",
      "area": "observed",
      "stalled": false
     }
@@ -11550,7 +11553,7 @@
     "2026-12-21T19:11:28+00:00-0": {
      "role": "primary",
      "dir": "down",
-     "status": "open",
+     "status": "fulfilled",
      "area": "observed",
      "stalled": false
     }
@@ -11630,7 +11633,7 @@
     "2026-12-21T19:51:29+00:00-0": {
      "role": "primary",
      "dir": "down",
-     "status": "open",
+     "status": "fulfilled",
      "area": "observed",
      "stalled": false
     }
@@ -11783,6 +11786,9 @@
   "out": {
    "1h": {
     "Gold": 0.08
+   },
+   "4h": {
+    "Gold": -0.04
    }
   },
   "review": {
@@ -11936,14 +11942,14 @@
     "2026-12-21T23:31:48+00:00-0": {
      "role": "primary",
      "dir": "up",
-     "status": "open",
+     "status": "invalidated",
      "area": null,
      "stalled": true
     },
     "2026-12-21T23:31:48+00:00-1": {
      "role": "alternative",
      "dir": "down",
-     "status": "open",
+     "status": "fulfilled",
      "area": null,
      "stalled": false
     }
@@ -12008,7 +12014,11 @@
   "ref": {
    "Gold": 3644.1
   },
-  "out": {},
+  "out": {
+   "1h": {
+    "Gold": -0.35
+   }
+  },
   "review": {
    "scenarios": {
     "2026-12-22T00:02:16+00:00-0": {
@@ -12021,7 +12031,7 @@
     "2026-12-22T00:02:16+00:00-1": {
      "role": "alternative",
      "dir": "down",
-     "status": "open",
+     "status": "fulfilled",
      "area": null,
      "stalled": false
     }
@@ -12092,7 +12102,7 @@
     "2026-12-22T00:41:25+00:00-1": {
      "role": "alternative",
      "dir": "down",
-     "status": "open",
+     "status": "fulfilled",
      "area": null,
      "stalled": false
     },
@@ -12164,6 +12174,24 @@
   "ref": {
    "Gold": 3633.8
   },
-  "out": {}
+  "out": {},
+  "review": {
+   "scenarios": {
+    "2026-12-22T00:51:19+00:00-0": {
+     "role": "primary",
+     "dir": "down",
+     "status": "open",
+     "area": null,
+     "stalled": false
+    },
+    "2026-12-22T00:51:19+00:00-1": {
+     "role": "alternative",
+     "dir": "up",
+     "status": "open",
+     "area": null,
+     "stalled": false
+    }
+   }
+  }
  }
 ]
