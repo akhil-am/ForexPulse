@@ -1,8 +1,87 @@
 {
- "last_check": "2026-12-22T12:41:25+00:00",
- "checked": "2026-12-22T12:15:00+00:00",
- "early_kinds": [],
- "carry": [],
+ "last_check": "2026-12-22T12:51:19+00:00",
+ "checked": "2026-12-22T12:30:00+00:00",
+ "early_kinds": [
+  "continuation",
+  "pending near",
+  "sweep"
+ ],
+ "carry": [
+  {
+   "key": "15m-BOS-down-20261222T1230",
+   "tier": "early",
+   "kind": "continuation",
+   "what": "15m BOS down with the 1H trend",
+   "dir": "down",
+   "range_pos": null,
+   "weakens": null,
+   "t": "2026-12-22T12:30:00+00:00",
+   "bar": 15,
+   "level": 3601.1,
+   "strength": null,
+   "near": true,
+   "atr": 13.630762078129493,
+   "market": "GOLD",
+   "first_seen": "2026-12-22T12:51:19+00:00"
+  },
+  {
+   "key": "sweep-today's London low-20261222T1230",
+   "tier": "early",
+   "kind": "sweep",
+   "what": "swept today's London low 3,598.1 and closed back (RVOL 2.2) (inside a 15m range)",
+   "dir": "up",
+   "range_pos": null,
+   "weakens": null,
+   "t": "2026-12-22T12:30:00+00:00",
+   "bar": 15,
+   "level": 3598.1,
+   "strength": 2.2,
+   "near": true,
+   "atr": 13.630762078129493,
+   "market": "GOLD",
+   "first_seen": "2026-12-22T12:51:19+00:00",
+   "why": "early: needs a second kind of sign, the same sign again, or one at a key area against the view, 30 min after the last read",
+   "eligible_at": null
+  },
+  {
+   "key": "expand-20261222T1230",
+   "tier": "significant",
+   "kind": "expansion",
+   "what": "15m expansion down out of consolidation (RVOL 2.2)",
+   "dir": "down",
+   "range_pos": null,
+   "weakens": null,
+   "t": "2026-12-22T12:30:00+00:00",
+   "bar": 15,
+   "level": null,
+   "strength": null,
+   "near": true,
+   "atr": 13.630762078129493,
+   "market": "GOLD",
+   "first_seen": "2026-12-22T12:51:19+00:00",
+   "why": "significant: 20 min after the last read",
+   "eligible_at": "2026-12-22T12:51:44+00:00"
+  },
+  {
+   "key": "pending-near-2026-12-22T12:31:44+00:00-15m close below London low",
+   "tier": "early",
+   "kind": "pending near",
+   "what": "price is at the pending level 3,598.1 (15m close below London low)",
+   "dir": null,
+   "range_pos": null,
+   "weakens": null,
+   "t": "2026-12-22T12:30:00+00:00",
+   "bar": 15,
+   "level": 3598.1,
+   "strength": null,
+   "near": true,
+   "atr": 13.630762078129493,
+   "market": "GOLD",
+   "first_seen": "2026-12-22T12:51:19+00:00",
+   "why": "early: needs a second kind of sign, the same sign again, or one at a key area against the view, 30 min after the last read",
+   "eligible_at": null
+  }
+ ],
  "avoided": {
   "2026-12-16": {
    "early sign not yet confirmed": 34,
@@ -38,12 +117,37 @@
   "2026-12-22": {
    "no new candle since the last check": 15,
    "early sign not yet confirmed": 25,
-   "same development at an area just read": 18,
-   "waiting for the minimum gap (kept for the next check)": 2,
+   "same development at an area just read": 19,
+   "waiting for the minimum gap (kept for the next check)": 3,
    "no material change since the last read": 1
   }
  },
- "open": [],
+ "open": [
+  {
+   "what": "15m BOS down with the 1H trend",
+   "tier": "early",
+   "first_seen": "2026-12-22T12:51:19+00:00"
+  },
+  {
+   "what": "swept today's London low 3,598.1 and closed back (RVOL 2.2) (inside a 15m range)",
+   "tier": "early",
+   "first_seen": "2026-12-22T12:51:19+00:00",
+   "why": "early: needs a second kind of sign, the same sign again, or one at a key area against the view, 30 min after the last read"
+  },
+  {
+   "what": "15m expansion down out of consolidation (RVOL 2.2)",
+   "tier": "significant",
+   "first_seen": "2026-12-22T12:51:19+00:00",
+   "why": "significant: 20 min after the last read",
+   "eligible_at": "2026-12-22T12:51:44+00:00"
+  },
+  {
+   "what": "price is at the pending level 3,598.1 (15m close below London low)",
+   "tier": "early",
+   "first_seen": "2026-12-22T12:51:19+00:00",
+   "why": "early: needs a second kind of sign, the same sign again, or one at a key area against the view, 30 min after the last read"
+  }
+ ],
  "attempted": "2026-12-22T12:31:44+00:00",
  "api": {
   "day": "2026-12-22",
@@ -545,7 +649,7 @@
   "mode": "live",
   "why": null,
   "since": "2026-12-22T08:51:20+00:00",
-  "checked": "2026-12-22T12:41:25+00:00",
-  "last_live": "2026-12-22T12:41:25+00:00"
+  "checked": "2026-12-22T12:51:19+00:00",
+  "last_live": "2026-12-22T12:51:19+00:00"
  }
 }
