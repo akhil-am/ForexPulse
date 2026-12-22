@@ -12099,7 +12099,11 @@
   "ref": {
    "Gold": 3639.1
   },
-  "out": {},
+  "out": {
+   "1h": {
+    "Gold": -0.12
+   }
+  },
   "review": {
    "scenarios": {
     "2026-12-22T00:41:25+00:00-1": {
@@ -12177,7 +12181,11 @@
   "ref": {
    "Gold": 3633.8
   },
-  "out": {},
+  "out": {
+   "1h": {
+    "Gold": 0.02
+   }
+  },
   "review": {
    "scenarios": {
     "2026-12-22T00:51:19+00:00-0": {
@@ -12268,11 +12276,73 @@
     "2026-12-22T01:21:20+00:00-1": {
      "role": "alternative",
      "dir": "up",
-     "status": "open",
+     "status": "fulfilled",
      "area": null,
      "stalled": false
     }
    }
   }
+ },
+ {
+  "id": "chart|2026-12-22T01:51:15+00:00",
+  "t": "2026-12-22T01:51:15+00:00",
+  "day": "day|2026-12-22T01:02:13+00:00",
+  "trigger": "GOLD pending condition met: 15m close back above broken support; GOLD the alternative scenario reached its objective (reached its objective 3,634.7 in the 15m candle to 7:15 am): what follows decides; GOLD swept yesterday's low 3,628.8 and closed back (RVOL 1.5) (inside a 15m range)",
+  "tier": "significant technical event",
+  "strategy": "3",
+  "bias": {
+   "Gold": "flat"
+  },
+  "strength": {
+   "Gold": "normal"
+  },
+  "assessment": {
+   "Gold": {
+    "structure": "Bearish",
+    "pressure": "Bullish",
+    "stage": "emerging opposing pressure",
+    "regime": "consolidating",
+    "evidence": "moderate",
+    "control": "Neither",
+    "control_trend": "steady",
+    "momentum": "weak",
+    "efficiency": "deteriorating",
+    "opposing": "emerging",
+    "vulnerability": "moderate",
+    "continuation": "poor"
+   }
+  },
+  "usage": {
+   "prompt": 15759,
+   "cached": 0,
+   "answer": 1347,
+   "thinking": 940,
+   "seconds": 16.7
+  },
+  "data_age": {
+   "Gold": 6
+  },
+  "timing": {
+   "data_age_min": 6,
+   "detected_after_close_min": 6,
+   "waited_min": 0,
+   "gemini_s": 16.7
+  },
+  "thesis": {
+   "Gold": {
+    "id": "T20261222-0151-15m",
+    "verdict": "replaced"
+   }
+  },
+  "flags": {
+   "Gold": [
+    "said the 15m thesis is weakened, but the primary changed direction: treated as replaced"
+   ]
+  },
+  "rejected": [],
+  "ref": {
+   "Gold": 3635.7
+  },
+  "out": {}
  }
 ]
