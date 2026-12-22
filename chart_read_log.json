@@ -10247,6 +10247,9 @@
    },
    "4h": {
     "Gold": -0.3
+   },
+   "24h": {
+    "Gold": -1.68
    }
   },
   "review": {
@@ -13002,15 +13005,15 @@
     "2026-12-22T05:41:18+00:00-0": {
      "role": "primary",
      "dir": "down",
-     "status": "open",
-     "area": null,
+     "status": "fulfilled",
+     "area": "observed",
      "stalled": false
     },
     "2026-12-22T05:41:18+00:00-1": {
      "role": "alternative",
      "dir": "up",
      "status": "open",
-     "area": null,
+     "area": "weaker than expected",
      "stalled": false
     }
    }
@@ -13075,6 +13078,77 @@
   ],
   "ref": {
    "Gold": 3612.7
+  },
+  "out": {},
+  "review": {
+   "scenarios": {
+    "2026-12-22T06:51:20+00:00-0": {
+     "role": "primary",
+     "dir": "down",
+     "status": "open",
+     "area": null,
+     "stalled": false
+    }
+   }
+  }
+ },
+ {
+  "id": "chart|2026-12-22T07:02:18+00:00",
+  "t": "2026-12-22T07:02:18+00:00",
+  "day": "day|2026-12-22T07:01:59+00:00",
+  "trigger": "GOLD pending condition met: 15m close below Asia low; GOLD 15m BOS down with the 1H trend",
+  "tier": "decisive technical event",
+  "strategy": "3",
+  "bias": {
+   "Gold": "down"
+  },
+  "strength": {
+   "Gold": "slight"
+  },
+  "assessment": {
+   "Gold": {
+    "structure": "Bearish",
+    "pressure": "Bearish",
+    "stage": "established",
+    "regime": "trending",
+    "evidence": "moderate",
+    "control": "Bears",
+    "control_trend": "steady",
+    "momentum": "weak",
+    "efficiency": "stable",
+    "opposing": "none",
+    "vulnerability": "low",
+    "continuation": "moderate"
+   }
+  },
+  "usage": {
+   "prompt": 15652,
+   "cached": 0,
+   "answer": 1356,
+   "thinking": 532,
+   "seconds": 10.9
+  },
+  "data_age": {
+   "Gold": 2
+  },
+  "timing": {
+   "data_age_min": 2,
+   "detected_after_close_min": 2,
+   "waited_min": 0,
+   "gemini_s": 10.9
+  },
+  "thesis": {
+   "Gold": {
+    "id": "T20261222-0502-15m",
+    "verdict": "maintained"
+   }
+  },
+  "flags": {
+   "Gold": []
+  },
+  "rejected": [],
+  "ref": {
+   "Gold": 3609.8
   },
   "out": {}
  }
