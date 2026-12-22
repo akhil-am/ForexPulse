@@ -14362,7 +14362,11 @@
   "ref": {
    "Gold": 3626.3
   },
-  "out": {},
+  "out": {
+   "1h": {
+    "Gold": -0.26
+   }
+  },
   "review": {
    "scenarios": {
     "2026-12-22T15:21:29+00:00-0": {
@@ -14455,5 +14459,68 @@
     }
    }
   }
+ },
+ {
+  "id": "chart|2026-12-22T16:21:22+00:00",
+  "t": "2026-12-22T16:21:22+00:00",
+  "day": "day|2026-12-22T16:02:02+00:00",
+  "trigger": "GOLD swept today's London high 3,620.8 and closed back (RVOL 0.6) (inside a 15m range); GOLD 15m made a lower high 3,633.2 in a 1H uptrend; GOLD 5 of the last 8 15m candles tested the 1H protected low 3,620.3",
+  "tier": "early warning",
+  "strategy": "3",
+  "bias": {
+   "Gold": "up"
+  },
+  "strength": {
+   "Gold": "slight"
+  },
+  "assessment": {
+   "Gold": {
+    "structure": "Bullish",
+    "pressure": "Bullish",
+    "stage": "developing weakness",
+    "regime": "consolidating",
+    "evidence": "moderate",
+    "control": "Bulls",
+    "control_trend": "deteriorating",
+    "momentum": "moderate",
+    "efficiency": "deteriorating",
+    "opposing": "emerging",
+    "vulnerability": "moderate",
+    "continuation": "weak"
+   }
+  },
+  "usage": {
+   "prompt": 15727,
+   "cached": 0,
+   "answer": 852,
+   "thinking": 1077,
+   "seconds": 14.8
+  },
+  "data_age": {
+   "Gold": 6
+  },
+  "timing": {
+   "data_age_min": 6,
+   "detected_after_close_min": 6,
+   "waited_min": 19,
+   "gemini_s": 14.8
+  },
+  "feed": {
+   "Gold": "live"
+  },
+  "thesis": {
+   "Gold": {
+    "id": "T20261222-1551-15m",
+    "verdict": "weakened"
+   }
+  },
+  "flags": {
+   "Gold": []
+  },
+  "rejected": [],
+  "ref": {
+   "Gold": 3616.9
+  },
+  "out": {}
  }
 ]
