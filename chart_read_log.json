@@ -14463,7 +14463,7 @@
     "2026-12-22T15:51:22+00:00-1": {
      "role": "alternative",
      "dir": "down",
-     "status": "open",
+     "status": "fulfilled",
      "area": null,
      "stalled": false
     }
@@ -14541,7 +14541,7 @@
     "2026-12-22T16:21:22+00:00-1": {
      "role": "alternative",
      "dir": "down",
-     "status": "open",
+     "status": "fulfilled",
      "area": null,
      "stalled": false
     },
@@ -14621,7 +14621,11 @@
   "ref": {
    "Gold": 3610.1
   },
-  "out": {},
+  "out": {
+   "1h": {
+    "Gold": -0.09
+   }
+  },
   "review": {
    "scenarios": {
     "2026-12-22T16:31:42+00:00-0": {
@@ -14696,6 +14700,89 @@
   "rejected": [],
   "ref": {
    "Gold": 3609.7
+  },
+  "out": {},
+  "review": {
+   "scenarios": {
+    "2026-12-22T17:25:47+00:00-0": {
+     "role": "primary",
+     "dir": "flat",
+     "status": "open",
+     "area": null,
+     "stalled": false
+    },
+    "2026-12-22T17:25:47+00:00-1": {
+     "role": "alternative",
+     "dir": "down",
+     "status": "open",
+     "area": null,
+     "stalled": false
+    }
+   }
+  }
+ },
+ {
+  "id": "chart|2026-12-22T17:31:43+00:00",
+  "t": "2026-12-22T17:31:43+00:00",
+  "day": "day|2026-12-22T17:02:01+00:00",
+  "trigger": "GOLD pending condition met: 15m close below Asia low; GOLD 15m CHoCH down through 3,609.4 (inside a 15m range)",
+  "tier": "decisive technical event",
+  "strategy": "3",
+  "bias": {
+   "Gold": "flat"
+  },
+  "strength": {
+   "Gold": "normal"
+  },
+  "assessment": {
+   "Gold": {
+    "structure": "Bullish",
+    "pressure": "Bearish",
+    "stage": "emerging opposing pressure",
+    "regime": "consolidating",
+    "evidence": "moderate",
+    "control": "Neither",
+    "control_trend": "steady",
+    "momentum": "weak",
+    "efficiency": "deteriorating",
+    "opposing": "emerging",
+    "vulnerability": "moderate",
+    "continuation": "poor"
+   }
+  },
+  "usage": {
+   "prompt": 15834,
+   "cached": 0,
+   "answer": 890,
+   "thinking": 879,
+   "seconds": 14.4
+  },
+  "data_age": {
+   "Gold": 1
+  },
+  "timing": {
+   "data_age_min": 1,
+   "detected_after_close_min": 2,
+   "waited_min": 0,
+   "gemini_s": 14.4
+  },
+  "feed": {
+   "Gold": "live"
+  },
+  "thesis": {
+   "Gold": {
+    "id": "T20261222-1725-15m",
+    "verdict": "weakened"
+   }
+  },
+  "flags": {
+   "Gold": [
+    "thesis T20261222-1725-15m: invalidation moved further away (3,603.0 -> 3,598.1)"
+   ]
+  },
+  "rejected": [],
+  "ref": {
+   "Gold": 3606.5
   },
   "out": {}
  }
