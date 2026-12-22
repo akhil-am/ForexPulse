@@ -10522,6 +10522,9 @@
    },
    "4h": {
     "Gold": -0.16
+   },
+   "24h": {
+    "Gold": -1.32
    }
   },
   "review": {
@@ -11879,6 +11882,12 @@
      "area": null,
      "stalled": false
     }
+   },
+   "stage": {
+    "stage": "developing weakness",
+    "pressure": "Neutral",
+    "verdict": "not confirmed within 12h",
+    "checked": "2026-12-22T09:02:36+00:00"
    }
   }
  },
@@ -12944,6 +12953,9 @@
   "out": {
    "1h": {
     "Gold": 0.18
+   },
+   "4h": {
+    "Gold": -0.05
    }
   },
   "review": {
@@ -13352,5 +13364,73 @@
     }
    }
   }
+ },
+ {
+  "id": "chart|2026-12-22T09:02:36+00:00",
+  "t": "2026-12-22T09:02:36+00:00",
+  "day": "day|2026-12-22T09:02:15+00:00",
+  "trigger": "GOLD 15m pullback against the 1H trend is 88% of the leg before; GOLD 15m push down smaller or less efficient (3.1 -> 1.7 ATR, eff 0.24 -> 0.07); GOLD 15m made a higher low 3,605.7 in a 1H downtrend",
+  "tier": "early warning",
+  "strategy": "3",
+  "bias": {
+   "Gold": "down"
+  },
+  "strength": {
+   "Gold": "slight"
+  },
+  "assessment": {
+   "Gold": {
+    "structure": "Bearish",
+    "pressure": "Neutral",
+    "stage": "emerging opposing pressure",
+    "regime": "consolidating",
+    "evidence": "moderate",
+    "control": "Bears",
+    "control_trend": "deteriorating",
+    "momentum": "weak",
+    "efficiency": "deteriorating",
+    "opposing": "emerging",
+    "vulnerability": "moderate",
+    "continuation": "poor"
+   }
+  },
+  "usage": {
+   "prompt": 15828,
+   "cached": 0,
+   "answer": 777,
+   "thinking": 888,
+   "seconds": 11.8
+  },
+  "data_age": {
+   "Gold": 2
+  },
+  "timing": {
+   "data_age_min": 2,
+   "detected_after_close_min": 3,
+   "waited_min": 11,
+   "gemini_s": 11.8
+  },
+  "feed": {
+   "Gold": "live"
+  },
+  "thesis": {
+   "Gold": {
+    "id": null,
+    "verdict": null
+   }
+  },
+  "flags": {
+   "Gold": [
+    "no valid primary scenario although the evidence is not insufficient"
+   ]
+  },
+  "rejected": [
+   "GOLD: scenario rejected - area GOLD-15m-OB-bear-20261222-0545Z does not exist: {\"role\": \"primary\", \"direction\": \"Bearish\", \"path\": \"Price holds below 15m bear OB 3,617.7-3,624.5 and rotates lower tow",
+   "GOLD: scenario rejected - area GOLD-15m-FVG-bear-20261222-0330Z does not exist: {\"role\": \"alternative\", \"direction\": \"Bullish\", \"path\": \"Price clears London high 3,619.0 and extends corrective rally t"
+  ],
+  "ref": {
+   "Gold": 3611.3
+  },
+  "out": {}
  }
 ]
