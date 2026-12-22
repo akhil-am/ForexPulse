@@ -11614,6 +11614,9 @@
   "out": {
    "1h": {
     "Gold": -0.08
+   },
+   "4h": {
+    "Gold": 0.23
    }
   },
   "review": {
@@ -11929,5 +11932,65 @@
     }
    }
   }
+ },
+ {
+  "id": "chart|2026-12-22T00:02:16+00:00",
+  "t": "2026-12-22T00:02:16+00:00",
+  "day": "day|2026-12-22T00:01:54+00:00",
+  "trigger": "GOLD 1H regime reading trending -> consolidating; GOLD price is at the pending level 3,636.5 (15m close below 15m bull FVG)",
+  "tier": "early warning",
+  "strategy": "3",
+  "bias": {
+   "Gold": "flat"
+  },
+  "strength": {
+   "Gold": "normal"
+  },
+  "assessment": {
+   "Gold": {
+    "structure": "Bearish",
+    "pressure": "Bullish",
+    "stage": "emerging opposing pressure",
+    "regime": "consolidating",
+    "evidence": "moderate",
+    "control": "Neither",
+    "control_trend": "steady",
+    "momentum": "moderate",
+    "efficiency": "stable",
+    "opposing": "emerging",
+    "vulnerability": "moderate",
+    "continuation": "moderate"
+   }
+  },
+  "usage": {
+   "prompt": 15517,
+   "cached": 0,
+   "answer": 764,
+   "thinking": 581,
+   "seconds": 16.6
+  },
+  "data_age": {
+   "Gold": 2
+  },
+  "timing": {
+   "data_age_min": 2,
+   "detected_after_close_min": 2,
+   "waited_min": 11,
+   "gemini_s": 16.6
+  },
+  "thesis": {
+   "Gold": {
+    "id": "T20261221-2331-15m",
+    "verdict": "maintained"
+   }
+  },
+  "flags": {
+   "Gold": []
+  },
+  "rejected": [],
+  "ref": {
+   "Gold": 3644.1
+  },
+  "out": {}
  }
 ]
