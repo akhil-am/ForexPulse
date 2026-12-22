@@ -12675,6 +12675,9 @@
   "out": {
    "1h": {
     "Gold": -0.57
+   },
+   "4h": {
+    "Gold": -0.67
    }
   },
   "review": {
@@ -13171,5 +13174,69 @@
     }
    }
   }
+ },
+ {
+  "id": "chart|2026-12-22T07:41:14+00:00",
+  "t": "2026-12-22T07:41:14+00:00",
+  "day": "day|2026-12-22T07:01:59+00:00",
+  "trigger": "GOLD 15m break down through 3,611.2 failed (inside a 15m range); GOLD swept today's Asia low 3,607.6 and closed back (RVOL 2.2) (inside a 15m range)",
+  "tier": "early warning",
+  "strategy": "3",
+  "bias": {
+   "Gold": "down"
+  },
+  "strength": {
+   "Gold": "slight"
+  },
+  "assessment": {
+   "Gold": {
+    "structure": "Bearish",
+    "pressure": "Neutral",
+    "stage": "emerging opposing pressure",
+    "regime": "consolidating",
+    "evidence": "moderate",
+    "control": "Bears",
+    "control_trend": "deteriorating",
+    "momentum": "weak",
+    "efficiency": "deteriorating",
+    "opposing": "emerging",
+    "vulnerability": "moderate",
+    "continuation": "weak"
+   }
+  },
+  "usage": {
+   "prompt": 16108,
+   "cached": 0,
+   "answer": 1376,
+   "thinking": 906,
+   "seconds": 15.7
+  },
+  "data_age": {
+   "Gold": 11
+  },
+  "timing": {
+   "data_age_min": 11,
+   "detected_after_close_min": 7,
+   "waited_min": 20,
+   "gemini_s": 15.7
+  },
+  "thesis": {
+   "Gold": {
+    "id": "T20261222-0502-15m",
+    "verdict": "weakened"
+   }
+  },
+  "flags": {
+   "Gold": [
+    "cites 3,611.2, which is not in the facts"
+   ]
+  },
+  "rejected": [
+   "GOLD: scenario rejected - expects acceptance through a bull area that would support the move, not stand in its way: {\"role\": \"alternative\", \"direction\": \"Bullish\", \"path\": \"Absorption inside 4H bull OB 3,595.8-3,635.0 fuels a relief ral"
+  ],
+  "ref": {
+   "Gold": 3613.3
+  },
+  "out": {}
  }
 ]
