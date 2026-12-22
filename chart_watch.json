@@ -1,11 +1,29 @@
 {
- "last_check": "2026-12-22T02:21:24+00:00",
- "checked": "2026-12-22T02:00:00+00:00",
+ "last_check": "2026-12-22T02:32:00+00:00",
+ "checked": "2026-12-22T02:15:00+00:00",
  "early_kinds": [
-  "pending near",
   "sweep"
  ],
  "carry": [
+  {
+   "key": "sweep-last week's low-20261222T0215",
+   "tier": "early",
+   "kind": "sweep",
+   "what": "swept last week's low 3,632.7 and closed back (RVOL 0.4) (inside a 15m range)",
+   "dir": "up",
+   "range_pos": null,
+   "weakens": null,
+   "t": "2026-12-22T02:15:00+00:00",
+   "bar": 15,
+   "level": 3632.7,
+   "strength": 0.4,
+   "near": true,
+   "atr": 12.86263135572589,
+   "market": "GOLD",
+   "first_seen": "2026-12-22T02:32:00+00:00",
+   "why": "early: needs a second kind of sign, the same sign again, or one at a key area against the view, 30 min after the last read",
+   "eligible_at": null
+  },
   {
    "key": "sweep-yesterday's low-20261222T0200",
    "tier": "early",
@@ -23,7 +41,8 @@
    "market": "GOLD",
    "first_seen": "2026-12-22T02:21:24+00:00",
    "why": "early: needs a second kind of sign, the same sign again, or one at a key area against the view, 30 min after the last read",
-   "eligible_at": null
+   "eligible_at": null,
+   "carried": true
   },
   {
    "key": "pending-near-2026-12-22T02:11:29+00:00-15m close back below swept low",
@@ -40,7 +59,8 @@
    "near": true,
    "atr": 12.858057819726923,
    "market": "GOLD",
-   "first_seen": "2026-12-22T02:21:24+00:00"
+   "first_seen": "2026-12-22T02:21:24+00:00",
+   "carried": true
   }
  ],
  "avoided": {
@@ -77,12 +97,18 @@
   },
   "2026-12-22": {
    "no new candle since the last check": 1,
-   "early sign not yet confirmed": 4,
-   "same development at an area just read": 4,
+   "early sign not yet confirmed": 5,
+   "same development at an area just read": 5,
    "waiting for the minimum gap (kept for the next check)": 1
   }
  },
  "open": [
+  {
+   "what": "swept last week's low 3,632.7 and closed back (RVOL 0.4) (inside a 15m range)",
+   "tier": "early",
+   "first_seen": "2026-12-22T02:32:00+00:00",
+   "why": "early: needs a second kind of sign, the same sign again, or one at a key area against the view, 30 min after the last read"
+  },
   {
    "what": "swept yesterday's low 3,628.8 and closed back (RVOL 0.5) (inside a 15m range)",
    "tier": "early",
@@ -670,12 +696,6 @@
   }
  },
  "bypass_levels": [
-  {
-   "level": 3643.1,
-   "side": "above",
-   "t": "2026-12-21T23:31:48+00:00",
-   "why": "pending condition met"
-  },
   {
    "level": 3636.5,
    "side": "below",
