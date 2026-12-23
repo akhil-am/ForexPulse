@@ -16823,7 +16823,7 @@
      "dir": "down",
      "status": "open",
      "area": null,
-     "stalled": false
+     "stalled": true
     }
    }
   }
@@ -16908,5 +16908,68 @@
     }
    }
   }
+ },
+ {
+  "id": "chart|2026-12-23T08:51:23+00:00",
+  "t": "2026-12-23T08:51:23+00:00",
+  "day": "day|2026-12-23T08:02:03+00:00",
+  "trigger": "GOLD 3 of the last 8 15m candles tested the 1H protected high 3,626.8",
+  "tier": "early warning",
+  "strategy": "3",
+  "bias": {
+   "Gold": "flat"
+  },
+  "strength": {
+   "Gold": "normal"
+  },
+  "assessment": {
+   "Gold": {
+    "structure": "Bearish",
+    "pressure": "Bullish",
+    "stage": "potential transition",
+    "regime": "consolidating",
+    "evidence": "moderate",
+    "control": "Bulls",
+    "control_trend": "steady",
+    "momentum": "moderate",
+    "efficiency": "stable",
+    "opposing": "emerging",
+    "vulnerability": "high",
+    "continuation": "moderate"
+   }
+  },
+  "usage": {
+   "prompt": 15863,
+   "cached": 0,
+   "answer": 1355,
+   "thinking": 461,
+   "seconds": 15.9
+  },
+  "data_age": {
+   "Gold": 6
+  },
+  "timing": {
+   "data_age_min": 6,
+   "detected_after_close_min": 0,
+   "waited_min": 20,
+   "gemini_s": 15.9
+  },
+  "feed": {
+   "Gold": "live"
+  },
+  "thesis": {
+   "Gold": {
+    "id": "T20261223-0741-15m",
+    "verdict": "maintained"
+   }
+  },
+  "flags": {
+   "Gold": []
+  },
+  "rejected": [],
+  "ref": {
+   "Gold": 3617.6
+  },
+  "out": {}
  }
 ]
