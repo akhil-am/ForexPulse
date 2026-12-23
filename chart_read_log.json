@@ -13090,6 +13090,9 @@
    },
    "4h": {
     "Gold": -0.05
+   },
+   "24h": {
+    "Gold": -0.4
    }
   },
   "review": {
@@ -16329,5 +16332,70 @@
     }
    }
   }
+ },
+ {
+  "id": "chart|2026-12-23T05:02:43+00:00",
+  "t": "2026-12-23T05:02:43+00:00",
+  "day": "day|2026-12-23T05:02:22+00:00",
+  "trigger": "GOLD pending condition met: 15m close below 1H range low; GOLD price is at the pending level 3,600.1 (15m close below 1H range low)",
+  "tier": "significant technical event",
+  "strategy": "3",
+  "bias": {
+   "Gold": "down"
+  },
+  "strength": {
+   "Gold": "normal"
+  },
+  "assessment": {
+   "Gold": {
+    "structure": "Bearish",
+    "pressure": "Bearish",
+    "stage": "confirmed transition",
+    "regime": "transitioning",
+    "evidence": "moderate",
+    "control": "Bears",
+    "control_trend": "strengthening",
+    "momentum": "moderate",
+    "efficiency": "improving",
+    "opposing": "none",
+    "vulnerability": "low",
+    "continuation": "moderate"
+   }
+  },
+  "usage": {
+   "prompt": 15605,
+   "cached": 0,
+   "answer": 1484,
+   "thinking": 767,
+   "seconds": 14.5
+  },
+  "data_age": {
+   "Gold": 2
+  },
+  "timing": {
+   "data_age_min": 2,
+   "detected_after_close_min": 3,
+   "waited_min": 11,
+   "gemini_s": 14.5
+  },
+  "feed": {
+   "Gold": "live"
+  },
+  "thesis": {
+   "Gold": {
+    "id": "T20261223-0431-15m",
+    "verdict": "strengthened"
+   }
+  },
+  "flags": {
+   "Gold": [
+    "cites 3,590.0, which is not in the facts"
+   ]
+  },
+  "rejected": [],
+  "ref": {
+   "Gold": 3598.3
+  },
+  "out": {}
  }
 ]
