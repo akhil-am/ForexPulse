@@ -13000,6 +13000,9 @@
    },
    "4h": {
     "Gold": -0.16
+   },
+   "24h": {
+    "Gold": -0.28
    }
   },
   "review": {
@@ -14769,6 +14772,12 @@
      "area": "observed",
      "stalled": true
     }
+   },
+   "stage": {
+    "stage": "emerging opposing pressure",
+    "pressure": "Bearish",
+    "verdict": "not confirmed within 12h",
+    "checked": "2026-12-23T04:31:51+00:00"
    }
   }
  },
@@ -16056,7 +16065,7 @@
     "2026-12-23T02:41:44+00:00-0": {
      "role": "primary",
      "dir": "up",
-     "status": "open",
+     "status": "invalidated",
      "area": "observed",
      "stalled": false
     },
@@ -16141,7 +16150,7 @@
     "2026-12-23T03:11:44+00:00-1": {
      "role": "alternative",
      "dir": "flat",
-     "status": "open",
+     "status": "fulfilled",
      "area": null,
      "stalled": false
     },
@@ -16226,18 +16235,81 @@
     "2026-12-23T03:21:23+00:00-0": {
      "role": "primary",
      "dir": "flat",
-     "status": "open",
+     "status": "fulfilled",
      "area": null,
      "stalled": false
     },
     "2026-12-23T03:21:23+00:00-1": {
      "role": "alternative",
      "dir": "up",
-     "status": "open",
+     "status": "invalidated",
      "area": null,
      "stalled": false
     }
    }
   }
+ },
+ {
+  "id": "chart|2026-12-23T04:31:51+00:00",
+  "t": "2026-12-23T04:31:51+00:00",
+  "day": "day|2026-12-23T04:01:57+00:00",
+  "trigger": "GOLD pending condition met: 15m close below Asia low; GOLD the primary scenario reached its objective (reached its objective 3,607.9 in the 15m candle to 10:00 am): what follows decides; GOLD 15m BOS down through 3,607.9 (inside a 15m range)",
+  "tier": "significant technical event",
+  "strategy": "3",
+  "bias": {
+   "Gold": "down"
+  },
+  "strength": {
+   "Gold": "slight"
+  },
+  "assessment": {
+   "Gold": {
+    "structure": "Bullish",
+    "pressure": "Bearish",
+    "stage": "potential transition",
+    "regime": "transitioning",
+    "evidence": "moderate",
+    "control": "Bears",
+    "control_trend": "strengthening",
+    "momentum": "moderate",
+    "efficiency": "improving",
+    "opposing": "emerging",
+    "vulnerability": "high",
+    "continuation": "moderate"
+   }
+  },
+  "usage": {
+   "prompt": 15403,
+   "cached": 0,
+   "answer": 1353,
+   "thinking": 1092,
+   "seconds": 19.9
+  },
+  "data_age": {
+   "Gold": 1
+  },
+  "timing": {
+   "data_age_min": 1,
+   "detected_after_close_min": 2,
+   "waited_min": 30,
+   "gemini_s": 19.9
+  },
+  "feed": {
+   "Gold": "live"
+  },
+  "thesis": {
+   "Gold": {
+    "id": "T20261223-0431-15m",
+    "verdict": "new"
+   }
+  },
+  "flags": {
+   "Gold": []
+  },
+  "rejected": [],
+  "ref": {
+   "Gold": 3606.5
+  },
+  "out": {}
  }
 ]
