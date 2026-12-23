@@ -1,12 +1,12 @@
 {
- "taken_at": "2026-12-23T06:01:11.458272+00:00",
+ "taken_at": "2026-12-23T13:48:32.391146+00:00",
  "providers": [
   {
    "name": "Yahoo Finance",
    "status": "CONNECTED",
-   "mode": "delayed",
-   "last_success": "2026-12-23T05:58:38.632634+00:00",
-   "latest_data": "2026-12-23T05:45:00+00:00",
+   "mode": "live",
+   "last_success": "2026-12-23T13:45:32.489231+00:00",
+   "latest_data": "2026-12-23T13:35:00+00:00",
    "errors": [],
    "rate_limit": null,
    "key_env": null,
@@ -24,8 +24,8 @@
    "name": "FRED",
    "status": "CONNECTED",
    "mode": "historical",
-   "last_success": "2026-12-23T05:58:48.373614+00:00",
-   "latest_data": "2026-12-22T00:00:00+00:00",
+   "last_success": "2026-12-23T13:45:43.127477+00:00",
+   "latest_data": "2026-12-23T00:00:00+00:00",
    "errors": [],
    "rate_limit": null,
    "key_env": "FRED_API_KEY",
@@ -55,7 +55,7 @@
    "name": "CFTC COT",
    "status": "CONNECTED",
    "mode": "historical",
-   "last_success": "2026-12-23T05:58:38.656485+00:00",
+   "last_success": "2026-12-23T13:45:35.301987+00:00",
    "latest_data": "2026-12-16T00:00:00+00:00",
    "errors": [],
    "rate_limit": null,
@@ -90,7 +90,7 @@
     "articles:gold": "rate",
     "articles:monetary_policy": "rate",
     "articles:oil_energy": "rate",
-    "articles:geopolitics": "timeout",
+    "articles:geopolitics": "rate",
     "tone:gold": "timeout",
     "tone:monetary_policy": "timeout",
     "tone:oil_energy": "timeout",
@@ -103,7 +103,7 @@
    "name": "Twelve Data",
    "status": "DELAYED",
    "mode": "delayed",
-   "last_success": "2026-12-23T05:58:36.686022+00:00",
+   "last_success": "2026-12-23T13:45:32.085967+00:00",
    "latest_data": "2026-12-23T00:00:00+00:00",
    "errors": [],
    "rate_limit": "5 remaining",
@@ -118,13 +118,13 @@
     {
      "endpoint": "Gold spot (XAU/USD)",
      "latest": "2026-12-22T20:00:00+00:00",
-     "age_h": 10.0,
+     "age_h": 17.8,
      "max_age_h": 0.5
     },
     {
      "endpoint": "EUR/USD",
      "latest": "2026-12-22T20:00:00+00:00",
-     "age_h": 10.0,
+     "age_h": 17.8,
      "max_age_h": 0.5
     }
    ],
@@ -219,7 +219,7 @@
    "series": "DFEDTARU",
    "value": 4.25,
    "prev": 4.25,
-   "date": "2026-12-22",
+   "date": "2026-12-23",
    "unit": "%"
   },
   "CPI YoY": {
@@ -241,17 +241,17 @@
   "PCE YoY": {
    "label": "PCE YoY",
    "series": "PCEPI",
-   "value": 3.845,
-   "prev": 3.669,
-   "date": "2026-10-01",
+   "value": 3.75,
+   "prev": 3.899,
+   "date": "2026-11-01",
    "unit": "%"
   },
   "Core PCE YoY": {
    "label": "Core PCE YoY",
    "series": "PCEPILFE",
-   "value": 3.261,
-   "prev": 3.142,
-   "date": "2026-10-01",
+   "value": 3.413,
+   "prev": 3.32,
+   "date": "2026-11-01",
    "unit": "%"
   },
   "Unemployment rate": {
@@ -297,9 +297,9 @@
   "Chicago Fed NFCI": {
    "label": "Chicago Fed NFCI",
    "series": "NFCI",
-   "value": -0.433,
-   "prev": -0.429,
-   "date": "2026-12-11",
+   "value": -0.438,
+   "prev": -0.433,
+   "date": "2026-12-18",
    "unit": ""
   }
  },
