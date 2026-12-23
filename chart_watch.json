@@ -1,8 +1,68 @@
 {
- "last_check": "2026-12-23T14:41:33+00:00",
- "checked": "2026-12-23T14:15:00+00:00",
- "early_kinds": [],
- "carry": [],
+ "last_check": "2026-12-23T14:51:26+00:00",
+ "checked": "2026-12-23T14:30:00+00:00",
+ "early_kinds": [
+  "displacement",
+  "momentum fading",
+  "sweep"
+ ],
+ "carry": [
+  {
+   "key": "sweep-today's Asia low-20261223T1430",
+   "tier": "early",
+   "kind": "sweep",
+   "what": "swept today's Asia low 3,596.9 and closed back (RVOL 3.4) (inside a 15m range)",
+   "dir": "up",
+   "range_pos": "lower edge",
+   "weakens": null,
+   "t": "2026-12-23T14:30:00+00:00",
+   "bar": 15,
+   "level": 3596.8999,
+   "strength": 3.4,
+   "near": true,
+   "atr": 13.837049456750256,
+   "market": "GOLD",
+   "first_seen": "2026-12-23T14:51:26+00:00"
+  },
+  {
+   "key": "disp-bull-20261223T1430",
+   "tier": "early",
+   "kind": "displacement",
+   "what": "15m bull displacement on RVOL 3.4 against the 1H trend (inside a 15m range)",
+   "dir": "up",
+   "range_pos": "middle",
+   "weakens": null,
+   "t": "2026-12-23T14:30:00+00:00",
+   "bar": 15,
+   "level": 3604.7,
+   "strength": 3.4,
+   "near": true,
+   "atr": 13.837049456750256,
+   "market": "GOLD",
+   "first_seen": "2026-12-23T14:51:26+00:00",
+   "why": "early: needs a second kind of sign, the same sign again, or one at a key area against the view, 30 min after the last read",
+   "eligible_at": null
+  },
+  {
+   "key": "fade-20261223T1400",
+   "tier": "early",
+   "kind": "momentum fading",
+   "what": "15m push down smaller or less efficient (2.7 -> 6.1 ATR, eff 0.86 -> 0.25)",
+   "dir": null,
+   "range_pos": "middle",
+   "weakens": "down",
+   "t": "2026-12-23T14:00:00+00:00",
+   "bar": 15,
+   "level": null,
+   "strength": null,
+   "near": true,
+   "atr": 13.837049456750256,
+   "market": "GOLD",
+   "first_seen": "2026-12-23T14:51:26+00:00",
+   "why": "early: needs a second kind of sign, the same sign again, or one at a key area against the view, 30 min after the last read",
+   "eligible_at": null
+  }
+ ],
  "avoided": {
   "2026-12-16": {
    "early sign not yet confirmed": 34,
@@ -44,13 +104,31 @@
   },
   "2026-12-23": {
    "no new candle since the last check": 14,
-   "same development at an area just read": 43,
+   "same development at an area just read": 44,
    "no material change since the last read": 4,
    "waiting for the minimum gap (kept for the next check)": 6,
-   "early sign not yet confirmed": 20
+   "early sign not yet confirmed": 21
   }
  },
- "open": [],
+ "open": [
+  {
+   "what": "swept today's Asia low 3,596.9 and closed back (RVOL 3.4) (inside a 15m range)",
+   "tier": "early",
+   "first_seen": "2026-12-23T14:51:26+00:00"
+  },
+  {
+   "what": "15m bull displacement on RVOL 3.4 against the 1H trend (inside a 15m range)",
+   "tier": "early",
+   "first_seen": "2026-12-23T14:51:26+00:00",
+   "why": "early: needs a second kind of sign, the same sign again, or one at a key area against the view, 30 min after the last read"
+  },
+  {
+   "what": "15m push down smaller or less efficient (2.7 -> 6.1 ATR, eff 0.86 -> 0.25)",
+   "tier": "early",
+   "first_seen": "2026-12-23T14:51:26+00:00",
+   "why": "early: needs a second kind of sign, the same sign again, or one at a key area against the view, 30 min after the last read"
+  }
+ ],
  "attempted": "2026-12-23T14:32:01+00:00",
  "api": {
   "day": "2026-12-23",
@@ -609,7 +687,7 @@
   "mode": "live",
   "why": null,
   "since": "2026-12-23T12:41:23+00:00",
-  "checked": "2026-12-23T14:41:33+00:00",
-  "last_live": "2026-12-23T14:41:33+00:00"
+  "checked": "2026-12-23T14:51:26+00:00",
+  "last_live": "2026-12-23T14:51:26+00:00"
  }
 }
