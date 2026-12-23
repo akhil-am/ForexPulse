@@ -15490,7 +15490,7 @@
     "2026-12-22T23:21:24+00:00-0": {
      "role": "primary",
      "dir": "up",
-     "status": "open",
+     "status": "expired",
      "area": "observed",
      "stalled": true
     },
@@ -15576,14 +15576,14 @@
      "role": "primary",
      "dir": "up",
      "status": "open",
-     "area": null,
+     "area": "observed",
      "stalled": false
     },
     "2026-12-23T00:02:15+00:00-1": {
      "role": "alternative",
      "dir": "down",
      "status": "open",
-     "area": null,
+     "area": "weaker than expected",
      "stalled": false
     }
    }
@@ -15664,5 +15664,68 @@
     }
    }
   }
+ },
+ {
+  "id": "chart|2026-12-23T01:31:42+00:00",
+  "t": "2026-12-23T01:31:42+00:00",
+  "day": "day|2026-12-23T01:02:15+00:00",
+  "trigger": "GOLD 15m expansion down out of consolidation (RVOL 2.3); GOLD price is at the pending level 3,612.6 (15m close below protected low); GOLD 15m CHoCH down through 3,613.9 (inside a 15m range)",
+  "tier": "significant technical event",
+  "strategy": "3",
+  "bias": {
+   "Gold": "flat"
+  },
+  "strength": {
+   "Gold": "normal"
+  },
+  "assessment": {
+   "Gold": {
+    "structure": "Bullish",
+    "pressure": "Bearish",
+    "stage": "emerging opposing pressure",
+    "regime": "consolidating",
+    "evidence": "moderate",
+    "control": "Neither",
+    "control_trend": "deteriorating",
+    "momentum": "weak",
+    "efficiency": "deteriorating",
+    "opposing": "emerging",
+    "vulnerability": "moderate",
+    "continuation": "weak"
+   }
+  },
+  "usage": {
+   "prompt": 15836,
+   "cached": 0,
+   "answer": 1526,
+   "thinking": 1097,
+   "seconds": 19.2
+  },
+  "data_age": {
+   "Gold": 1
+  },
+  "timing": {
+   "data_age_min": 1,
+   "detected_after_close_min": 7,
+   "waited_min": 10,
+   "gemini_s": 19.2
+  },
+  "feed": {
+   "Gold": "live"
+  },
+  "thesis": {
+   "Gold": {
+    "id": "T20261223-0131-15m",
+    "verdict": "replaced"
+   }
+  },
+  "flags": {
+   "Gold": []
+  },
+  "rejected": [],
+  "ref": {
+   "Gold": 3614.9
+  },
+  "out": {}
  }
 ]
