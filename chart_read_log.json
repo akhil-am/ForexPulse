@@ -18559,7 +18559,7 @@
      "dir": "up",
      "status": "open",
      "area": null,
-     "stalled": false
+     "stalled": true
     },
     "2026-12-23T18:02:16+00:00-1": {
      "role": "alternative",
@@ -18632,7 +18632,11 @@
   "ref": {
    "Gold": 3617.0
   },
-  "out": {},
+  "out": {
+   "1h": {
+    "Gold": 0.16
+   }
+  },
   "review": {
    "scenarios": {
     "2026-12-23T18:21:37+00:00-0": {
@@ -18651,5 +18655,68 @@
     }
    }
   }
+ },
+ {
+  "id": "chart|2026-12-23T19:21:23+00:00",
+  "t": "2026-12-23T19:21:23+00:00",
+  "day": "day|2026-12-23T19:01:59+00:00",
+  "trigger": "GOLD 3 of the last 8 15m candles tested the 1H protected high 3,628.6; GOLD price is at the pending level 3,617.0 (15m close below 1H bull breaker support)",
+  "tier": "early warning",
+  "strategy": "3",
+  "bias": {
+   "Gold": "up"
+  },
+  "strength": {
+   "Gold": "slight"
+  },
+  "assessment": {
+   "Gold": {
+    "structure": "Bearish",
+    "pressure": "Bullish",
+    "stage": "potential transition",
+    "regime": "consolidating",
+    "evidence": "moderate",
+    "control": "Bulls",
+    "control_trend": "steady",
+    "momentum": "moderate",
+    "efficiency": "stable",
+    "opposing": "emerging",
+    "vulnerability": "high",
+    "continuation": "moderate"
+   }
+  },
+  "usage": {
+   "prompt": 16376,
+   "cached": 0,
+   "answer": 1369,
+   "thinking": 469,
+   "seconds": 15.6
+  },
+  "data_age": {
+   "Gold": 6
+  },
+  "timing": {
+   "data_age_min": 6,
+   "detected_after_close_min": 6,
+   "waited_min": 50,
+   "gemini_s": 15.6
+  },
+  "feed": {
+   "Gold": "live"
+  },
+  "thesis": {
+   "Gold": {
+    "id": "T20261223-1721-15m",
+    "verdict": "maintained"
+   }
+  },
+  "flags": {
+   "Gold": []
+  },
+  "rejected": [],
+  "ref": {
+   "Gold": 3621.8
+  },
+  "out": {}
  }
 ]
