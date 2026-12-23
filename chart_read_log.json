@@ -14250,6 +14250,9 @@
    },
    "4h": {
     "Gold": 0.24
+   },
+   "24h": {
+    "Gold": 0.06
    }
   },
   "review": {
@@ -16006,6 +16009,12 @@
      "area": null,
      "stalled": false
     }
+   },
+   "stage": {
+    "stage": "potential transition",
+    "pressure": "Bearish",
+    "verdict": "confirmed: 1H structure turned",
+    "checked": "2026-12-23T14:02:14+00:00"
    }
   }
  },
@@ -17556,7 +17565,7 @@
     "2026-12-23T13:41:46+00:00-0": {
      "role": "primary",
      "dir": "down",
-     "status": "open",
+     "status": "fulfilled",
      "area": null,
      "stalled": false
     },
@@ -17630,6 +17639,87 @@
   "rejected": [],
   "ref": {
    "Gold": 3605.0
+  },
+  "out": {},
+  "review": {
+   "scenarios": {
+    "2026-12-23T13:51:21+00:00-0": {
+     "role": "primary",
+     "dir": "down",
+     "status": "open",
+     "area": null,
+     "stalled": false
+    },
+    "2026-12-23T13:51:21+00:00-1": {
+     "role": "alternative",
+     "dir": "up",
+     "status": "open",
+     "area": null,
+     "stalled": false
+    }
+   }
+  }
+ },
+ {
+  "id": "chart|2026-12-23T14:02:14+00:00",
+  "t": "2026-12-23T14:02:14+00:00",
+  "day": "day|2026-12-23T14:01:57+00:00",
+  "trigger": "GOLD pending condition met: 15m close below today's Asia low; GOLD closed through the respected 1H bull OB 3,602.4-3,610.8 (1H ranging: areas get crossed both ways); GOLD 15m bear displacement on RVOL 5.1",
+  "tier": "decisive technical event",
+  "strategy": "3",
+  "bias": {
+   "Gold": "down"
+  },
+  "strength": {
+   "Gold": "normal"
+  },
+  "assessment": {
+   "Gold": {
+    "structure": "Bearish",
+    "pressure": "Bearish",
+    "stage": "established",
+    "regime": "expanding",
+    "evidence": "strong",
+    "control": "Bears",
+    "control_trend": "strengthening",
+    "momentum": "strong",
+    "efficiency": "improving",
+    "opposing": "none",
+    "vulnerability": "low",
+    "continuation": "strong"
+   }
+  },
+  "usage": {
+   "prompt": 15976,
+   "cached": 0,
+   "answer": 787,
+   "thinking": 698,
+   "seconds": 12.7
+  },
+  "data_age": {
+   "Gold": 2
+  },
+  "timing": {
+   "data_age_min": 2,
+   "detected_after_close_min": 2,
+   "waited_min": 0,
+   "gemini_s": 12.7
+  },
+  "feed": {
+   "Gold": "live"
+  },
+  "thesis": {
+   "Gold": {
+    "id": "T20261223-1241-15m",
+    "verdict": "strengthened"
+   }
+  },
+  "flags": {
+   "Gold": []
+  },
+  "rejected": [],
+  "ref": {
+   "Gold": 3597.0
   },
   "out": {}
  }
