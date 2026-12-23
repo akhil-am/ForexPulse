@@ -1,6 +1,6 @@
 {
- "last_check": "2026-12-23T17:21:28+00:00",
- "checked": "2026-12-23T17:00:00+00:00",
+ "last_check": "2026-12-23T17:31:47+00:00",
+ "checked": "2026-12-23T17:15:00+00:00",
  "early_kinds": [],
  "carry": [],
  "avoided": {
@@ -51,14 +51,14 @@
   }
  },
  "open": [],
- "attempted": "2026-12-23T17:21:28+00:00",
+ "attempted": "2026-12-23T17:31:47+00:00",
  "api": {
   "day": "2026-12-23",
-  "calls": 31,
-  "prompt": 489592,
+  "calls": 32,
+  "prompt": 505761,
   "cached": 0,
-  "answer": 40785,
-  "thinking": 34683,
+  "answer": 42258,
+  "thinking": 35706,
   "seconds": [
    15.1,
    38.8,
@@ -90,11 +90,11 @@
    9.5,
    18.9,
    15.4,
-   16.1
+   16.1,
+   24.7
   ]
  },
  "seen": [
-  "expect-2026-12-21T14:02:28+00:00-0-fulfilled",
   "effort-20261221T1545",
   "pending-near-2026-12-21T14:51:33+00:00-15m close below weekly low sweep",
   "accept-GOLD-1H-OB-bull-20261216T1700Z",
@@ -393,7 +393,8 @@
   "no-new-low-20261223T1645",
   "sweep-today's London low-20261223T1700",
   "pending-2026-12-23T17:02:43+00:00-15m close above bear FVG distal edge",
-  "expect-2026-12-23T17:02:43+00:00-2-invalidated"
+  "expect-2026-12-23T17:02:43+00:00-2-invalidated",
+  "pending-2026-12-23T17:21:28+00:00-15m close above 15m bear OB distal edge"
  ],
  "areas": [
   {
@@ -539,10 +540,19 @@
    "t": "2026-12-23T17:21:28+00:00",
    "bar": 15,
    "fp": "{\"external\": [], \"protected\": [\"high\", 3628.6], \"regime\": \"consolidating\", \"trend\": [\"down\", \"down\"], \"zones\": {\"GOLD-1H-FVG-bear-20261214T0100Z\": true, \"GOLD-1H-FVG-bear-20261218T0200Z\": true, \"GOLD-1H-FVG-bear-20261223T1300Z\": false, \"GOLD-1H-OB-bear-20261213T2300Z\": false, \"GOLD-1H-OB-bear-20261217T1900Z\": true, \"GOLD-1H-OB-bear-20261218T0100Z\": false, \"GOLD-1H-OB-bear-20261221T0000Z\": true, \"GOLD-1H-OB-bear-20261222T1400Z\": true, \"GOLD-1H-OB-bear-20261223T1000Z\": false, \"GOLD-1H-OB-bull-20261222T1200Z\": true, \"GOLD-4H-FVG-bear-20261210T1500Z\": true, \"GOLD-4H-FVG-bear-20261217T2300Z\": true, \"GOLD-4H-FVG-bear-20261221T1100Z\": false, \"GOLD-4H-OB-bear-20261210T0300Z\": false, \"GOLD-4H-OB-bear-20261214T1100Z\": true, \"GOLD-4H-OB-bear-20261215T1500Z\": true, \"GOLD-4H-OB-bear-20261217T1500Z\": true, \"GOLD-4H-OB-bear-20261221T0300Z\": false, \"GOLD-4H-OB-bull-20261125T2300Z\": true, \"GOLD-4H-OB-bull-20261201T2300Z\": true}}"
+  },
+  {
+   "kind": "pending met",
+   "dir": null,
+   "level": 3617.9,
+   "strength": null,
+   "t": "2026-12-23T17:31:47+00:00",
+   "bar": 15,
+   "fp": "{\"external\": [], \"protected\": [\"high\", 3628.6], \"regime\": \"consolidating\", \"trend\": [\"down\", \"down\"], \"zones\": {\"GOLD-1H-FVG-bear-20261214T0100Z\": true, \"GOLD-1H-FVG-bear-20261218T0200Z\": true, \"GOLD-1H-FVG-bear-20261223T1300Z\": false, \"GOLD-1H-OB-bear-20261213T2300Z\": false, \"GOLD-1H-OB-bear-20261217T1900Z\": true, \"GOLD-1H-OB-bear-20261218T0100Z\": false, \"GOLD-1H-OB-bear-20261221T0000Z\": true, \"GOLD-1H-OB-bear-20261222T1400Z\": true, \"GOLD-1H-OB-bear-20261223T1000Z\": false, \"GOLD-1H-OB-bull-20261222T1200Z\": true, \"GOLD-4H-FVG-bear-20261210T1500Z\": true, \"GOLD-4H-FVG-bear-20261217T2300Z\": true, \"GOLD-4H-FVG-bear-20261221T1100Z\": false, \"GOLD-4H-OB-bear-20261210T0300Z\": false, \"GOLD-4H-OB-bear-20261214T1100Z\": true, \"GOLD-4H-OB-bear-20261215T1500Z\": true, \"GOLD-4H-OB-bear-20261217T1500Z\": true, \"GOLD-4H-OB-bear-20261221T0300Z\": false, \"GOLD-4H-OB-bull-20261125T2300Z\": true, \"GOLD-4H-OB-bull-20261201T2300Z\": true}}"
   }
  ],
  "read": {
-  "t": "2026-12-23T17:21:28+00:00",
+  "t": "2026-12-23T17:31:47+00:00",
   "fp": {
    "trend": [
     "down",
@@ -577,9 +587,9 @@
    },
    "external": []
   },
-  "price": 3613.1
+  "price": 3618.4
  },
- "reads_since_rebuild": 0,
+ "reads_since_rebuild": 1,
  "builds": {
   "b50": {
    "first_check": "2026-12-17T03:02:17+00:00",
@@ -600,17 +610,24 @@
    "side": "above",
    "t": "2026-12-23T17:21:28+00:00",
    "why": "pending condition met"
+  },
+  {
+   "level": 3617.9,
+   "side": "above",
+   "t": "2026-12-23T17:31:47+00:00",
+   "why": "pending condition met"
   }
  ],
  "bypasses": [
-  "2026-12-23T17:21:28+00:00"
+  "2026-12-23T17:21:28+00:00",
+  "2026-12-23T17:31:47+00:00"
  ],
  "feed": {
   "configured": "bridge",
   "mode": "live",
   "why": null,
   "since": "2026-12-23T12:41:23+00:00",
-  "checked": "2026-12-23T17:21:28+00:00",
-  "last_live": "2026-12-23T17:21:28+00:00"
+  "checked": "2026-12-23T17:31:47+00:00",
+  "last_live": "2026-12-23T17:31:47+00:00"
  }
 }

@@ -14910,6 +14910,9 @@
    },
    "4h": {
     "Gold": 0.18
+   },
+   "24h": {
+    "Gold": 0.13
    }
   },
   "review": {
@@ -15006,6 +15009,9 @@
    },
    "4h": {
     "Gold": 0.27
+   },
+   "24h": {
+    "Gold": 0.22
    }
   },
   "review": {
@@ -18184,7 +18190,11 @@
   "ref": {
    "Gold": 3595.3
   },
-  "out": {},
+  "out": {
+   "1h": {
+    "Gold": 0.53
+   }
+  },
   "review": {
    "scenarios": {
     "2026-12-23T16:31:36+00:00-0": {
@@ -18271,7 +18281,7 @@
     "2026-12-23T17:02:43+00:00-0": {
      "role": "primary",
      "dir": "flat",
-     "status": "open",
+     "status": "fulfilled",
      "area": null,
      "stalled": false
     },
@@ -18345,6 +18355,87 @@
   "rejected": [],
   "ref": {
    "Gold": 3610.6
+  },
+  "out": {},
+  "review": {
+   "scenarios": {
+    "2026-12-23T17:21:28+00:00-0": {
+     "role": "primary",
+     "dir": "up",
+     "status": "open",
+     "area": null,
+     "stalled": false
+    },
+    "2026-12-23T17:21:28+00:00-1": {
+     "role": "alternative",
+     "dir": "down",
+     "status": "open",
+     "area": null,
+     "stalled": false
+    }
+   }
+  }
+ },
+ {
+  "id": "chart|2026-12-23T17:31:47+00:00",
+  "t": "2026-12-23T17:31:47+00:00",
+  "day": "day|2026-12-23T17:02:20+00:00",
+  "trigger": "GOLD pending condition met: 15m close above 15m bear OB distal edge",
+  "tier": "decisive technical event",
+  "strategy": "3",
+  "bias": {
+   "Gold": "up"
+  },
+  "strength": {
+   "Gold": "slight"
+  },
+  "assessment": {
+   "Gold": {
+    "structure": "Bearish",
+    "pressure": "Bullish",
+    "stage": "emerging opposing pressure",
+    "regime": "consolidating",
+    "evidence": "moderate",
+    "control": "Bulls",
+    "control_trend": "strengthening",
+    "momentum": "moderate",
+    "efficiency": "improving",
+    "opposing": "emerging",
+    "vulnerability": "moderate",
+    "continuation": "moderate"
+   }
+  },
+  "usage": {
+   "prompt": 16169,
+   "cached": 0,
+   "answer": 1473,
+   "thinking": 1023,
+   "seconds": 24.7
+  },
+  "data_age": {
+   "Gold": 1
+  },
+  "timing": {
+   "data_age_min": 1,
+   "detected_after_close_min": 2,
+   "waited_min": 0,
+   "gemini_s": 24.7
+  },
+  "feed": {
+   "Gold": "live"
+  },
+  "thesis": {
+   "Gold": {
+    "id": "T20261223-1721-15m",
+    "verdict": "strengthened"
+   }
+  },
+  "flags": {
+   "Gold": []
+  },
+  "rejected": [],
+  "ref": {
+   "Gold": 3614.0
   },
   "out": {}
  }
