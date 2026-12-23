@@ -18030,7 +18030,7 @@
      "role": "primary",
      "dir": "up",
      "status": "open",
-     "area": null,
+     "area": "observed",
      "stalled": false
     },
     "2026-12-23T15:31:47+00:00-1": {
@@ -18199,5 +18199,68 @@
     }
    }
   }
+ },
+ {
+  "id": "chart|2026-12-23T17:02:43+00:00",
+  "t": "2026-12-23T17:02:43+00:00",
+  "day": "day|2026-12-23T17:02:20+00:00",
+  "trigger": "GOLD 15m push down smaller or less efficient (3.2 -> 1.1 ATR, eff 0.91 -> 0.35); GOLD 15m made a higher low 3,589.2 in a 1H downtrend",
+  "tier": "early warning",
+  "strategy": "3",
+  "bias": {
+   "Gold": "flat"
+  },
+  "strength": {
+   "Gold": "normal"
+  },
+  "assessment": {
+   "Gold": {
+    "structure": "Bearish",
+    "pressure": "Bullish",
+    "stage": "emerging opposing pressure",
+    "regime": "consolidating",
+    "evidence": "moderate",
+    "control": "Neither",
+    "control_trend": "steady",
+    "momentum": "weak",
+    "efficiency": "stable",
+    "opposing": "emerging",
+    "vulnerability": "moderate",
+    "continuation": "weak"
+   }
+  },
+  "usage": {
+   "prompt": 16230,
+   "cached": 0,
+   "answer": 1647,
+   "thinking": 569,
+   "seconds": 15.4
+  },
+  "data_age": {
+   "Gold": 2
+  },
+  "timing": {
+   "data_age_min": 2,
+   "detected_after_close_min": 33,
+   "waited_min": 0,
+   "gemini_s": 15.4
+  },
+  "feed": {
+   "Gold": "live"
+  },
+  "thesis": {
+   "Gold": {
+    "id": "T20261223-1631-15m",
+    "verdict": "maintained"
+   }
+  },
+  "flags": {
+   "Gold": []
+  },
+  "rejected": [],
+  "ref": {
+   "Gold": 3602.7
+  },
+  "out": {}
  }
 ]
