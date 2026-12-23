@@ -1,8 +1,69 @@
 {
- "last_check": "2026-12-23T15:11:27+00:00",
- "checked": "2026-12-23T14:45:00+00:00",
- "early_kinds": [],
- "carry": [],
+ "last_check": "2026-12-23T15:21:30+00:00",
+ "checked": "2026-12-23T15:00:00+00:00",
+ "early_kinds": [
+  "pending near",
+  "rejection"
+ ],
+ "carry": [
+  {
+   "key": "reject-GOLD-1H-FVG-bear-20261223T1300Z-20261223T1430",
+   "tier": "early",
+   "kind": "rejection",
+   "what": "rejected from the 1H bear FVG 3,606.4-3,608.5 (+1.9 ATR away) (middle of the 1H range: rotation)",
+   "dir": "down",
+   "range_pos": "middle",
+   "weakens": null,
+   "t": "2026-12-23T14:30:00+00:00",
+   "bar": 15,
+   "level": 3607.45,
+   "strength": 1.9,
+   "near": true,
+   "atr": 14.141863321624331,
+   "market": "GOLD",
+   "first_seen": "2026-12-23T15:21:30+00:00",
+   "why": "early: needs a second kind of sign, the same sign again, or one at a key area against the view, 30 min after the last read",
+   "eligible_at": null
+  },
+  {
+   "key": "pending-near-2026-12-23T15:02:28+00:00-15m close below 1H bull OB distal edge",
+   "tier": "early",
+   "kind": "pending near",
+   "what": "price is at the pending level 3,587.3 (15m close below 1H bull OB distal edge)",
+   "dir": null,
+   "range_pos": "below the box",
+   "weakens": null,
+   "t": "2026-12-23T15:00:00+00:00",
+   "bar": 15,
+   "level": 3587.3,
+   "strength": null,
+   "near": true,
+   "atr": 14.141863321624331,
+   "market": "GOLD",
+   "first_seen": "2026-12-23T15:21:30+00:00",
+   "why": "early: needs a second kind of sign, the same sign again, or one at a key area against the view, 30 min after the last read",
+   "eligible_at": null
+  },
+  {
+   "key": "range-failed-below-20261223T1500",
+   "tier": "significant",
+   "kind": "failed range breakout",
+   "what": "breakout below the 1H range 3,589.5-3,628.6 failed (closed back inside)",
+   "dir": "up",
+   "range_pos": "lower edge",
+   "weakens": null,
+   "t": "2026-12-23T15:00:00+00:00",
+   "bar": 15,
+   "level": 3589.5,
+   "strength": null,
+   "near": true,
+   "atr": 14.141863321624331,
+   "market": "GOLD",
+   "first_seen": "2026-12-23T15:21:30+00:00",
+   "why": "significant: 20 min after the last read",
+   "eligible_at": "2026-12-23T15:22:28+00:00"
+  }
+ ],
  "avoided": {
   "2026-12-16": {
    "early sign not yet confirmed": 34,
@@ -46,11 +107,31 @@
    "no new candle since the last check": 15,
    "same development at an area just read": 44,
    "no material change since the last read": 4,
-   "waiting for the minimum gap (kept for the next check)": 6,
+   "waiting for the minimum gap (kept for the next check)": 7,
    "early sign not yet confirmed": 21
   }
  },
- "open": [],
+ "open": [
+  {
+   "what": "rejected from the 1H bear FVG 3,606.4-3,608.5 (+1.9 ATR away) (middle of the 1H range: rotation)",
+   "tier": "early",
+   "first_seen": "2026-12-23T15:21:30+00:00",
+   "why": "early: needs a second kind of sign, the same sign again, or one at a key area against the view, 30 min after the last read"
+  },
+  {
+   "what": "price is at the pending level 3,587.3 (15m close below 1H bull OB distal edge)",
+   "tier": "early",
+   "first_seen": "2026-12-23T15:21:30+00:00",
+   "why": "early: needs a second kind of sign, the same sign again, or one at a key area against the view, 30 min after the last read"
+  },
+  {
+   "what": "breakout below the 1H range 3,589.5-3,628.6 failed (closed back inside)",
+   "tier": "significant",
+   "first_seen": "2026-12-23T15:21:30+00:00",
+   "why": "significant: 20 min after the last read",
+   "eligible_at": "2026-12-23T15:22:28+00:00"
+  }
+ ],
  "attempted": "2026-12-23T15:02:28+00:00",
  "api": {
   "day": "2026-12-23",
@@ -630,7 +711,7 @@
   "mode": "live",
   "why": null,
   "since": "2026-12-23T12:41:23+00:00",
-  "checked": "2026-12-23T15:11:27+00:00",
-  "last_live": "2026-12-23T15:11:27+00:00"
+  "checked": "2026-12-23T15:21:30+00:00",
+  "last_live": "2026-12-23T15:21:30+00:00"
  }
 }
