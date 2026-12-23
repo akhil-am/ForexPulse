@@ -17119,7 +17119,7 @@
     "2026-12-23T09:21:24+00:00-1": {
      "role": "alternative",
      "dir": "up",
-     "status": "open",
+     "status": "invalidated",
      "area": "observed",
      "stalled": false
     }
@@ -17272,7 +17272,11 @@
   "ref": {
    "Gold": 3619.5
   },
-  "out": {},
+  "out": {
+   "1h": {
+    "Gold": -0.24
+   }
+  },
   "review": {
    "scenarios": {
     "2026-12-23T11:41:28+00:00-1": {
@@ -17374,5 +17378,68 @@
     }
    }
   }
+ },
+ {
+  "id": "chart|2026-12-23T12:41:23+00:00",
+  "t": "2026-12-23T12:41:23+00:00",
+  "day": "day|2026-12-23T12:02:06+00:00",
+  "trigger": "GOLD pending condition met: 15m close below internal swing low; GOLD after opposing pressure (potential transition), price broke structure down again: CHoCH through 3,617.0 - the established side may have regained control; GOLD 15m CHoCH down through 3,617.0 (inside a 15m range)",
+  "tier": "significant technical event",
+  "strategy": "3",
+  "bias": {
+   "Gold": "down"
+  },
+  "strength": {
+   "Gold": "slight"
+  },
+  "assessment": {
+   "Gold": {
+    "structure": "Bearish",
+    "pressure": "Bearish",
+    "stage": "failed transition",
+    "regime": "consolidating",
+    "evidence": "moderate",
+    "control": "Bears",
+    "control_trend": "strengthening",
+    "momentum": "moderate",
+    "efficiency": "improving",
+    "opposing": "emerging",
+    "vulnerability": "moderate",
+    "continuation": "moderate"
+   }
+  },
+  "usage": {
+   "prompt": 15993,
+   "cached": 0,
+   "answer": 1415,
+   "thinking": 939,
+   "seconds": 17.0
+  },
+  "data_age": {
+   "Gold": 11
+  },
+  "timing": {
+   "data_age_min": 11,
+   "detected_after_close_min": 11,
+   "waited_min": 10,
+   "gemini_s": 17.0
+  },
+  "feed": {
+   "Gold": "live"
+  },
+  "thesis": {
+   "Gold": {
+    "id": "T20261223-1241-15m",
+    "verdict": "replaced"
+   }
+  },
+  "flags": {
+   "Gold": []
+  },
+  "rejected": [],
+  "ref": {
+   "Gold": 3611.6
+  },
+  "out": {}
  }
 ]
