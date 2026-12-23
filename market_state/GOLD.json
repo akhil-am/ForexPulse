@@ -2,9 +2,9 @@
  "asset": "Gold",
  "symbol": "GC=F",
  "source": "Yahoo GC=F 1h/15m, delayed about 10 minutes, completed candles (live bridge not used: feed status source_down)",
- "updated": "2026-12-23T12:02:25+00:00",
- "last_candle": "2026-12-23T11:30:00+00:00",
- "price": 3617.199951171875,
+ "updated": "2026-12-23T12:11:22+00:00",
+ "last_candle": "2026-12-23T11:45:00+00:00",
+ "price": 3617.5,
  "zones": {
   "GOLD-1H-FVG-bear-20261214T0100Z": {
    "tf": "1H",
@@ -58,13 +58,17 @@
    "hi": 3616.6001,
    "created": "2026-12-23T07:00:00+00:00",
    "first_seen": "2026-12-23T09:02:13+00:00",
-   "state": "fresh",
+   "state": "touched 1x, 5% in",
    "displacement": true,
    "rvol": 1.3,
    "history": [
     [
      "2026-12-23T09:02:13+00:00",
      "fresh"
+    ],
+    [
+     "2026-12-23T12:11:22+00:00",
+     "touched 1x, 5% in"
     ]
    ]
   },
@@ -1727,10 +1731,10 @@
   "1H": {
    "trend": "down",
    "swings": [
-    "lower high",
+    "higher high",
     "lower low"
    ],
-   "swing_high": 3626.800048828125,
+   "swing_high": 3628.60009765625,
    "swing_low": 3596.89990234375,
    "last_event": {
     "kind": "CHoCH",
@@ -1782,33 +1786,6 @@
   }
  ],
  "measures": [
-  {
-   "t": "2026-12-23T03:21:23+00:00",
-   "leg_1h": {
-    "dir": "down",
-    "atr": 2.5,
-    "eff": 1.0,
-    "vol": 1.6
-   },
-   "leg_15m": {
-    "dir": "up",
-    "atr": 3.3,
-    "eff": 0.73,
-    "vol": 1.1
-   },
-   "effort": {
-    "vol": 1.2,
-    "body": 1.5,
-    "progress": 0.8,
-    "per_vol": 0.42
-   },
-   "regime": {
-    "1H": "consolidating",
-    "15m": "consolidating"
-   },
-   "flow": 0.9,
-   "pressure_tests": 4
-  },
   {
    "t": "2026-12-23T04:31:51+00:00",
    "leg_1h": {
@@ -2105,15 +2082,42 @@
    },
    "flow": 0.8,
    "pressure_tests": 4
+  },
+  {
+   "t": "2026-12-23T12:11:22+00:00",
+   "leg_1h": {
+    "dir": "up",
+    "atr": 2.4,
+    "eff": 0.54,
+    "vol": 1.2
+   },
+   "leg_15m": {
+    "dir": "up",
+    "atr": 1.2,
+    "eff": 0.13,
+    "vol": 0.6
+   },
+   "effort": {
+    "vol": 0.6,
+    "body": 1.2,
+    "progress": 0.0,
+    "per_vol": 0.02
+   },
+   "regime": {
+    "1H": "consolidating",
+    "15m": "consolidating"
+   },
+   "flow": 0.8,
+   "pressure_tests": 4
   }
  ],
  "measures_now": {
-  "t": "2026-12-23T12:02:25+00:00",
+  "t": "2026-12-23T12:11:22+00:00",
   "leg_1h": {
-   "dir": "down",
-   "atr": 2.3,
-   "eff": 1.0,
-   "vol": 0.6
+   "dir": "up",
+   "atr": 2.4,
+   "eff": 0.54,
+   "vol": 1.2
   },
   "leg_15m": {
    "dir": "up",
@@ -2122,21 +2126,21 @@
    "vol": 0.6
   },
   "effort": {
-   "vol": 0.5,
-   "body": 1.4,
-   "progress": 0.6,
-   "per_vol": null
+   "vol": 0.6,
+   "body": 1.2,
+   "progress": 0.0,
+   "per_vol": 0.02
   },
   "regime": {
    "1H": "consolidating",
    "15m": "consolidating"
   },
-  "flow": 0.6,
+  "flow": 0.8,
   "pressure_tests": 4
  },
  "freshness": {
-  "last_candle_end": "2026-12-23T11:45+00:00",
-  "age_minutes": 17,
+  "last_candle_end": "2026-12-23T12:00+00:00",
+  "age_minutes": 11,
   "missing_24h": 0,
   "duplicates": 0,
   "volume": true,
@@ -2178,7 +2182,7 @@
    "lo": 3610.8,
    "hi": 3616.6001,
    "created": "2026-12-23T07:00:00+00:00",
-   "state": "fresh"
+   "state": "touched 1x, 5% in"
   },
   "GOLD-1H-OB-bear-20261213T2300Z": {
    "tf": "1H",
@@ -2362,12 +2366,12 @@
   }
  },
  "last_read": {
-  "t": "2026-12-23T11:41:28+00:00",
-  "trigger": "GOLD the alternative scenario expected acceptance at its area; got weak reaction (opposite (rejected instead)); GOLD 15m volume 1.5x with bodies 0.7x and progress 1.1 vs 2.2 ATR",
+  "t": "2026-12-23T12:11:22+00:00",
+  "trigger": "GOLD the primary scenario reached its objective (reached its objective 3,616.6 in the 15m candle to 5:30 pm): what follows decides; GOLD price is at the pending level 3,617.0 (15m close below internal swing low)",
   "call": "Neutral",
   "strength": "Normal",
-  "why": "Price consolidates tightly near 1H protected high 3,626.8. Repeated tests without displacement indicate compression within the 3,596.9-3,628.6 range, leaving directional resolution unconfirmed pending a decisive close",
-  "changed": "15m efficiency fell to 0.02 as price tightly compressed",
+  "why": "Price tests internal swing low 3,617.0 while consolidating within 3,596.9-3,628.6. Directional resolution remains pending a decisive close outside 3,626.8 or 3,607.0",
+  "changed": "Previous neutral scenario objective 3,616.6 reached; testing swing low 3,617.0",
   "pending": [
    {
     "condition": "15m close above 1H protected swing high",
@@ -2388,19 +2392,19 @@
   "stage": "potential transition",
   "regime": "consolidating",
   "evidence": "moderate",
-  "primary": "Rotational consolidation continues within 3,617.0 to 3,626.8 before testing the 15m bull FVG at 3,613.0",
-  "alternative": "A high-volume close above 3,626.8 initiates an external structural shift toward 3,644.6",
-  "changes_view": "A completed 15m close above 3,626.8 or below 3,607.0 with displacement",
-  "draw": "15m bull FVG at 3,613.0",
+  "primary": "Consolidation extends as price tests 15m bull FVG at 3,613.0-3,614.2 before rotating back toward range equilibrium near 3,620.0",
+  "alternative": "A decisive 15m close below 3,617.0 triggers continuation toward today's London low at 3,607.0",
+  "changes_view": "A confirmed 15m close above 3,626.8 or below 3,607.0 with displacement",
+  "draw": "15m bull FVG 3,613.0-3,614.2",
   "evidence_for": [
-   "1H structure remains downward below 3,626.8",
-   "15m upward leg slowed to 0.05 efficiency",
-   "Effort against result shows zero net progress over 2h"
+   "1H structure down below protected high 3,626.8",
+   "15m efficiency low at 0.15 indicating consolidation",
+   "Net progress over last 2h is 0.0 ATR"
   ],
   "evidence_against": [
    "Protected high 3,626.8 tested 4 of last 8 candles",
-   "15m structure maintains higher low sequence at 3,617.0",
-   "Failed CHoCH downward at 9:30 am"
+   "15m higher low sequence intact above 3,602.4",
+   "Volume on 1H up legs rose from 0.6 to 1.2"
   ],
   "control": "Neither",
   "control_trend": "deteriorating",
@@ -2409,13 +2413,13 @@
   "opposing": "emerging",
   "vulnerability": "high",
   "continuation": "poor",
-  "control_note": "Neither side commands direction as upward momentum stalled with 0.05 efficiency while sellers fail to drive meaningful downside",
+  "control_note": "Consolidation persists with neither side demonstrating follow-through; sellers press 3,617.0 while buyers repeatedly test 3,626.8",
   "view_changes": [
    {
-    "level": 3628.6,
-    "direction": "above",
+    "level": 3607.0,
+    "direction": "below",
     "source": "primary invalidation",
-    "text": "Price continues two-sided consolidation between 3,617.0 and 3,626.8, eventually rotating toward internal demand at 3,613"
+    "text": "Price tests 15m bull FVG 3,613.0-3,614.2, holding support and rotating back into the 3,617.0-3,624.0 balance area"
    },
    {
     "level": 3626.8,
@@ -2428,98 +2432,16 @@
     "direction": "below",
     "source": "pending",
     "text": "15m close below internal swing low"
-   },
-   {
-    "level": 3607.0,
-    "direction": "below",
-    "source": "bias change",
-    "text": "A completed 15m close above 3,626.8 or below 3,607.0 with displacement"
    }
   ],
   "view_changes_rejected": [],
   "thesis": {
-   "id": "T20261223-0921-15m",
-   "verdict": "maintained",
+   "id": "T20261223-1211-15m",
+   "verdict": "new",
    "flags": []
   }
  },
  "reads": [
-  {
-   "t": "2026-12-23T03:21:23+00:00",
-   "trigger": "GOLD pending condition met: 15m close below bull FVG distal edge; GOLD the primary scenario was invalidated (invalidated by a 15m close 3,617.4 below 3,617.7 at 8:45 am)",
-   "call": "Neutral",
-   "strength": "Normal",
-   "why": "Price breached 15m FVG at 3,617.7 and repeatedly pressures 1H protected low 3,620.3 within consolidation. Invalidation of neutral stance on close beyond 3,607.9 or 3,626.8",
-   "changed": "15m bull FVG filled; primary thesis invalidated below 3,617.7",
-   "pending": [
-    {
-     "condition": "15m close below Asia low",
-     "level": 3607.9,
-     "direction": "below",
-     "zone": "GOLD-15m-OB-bull-20261223T0130Z"
-    },
-    {
-     "condition": "15m close above 15m protected high",
-     "level": 3622.6,
-     "direction": "above",
-     "zone": null
-    }
-   ],
-   "strategy": "3",
-   "structure": "Bullish",
-   "pressure": "Bearish",
-   "stage": "potential transition",
-   "regime": "consolidating",
-   "evidence": "moderate",
-   "primary": "Range rotation continues lower toward 15m bull OB 3,607.9-3,614.6 and session low 3,607.9",
-   "alternative": "Reclaim above 3,622.6 sparks bounce back toward Asia high 3,626.8",
-   "changes_view": "A 15m close below 3,607.9 confirms bearish breakdown; above 3,626.8 resumes bullish expansion",
-   "draw": "Today's Asia low 3,607.9",
-   "evidence_for": [
-    "1H structure remains up above 3,602.1",
-    "Fresh 15m bull OB 3,607.9-3,614.6 sits below",
-    "Price trades at 42% discount of 1H range"
-   ],
-   "evidence_against": [
-    "15m closed below bull FVG distal edge 3,617.7",
-    "4 of last 8 15m candles tested 3,620.3",
-    "4H trend remains down"
-   ],
-   "control": "Neither",
-   "control_trend": "deteriorating",
-   "momentum": "weak",
-   "efficiency": "deteriorating",
-   "opposing": "emerging",
-   "vulnerability": "high",
-   "continuation": "poor",
-   "control_note": "Bullish continuation failed as opposing pressure breached 3,617.7, leaving both sides locked in low-efficiency consolidation",
-   "view_changes": [
-    {
-     "level": 3626.8,
-     "direction": "above",
-     "source": "primary invalidation",
-     "text": "Price rotates downward through 3,617.4 to test the 15m bull OB 3,607.9-3,614.6 and Asia low 3,607.9"
-    },
-    {
-     "level": 3607.9,
-     "direction": "below",
-     "source": "pending",
-     "text": "15m close below Asia low"
-    },
-    {
-     "level": 3622.6,
-     "direction": "above",
-     "source": "pending",
-     "text": "15m close above 15m protected high"
-    }
-   ],
-   "view_changes_rejected": [],
-   "thesis": {
-    "id": "T20261223-0321-15m",
-    "verdict": "new",
-    "flags": []
-   }
-  },
   {
    "t": "2026-12-23T04:31:51+00:00",
    "trigger": "GOLD pending condition met: 15m close below Asia low; GOLD the primary scenario reached its objective (reached its objective 3,607.9 in the 15m candle to 10:00 am): what follows decides; GOLD 15m BOS down through 3,607.9 (inside a 15m range)",
@@ -3312,45 +3234,85 @@
     "verdict": "maintained",
     "flags": []
    }
+  },
+  {
+   "t": "2026-12-23T12:11:22+00:00",
+   "trigger": "GOLD the primary scenario reached its objective (reached its objective 3,616.6 in the 15m candle to 5:30 pm): what follows decides; GOLD price is at the pending level 3,617.0 (15m close below internal swing low)",
+   "call": "Neutral",
+   "strength": "Normal",
+   "why": "Price tests internal swing low 3,617.0 while consolidating within 3,596.9-3,628.6. Directional resolution remains pending a decisive close outside 3,626.8 or 3,607.0",
+   "changed": "Previous neutral scenario objective 3,616.6 reached; testing swing low 3,617.0",
+   "pending": [
+    {
+     "condition": "15m close above 1H protected swing high",
+     "level": 3626.8,
+     "direction": "above",
+     "zone": null
+    },
+    {
+     "condition": "15m close below internal swing low",
+     "level": 3617.0,
+     "direction": "below",
+     "zone": null
+    }
+   ],
+   "strategy": "3",
+   "structure": "Bearish",
+   "pressure": "Neutral",
+   "stage": "potential transition",
+   "regime": "consolidating",
+   "evidence": "moderate",
+   "primary": "Consolidation extends as price tests 15m bull FVG at 3,613.0-3,614.2 before rotating back toward range equilibrium near 3,620.0",
+   "alternative": "A decisive 15m close below 3,617.0 triggers continuation toward today's London low at 3,607.0",
+   "changes_view": "A confirmed 15m close above 3,626.8 or below 3,607.0 with displacement",
+   "draw": "15m bull FVG 3,613.0-3,614.2",
+   "evidence_for": [
+    "1H structure down below protected high 3,626.8",
+    "15m efficiency low at 0.15 indicating consolidation",
+    "Net progress over last 2h is 0.0 ATR"
+   ],
+   "evidence_against": [
+    "Protected high 3,626.8 tested 4 of last 8 candles",
+    "15m higher low sequence intact above 3,602.4",
+    "Volume on 1H up legs rose from 0.6 to 1.2"
+   ],
+   "control": "Neither",
+   "control_trend": "deteriorating",
+   "momentum": "weak",
+   "efficiency": "deteriorating",
+   "opposing": "emerging",
+   "vulnerability": "high",
+   "continuation": "poor",
+   "control_note": "Consolidation persists with neither side demonstrating follow-through; sellers press 3,617.0 while buyers repeatedly test 3,626.8",
+   "view_changes": [
+    {
+     "level": 3607.0,
+     "direction": "below",
+     "source": "primary invalidation",
+     "text": "Price tests 15m bull FVG 3,613.0-3,614.2, holding support and rotating back into the 3,617.0-3,624.0 balance area"
+    },
+    {
+     "level": 3626.8,
+     "direction": "above",
+     "source": "pending",
+     "text": "15m close above 1H protected swing high"
+    },
+    {
+     "level": 3617.0,
+     "direction": "below",
+     "source": "pending",
+     "text": "15m close below internal swing low"
+    }
+   ],
+   "view_changes_rejected": [],
+   "thesis": {
+    "id": "T20261223-1211-15m",
+    "verdict": "new",
+    "flags": []
+   }
   }
  ],
  "expectations": [
-  {
-   "id": "2026-12-22T20:21:19+00:00-0",
-   "made": "2026-12-22T20:21:19+00:00",
-   "price": 3608.2,
-   "atr15": 6.224667163777452,
-   "atr1h": 14.634408641755872,
-   "role": "primary",
-   "dir": "flat",
-   "horizon": "15m",
-   "path": "Price rotates tightly within 1H bull OB 3,587.3-3,609.7, capped by 15m bear OB 3,610.2-3,615.3 without directional expansion",
-   "area": "GOLD-1H-OB-bull-20261222T1200Z",
-   "objective": 3614.7,
-   "area_box": {
-    "lo": 3587.300048828125,
-    "hi": 3609.699951171875,
-    "side": "bull",
-    "kind": "OB",
-    "tf": "1H"
-   },
-   "expected_reaction": "consolidation",
-   "invalidation": 3602.1,
-   "invalidation_direction": "below",
-   "status": "fulfilled",
-   "thesis": "T20261222-1725-15m",
-   "revision": 3,
-   "checked_to": "2026-12-22T20:45:00+00:00",
-   "straddle": "the 15m candle to 2:00 am was forming at the read: its close counted, its range not",
-   "bars": 2,
-   "touch": "2026-12-22T20:30:00+00:00",
-   "touch_after": [
-    3616.7
-   ],
-   "best": 0.91,
-   "resolved": "2026-12-22T21:00:00+00:00",
-   "outcome": "reached its objective 3,614.7 in the 15m candle to 2:30 am"
-  },
   {
    "id": "2026-12-22T20:21:19+00:00-1",
    "made": "2026-12-22T20:21:19+00:00",
@@ -4696,9 +4658,9 @@
    "status": "open",
    "thesis": null,
    "revision": null,
-   "checked_to": "2026-12-23T11:30:00+00:00",
+   "checked_to": "2026-12-23T11:45:00+00:00",
    "straddle": "the 15m candle to 3:00 pm was forming at the read: its close counted, its range not",
-   "bars": 9,
+   "bars": 10,
    "touch": "2026-12-23T09:30:00+00:00",
    "best": 0.03,
    "area_result": {
@@ -4746,36 +4708,6 @@
    "outcome": "neither objective nor invalidation within its 15m horizon (8 candles)"
   },
   {
-   "id": "2026-12-23T10:02:33+00:00-0",
-   "made": "2026-12-23T10:02:33+00:00",
-   "price": 3620.800048828125,
-   "atr15": 6.4361459265850405,
-   "atr1h": 13.263664025872773,
-   "role": "primary",
-   "dir": "flat",
-   "horizon": "15m",
-   "path": "Rotational decline toward 15m bull FVG and swing low 3,616.6 inside the 1H range",
-   "area": "GOLD-15m-FVG-bull-20261223T0715Z",
-   "objective": 3616.6,
-   "area_box": {
-    "lo": 3613.0,
-    "hi": 3614.199951171875,
-    "side": "bull",
-    "kind": "FVG",
-    "tf": "15m"
-   },
-   "expected_reaction": "consolidation",
-   "invalidation": 3626.8,
-   "invalidation_direction": "above",
-   "status": "open",
-   "thesis": "T20261223-0921-15m",
-   "revision": 1,
-   "checked_to": "2026-12-23T11:30:00+00:00",
-   "straddle": "the 15m candle to 3:45 pm was forming at the read: its close counted, its range not",
-   "bars": 6,
-   "best": 0.93
-  },
-  {
    "id": "2026-12-23T10:02:33+00:00-1",
    "made": "2026-12-23T10:02:33+00:00",
    "price": 3620.800048828125,
@@ -4800,9 +4732,9 @@
    "status": "open",
    "thesis": null,
    "revision": null,
-   "checked_to": "2026-12-23T11:30:00+00:00",
+   "checked_to": "2026-12-23T11:45:00+00:00",
    "straddle": "the 15m candle to 3:45 pm was forming at the read: its close counted, its range not",
-   "bars": 6,
+   "bars": 7,
    "touch": "2026-12-23T10:15:00+00:00",
    "best": 0.17,
    "area_result": {
@@ -4810,6 +4742,38 @@
     "verdict": "opposite (rejected instead)",
     "word": "weak reaction"
    }
+  },
+  {
+   "id": "2026-12-23T10:02:33+00:00-0",
+   "made": "2026-12-23T10:02:33+00:00",
+   "price": 3620.800048828125,
+   "atr15": 6.4361459265850405,
+   "atr1h": 13.263664025872773,
+   "role": "primary",
+   "dir": "flat",
+   "horizon": "15m",
+   "path": "Rotational decline toward 15m bull FVG and swing low 3,616.6 inside the 1H range",
+   "area": "GOLD-15m-FVG-bull-20261223T0715Z",
+   "objective": 3616.6,
+   "area_box": {
+    "lo": 3613.0,
+    "hi": 3614.199951171875,
+    "side": "bull",
+    "kind": "FVG",
+    "tf": "15m"
+   },
+   "expected_reaction": "consolidation",
+   "invalidation": 3626.8,
+   "invalidation_direction": "above",
+   "status": "fulfilled",
+   "thesis": "T20261223-0921-15m",
+   "revision": 1,
+   "checked_to": "2026-12-23T11:45:00+00:00",
+   "straddle": "the 15m candle to 3:45 pm was forming at the read: its close counted, its range not",
+   "bars": 7,
+   "best": 0.93,
+   "resolved": "2026-12-23T12:00:00+00:00",
+   "outcome": "reached its objective 3,616.6 in the 15m candle to 5:30 pm"
   },
   {
    "id": "2026-12-23T11:41:28+00:00-1",
@@ -4836,26 +4800,87 @@
    "status": "open",
    "thesis": null,
    "revision": null,
-   "checked_to": "2026-12-23T11:30:00+00:00",
-   "straddle": "the 15m candle to 5:15 pm was forming at the read: its close counted, its range not"
+   "checked_to": "2026-12-23T11:45:00+00:00",
+   "straddle": "the 15m candle to 5:15 pm was forming at the read: its close counted, its range not",
+   "bars": 1,
+   "touch": "2026-12-23T11:45:00+00:00",
+   "touch_after": [],
+   "best": 0.0
+  },
+  {
+   "id": "2026-12-23T12:11:22+00:00-0",
+   "made": "2026-12-23T12:11:22+00:00",
+   "price": 3617.5,
+   "atr15": 5.555718337916046,
+   "atr1h": 12.445319383483966,
+   "role": "primary",
+   "dir": "flat",
+   "horizon": "15m",
+   "path": "Price tests 15m bull FVG 3,613.0-3,614.2, holding support and rotating back into the 3,617.0-3,624.0 balance area",
+   "area": "GOLD-15m-FVG-bull-20261223T0715Z",
+   "objective": 3624.9,
+   "area_box": {
+    "lo": 3613.0,
+    "hi": 3614.199951171875,
+    "side": "bull",
+    "kind": "FVG",
+    "tf": "15m"
+   },
+   "expected_reaction": "consolidation",
+   "invalidation": 3607.0,
+   "invalidation_direction": "below",
+   "status": "open",
+   "thesis": "T20261223-1211-15m",
+   "revision": 0
+  },
+  {
+   "id": "2026-12-23T12:11:22+00:00-1",
+   "made": "2026-12-23T12:11:22+00:00",
+   "price": 3617.5,
+   "atr15": 5.555718337916046,
+   "atr1h": 12.445319383483966,
+   "role": "alternative",
+   "dir": "down",
+   "horizon": "1H",
+   "path": "Sellers break below 3,617.0 with acceptance, sweeping internal liquidity toward London low at 3,607.0",
+   "area": "GOLD-15m-OB-bull-20261223T0700Z",
+   "objective": 3607.0,
+   "area_box": {
+    "lo": 3607.0,
+    "hi": 3613.0,
+    "side": "bull",
+    "kind": "OB",
+    "tf": "15m"
+   },
+   "expected_reaction": "continuation",
+   "invalidation": 3626.8,
+   "invalidation_direction": "above",
+   "status": "open",
+   "thesis": null,
+   "revision": null
+  },
+  {
+   "id": "2026-12-23T12:11:22+00:00-2",
+   "made": "2026-12-23T12:11:22+00:00",
+   "price": 3617.5,
+   "atr15": 5.555718337916046,
+   "atr1h": 12.445319383483966,
+   "role": "less likely",
+   "dir": "up",
+   "horizon": "1H",
+   "path": "Bulls defend 3,617.0 and break above 3,626.8 protected high, targeting 3,644.6 equal highs",
+   "area": null,
+   "objective": 3644.6,
+   "area_box": null,
+   "expected_reaction": "continuation",
+   "invalidation": 3607.0,
+   "invalidation_direction": "below",
+   "status": "open",
+   "thesis": null,
+   "revision": null
   }
  ],
  "narrative": [
-  {
-   "key": "exp-2026-12-23T04:31:51+00:00-0-expired-True-False",
-   "t": "2026-12-23T06:45:00+00:00",
-   "text": "expectation primary bearish 15m (read 10:01 am): \"Sustained pressure drives through lower edge of 1H bull OB toward 15m bull OB and yesterday's low\"; at its area expected continuation, got weak reaction - observed; neith"
-  },
-  {
-   "key": "exp-2026-12-23T04:31:51+00:00-1-expired-True-False",
-   "t": "2026-12-23T06:45:00+00:00",
-   "text": "expectation alternative bullish 15m (read 10:01 am): \"Defense of 1H bull OB prompts mean reversion bounce back into the 1H dealing range\"; at its area expected rejection, got weak reaction - weaker than expected; neither"
-  },
-  {
-   "key": "compress-GOLD-4H-OB-bull-20261125T2300Z",
-   "t": "2026-12-23T06:51:37+00:00",
-   "text": "[early] 15m compressing at the 4H bull OB 3,578.8-3,634.7"
-  },
   {
    "key": "exp-2026-12-23T05:31:59+00:00-1-open-True-False",
    "t": "2026-12-23T07:02:21+00:00",
@@ -5137,85 +5162,27 @@
    "text": "AI read: Neutral Normal, potential transition, thesis T20261223-0921-15m maintained, Neither deteriorating - primary: Price continues two-sided consolidation between 3,617.0 and 3,626.8, eventually rotating toward intern"
   },
   {
+   "key": "exp-2026-12-23T10:02:33+00:00-0-fulfilled-False-False",
+   "t": "2026-12-23T12:00:00+00:00",
+   "text": "expectation primary neutral 15m (read 3:32 pm): \"Rotational decline toward 15m bull FVG and swing low 3,616.6 inside the 1H range\"; reached its objective 3,616.6 in the 15m candle to 5:30 pm"
+  },
+  {
+   "key": "thesis-T20261223-0921-15m-fulfilled",
+   "t": "2026-12-23T12:00:00+00:00",
+   "text": "thesis T20261223-0921-15m fulfilled: reached its objective 3,616.6 in the 15m candle to 5:30 pm"
+  },
+  {
    "key": "pending-near-2026-12-23T11:41:28+00:00-15m close below internal swing low",
    "t": "2026-12-23T12:02:25+00:00",
    "text": "[early] price is at the pending level 3,617.0 (15m close below internal swing low)"
+  },
+  {
+   "key": "read-2026-12-23T12:11:22+00:00",
+   "t": "2026-12-23T12:11:22+00:00",
+   "text": "AI read: Neutral Normal, potential transition, thesis T20261223-1211-15m new, Neither deteriorating - primary: Price tests 15m bull FVG 3,613.0-3,614.2, holding support and rotating back into the 3,617.0-3,624.0 balance "
   }
  ],
  "theses": [
-  {
-   "id": "T20261222-1551-15m",
-   "origin": "2026-12-22T15:51:22+00:00",
-   "horizon": "15m",
-   "dir": "up",
-   "status": "invalidated",
-   "verdict": "new",
-   "replaces": null,
-   "original": {
-    "dir": "up",
-    "horizon": "15m",
-    "path": "Price holds support at 15m bull FVG 3,615.2-3,620.2 and drives through 3,638.4 toward equal highs cluster",
-    "area": "GOLD-15m-FVG-bull-20261222T1430Z",
-    "objective": 3644.6,
-    "invalidation": null,
-    "invalidation_direction": null,
-    "expected_reaction": "continuation",
-    "expectation": "2026-12-22T15:51:22+00:00-0",
-    "structure": "Bullish",
-    "pressure": "Bullish",
-    "stage": "established",
-    "evidence_for": [],
-    "evidence_against": []
-   },
-   "current": {
-    "dir": "up",
-    "horizon": "15m",
-    "path": "Price defends 15m bull FVG 3,615.2-3,620.2 and rotates upward through 3,633.2 toward 3,644.6 equal highs",
-    "area": "GOLD-15m-FVG-bull-20261222T1430Z",
-    "objective": 3644.6,
-    "invalidation": 3615.2,
-    "invalidation_direction": "below",
-    "expected_reaction": "rejection"
-   },
-   "reading": {
-    "structure": "Bullish",
-    "pressure": "Bullish",
-    "stage": "developing weakness",
-    "evidence_for": [],
-    "evidence_against": []
-   },
-   "original_expectation": "2026-12-22T15:51:22+00:00-0",
-   "current_expectation": "2026-12-22T16:21:22+00:00-0",
-   "revisions": [
-    {
-     "t": "2026-12-22T15:51:22+00:00",
-     "verdict": "new",
-     "reason": "Previous bullish thesis fulfilled at 3,632.7; initiated fresh thesis targeting 3,644.6 buy-side liquidity cluster",
-     "path": "Price holds support at 15m bull FVG 3,615.2-3,620.2 and drives through 3,638.4 toward equal highs cluster",
-     "changes": [],
-     "expectation": "2026-12-22T15:51:22+00:00-0"
-    },
-    {
-     "t": "2026-12-22T16:21:22+00:00",
-     "verdict": "weakened",
-     "reason": "Price probed 92% into 15m bull FVG 3,615.2-3,620.2 after sweeping 3,620.8 London high without immediate upside continuation",
-     "path": "Price defends 15m bull FVG 3,615.2-3,620.2 and rotates upward through 3,633.2 toward 3,644.6 equal highs",
-     "changes": [
-      "expected_reaction",
-      "invalidation_direction",
-      "invalidation"
-     ],
-     "expectation": "2026-12-22T16:21:22+00:00-0"
-    }
-   ],
-   "resolved": "2026-12-22T16:30:00+00:00",
-   "outcome": "invalidated by a 15m close 3,610.1 below 3,615.2 at 10:00 pm",
-   "original_outcome": {
-    "status": "expired",
-    "resolved": "2026-12-22T18:00:00+00:00",
-    "outcome": "neither objective nor invalidation within its 15m horizon (8 candles)"
-   }
-  },
   {
    "id": "T20261222-1725-15m",
    "origin": "2026-12-22T17:25:47+00:00",
@@ -6179,7 +6146,7 @@
    "origin": "2026-12-23T09:21:24+00:00",
    "horizon": "15m",
    "dir": "flat",
-   "status": "active",
+   "status": "fulfilled",
    "verdict": "replaced",
    "replaces": "T20261223-0741-15m",
    "original": {
@@ -6265,7 +6232,79 @@
     "status": "expired",
     "resolved": "2026-12-23T11:30:00+00:00",
     "outcome": "neither objective nor invalidation within its 15m horizon (8 candles)"
-   }
+   },
+   "resolved": "2026-12-23T12:00:00+00:00",
+   "outcome": "reached its objective 3,616.6 in the 15m candle to 5:30 pm"
+  },
+  {
+   "id": "T20261223-1211-15m",
+   "origin": "2026-12-23T12:11:22+00:00",
+   "horizon": "15m",
+   "dir": "flat",
+   "status": "active",
+   "verdict": "new",
+   "replaces": null,
+   "original": {
+    "dir": "flat",
+    "horizon": "15m",
+    "path": "Price tests 15m bull FVG 3,613.0-3,614.2, holding support and rotating back into the 3,617.0-3,624.0 balance area",
+    "area": "GOLD-15m-FVG-bull-20261223T0715Z",
+    "objective": 3624.9,
+    "invalidation": 3607.0,
+    "invalidation_direction": "below",
+    "expected_reaction": "consolidation",
+    "expectation": "2026-12-23T12:11:22+00:00-0",
+    "structure": "Bearish",
+    "pressure": "Neutral",
+    "stage": "potential transition",
+    "evidence_for": [
+     "1H structure down below protected high 3,626.8",
+     "15m efficiency low at 0.15 indicating consolidation",
+     "Net progress over last 2h is 0.0 ATR"
+    ],
+    "evidence_against": [
+     "Protected high 3,626.8 tested 4 of last 8 candles",
+     "15m higher low sequence intact above 3,602.4",
+     "Volume on 1H up legs rose from 0.6 to 1.2"
+    ]
+   },
+   "current": {
+    "dir": "flat",
+    "horizon": "15m",
+    "path": "Price tests 15m bull FVG 3,613.0-3,614.2, holding support and rotating back into the 3,617.0-3,624.0 balance area",
+    "area": "GOLD-15m-FVG-bull-20261223T0715Z",
+    "objective": 3624.9,
+    "invalidation": 3607.0,
+    "invalidation_direction": "below",
+    "expected_reaction": "consolidation"
+   },
+   "reading": {
+    "structure": "Bearish",
+    "pressure": "Neutral",
+    "stage": "potential transition",
+    "evidence_for": [
+     "1H structure down below protected high 3,626.8",
+     "15m efficiency low at 0.15 indicating consolidation",
+     "Net progress over last 2h is 0.0 ATR"
+    ],
+    "evidence_against": [
+     "Protected high 3,626.8 tested 4 of last 8 candles",
+     "15m higher low sequence intact above 3,602.4",
+     "Volume on 1H up legs rose from 0.6 to 1.2"
+    ]
+   },
+   "original_expectation": "2026-12-23T12:11:22+00:00-0",
+   "current_expectation": "2026-12-23T12:11:22+00:00-0",
+   "revisions": [
+    {
+     "t": "2026-12-23T12:11:22+00:00",
+     "verdict": "new",
+     "reason": "Prior rotational thesis fulfilled at 3,616.6; initiating new thesis centered on internal support reaction",
+     "path": "Price tests 15m bull FVG 3,613.0-3,614.2, holding support and rotating back into the 3,617.0-3,624.0 balance area",
+     "changes": [],
+     "expectation": "2026-12-23T12:11:22+00:00-0"
+    }
+   ]
   }
  ],
  "liquidity_taken": [
