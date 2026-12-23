@@ -17126,6 +17126,12 @@
      "area": null,
      "stalled": false
     }
+   },
+   "stage": {
+    "stage": "potential transition",
+    "pressure": "Bullish",
+    "verdict": "confirmed: 1H structure turned",
+    "checked": "2026-12-23T21:02:13+00:00"
    }
   }
  },
@@ -18822,7 +18828,11 @@
   "ref": {
    "Gold": 3625.8
   },
-  "out": {},
+  "out": {
+   "1h": {
+    "Gold": 0.25
+   }
+  },
   "review": {
    "scenarios": {
     "2026-12-23T20:02:23+00:00-0": {
@@ -18915,5 +18925,68 @@
     }
    }
   }
+ },
+ {
+  "id": "chart|2026-12-23T21:02:13+00:00",
+  "t": "2026-12-23T21:02:13+00:00",
+  "day": "day|2026-12-23T21:01:53+00:00",
+  "trigger": "GOLD pending condition met: 1H close above protected swing high; GOLD swept last week's low 3,632.7 and closed back (RVOL 1.1)",
+  "tier": "significant technical event",
+  "strategy": "3",
+  "bias": {
+   "Gold": "up"
+  },
+  "strength": {
+   "Gold": "normal"
+  },
+  "assessment": {
+   "Gold": {
+    "structure": "Bullish",
+    "pressure": "Bullish",
+    "stage": "confirmed transition",
+    "regime": "transitioning",
+    "evidence": "moderate",
+    "control": "Bulls",
+    "control_trend": "strengthening",
+    "momentum": "moderate",
+    "efficiency": "improving",
+    "opposing": "emerging",
+    "vulnerability": "low",
+    "continuation": "moderate"
+   }
+  },
+  "usage": {
+   "prompt": 16344,
+   "cached": 0,
+   "answer": 1387,
+   "thinking": 540,
+   "seconds": 13.3
+  },
+  "data_age": {
+   "Gold": 2
+  },
+  "timing": {
+   "data_age_min": 2,
+   "detected_after_close_min": 0,
+   "waited_min": 11,
+   "gemini_s": 13.3
+  },
+  "feed": {
+   "Gold": "live"
+  },
+  "thesis": {
+   "Gold": {
+    "id": "T20261223-1721-15m",
+    "verdict": "strengthened"
+   }
+  },
+  "flags": {
+   "Gold": []
+  },
+  "rejected": [],
+  "ref": {
+   "Gold": 3634.5
+  },
+  "out": {}
  }
 ]
