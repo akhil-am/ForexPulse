@@ -16840,6 +16840,9 @@
   "out": {
    "1h": {
     "Gold": 0.05
+   },
+   "4h": {
+    "Gold": 0.08
    }
   },
   "review": {
@@ -17097,7 +17100,7 @@
     "2026-12-23T09:21:24+00:00-0": {
      "role": "primary",
      "dir": "flat",
-     "status": "open",
+     "status": "expired",
      "area": "observed",
      "stalled": false
     },
@@ -17190,10 +17193,73 @@
      "role": "alternative",
      "dir": "up",
      "status": "open",
-     "area": null,
+     "area": "opposite (rejected instead)",
      "stalled": false
     }
    }
   }
+ },
+ {
+  "id": "chart|2026-12-23T11:41:28+00:00",
+  "t": "2026-12-23T11:41:28+00:00",
+  "day": "day|2026-12-23T11:02:06+00:00",
+  "trigger": "GOLD the alternative scenario expected acceptance at its area; got weak reaction (opposite (rejected instead)); GOLD 15m volume 1.5x with bodies 0.7x and progress 1.1 vs 2.2 ATR",
+  "tier": "early warning",
+  "strategy": "3",
+  "bias": {
+   "Gold": "flat"
+  },
+  "strength": {
+   "Gold": "normal"
+  },
+  "assessment": {
+   "Gold": {
+    "structure": "Bearish",
+    "pressure": "Neutral",
+    "stage": "potential transition",
+    "regime": "consolidating",
+    "evidence": "moderate",
+    "control": "Neither",
+    "control_trend": "deteriorating",
+    "momentum": "weak",
+    "efficiency": "deteriorating",
+    "opposing": "emerging",
+    "vulnerability": "high",
+    "continuation": "poor"
+   }
+  },
+  "usage": {
+   "prompt": 15769,
+   "cached": 0,
+   "answer": 1346,
+   "thinking": 531,
+   "seconds": 14.1
+  },
+  "data_age": {
+   "Gold": 11
+  },
+  "timing": {
+   "data_age_min": 11,
+   "detected_after_close_min": 71,
+   "waited_min": 90,
+   "gemini_s": 14.1
+  },
+  "feed": {
+   "Gold": "delayed"
+  },
+  "thesis": {
+   "Gold": {
+    "id": "T20261223-0921-15m",
+    "verdict": "maintained"
+   }
+  },
+  "flags": {
+   "Gold": []
+  },
+  "rejected": [],
+  "ref": {
+   "Gold": 3619.5
+  },
+  "out": {}
  }
 ]
