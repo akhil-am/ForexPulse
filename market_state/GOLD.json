@@ -2,9 +2,9 @@
  "asset": "Gold",
  "symbol": "GC=F",
  "source": "Yahoo GC=F 1h/15m, delayed about 10 minutes, completed candles (live bridge not used: feed status source_down)",
- "updated": "2026-12-23T11:41:28+00:00",
- "last_candle": "2026-12-23T11:15:00+00:00",
- "price": 3619.60009765625,
+ "updated": "2026-12-23T12:02:25+00:00",
+ "last_candle": "2026-12-23T11:30:00+00:00",
+ "price": 3617.199951171875,
  "zones": {
   "GOLD-1H-FVG-bear-20261214T0100Z": {
    "tf": "1H",
@@ -1745,10 +1745,10 @@
   "15m": {
    "trend": "up",
    "swings": [
-    "higher high",
+    "lower high",
     "higher low"
    ],
-   "swing_high": 3628.60009765625,
+   "swing_high": 3624.89990234375,
    "swing_low": 3617.0,
    "last_event": {
     "kind": "CHoCH",
@@ -2108,7 +2108,7 @@
   }
  ],
  "measures_now": {
-  "t": "2026-12-23T11:41:28+00:00",
+  "t": "2026-12-23T12:02:25+00:00",
   "leg_1h": {
    "dir": "down",
    "atr": 2.3,
@@ -2116,33 +2116,33 @@
    "vol": 0.6
   },
   "leg_15m": {
-   "dir": "down",
-   "atr": 1.8,
-   "eff": 0.55,
-   "vol": 0.9
+   "dir": "up",
+   "atr": 1.2,
+   "eff": 0.13,
+   "vol": 0.6
   },
   "effort": {
-   "vol": 0.6,
-   "body": 1.1,
-   "progress": 0.0,
-   "per_vol": 0.08
+   "vol": 0.5,
+   "body": 1.4,
+   "progress": 0.6,
+   "per_vol": null
   },
   "regime": {
    "1H": "consolidating",
    "15m": "consolidating"
   },
-  "flow": 0.8,
+  "flow": 0.6,
   "pressure_tests": 4
  },
  "freshness": {
-  "last_candle_end": "2026-12-23T11:30+00:00",
-  "age_minutes": 11,
+  "last_candle_end": "2026-12-23T11:45+00:00",
+  "age_minutes": 17,
   "missing_24h": 0,
   "duplicates": 0,
   "volume": true,
   "rolled": true,
   "roll_window": false,
-  "session": "London",
+  "session": "New York",
   "feed": {
    "mode": "delayed",
    "configured": "bridge",
@@ -4696,9 +4696,9 @@
    "status": "open",
    "thesis": null,
    "revision": null,
-   "checked_to": "2026-12-23T11:15:00+00:00",
+   "checked_to": "2026-12-23T11:30:00+00:00",
    "straddle": "the 15m candle to 3:00 pm was forming at the read: its close counted, its range not",
-   "bars": 8,
+   "bars": 9,
    "touch": "2026-12-23T09:30:00+00:00",
    "best": 0.03,
    "area_result": {
@@ -4770,10 +4770,10 @@
    "status": "open",
    "thesis": "T20261223-0921-15m",
    "revision": 1,
-   "checked_to": "2026-12-23T11:15:00+00:00",
+   "checked_to": "2026-12-23T11:30:00+00:00",
    "straddle": "the 15m candle to 3:45 pm was forming at the read: its close counted, its range not",
-   "bars": 5,
-   "best": 0.9
+   "bars": 6,
+   "best": 0.93
   },
   {
    "id": "2026-12-23T10:02:33+00:00-1",
@@ -4800,9 +4800,9 @@
    "status": "open",
    "thesis": null,
    "revision": null,
-   "checked_to": "2026-12-23T11:15:00+00:00",
+   "checked_to": "2026-12-23T11:30:00+00:00",
    "straddle": "the 15m candle to 3:45 pm was forming at the read: its close counted, its range not",
-   "bars": 5,
+   "bars": 6,
    "touch": "2026-12-23T10:15:00+00:00",
    "best": 0.17,
    "area_result": {
@@ -4835,15 +4835,12 @@
    "invalidation_direction": "below",
    "status": "open",
    "thesis": null,
-   "revision": null
+   "revision": null,
+   "checked_to": "2026-12-23T11:30:00+00:00",
+   "straddle": "the 15m candle to 5:15 pm was forming at the read: its close counted, its range not"
   }
  ],
  "narrative": [
-  {
-   "key": "read-2026-12-23T06:02:14+00:00",
-   "t": "2026-12-23T06:02:14+00:00",
-   "text": "AI read: Neutral Normal, failed transition, thesis T20261223-0602-15m new, Neither deteriorating - primary: Rotational mean reversion trades through 1H range midpoint toward the range high and Asia high at 3,626.8"
-  },
   {
    "key": "exp-2026-12-23T04:31:51+00:00-0-expired-True-False",
    "t": "2026-12-23T06:45:00+00:00",
@@ -5138,6 +5135,11 @@
    "key": "read-2026-12-23T11:41:28+00:00",
    "t": "2026-12-23T11:41:28+00:00",
    "text": "AI read: Neutral Normal, potential transition, thesis T20261223-0921-15m maintained, Neither deteriorating - primary: Price continues two-sided consolidation between 3,617.0 and 3,626.8, eventually rotating toward intern"
+  },
+  {
+   "key": "pending-near-2026-12-23T11:41:28+00:00-15m close below internal swing low",
+   "t": "2026-12-23T12:02:25+00:00",
+   "text": "[early] price is at the pending level 3,617.0 (15m close below internal swing low)"
   }
  ],
  "theses": [
