@@ -1,8 +1,28 @@
 {
- "last_check": "2026-12-23T00:21:20+00:00",
- "checked": "2026-12-22T23:45:00+00:00",
- "early_kinds": [],
- "carry": [],
+ "last_check": "2026-12-23T00:31:53+00:00",
+ "checked": "2026-12-23T00:15:00+00:00",
+ "early_kinds": [
+  "pressure on protected swing"
+ ],
+ "carry": [
+  {
+   "key": "pressure-low-3620.30-20261223T00",
+   "tier": "early",
+   "kind": "pressure on protected swing",
+   "what": "3 of the last 8 15m candles tested the 1H protected low 3,620.3",
+   "dir": "down",
+   "range_pos": null,
+   "weakens": null,
+   "t": "2026-12-23T00:15:00+00:00",
+   "bar": 15,
+   "level": 3620.3,
+   "strength": 3,
+   "near": true,
+   "atr": 13.244285743665145,
+   "market": "GOLD",
+   "first_seen": "2026-12-23T00:31:53+00:00"
+  }
+ ],
  "avoided": {
   "2026-12-16": {
    "early sign not yet confirmed": 34,
@@ -43,10 +63,17 @@
    "no material change since the last read": 1
   },
   "2026-12-23": {
-   "no new candle since the last check": 2
+   "no new candle since the last check": 2,
+   "same development at an area just read": 1
   }
  },
- "open": [],
+ "open": [
+  {
+   "what": "3 of the last 8 15m candles tested the 1H protected low 3,620.3",
+   "tier": "early",
+   "first_seen": "2026-12-23T00:31:53+00:00"
+  }
+ ],
  "attempted": "2026-12-23T00:02:15+00:00",
  "api": {
   "day": "2026-12-23",
@@ -557,9 +584,9 @@
  "feed": {
   "configured": "bridge",
   "mode": "live",
-  "why": "the newest candle lacks a minute: waiting for it",
+  "why": null,
   "since": "2026-12-22T23:02:23+00:00",
-  "checked": "2026-12-23T00:21:20+00:00",
-  "last_live": "2026-12-23T00:21:20+00:00"
+  "checked": "2026-12-23T00:31:53+00:00",
+  "last_live": "2026-12-23T00:31:53+00:00"
  }
 }
