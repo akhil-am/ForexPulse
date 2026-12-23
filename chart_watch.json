@@ -1,8 +1,48 @@
 {
- "last_check": "2026-12-23T12:21:27+00:00",
- "checked": "2026-12-23T11:45:00+00:00",
- "early_kinds": [],
- "carry": [],
+ "last_check": "2026-12-23T12:31:46+00:00",
+ "checked": "2026-12-23T12:00:00+00:00",
+ "early_kinds": [
+  "pending near",
+  "pressure on protected swing"
+ ],
+ "carry": [
+  {
+   "key": "pending-near-2026-12-23T12:11:22+00:00-15m close below internal swing low",
+   "tier": "early",
+   "kind": "pending near",
+   "what": "price is at the pending level 3,617.0 (15m close below internal swing low)",
+   "dir": null,
+   "range_pos": "middle",
+   "weakens": null,
+   "t": "2026-12-23T12:00:00+00:00",
+   "bar": 15,
+   "level": 3617.0,
+   "strength": null,
+   "near": true,
+   "atr": 12.445319383483966,
+   "market": "GOLD",
+   "first_seen": "2026-12-23T12:31:46+00:00"
+  },
+  {
+   "key": "pressure-high-3626.80-20261223T12",
+   "tier": "early",
+   "kind": "pressure on protected swing",
+   "what": "3 of the last 8 15m candles tested the 1H protected high 3,626.8",
+   "dir": "up",
+   "range_pos": "upper edge",
+   "weakens": null,
+   "t": "2026-12-23T12:00:00+00:00",
+   "bar": 15,
+   "level": 3626.8,
+   "strength": 3,
+   "near": true,
+   "atr": 12.445319383483966,
+   "market": "GOLD",
+   "first_seen": "2026-12-23T12:31:46+00:00",
+   "why": "early: needs a second kind of sign, the same sign again, or one at a key area against the view, 30 min after the last read",
+   "eligible_at": null
+  }
+ ],
  "avoided": {
   "2026-12-16": {
    "early sign not yet confirmed": 34,
@@ -44,13 +84,25 @@
   },
   "2026-12-23": {
    "no new candle since the last check": 13,
-   "same development at an area just read": 41,
+   "same development at an area just read": 42,
    "no material change since the last read": 4,
    "waiting for the minimum gap (kept for the next check)": 5,
-   "early sign not yet confirmed": 19
+   "early sign not yet confirmed": 20
   }
  },
- "open": [],
+ "open": [
+  {
+   "what": "price is at the pending level 3,617.0 (15m close below internal swing low)",
+   "tier": "early",
+   "first_seen": "2026-12-23T12:31:46+00:00"
+  },
+  {
+   "what": "3 of the last 8 15m candles tested the 1H protected high 3,626.8",
+   "tier": "early",
+   "first_seen": "2026-12-23T12:31:46+00:00",
+   "why": "early: needs a second kind of sign, the same sign again, or one at a key area against the view, 30 min after the last read"
+  }
+ ],
  "attempted": "2026-12-23T12:11:22+00:00",
  "api": {
   "day": "2026-12-23",
@@ -521,7 +573,7 @@
   "mode": "delayed",
   "why": "feed status source_down",
   "since": "2026-12-23T09:38:51+00:00",
-  "checked": "2026-12-23T12:21:27+00:00",
+  "checked": "2026-12-23T12:31:46+00:00",
   "last_live": "2026-12-23T09:31:38+00:00"
  }
 }
