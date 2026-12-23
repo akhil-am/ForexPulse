@@ -177,16 +177,40 @@
     "seconds": 19.6
    },
    "actual value lookup": {
+    "calls": 2,
+    "failed": 0,
+    "prompt": 2241,
+    "cached": 1558,
+    "answer": 70,
+    "thinking": 2753,
+    "searches": 2,
+    "retries": 0,
+    "usd": 0.011215,
+    "seconds": 44.9
+   },
+   "post-release analysis": {
     "calls": 1,
     "failed": 0,
-    "prompt": 1157,
-    "cached": 806,
-    "answer": 9,
-    "thinking": 1234,
+    "prompt": 4549,
+    "cached": 0,
+    "answer": 185,
+    "thinking": 2139,
     "searches": 0,
     "retries": 0,
-    "usd": 0.004985,
-    "seconds": 20.4
+    "usd": 0.012127,
+    "seconds": 17.7
+   },
+   "weekly_recap.message": {
+    "calls": 1,
+    "failed": 0,
+    "prompt": 2231,
+    "cached": 0,
+    "answer": 137,
+    "thinking": 3076,
+    "searches": 0,
+    "retries": 0,
+    "usd": 0.013722,
+    "seconds": 22.9
    }
   }
  },
@@ -1518,6 +1542,54 @@
    "searches": 0,
    "attempts": 1,
    "usd": 0.004985
+  },
+  {
+   "t": "2026-12-23T13:38:03+00:00",
+   "day": "2026-12-23",
+   "purpose": "actual value lookup",
+   "model": "gemini-3.8-flash",
+   "ok": true,
+   "prompt": 1084,
+   "cached": 752,
+   "answer": 61,
+   "thinking": 1519,
+   "seconds": 24.5,
+   "grounded": true,
+   "searches": 2,
+   "attempts": 1,
+   "usd": 0.00623
+  },
+  {
+   "t": "2026-12-23T13:38:51+00:00",
+   "day": "2026-12-23",
+   "purpose": "post-release analysis",
+   "model": "gemini-3.8-flash",
+   "ok": true,
+   "prompt": 4549,
+   "cached": 0,
+   "answer": 185,
+   "thinking": 2139,
+   "seconds": 17.7,
+   "grounded": true,
+   "searches": 0,
+   "attempts": 1,
+   "usd": 0.012127
+  },
+  {
+   "t": "2026-12-23T13:39:14+00:00",
+   "day": "2026-12-23",
+   "purpose": "weekly_recap.message",
+   "model": "gemini-3.8-flash",
+   "ok": true,
+   "prompt": 2231,
+   "cached": 0,
+   "answer": 137,
+   "thinking": 3076,
+   "seconds": 22.9,
+   "grounded": true,
+   "searches": 0,
+   "attempts": 1,
+   "usd": 0.013722
   }
  ]
 }
