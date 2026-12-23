@@ -1,8 +1,50 @@
 {
- "last_check": "2026-12-23T22:02:27+00:00",
- "checked": "2026-12-23T21:30:00+00:00",
- "early_kinds": [],
- "carry": [],
+ "last_check": "2026-12-23T22:11:18+00:00",
+ "checked": "2026-12-23T21:45:00+00:00",
+ "early_kinds": [
+  "acceptance",
+  "continuation"
+ ],
+ "carry": [
+  {
+   "key": "accept-GOLD-1H-OB-bear-20261222T1400Z",
+   "tier": "early",
+   "kind": "acceptance",
+   "what": "closed through the respected 1H bear OB 3,600.1-3,638.4 (1H ranging: areas get crossed both ways)",
+   "dir": "up",
+   "range_pos": null,
+   "weakens": null,
+   "t": "2026-12-23T21:45:00+00:00",
+   "bar": 15,
+   "level": 3619.25,
+   "strength": null,
+   "near": true,
+   "atr": 13.592645064172983,
+   "market": "GOLD",
+   "first_seen": "2026-12-23T22:11:18+00:00",
+   "why": "early: needs a second kind of sign, the same sign again, or one at a key area against the view, 30 min after the last read",
+   "eligible_at": null
+  },
+  {
+   "key": "15m-BOS-up-20261223T2145",
+   "tier": "early",
+   "kind": "continuation",
+   "what": "15m BOS up with the 1H trend",
+   "dir": "up",
+   "range_pos": null,
+   "weakens": null,
+   "t": "2026-12-23T21:45:00+00:00",
+   "bar": 15,
+   "level": 3640.8,
+   "strength": null,
+   "near": true,
+   "atr": 13.592645064172983,
+   "market": "GOLD",
+   "first_seen": "2026-12-23T22:11:18+00:00",
+   "why": "early: needs a second kind of sign, the same sign again, or one at a key area against the view, 30 min after the last read",
+   "eligible_at": null
+  }
+ ],
  "avoided": {
   "2026-12-16": {
    "early sign not yet confirmed": 34,
@@ -47,10 +89,23 @@
    "same development at an area just read": 45,
    "no material change since the last read": 4,
    "waiting for the minimum gap (kept for the next check)": 8,
-   "early sign not yet confirmed": 31
+   "early sign not yet confirmed": 32
   }
  },
- "open": [],
+ "open": [
+  {
+   "what": "closed through the respected 1H bear OB 3,600.1-3,638.4 (1H ranging: areas get crossed both ways)",
+   "tier": "early",
+   "first_seen": "2026-12-23T22:11:18+00:00",
+   "why": "early: needs a second kind of sign, the same sign again, or one at a key area against the view, 30 min after the last read"
+  },
+  {
+   "what": "15m BOS up with the 1H trend",
+   "tier": "early",
+   "first_seen": "2026-12-23T22:11:18+00:00",
+   "why": "early: needs a second kind of sign, the same sign again, or one at a key area against the view, 30 min after the last read"
+  }
+ ],
  "attempted": "2026-12-23T21:50:55+00:00",
  "api": {
   "day": "2026-12-23",
@@ -572,10 +627,10 @@
  ],
  "feed": {
   "configured": "bridge",
-  "mode": "live",
-  "why": "the newest candle lacks a minute: waiting for it",
-  "since": "2026-12-23T12:41:23+00:00",
-  "checked": "2026-12-23T22:02:27+00:00",
+  "mode": "delayed",
+  "why": "newest bar ended 23 Dec 21:59 UTC: not live",
+  "since": "2026-12-23T22:11:18+00:00",
+  "checked": "2026-12-23T22:11:18+00:00",
   "last_live": "2026-12-23T22:02:27+00:00"
  }
 }
