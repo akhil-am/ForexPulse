@@ -17951,7 +17951,7 @@
     "2026-12-23T15:02:28+00:00-1": {
      "role": "alternative",
      "dir": "up",
-     "status": "open",
+     "status": "expired",
      "area": null,
      "stalled": true
     }
@@ -18029,14 +18029,14 @@
     "2026-12-23T15:31:47+00:00-0": {
      "role": "primary",
      "dir": "up",
-     "status": "open",
+     "status": "fulfilled",
      "area": "observed",
      "stalled": false
     },
     "2026-12-23T15:31:47+00:00-1": {
      "role": "alternative",
      "dir": "down",
-     "status": "open",
+     "status": "invalidated",
      "area": null,
      "stalled": true
     }
@@ -18106,7 +18106,11 @@
   "ref": {
    "Gold": 3593.1
   },
-  "out": {},
+  "out": {
+   "1h": {
+    "Gold": 0.55
+   }
+  },
   "review": {
    "scenarios": {
     "2026-12-23T16:11:28+00:00-0": {
@@ -18186,14 +18190,14 @@
     "2026-12-23T16:31:36+00:00-0": {
      "role": "primary",
      "dir": "flat",
-     "status": "open",
+     "status": "fulfilled",
      "area": null,
      "stalled": false
     },
     "2026-12-23T16:31:36+00:00-1": {
      "role": "alternative",
      "dir": "down",
-     "status": "open",
+     "status": "invalidated",
      "area": null,
      "stalled": false
     }
@@ -18260,6 +18264,87 @@
   "rejected": [],
   "ref": {
    "Gold": 3602.7
+  },
+  "out": {},
+  "review": {
+   "scenarios": {
+    "2026-12-23T17:02:43+00:00-0": {
+     "role": "primary",
+     "dir": "flat",
+     "status": "open",
+     "area": null,
+     "stalled": false
+    },
+    "2026-12-23T17:02:43+00:00-2": {
+     "role": "less likely",
+     "dir": "down",
+     "status": "invalidated",
+     "area": null,
+     "stalled": false
+    }
+   }
+  }
+ },
+ {
+  "id": "chart|2026-12-23T17:21:28+00:00",
+  "t": "2026-12-23T17:21:28+00:00",
+  "day": "day|2026-12-23T17:02:20+00:00",
+  "trigger": "GOLD pending condition met: 15m close above bear FVG distal edge; GOLD swept today's London low 3,607.0 and closed back (RVOL 1.5) (inside a 15m range); GOLD the less likely scenario was invalidated (invalidated by a 15m close 3,613.1 above 3,611.3 at 10:45 pm)",
+  "tier": "decisive technical event",
+  "strategy": "3",
+  "bias": {
+   "Gold": "up"
+  },
+  "strength": {
+   "Gold": "slight"
+  },
+  "assessment": {
+   "Gold": {
+    "structure": "Bearish",
+    "pressure": "Bullish",
+    "stage": "emerging opposing pressure",
+    "regime": "consolidating",
+    "evidence": "moderate",
+    "control": "Bulls",
+    "control_trend": "strengthening",
+    "momentum": "moderate",
+    "efficiency": "improving",
+    "opposing": "emerging",
+    "vulnerability": "moderate",
+    "continuation": "moderate"
+   }
+  },
+  "usage": {
+   "prompt": 16528,
+   "cached": 0,
+   "answer": 1473,
+   "thinking": 668,
+   "seconds": 16.1
+  },
+  "data_age": {
+   "Gold": 6
+  },
+  "timing": {
+   "data_age_min": 6,
+   "detected_after_close_min": 6,
+   "waited_min": 0,
+   "gemini_s": 16.1
+  },
+  "feed": {
+   "Gold": "live"
+  },
+  "thesis": {
+   "Gold": {
+    "id": "T20261223-1721-15m",
+    "verdict": "replaced"
+   }
+  },
+  "flags": {
+   "Gold": []
+  },
+  "rejected": [],
+  "ref": {
+   "Gold": 3610.6
   },
   "out": {}
  }
