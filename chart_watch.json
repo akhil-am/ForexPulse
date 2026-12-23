@@ -1,8 +1,67 @@
 {
- "last_check": "2026-12-23T01:11:25+00:00",
- "checked": "2026-12-23T00:45:00+00:00",
- "early_kinds": [],
- "carry": [],
+ "last_check": "2026-12-23T01:21:35+00:00",
+ "checked": "2026-12-23T01:00:00+00:00",
+ "early_kinds": [
+  "15m shift",
+  "pending near"
+ ],
+ "carry": [
+  {
+   "key": "15m-CHoCH-down-20261223T0100",
+   "tier": "early",
+   "kind": "15m shift",
+   "what": "15m CHoCH down through 3,613.9 (inside a 15m range)",
+   "dir": "down",
+   "range_pos": null,
+   "weakens": null,
+   "t": "2026-12-23T01:00:00+00:00",
+   "bar": 15,
+   "level": 3613.9,
+   "strength": null,
+   "near": true,
+   "atr": 12.855411678269421,
+   "market": "GOLD",
+   "first_seen": "2026-12-23T01:21:35+00:00",
+   "why": "early: needs a second kind of sign, the same sign again, or one at a key area against the view, 30 min after the last read",
+   "eligible_at": null
+  },
+  {
+   "key": "expand-20261223T0100",
+   "tier": "significant",
+   "kind": "expansion",
+   "what": "15m expansion down out of consolidation (RVOL 2.3)",
+   "dir": "down",
+   "range_pos": null,
+   "weakens": null,
+   "t": "2026-12-23T01:00:00+00:00",
+   "bar": 15,
+   "level": null,
+   "strength": null,
+   "near": true,
+   "atr": 12.855411678269421,
+   "market": "GOLD",
+   "first_seen": "2026-12-23T01:21:35+00:00",
+   "why": "significant: 20 min after the last read",
+   "eligible_at": "2026-12-23T01:31:25+00:00"
+  },
+  {
+   "key": "pending-near-2026-12-23T01:11:25+00:00-15m close below protected low",
+   "tier": "early",
+   "kind": "pending near",
+   "what": "price is at the pending level 3,612.6 (15m close below protected low)",
+   "dir": null,
+   "range_pos": null,
+   "weakens": null,
+   "t": "2026-12-23T01:00:00+00:00",
+   "bar": 15,
+   "level": 3612.6,
+   "strength": null,
+   "near": true,
+   "atr": 12.855411678269421,
+   "market": "GOLD",
+   "first_seen": "2026-12-23T01:21:35+00:00"
+  }
+ ],
  "avoided": {
   "2026-12-16": {
    "early sign not yet confirmed": 34,
@@ -44,11 +103,31 @@
   },
   "2026-12-23": {
    "no new candle since the last check": 2,
-   "same development at an area just read": 5,
-   "no material change since the last read": 1
+   "same development at an area just read": 6,
+   "no material change since the last read": 1,
+   "waiting for the minimum gap (kept for the next check)": 1
   }
  },
- "open": [],
+ "open": [
+  {
+   "what": "15m CHoCH down through 3,613.9 (inside a 15m range)",
+   "tier": "early",
+   "first_seen": "2026-12-23T01:21:35+00:00",
+   "why": "early: needs a second kind of sign, the same sign again, or one at a key area against the view, 30 min after the last read"
+  },
+  {
+   "what": "15m expansion down out of consolidation (RVOL 2.3)",
+   "tier": "significant",
+   "first_seen": "2026-12-23T01:21:35+00:00",
+   "why": "significant: 20 min after the last read",
+   "eligible_at": "2026-12-23T01:31:25+00:00"
+  },
+  {
+   "what": "price is at the pending level 3,612.6 (15m close below protected low)",
+   "tier": "early",
+   "first_seen": "2026-12-23T01:21:35+00:00"
+  }
+ ],
  "attempted": "2026-12-23T01:11:25+00:00",
  "api": {
   "day": "2026-12-23",
@@ -490,7 +569,7 @@
   "mode": "live",
   "why": null,
   "since": "2026-12-22T23:02:23+00:00",
-  "checked": "2026-12-23T01:11:25+00:00",
-  "last_live": "2026-12-23T01:11:25+00:00"
+  "checked": "2026-12-23T01:21:35+00:00",
+  "last_live": "2026-12-23T01:21:35+00:00"
  }
 }
