@@ -2,9 +2,9 @@
  "asset": "Gold",
  "symbol": "GC=F",
  "source": "Yahoo GC=F 1h/15m, delayed about 10 minutes, completed candles (live bridge not used: feed status source_down)",
- "updated": "2026-12-23T10:31:47+00:00",
- "last_candle": "2026-12-23T10:00:00+00:00",
- "price": 3622.199951171875,
+ "updated": "2026-12-23T10:41:24+00:00",
+ "last_candle": "2026-12-23T10:15:00+00:00",
+ "price": 3617.89990234375,
  "zones": {
   "GOLD-1H-FVG-bear-20261214T0100Z": {
    "tf": "1H",
@@ -2108,7 +2108,7 @@
   }
  ],
  "measures_now": {
-  "t": "2026-12-23T10:31:47+00:00",
+  "t": "2026-12-23T10:41:24+00:00",
   "leg_1h": {
    "dir": "down",
    "atr": 2.3,
@@ -2122,21 +2122,21 @@
    "vol": 0.9
   },
   "effort": {
-   "vol": 1.2,
-   "body": 0.7,
-   "progress": 0.1,
-   "per_vol": 0.03
+   "vol": 0.9,
+   "body": 0.9,
+   "progress": 0.3,
+   "per_vol": 0.17
   },
   "regime": {
    "1H": "consolidating",
-   "15m": "mixed"
+   "15m": "consolidating"
   },
   "flow": 0.6,
-  "pressure_tests": 5
+  "pressure_tests": 4
  },
  "freshness": {
-  "last_candle_end": "2026-12-23T10:15+00:00",
-  "age_minutes": 16,
+  "last_candle_end": "2026-12-23T10:30+00:00",
+  "age_minutes": 11,
   "missing_24h": 0,
   "duplicates": 0,
   "volume": true,
@@ -4695,9 +4695,9 @@
    "status": "open",
    "thesis": "T20261223-0741-15m",
    "revision": 2,
-   "checked_to": "2026-12-23T10:00:00+00:00",
+   "checked_to": "2026-12-23T10:15:00+00:00",
    "straddle": "the 15m candle to 2:30 pm was forming at the read: its close counted, its range not",
-   "bars": 5,
+   "bars": 6,
    "best": 0.31
   },
   {
@@ -4725,13 +4725,14 @@
    "status": "open",
    "thesis": "T20261223-0921-15m",
    "revision": 0,
-   "checked_to": "2026-12-23T10:00:00+00:00",
+   "checked_to": "2026-12-23T10:15:00+00:00",
    "straddle": "the 15m candle to 3:00 pm was forming at the read: its close counted, its range not",
-   "bars": 3,
+   "bars": 4,
    "touch": "2026-12-23T09:30:00+00:00",
    "touch_after": [
     3617.39990234375,
-    3622.199951171875
+    3622.199951171875,
+    3617.89990234375
    ],
    "best": 0.96
   },
@@ -4760,13 +4761,14 @@
    "status": "open",
    "thesis": null,
    "revision": null,
-   "checked_to": "2026-12-23T10:00:00+00:00",
+   "checked_to": "2026-12-23T10:15:00+00:00",
    "straddle": "the 15m candle to 3:00 pm was forming at the read: its close counted, its range not",
-   "bars": 3,
+   "bars": 4,
    "touch": "2026-12-23T09:30:00+00:00",
    "touch_after": [
     3617.39990234375,
-    3622.199951171875
+    3622.199951171875,
+    3617.89990234375
    ],
    "best": 0.0
   },
@@ -4795,8 +4797,10 @@
    "status": "open",
    "thesis": "T20261223-0921-15m",
    "revision": 1,
-   "checked_to": "2026-12-23T10:00:00+00:00",
-   "straddle": "the 15m candle to 3:45 pm was forming at the read: its close counted, its range not"
+   "checked_to": "2026-12-23T10:15:00+00:00",
+   "straddle": "the 15m candle to 3:45 pm was forming at the read: its close counted, its range not",
+   "bars": 1,
+   "best": 0.81
   },
   {
    "id": "2026-12-23T10:02:33+00:00-1",
@@ -4823,8 +4827,12 @@
    "status": "open",
    "thesis": null,
    "revision": null,
-   "checked_to": "2026-12-23T10:00:00+00:00",
-   "straddle": "the 15m candle to 3:45 pm was forming at the read: its close counted, its range not"
+   "checked_to": "2026-12-23T10:15:00+00:00",
+   "straddle": "the 15m candle to 3:45 pm was forming at the read: its close counted, its range not",
+   "bars": 1,
+   "touch": "2026-12-23T10:15:00+00:00",
+   "touch_after": [],
+   "best": 0.09
   }
  ],
  "narrative": [
@@ -6232,16 +6240,6 @@
  ],
  "liquidity_taken": [
   {
-   "name": "today's London low (session still open)",
-   "level": 3607.0,
-   "kind": "low",
-   "t": "2026-12-22T09:15:00+00:00",
-   "outcome": "accepted",
-   "away": -0.6,
-   "closes_beyond": 3,
-   "bars": 4
-  },
-  {
    "name": "today's Asia low",
    "level": 3596.89990234375,
    "kind": "low",
@@ -6269,6 +6267,16 @@
    "outcome": "rejected",
    "away": 1.0,
    "closes_beyond": 1,
+   "bars": 4
+  },
+  {
+   "name": "today's London low (session still open)",
+   "level": 3607.0,
+   "kind": "low",
+   "t": "2026-12-22T17:15:00+00:00",
+   "outcome": "accepted",
+   "away": 0.0,
+   "closes_beyond": 4,
    "bars": 4
   }
  ]
