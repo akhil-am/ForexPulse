@@ -17672,7 +17672,7 @@
     "2026-12-23T13:51:21+00:00-0": {
      "role": "primary",
      "dir": "down",
-     "status": "open",
+     "status": "fulfilled",
      "area": "observed",
      "stalled": false
     },
@@ -17757,7 +17757,7 @@
     "2026-12-23T14:02:14+00:00-0": {
      "role": "primary",
      "dir": "down",
-     "status": "open",
+     "status": "fulfilled",
      "area": null,
      "stalled": false
     },
@@ -17832,13 +17832,17 @@
   "ref": {
    "Gold": 3595.1
   },
-  "out": {},
+  "out": {
+   "1h": {
+    "Gold": -0.19
+   }
+  },
   "review": {
    "scenarios": {
     "2026-12-23T14:32:01+00:00-0": {
      "role": "primary",
      "dir": "down",
-     "status": "open",
+     "status": "fulfilled",
      "area": null,
      "stalled": false
     },
@@ -17925,5 +17929,68 @@
     }
    }
   }
+ },
+ {
+  "id": "chart|2026-12-23T15:31:47+00:00",
+  "t": "2026-12-23T15:31:47+00:00",
+  "day": "day|2026-12-23T15:02:04+00:00",
+  "trigger": "GOLD swept yesterday's low 3,583.9 and closed back (RVOL 4.5); GOLD breakout below the 1H range 3,589.5-3,628.6 failed (closed back inside); GOLD the primary scenario reached its objective (reached its objective 3,583.9 in the 15m candle to 9:00 pm): what follows decides",
+  "tier": "significant technical event",
+  "strategy": "3",
+  "bias": {
+   "Gold": "flat"
+  },
+  "strength": {
+   "Gold": "normal"
+  },
+  "assessment": {
+   "Gold": {
+    "structure": "Bearish",
+    "pressure": "Neutral",
+    "stage": "emerging opposing pressure",
+    "regime": "consolidating",
+    "evidence": "moderate",
+    "control": "Neither",
+    "control_trend": "deteriorating",
+    "momentum": "weak",
+    "efficiency": "deteriorating",
+    "opposing": "emerging",
+    "vulnerability": "moderate",
+    "continuation": "poor"
+   }
+  },
+  "usage": {
+   "prompt": 15884,
+   "cached": 0,
+   "answer": 794,
+   "thinking": 1291,
+   "seconds": 18.1
+  },
+  "data_age": {
+   "Gold": 1
+  },
+  "timing": {
+   "data_age_min": 1,
+   "detected_after_close_min": 2,
+   "waited_min": 10,
+   "gemini_s": 18.1
+  },
+  "feed": {
+   "Gold": "live"
+  },
+  "thesis": {
+   "Gold": {
+    "id": "T20261223-1531-15m",
+    "verdict": "new"
+   }
+  },
+  "flags": {
+   "Gold": []
+  },
+  "rejected": [],
+  "ref": {
+   "Gold": 3588.0
+  },
+  "out": {}
  }
 ]
