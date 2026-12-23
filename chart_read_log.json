@@ -17738,7 +17738,11 @@
   "ref": {
    "Gold": 3597.0
   },
-  "out": {},
+  "out": {
+   "1h": {
+    "Gold": 0.01
+   }
+  },
   "review": {
    "scenarios": {
     "2026-12-23T14:02:14+00:00-0": {
@@ -17838,5 +17842,68 @@
     }
    }
   }
+ },
+ {
+  "id": "chart|2026-12-23T15:02:28+00:00",
+  "t": "2026-12-23T15:02:28+00:00",
+  "day": "day|2026-12-23T15:02:04+00:00",
+  "trigger": "GOLD swept today's Asia low 3,596.9 and closed back (RVOL 3.4) (inside a 15m range); GOLD 15m bull displacement on RVOL 3.4 against the 1H trend (inside a 15m range); GOLD 15m push down smaller or less efficient (2.7 -> 6.1 ATR, eff 0.86 -> 0.25)",
+  "tier": "early warning",
+  "strategy": "3",
+  "bias": {
+   "Gold": "down"
+  },
+  "strength": {
+   "Gold": "slight"
+  },
+  "assessment": {
+   "Gold": {
+    "structure": "Bearish",
+    "pressure": "Bearish",
+    "stage": "emerging opposing pressure",
+    "regime": "consolidating",
+    "evidence": "moderate",
+    "control": "Bears",
+    "control_trend": "deteriorating",
+    "momentum": "moderate",
+    "efficiency": "deteriorating",
+    "opposing": "emerging",
+    "vulnerability": "moderate",
+    "continuation": "weak"
+   }
+  },
+  "usage": {
+   "prompt": 16105,
+   "cached": 0,
+   "answer": 1110,
+   "thinking": 725,
+   "seconds": 15.4
+  },
+  "data_age": {
+   "Gold": 2
+  },
+  "timing": {
+   "data_age_min": 2,
+   "detected_after_close_min": 6,
+   "waited_min": 11,
+   "gemini_s": 15.4
+  },
+  "feed": {
+   "Gold": "live"
+  },
+  "thesis": {
+   "Gold": {
+    "id": "T20261223-1241-15m",
+    "verdict": "maintained"
+   }
+  },
+  "flags": {
+   "Gold": []
+  },
+  "rejected": [],
+  "ref": {
+   "Gold": 3596.1
+  },
+  "out": {}
  }
 ]
