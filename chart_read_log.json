@@ -13798,6 +13798,9 @@
    },
    "4h": {
     "Gold": -0.19
+   },
+   "24h": {
+    "Gold": 0.45
    }
   },
   "review": {
@@ -16660,6 +16663,9 @@
   "out": {
    "1h": {
     "Gold": 0.12
+   },
+   "4h": {
+    "Gold": 0.38
    }
   },
   "review": {
@@ -16839,7 +16845,7 @@
     "2026-12-23T07:41:30+00:00-1": {
      "role": "alternative",
      "dir": "down",
-     "status": "open",
+     "status": "expired",
      "area": "weaker than expected",
      "stalled": true
     }
@@ -16992,7 +16998,11 @@
   "ref": {
    "Gold": 3617.6
   },
-  "out": {},
+  "out": {
+   "1h": {
+    "Gold": 0.04
+   }
+  },
   "review": {
    "scenarios": {
     "2026-12-23T08:51:23+00:00-0": {
@@ -17087,5 +17097,68 @@
     }
    }
   }
+ },
+ {
+  "id": "chart|2026-12-23T10:02:33+00:00",
+  "t": "2026-12-23T10:02:33+00:00",
+  "day": "day|2026-12-23T10:02:00+00:00",
+  "trigger": "GOLD 15m volume 1.6x with bodies 0.6x and progress 0.2 vs 2.7 ATR; GOLD price is at the pending level 3,616.6 (15m close below 15m swing low); GOLD 15m volume 1.3x with bodies 0.8x and progress 0.7 vs 2.4 ATR",
+  "tier": "early warning",
+  "strategy": "3",
+  "bias": {
+   "Gold": "flat"
+  },
+  "strength": {
+   "Gold": "normal"
+  },
+  "assessment": {
+   "Gold": {
+    "structure": "Bearish",
+    "pressure": "Bullish",
+    "stage": "potential transition",
+    "regime": "consolidating",
+    "evidence": "moderate",
+    "control": "Neither",
+    "control_trend": "deteriorating",
+    "momentum": "weak",
+    "efficiency": "deteriorating",
+    "opposing": "emerging",
+    "vulnerability": "high",
+    "continuation": "poor"
+   }
+  },
+  "usage": {
+   "prompt": 15717,
+   "cached": 0,
+   "answer": 802,
+   "thinking": 2053,
+   "seconds": 20.2
+  },
+  "data_age": {
+   "Gold": 17
+  },
+  "timing": {
+   "data_age_min": 17,
+   "detected_after_close_min": 18,
+   "waited_min": 31,
+   "gemini_s": 20.2
+  },
+  "feed": {
+   "Gold": "delayed"
+  },
+  "thesis": {
+   "Gold": {
+    "id": "T20261223-0921-15m",
+    "verdict": "maintained"
+   }
+  },
+  "flags": {
+   "Gold": []
+  },
+  "rejected": [],
+  "ref": {
+   "Gold": 3619.4
+  },
+  "out": {}
  }
 ]
