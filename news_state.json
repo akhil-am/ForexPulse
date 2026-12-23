@@ -189,14 +189,23 @@
   "tier": "conditional",
   "pre_would_skip": true,
   "pre": true,
-  "actuals": {},
+  "actuals": {
+   "2026-12-23T10:30:00-05:00|USD|Crude Oil Inventories": {
+    "v": "0.8M",
+    "src": "web search (verify)",
+    "ref": "forexfactory.com"
+   }
+  },
   "lookups": {
    "2026-12-23T10:30:00-05:00|USD|Crude Oil Inventories": {
     "misses": 1,
     "last": "2026-12-23T15:32:54.009326+00:00"
    }
   },
-  "lookup_calls": 1
+  "lookup_calls": 2,
+  "pending": [],
+  "alert_id": "scheduled|2026-12-23T15:38:54.106472+00:00|Crude Oil Inventories",
+  "post": true
  },
  "G|2026-12-24T01:05:00+00:00": {
   "t": "2026-12-24T01:05:00+00:00"
