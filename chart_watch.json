@@ -1,8 +1,47 @@
 {
- "last_check": "2026-12-23T05:11:38+00:00",
- "checked": "2026-12-23T04:45:00+00:00",
+ "last_check": "2026-12-23T05:21:26+00:00",
+ "checked": "2026-12-23T05:00:00+00:00",
  "early_kinds": [],
- "carry": [],
+ "carry": [
+  {
+   "key": "reject-GOLD-15m-OB-bull-20261222T1330Z-20261223T0445",
+   "tier": "significant",
+   "kind": "rejection",
+   "what": "rejected from the 15m bull OB 3,591.0-3,599.8 (+1.0 ATR away)",
+   "dir": "up",
+   "range_pos": "below the box",
+   "weakens": null,
+   "t": "2026-12-23T04:45:00+00:00",
+   "bar": 15,
+   "level": 3595.4,
+   "strength": 1.0,
+   "near": true,
+   "atr": 13.321377218025992,
+   "market": "GOLD",
+   "first_seen": "2026-12-23T05:21:26+00:00",
+   "why": "significant: 20 min after the last read",
+   "eligible_at": "2026-12-23T05:22:43+00:00"
+  },
+  {
+   "key": "range-failed-below-20261223T0445",
+   "tier": "significant",
+   "kind": "failed range breakout",
+   "what": "breakout below the 1H range 3,600.1-3,638.4 failed (closed back inside)",
+   "dir": "up",
+   "range_pos": "lower edge",
+   "weakens": null,
+   "t": "2026-12-23T04:45:00+00:00",
+   "bar": 15,
+   "level": 3600.1001,
+   "strength": null,
+   "near": true,
+   "atr": 13.321377218025992,
+   "market": "GOLD",
+   "first_seen": "2026-12-23T05:21:26+00:00",
+   "why": "significant: 20 min after the last read",
+   "eligible_at": "2026-12-23T05:22:43+00:00"
+  }
+ ],
  "avoided": {
   "2026-12-16": {
    "early sign not yet confirmed": 34,
@@ -46,11 +85,26 @@
    "no new candle since the last check": 7,
    "same development at an area just read": 14,
    "no material change since the last read": 1,
-   "waiting for the minimum gap (kept for the next check)": 2,
+   "waiting for the minimum gap (kept for the next check)": 3,
    "early sign not yet confirmed": 2
   }
  },
- "open": [],
+ "open": [
+  {
+   "what": "rejected from the 15m bull OB 3,591.0-3,599.8 (+1.0 ATR away)",
+   "tier": "significant",
+   "first_seen": "2026-12-23T05:21:26+00:00",
+   "why": "significant: 20 min after the last read",
+   "eligible_at": "2026-12-23T05:22:43+00:00"
+  },
+  {
+   "what": "breakout below the 1H range 3,600.1-3,638.4 failed (closed back inside)",
+   "tier": "significant",
+   "first_seen": "2026-12-23T05:21:26+00:00",
+   "why": "significant: 20 min after the last read",
+   "eligible_at": "2026-12-23T05:22:43+00:00"
+  }
+ ],
  "attempted": "2026-12-23T05:02:43+00:00",
  "api": {
   "day": "2026-12-23",
@@ -576,7 +630,7 @@
   "mode": "live",
   "why": null,
   "since": "2026-12-22T23:02:23+00:00",
-  "checked": "2026-12-23T05:11:38+00:00",
-  "last_live": "2026-12-23T05:11:38+00:00"
+  "checked": "2026-12-23T05:21:26+00:00",
+  "last_live": "2026-12-23T05:21:26+00:00"
  }
 }
