@@ -17521,6 +17521,12 @@
      "area": null,
      "stalled": false
     }
+   },
+   "stage": {
+    "stage": "potential transition",
+    "pressure": "Neutral",
+    "verdict": "not confirmed within 12h",
+    "checked": "2026-12-24T00:21:33+00:00"
    }
   }
  },
@@ -19055,7 +19061,7 @@
     "2026-12-23T21:02:13+00:00-0": {
      "role": "primary",
      "dir": "up",
-     "status": "open",
+     "status": "expired",
      "area": "observed",
      "stalled": false
     },
@@ -19215,7 +19221,7 @@
      "role": "primary",
      "dir": "up",
      "status": "open",
-     "area": null,
+     "area": "observed",
      "stalled": false
     },
     "2026-12-23T21:50:55+00:00-1": {
@@ -19459,6 +19465,24 @@
   "ref": {
    "Gold": 3633.9
   },
-  "out": {}
+  "out": {},
+  "review": {
+   "scenarios": {
+    "2026-12-24T00:02:19+00:00-0": {
+     "role": "primary",
+     "dir": "up",
+     "status": "open",
+     "area": null,
+     "stalled": false
+    },
+    "2026-12-24T00:02:19+00:00-1": {
+     "role": "alternative",
+     "dir": "down",
+     "status": "open",
+     "area": null,
+     "stalled": false
+    }
+   }
+  }
  }
 ]
