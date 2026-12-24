@@ -18076,6 +18076,9 @@
    },
    "4h": {
     "Gold": 0.75
+   },
+   "24h": {
+    "Gold": 1.48
    }
   },
   "review": {
@@ -19723,6 +19726,12 @@
      "area": null,
      "stalled": false
     }
+   },
+   "stage": {
+    "stage": "emerging opposing pressure",
+    "pressure": "Bearish",
+    "verdict": "not confirmed within 12h",
+    "checked": "2026-12-24T15:02:22+00:00"
    }
   }
  },
@@ -19814,6 +19823,12 @@
      "area": null,
      "stalled": false
     }
+   },
+   "stage": {
+    "stage": "emerging opposing pressure",
+    "pressure": "Bearish",
+    "verdict": "not confirmed within 12h",
+    "checked": "2026-12-24T15:02:22+00:00"
    }
   }
  },
@@ -20295,7 +20310,7 @@
     "2026-12-24T05:41:14+00:00-0": {
      "role": "primary",
      "dir": "up",
-     "status": "open",
+     "status": "invalidated",
      "area": "opposite (rejected instead)",
      "stalled": false
     },
@@ -20376,7 +20391,7 @@
     "2026-12-24T07:02:26+00:00-0": {
      "role": "primary",
      "dir": "up",
-     "status": "open",
+     "status": "invalidated",
      "area": "observed",
      "stalled": false
     },
@@ -20535,7 +20550,7 @@
     "2026-12-24T08:51:17+00:00-0": {
      "role": "primary",
      "dir": "up",
-     "status": "open",
+     "status": "invalidated",
      "area": "opposite (rejected instead)",
      "stalled": false
     },
@@ -20759,14 +20774,14 @@
     "2026-12-24T10:31:46+00:00-0": {
      "role": "primary",
      "dir": "down",
-     "status": "open",
+     "status": "fulfilled",
      "area": "observed",
      "stalled": true
     },
     "2026-12-24T10:31:46+00:00-1": {
      "role": "alternative",
      "dir": "up",
-     "status": "open",
+     "status": "invalidated",
      "area": null,
      "stalled": true
     }
@@ -20842,11 +20857,76 @@
     "2026-12-24T11:31:43+00:00-0": {
      "role": "primary",
      "dir": "down",
-     "status": "open",
+     "status": "fulfilled",
      "area": null,
      "stalled": false
     }
    }
   }
+ },
+ {
+  "id": "chart|2026-12-24T15:02:22+00:00",
+  "t": "2026-12-24T15:02:22+00:00",
+  "day": "day|2026-12-24T15:01:59+00:00",
+  "trigger": "GOLD the primary scenario reached its objective (reached its objective 3,652.0 in the 15m candle to 8:15 pm): what follows decides",
+  "tier": "significant technical event",
+  "strategy": "3",
+  "bias": {
+   "Gold": "flat"
+  },
+  "strength": {
+   "Gold": "normal"
+  },
+  "assessment": {
+   "Gold": {
+    "structure": "Bullish",
+    "pressure": "Bearish",
+    "stage": "emerging opposing pressure",
+    "regime": "correcting",
+    "evidence": "moderate",
+    "control": "Neither",
+    "control_trend": "deteriorating",
+    "momentum": "moderate",
+    "efficiency": "deteriorating",
+    "opposing": "emerging",
+    "vulnerability": "moderate",
+    "continuation": "weak"
+   }
+  },
+  "usage": {
+   "prompt": 15620,
+   "cached": 0,
+   "answer": 1445,
+   "thinking": 847,
+   "seconds": 18.0
+  },
+  "data_age": {
+   "Gold": 17
+  },
+  "timing": {
+   "data_age_min": 17,
+   "detected_after_close_min": 2,
+   "waited_min": 0,
+   "gemini_s": 18.0
+  },
+  "feed": {
+   "Gold": "delayed"
+  },
+  "thesis": {
+   "Gold": {
+    "id": "T20261224-1502-15m",
+    "verdict": "new"
+   }
+  },
+  "flags": {
+   "Gold": [
+    "cites 3,656.9, which is not in the facts"
+   ]
+  },
+  "rejected": [],
+  "ref": {
+   "Gold": 3648.6
+  },
+  "out": {}
  }
 ]
