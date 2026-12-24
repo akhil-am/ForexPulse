@@ -2,9 +2,9 @@
  "asset": "Gold",
  "symbol": "GC=F",
  "source": "NinjaTrader bridge GC 02-27 live 15m candles from 2026-12-24T04:00:00+00:00, Yahoo GC=F (delayed) before that and for the other timeframe, completed candles",
- "updated": "2026-12-24T11:11:21+00:00",
- "last_candle": "2026-12-24T10:45:00+00:00",
- "price": 3662.2,
+ "updated": "2026-12-24T11:21:20+00:00",
+ "last_candle": "2026-12-24T11:00:00+00:00",
+ "price": 3662.6,
  "zones": {
   "GOLD-1H-FVG-bear-20261218T0200Z": {
    "tf": "1H",
@@ -1788,7 +1788,7 @@
    "name": "yesterday's high",
    "level": 3642.2,
    "kind": "high",
-   "status": "swept 2026-12-24T03:00:00+00:00"
+   "status": "taken today"
   },
   "GOLD-PDL-2026-12-23": {
    "name": "yesterday's low",
@@ -1901,7 +1901,7 @@
     "lower low"
    ],
    "swing_high": 3671.1,
-   "swing_low": 3666.0,
+   "swing_low": 3658.3,
    "last_event": {
     "kind": "CHoCH",
     "dir": "down",
@@ -2260,7 +2260,7 @@
   }
  ],
  "measures_now": {
-  "t": "2026-12-24T11:11:21+00:00",
+  "t": "2026-12-24T11:21:20+00:00",
   "leg_1h": {
    "dir": "down",
    "atr": 1.7,
@@ -2268,27 +2268,27 @@
    "vol": 0.8
   },
   "leg_15m": {
-   "dir": "up",
-   "atr": 0.8,
-   "eff": 0.37,
-   "vol": 0.3
+   "dir": "down",
+   "atr": 2.2,
+   "eff": 1.0,
+   "vol": 1.8
   },
   "effort": {
    "vol": 0.8,
-   "body": 0.8,
-   "progress": 1.5,
-   "per_vol": null
+   "body": 0.7,
+   "progress": 2.0,
+   "per_vol": 1.52
   },
   "regime": {
    "1H": "consolidating",
    "15m": "consolidating"
   },
-  "flow": 0.9,
+  "flow": 1.1,
   "pressure_tests": 0
  },
  "freshness": {
-  "last_candle_end": "2026-12-24T11:00+00:00",
-  "age_minutes": 11,
+  "last_candle_end": "2026-12-24T11:15+00:00",
+  "age_minutes": 6,
   "missing_24h": 0,
   "duplicates": 0,
   "volume": true,
@@ -2303,7 +2303,7 @@
     "15m"
    ],
    "contract": "GC 02-27",
-   "newest_bar": "2026-12-24T11:11+00:00",
+   "newest_bar": "2026-12-24T11:21+00:00",
    "live_from": "2026-12-24T04:00:00+00:00",
    "yahoo_filled": 0,
    "partial": 1
@@ -4618,9 +4618,9 @@
    "status": "open",
    "thesis": "T20261224-0541-1H",
    "revision": 0,
-   "checked_to": "2026-12-24T10:45:00+00:00",
+   "checked_to": "2026-12-24T11:00:00+00:00",
    "straddle": "the 15m candle to 11:15 am was forming at the read: its close counted, its range not",
-   "bars": 21,
+   "bars": 22,
    "touch": "2026-12-24T05:45:00+00:00",
    "best": 0.33,
    "area_result": {
@@ -4690,9 +4690,9 @@
    "status": "open",
    "thesis": "T20261224-0541-1H",
    "revision": 1,
-   "checked_to": "2026-12-24T10:45:00+00:00",
+   "checked_to": "2026-12-24T11:00:00+00:00",
    "straddle": "the 15m candle to 12:45 pm was forming at the read: its close counted, its range not",
-   "bars": 15,
+   "bars": 16,
    "touch": "2026-12-24T07:15:00+00:00",
    "best": 0.23,
    "area_result": {
@@ -4802,9 +4802,9 @@
    "status": "open",
    "thesis": "T20261224-0541-1H",
    "revision": 3,
-   "checked_to": "2026-12-24T10:45:00+00:00",
+   "checked_to": "2026-12-24T11:00:00+00:00",
    "straddle": "the 15m candle to 2:30 pm was forming at the read: its close counted, its range not",
-   "bars": 8,
+   "bars": 9,
    "touch": "2026-12-24T09:00:00+00:00",
    "best": 0.23,
    "area_result": {
@@ -4916,12 +4916,14 @@
    "status": "open",
    "thesis": "T20261224-1031-15m",
    "revision": 0,
-   "checked_to": "2026-12-24T10:45:00+00:00",
+   "checked_to": "2026-12-24T11:00:00+00:00",
    "straddle": "the 15m candle to 4:15 pm was forming at the read: its close counted, its range not",
-   "bars": 1,
+   "bars": 2,
    "touch": "2026-12-24T10:45:00+00:00",
-   "touch_after": [],
-   "best": 0.04
+   "touch_after": [
+    3662.6
+   ],
+   "best": 0.1
   },
   {
    "id": "2026-12-24T10:31:46+00:00-1",
@@ -4948,9 +4950,9 @@
    "status": "open",
    "thesis": null,
    "revision": null,
-   "checked_to": "2026-12-24T10:45:00+00:00",
+   "checked_to": "2026-12-24T11:00:00+00:00",
    "straddle": "the 15m candle to 4:15 pm was forming at the read: its close counted, its range not",
-   "bars": 1,
+   "bars": 2,
    "best": 0.2
   }
  ],
