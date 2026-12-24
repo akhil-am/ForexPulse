@@ -20753,5 +20753,70 @@
     }
    }
   }
+ },
+ {
+  "id": "chart|2026-12-24T11:31:43+00:00",
+  "t": "2026-12-24T11:31:43+00:00",
+  "day": "day|2026-12-24T11:01:58+00:00",
+  "trigger": "GOLD pending condition met: 15m close below London low; GOLD 15m push up smaller or less efficient (1.9 -> 0.8 ATR, eff 0.36 -> 0.37)",
+  "tier": "significant technical event",
+  "strategy": "3",
+  "bias": {
+   "Gold": "flat"
+  },
+  "strength": {
+   "Gold": "normal"
+  },
+  "assessment": {
+   "Gold": {
+    "structure": "Bullish",
+    "pressure": "Bearish",
+    "stage": "emerging opposing pressure",
+    "regime": "consolidating",
+    "evidence": "moderate",
+    "control": "Bears",
+    "control_trend": "steady",
+    "momentum": "moderate",
+    "efficiency": "stable",
+    "opposing": "emerging",
+    "vulnerability": "moderate",
+    "continuation": "moderate"
+   }
+  },
+  "usage": {
+   "prompt": 16089,
+   "cached": 0,
+   "answer": 812,
+   "thinking": 564,
+   "seconds": 9.8
+  },
+  "data_age": {
+   "Gold": 1
+  },
+  "timing": {
+   "data_age_min": 1,
+   "detected_after_close_min": 2,
+   "waited_min": 40,
+   "gemini_s": 9.8
+  },
+  "feed": {
+   "Gold": "partly live"
+  },
+  "thesis": {
+   "Gold": {
+    "id": "T20261224-1031-15m",
+    "verdict": "maintained"
+   }
+  },
+  "flags": {
+   "Gold": []
+  },
+  "rejected": [
+   "GOLD: scenario rejected - expects a rejection at a bear area that does not defend a bullish move: {\"role\": \"alternative\", \"direction\": \"Bullish\", \"path\": \"Failure to accept below 3,658.3 triggers a bounce through 3,666"
+  ],
+  "ref": {
+   "Gold": 3657.5
+  },
+  "out": {}
  }
 ]
