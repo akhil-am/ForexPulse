@@ -20529,7 +20529,7 @@
      "dir": "down",
      "status": "open",
      "area": null,
-     "stalled": false
+     "stalled": true
     }
    }
   }
@@ -20607,5 +20607,70 @@
     }
    }
   }
+ },
+ {
+  "id": "chart|2026-12-24T10:02:13+00:00",
+  "t": "2026-12-24T10:02:13+00:00",
+  "day": "day|2026-12-24T10:01:56+00:00",
+  "trigger": "GOLD price is at the pending level 3,666.0 (15m close below protected low); GOLD 15m break up through 3,673.8 failed (inside a 15m range)",
+  "tier": "early warning",
+  "strategy": "3",
+  "bias": {
+   "Gold": "up"
+  },
+  "strength": {
+   "Gold": "slight"
+  },
+  "assessment": {
+   "Gold": {
+    "structure": "Bullish",
+    "pressure": "Neutral",
+    "stage": "emerging opposing pressure",
+    "regime": "consolidating",
+    "evidence": "moderate",
+    "control": "Bulls",
+    "control_trend": "deteriorating",
+    "momentum": "weak",
+    "efficiency": "deteriorating",
+    "opposing": "emerging",
+    "vulnerability": "moderate",
+    "continuation": "poor"
+   }
+  },
+  "usage": {
+   "prompt": 16260,
+   "cached": 0,
+   "answer": 1323,
+   "thinking": 1108,
+   "seconds": 15.3
+  },
+  "data_age": {
+   "Gold": 2
+  },
+  "timing": {
+   "data_age_min": 2,
+   "detected_after_close_min": 0,
+   "waited_min": 30,
+   "gemini_s": 15.3
+  },
+  "feed": {
+   "Gold": "partly live"
+  },
+  "thesis": {
+   "Gold": {
+    "id": "T20261224-0541-1H",
+    "verdict": "weakened"
+   }
+  },
+  "flags": {
+   "Gold": []
+  },
+  "rejected": [
+   "GOLD: scenario rejected - expects a rejection at a bull area that does not defend a bearish move: {\"role\": \"alternative\", \"direction\": \"Bearish\", \"path\": \"Close below 3,666.0 triggers 15m CHoCH, driving a corrective pu"
+  ],
+  "ref": {
+   "Gold": 3657.5
+  },
+  "out": {}
  }
 ]
