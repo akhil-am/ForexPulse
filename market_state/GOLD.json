@@ -1,10 +1,10 @@
 {
  "asset": "Gold",
  "symbol": "GC=F",
- "source": "Yahoo GC=F 1h/15m, delayed about 10 minutes, completed candles (live bridge not used: only 1 shared 15m candles to compare)",
- "updated": "2026-12-24T15:02:22+00:00",
- "last_candle": "2026-12-24T14:30:00+00:00",
- "price": 3645.5,
+ "source": "Yahoo GC=F 1h/15m, delayed about 10 minutes, completed candles (live bridge not used: only 2 shared 15m candles to compare)",
+ "updated": "2026-12-24T15:11:19+00:00",
+ "last_candle": "2026-12-24T14:45:00+00:00",
+ "price": 3654.89990234375,
  "zones": {
   "GOLD-1H-FVG-bear-20261218T0200Z": {
    "tf": "1H",
@@ -1826,7 +1826,7 @@
     "higher high",
     "higher low"
    ],
-   "swing_high": 3650.800048828125,
+   "swing_high": 3658.10009765625,
    "swing_low": 3634.89990234375,
    "last_event": {
     "kind": "BOS",
@@ -1842,11 +1842,11 @@
  "failed_areas": [
   {
    "tf": "1H",
-   "kind": "breaker",
+   "kind": "IFVG",
    "side": "bear",
-   "lo": 3646.39990234375,
-   "hi": 3661.60009765625,
-   "failed": "2026-12-21T13:00:00+00:00",
+   "lo": 3657.60009765625,
+   "hi": 3661.199951171875,
+   "failed": "2026-12-21T12:00:00+00:00",
    "retested": true
   },
   {
@@ -2186,7 +2186,7 @@
   }
  ],
  "measures_now": {
-  "t": "2026-12-24T15:02:22+00:00",
+  "t": "2026-12-24T15:11:19+00:00",
   "leg_1h": {
    "dir": "down",
    "atr": 1.7,
@@ -2195,26 +2195,26 @@
   },
   "leg_15m": {
    "dir": "up",
-   "atr": 5.2,
-   "eff": 0.97,
-   "vol": 1.2
+   "atr": 6.5,
+   "eff": 0.63,
+   "vol": 1.1
   },
   "effort": {
-   "vol": 0.8,
-   "body": 0.6,
-   "progress": 0.5,
-   "per_vol": 0.34
+   "vol": 0.9,
+   "body": 0.7,
+   "progress": 1.1,
+   "per_vol": 0.36
   },
   "regime": {
    "1H": "consolidating",
    "15m": "consolidating"
   },
-  "flow": 1.4,
+  "flow": 1.5,
   "pressure_tests": 0
  },
  "freshness": {
-  "last_candle_end": "2026-12-24T14:45+00:00",
-  "age_minutes": 17,
+  "last_candle_end": "2026-12-24T15:00+00:00",
+  "age_minutes": 11,
   "missing_24h": 38,
   "duplicates": 0,
   "volume": true,
@@ -2224,7 +2224,7 @@
   "feed": {
    "mode": "delayed",
    "configured": "bridge",
-   "why": "only 1 shared 15m candles to compare",
+   "why": "only 2 shared 15m candles to compare",
    "live": [],
    "yahoo_filled": 0,
    "partial": 0
@@ -4765,16 +4765,6 @@
  ],
  "narrative": [
   {
-   "key": "exp-2026-12-24T03:02:38+00:00-1-invalidated-True-False",
-   "t": "2026-12-24T05:15:00+00:00",
-   "text": "expectation alternative bearish 15m (read 8:32 am): \"Sharp rejection from 4H bear FVG 3,649.8-3,657.5 rotates price back below 3,642.2 to retest 3,632.0 support\"; at its area expected rejection, got weak reaction - weake"
-  },
-  {
-   "key": "exp-2026-12-24T03:51:19+00:00-0-fulfilled-True-False",
-   "t": "2026-12-24T05:30:00+00:00",
-   "text": "expectation primary bullish 15m (read 9:21 am): \"Price holds above 3,644.3 support, absorbing supply inside 4H bear FVG 3,649.8-3,657.5 to expand toward 3,661.6\"; at its area expected acceptance, got weak reaction - oppo"
-  },
-  {
    "key": "exp-2026-12-24T04:21:23+00:00-0-fulfilled-False-False",
    "t": "2026-12-24T05:30:00+00:00",
    "text": "expectation primary bullish 15m (read 9:51 am): \"Price holds above 3,650.8, absorbs supply inside 4H bear FVG 3,649.8-3,657.5, and expands toward 3,661.6\"; reached its objective 3,661.6 in the 15m candle to 11:00 am"
@@ -5063,6 +5053,16 @@
    "key": "read-2026-12-24T15:02:22+00:00",
    "t": "2026-12-24T15:02:22+00:00",
    "text": "AI read: Neutral Normal, emerging opposing pressure, thesis T20261224-1502-15m new, Neither deteriorating - primary: Price finds support within 15m bull OB 3,641.7-3,650.6, rejecting lower prices to rotate back toward 3,"
+  },
+  {
+   "key": "disp-bull-20261224T1445",
+   "t": "2026-12-24T15:11:19+00:00",
+   "text": "[early] 15m bull displacement on RVOL 1.8"
+  },
+  {
+   "key": "reject-GOLD-15m-OB-bull-20261224T0300Z-20261224T1430",
+   "t": "2026-12-24T15:11:19+00:00",
+   "text": "[significant] rejected from the 15m bull OB 3,641.7-3,650.6 (+1.5 ATR away)"
   }
  ],
  "theses": [

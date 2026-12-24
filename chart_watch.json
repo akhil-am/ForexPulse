@@ -1,8 +1,49 @@
 {
- "last_check": "2026-12-24T15:02:22+00:00",
- "checked": "2026-12-24T14:30:00+00:00",
- "early_kinds": [],
- "carry": [],
+ "last_check": "2026-12-24T15:11:19+00:00",
+ "checked": "2026-12-24T14:45:00+00:00",
+ "early_kinds": [
+  "displacement"
+ ],
+ "carry": [
+  {
+   "key": "disp-bull-20261224T1445",
+   "tier": "early",
+   "kind": "displacement",
+   "what": "15m bull displacement on RVOL 1.8",
+   "dir": "up",
+   "range_pos": null,
+   "weakens": null,
+   "t": "2026-12-24T14:45:00+00:00",
+   "bar": 15,
+   "level": 3654.8999,
+   "strength": 1.8,
+   "near": true,
+   "atr": 13.483790538846307,
+   "market": "GOLD",
+   "first_seen": "2026-12-24T15:11:19+00:00",
+   "why": "early: needs a second kind of sign, the same sign again, or one at a key area against the view, 30 min after the last read",
+   "eligible_at": null
+  },
+  {
+   "key": "reject-GOLD-15m-OB-bull-20261224T0300Z-20261224T1430",
+   "tier": "significant",
+   "kind": "rejection",
+   "what": "rejected from the 15m bull OB 3,641.7-3,650.6 (+1.5 ATR away)",
+   "dir": "up",
+   "range_pos": null,
+   "weakens": null,
+   "t": "2026-12-24T14:30:00+00:00",
+   "bar": 15,
+   "level": 3646.15,
+   "strength": 1.5,
+   "near": false,
+   "atr": 13.483790538846307,
+   "market": "GOLD",
+   "first_seen": "2026-12-24T15:11:19+00:00",
+   "why": "significant: 20 min after the last read",
+   "eligible_at": "2026-12-24T15:22:22+00:00"
+  }
+ ],
  "avoided": {
   "2026-12-16": {
    "early sign not yet confirmed": 34,
@@ -53,11 +94,25 @@
    "no new candle since the last check": 14,
    "early sign not yet confirmed": 29,
    "same development at an area just read": 22,
-   "waiting for the minimum gap (kept for the next check)": 2,
+   "waiting for the minimum gap (kept for the next check)": 3,
    "no material change since the last read": 2
   }
  },
- "open": [],
+ "open": [
+  {
+   "what": "15m bull displacement on RVOL 1.8",
+   "tier": "early",
+   "first_seen": "2026-12-24T15:11:19+00:00",
+   "why": "early: needs a second kind of sign, the same sign again, or one at a key area against the view, 30 min after the last read"
+  },
+  {
+   "what": "rejected from the 15m bull OB 3,641.7-3,650.6 (+1.5 ATR away)",
+   "tier": "significant",
+   "first_seen": "2026-12-24T15:11:19+00:00",
+   "why": "significant: 20 min after the last read",
+   "eligible_at": "2026-12-24T15:22:22+00:00"
+  }
+ ],
  "attempted": "2026-12-24T15:02:22+00:00",
  "api": {
   "day": "2026-12-24",
@@ -458,9 +513,9 @@
  "feed": {
   "configured": "bridge",
   "mode": "delayed",
-  "why": "only 1 shared 15m candles to compare",
+  "why": "only 2 shared 15m candles to compare",
   "since": "2026-12-24T15:02:22+00:00",
-  "checked": "2026-12-24T15:02:22+00:00",
+  "checked": "2026-12-24T15:11:19+00:00",
   "last_live": "2026-12-24T08:02:23+00:00"
  }
 }
