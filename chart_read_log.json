@@ -16326,6 +16326,9 @@
    },
    "4h": {
     "Gold": -0.31
+   },
+   "24h": {
+    "Gold": 0.69
    }
   },
   "review": {
@@ -16414,6 +16417,9 @@
    },
    "4h": {
     "Gold": -0.3
+   },
+   "24h": {
+    "Gold": 0.7
    }
   },
   "review": {
@@ -19854,6 +19860,87 @@
   "rejected": [],
   "ref": {
    "Gold": 3647.2
+  },
+  "out": {},
+  "review": {
+   "scenarios": {
+    "2026-12-24T03:02:38+00:00-1": {
+     "role": "alternative",
+     "dir": "down",
+     "status": "open",
+     "area": null,
+     "stalled": false
+    },
+    "2026-12-24T03:02:38+00:00-0": {
+     "role": "primary",
+     "dir": "up",
+     "status": "invalidated",
+     "area": null,
+     "stalled": false
+    }
+   }
+  }
+ },
+ {
+  "id": "chart|2026-12-24T03:21:28+00:00",
+  "t": "2026-12-24T03:21:28+00:00",
+  "day": "day|2026-12-24T03:02:11+00:00",
+  "trigger": "GOLD rejected from the 4H bear FVG 3,649.8-3,657.5 (+1.2 ATR away); GOLD pending condition met: 15m close back below yesterday high; GOLD the primary scenario was invalidated (invalidated by a 15m close 3,642.0 below 3,642.2 at 8:45 am)",
+  "tier": "decisive technical event",
+  "strategy": "3",
+  "bias": {
+   "Gold": "flat"
+  },
+  "strength": {
+   "Gold": "normal"
+  },
+  "assessment": {
+   "Gold": {
+    "structure": "Bullish",
+    "pressure": "Bearish",
+    "stage": "emerging opposing pressure",
+    "regime": "consolidating",
+    "evidence": "moderate",
+    "control": "Neither",
+    "control_trend": "deteriorating",
+    "momentum": "weak",
+    "efficiency": "deteriorating",
+    "opposing": "emerging",
+    "vulnerability": "moderate",
+    "continuation": "poor"
+   }
+  },
+  "usage": {
+   "prompt": 15715,
+   "cached": 0,
+   "answer": 767,
+   "thinking": 1345,
+   "seconds": 17.7
+  },
+  "data_age": {
+   "Gold": 6
+  },
+  "timing": {
+   "data_age_min": 6,
+   "detected_after_close_min": 21,
+   "waited_min": 0,
+   "gemini_s": 17.7
+  },
+  "feed": {
+   "Gold": "live"
+  },
+  "thesis": {
+   "Gold": {
+    "id": "T20261224-0321-15m",
+    "verdict": "new"
+   }
+  },
+  "flags": {
+   "Gold": []
+  },
+  "rejected": [],
+  "ref": {
+   "Gold": 3644.0
   },
   "out": {}
  }
