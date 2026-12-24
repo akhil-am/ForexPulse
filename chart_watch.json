@@ -1,8 +1,66 @@
 {
- "last_check": "2026-12-24T17:51:22+00:00",
- "checked": "2026-12-24T17:30:00+00:00",
- "early_kinds": [],
- "carry": [],
+ "last_check": "2026-12-24T18:02:30+00:00",
+ "checked": "2026-12-24T17:45:00+00:00",
+ "early_kinds": [
+  "momentum fading",
+  "no new extreme",
+  "pending near"
+ ],
+ "carry": [
+  {
+   "key": "pending-near-2026-12-24T17:31:45+00:00-15m close below 3,641.7 confirming deman",
+   "tier": "early",
+   "kind": "pending near",
+   "what": "price is at the pending level 3,641.7 (15m close below 3,641.7 confirming demand breakdown)",
+   "dir": null,
+   "range_pos": null,
+   "weakens": null,
+   "t": "2026-12-24T17:45:00+00:00",
+   "bar": 15,
+   "level": 3641.7,
+   "strength": null,
+   "near": true,
+   "atr": 13.437671493264332,
+   "market": "GOLD",
+   "first_seen": "2026-12-24T18:02:30+00:00"
+  },
+  {
+   "key": "fade-20261224T1715",
+   "tier": "early",
+   "kind": "momentum fading",
+   "what": "15m push up smaller or less efficient (1.0 -> 1.0 ATR, eff 0.68 -> 0.44)",
+   "dir": null,
+   "range_pos": null,
+   "weakens": "up",
+   "t": "2026-12-24T17:15:00+00:00",
+   "bar": 15,
+   "level": null,
+   "strength": null,
+   "near": false,
+   "atr": 13.437671493264332,
+   "market": "GOLD",
+   "first_seen": "2026-12-24T18:02:30+00:00",
+   "why": "early: needs a second kind of sign, the same sign again, or one at a key area against the view, 30 min after the last read",
+   "eligible_at": null
+  },
+  {
+   "key": "no-new-high-20261224T1745",
+   "tier": "early",
+   "kind": "no new extreme",
+   "what": "15m made a lower high 3,650.0 in a 1H uptrend",
+   "dir": null,
+   "range_pos": null,
+   "weakens": "up",
+   "t": "2026-12-24T17:45:00+00:00",
+   "bar": 15,
+   "level": 3650.0,
+   "strength": null,
+   "near": false,
+   "atr": 13.437671493264332,
+   "market": "GOLD",
+   "first_seen": "2026-12-24T18:02:30+00:00"
+  }
+ ],
  "avoided": {
   "2026-12-16": {
    "early sign not yet confirmed": 34,
@@ -51,13 +109,30 @@
   },
   "2026-12-24": {
    "no new candle since the last check": 17,
-   "early sign not yet confirmed": 34,
-   "same development at an area just read": 22,
+   "early sign not yet confirmed": 35,
+   "same development at an area just read": 24,
    "waiting for the minimum gap (kept for the next check)": 3,
    "no material change since the last read": 2
   }
  },
- "open": [],
+ "open": [
+  {
+   "what": "price is at the pending level 3,641.7 (15m close below 3,641.7 confirming demand breakdown)",
+   "tier": "early",
+   "first_seen": "2026-12-24T18:02:30+00:00"
+  },
+  {
+   "what": "15m push up smaller or less efficient (1.0 -> 1.0 ATR, eff 0.68 -> 0.44)",
+   "tier": "early",
+   "first_seen": "2026-12-24T18:02:30+00:00",
+   "why": "early: needs a second kind of sign, the same sign again, or one at a key area against the view, 30 min after the last read"
+  },
+  {
+   "what": "15m made a lower high 3,650.0 in a 1H uptrend",
+   "tier": "early",
+   "first_seen": "2026-12-24T18:02:30+00:00"
+  }
+ ],
  "attempted": "2026-12-24T17:31:45+00:00",
  "api": {
   "day": "2026-12-24",
@@ -606,7 +681,7 @@
   "mode": "partly live",
   "why": "only 0 shared 1h candles to compare",
   "since": "2026-12-24T15:31:50+00:00",
-  "checked": "2026-12-24T17:51:22+00:00",
+  "checked": "2026-12-24T18:02:30+00:00",
   "last_live": "2026-12-24T08:02:23+00:00"
  }
 }
