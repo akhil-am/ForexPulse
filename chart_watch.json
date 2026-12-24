@@ -1,8 +1,30 @@
 {
- "last_check": "2026-12-24T18:11:37+00:00",
- "checked": "2026-12-24T17:45:00+00:00",
- "early_kinds": [],
- "carry": [],
+ "last_check": "2026-12-24T18:21:20+00:00",
+ "checked": "2026-12-24T18:00:00+00:00",
+ "early_kinds": [
+  "pending near"
+ ],
+ "carry": [
+  {
+   "key": "pending-near-2026-12-24T18:11:37+00:00-15m close above 3,650.0 breaking interna",
+   "tier": "early",
+   "kind": "pending near",
+   "what": "price is at the pending level 3,650.0 (15m close above 3,650.0 breaking internal lower high)",
+   "dir": null,
+   "range_pos": null,
+   "weakens": null,
+   "t": "2026-12-24T18:00:00+00:00",
+   "bar": 15,
+   "level": 3650.0,
+   "strength": null,
+   "near": false,
+   "atr": 13.437671493264332,
+   "market": "GOLD",
+   "first_seen": "2026-12-24T18:21:20+00:00",
+   "why": "early: needs a second kind of sign, the same sign again, or one at a key area against the view, 30 min after the last read",
+   "eligible_at": null
+  }
+ ],
  "avoided": {
   "2026-12-16": {
    "early sign not yet confirmed": 34,
@@ -51,13 +73,20 @@
   },
   "2026-12-24": {
    "no new candle since the last check": 17,
-   "early sign not yet confirmed": 35,
+   "early sign not yet confirmed": 36,
    "same development at an area just read": 26,
    "waiting for the minimum gap (kept for the next check)": 3,
    "no material change since the last read": 2
   }
  },
- "open": [],
+ "open": [
+  {
+   "what": "price is at the pending level 3,650.0 (15m close above 3,650.0 breaking internal lower high)",
+   "tier": "early",
+   "first_seen": "2026-12-24T18:21:20+00:00",
+   "why": "early: needs a second kind of sign, the same sign again, or one at a key area against the view, 30 min after the last read"
+  }
+ ],
  "attempted": "2026-12-24T18:11:37+00:00",
  "api": {
   "day": "2026-12-24",
@@ -598,7 +627,7 @@
   "mode": "partly live",
   "why": "only 0 shared 1h candles to compare",
   "since": "2026-12-24T15:31:50+00:00",
-  "checked": "2026-12-24T18:11:37+00:00",
+  "checked": "2026-12-24T18:21:20+00:00",
   "last_live": "2026-12-24T08:02:23+00:00"
  }
 }
