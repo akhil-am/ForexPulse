@@ -20444,7 +20444,7 @@
     "2026-12-24T08:11:34+00:00-0": {
      "role": "primary",
      "dir": "up",
-     "status": "open",
+     "status": "invalidated",
      "area": "opposite (rejected instead)",
      "stalled": false
     }
@@ -20601,7 +20601,7 @@
     "2026-12-24T09:21:27+00:00-0": {
      "role": "primary",
      "dir": "up",
-     "status": "open",
+     "status": "invalidated",
      "area": null,
      "stalled": false
     }
@@ -20668,6 +20668,69 @@
   "rejected": [
    "GOLD: scenario rejected - expects a rejection at a bull area that does not defend a bearish move: {\"role\": \"alternative\", \"direction\": \"Bearish\", \"path\": \"Close below 3,666.0 triggers 15m CHoCH, driving a corrective pu"
   ],
+  "ref": {
+   "Gold": 3657.5
+  },
+  "out": {}
+ },
+ {
+  "id": "chart|2026-12-24T10:31:46+00:00",
+  "t": "2026-12-24T10:31:46+00:00",
+  "day": "day|2026-12-24T10:01:56+00:00",
+  "trigger": "GOLD pending condition met: 15m close below protected low; GOLD the primary scenario was invalidated (invalidated by a 15m close 3,662.1 below 3,663.4 at 4:00 pm); GOLD 15m CHoCH down through 3,666.0 (inside a 15m range)",
+  "tier": "significant technical event",
+  "strategy": "3",
+  "bias": {
+   "Gold": "flat"
+  },
+  "strength": {
+   "Gold": "normal"
+  },
+  "assessment": {
+   "Gold": {
+    "structure": "Bullish",
+    "pressure": "Bearish",
+    "stage": "emerging opposing pressure",
+    "regime": "consolidating",
+    "evidence": "moderate",
+    "control": "Bears",
+    "control_trend": "strengthening",
+    "momentum": "moderate",
+    "efficiency": "stable",
+    "opposing": "emerging",
+    "vulnerability": "moderate",
+    "continuation": "moderate"
+   }
+  },
+  "usage": {
+   "prompt": 15849,
+   "cached": 0,
+   "answer": 1356,
+   "thinking": 933,
+   "seconds": 15.8
+  },
+  "data_age": {
+   "Gold": 1
+  },
+  "timing": {
+   "data_age_min": 1,
+   "detected_after_close_min": 2,
+   "waited_min": 0,
+   "gemini_s": 15.8
+  },
+  "feed": {
+   "Gold": "partly live"
+  },
+  "thesis": {
+   "Gold": {
+    "id": "T20261224-1031-15m",
+    "verdict": "new"
+   }
+  },
+  "flags": {
+   "Gold": []
+  },
+  "rejected": [],
   "ref": {
    "Gold": 3657.5
   },
