@@ -15752,6 +15752,9 @@
    },
    "4h": {
     "Gold": -0.21
+   },
+   "24h": {
+    "Gold": 0.4
    }
   },
   "review": {
@@ -18879,6 +18882,9 @@
   "out": {
    "1h": {
     "Gold": 0.25
+   },
+   "4h": {
+    "Gold": 0.22
    }
   },
   "review": {
@@ -19135,7 +19141,7 @@
      "role": "primary",
      "dir": "up",
      "status": "open",
-     "area": null,
+     "area": "observed",
      "stalled": false
     }
    }
@@ -19391,5 +19397,68 @@
     }
    }
   }
+ },
+ {
+  "id": "chart|2026-12-24T00:02:19+00:00",
+  "t": "2026-12-24T00:02:19+00:00",
+  "day": "day|2026-12-24T00:02:02+00:00",
+  "trigger": "GOLD 15m CHoCH down through 3,635.8 (inside a 15m range); GOLD 15m push up smaller or less efficient (3.1 -> 1.5 ATR, eff 0.87 -> 1.0)",
+  "tier": "early warning",
+  "strategy": "3",
+  "bias": {
+   "Gold": "up"
+  },
+  "strength": {
+   "Gold": "slight"
+  },
+  "assessment": {
+   "Gold": {
+    "structure": "Bullish",
+    "pressure": "Bearish",
+    "stage": "emerging opposing pressure",
+    "regime": "consolidating",
+    "evidence": "moderate",
+    "control": "Neither",
+    "control_trend": "deteriorating",
+    "momentum": "weak",
+    "efficiency": "deteriorating",
+    "opposing": "emerging",
+    "vulnerability": "moderate",
+    "continuation": "poor"
+   }
+  },
+  "usage": {
+   "prompt": 16582,
+   "cached": 0,
+   "answer": 1172,
+   "thinking": 2404,
+   "seconds": 25.5
+  },
+  "data_age": {
+   "Gold": 2
+  },
+  "timing": {
+   "data_age_min": 2,
+   "detected_after_close_min": 2,
+   "waited_min": 0,
+   "gemini_s": 25.5
+  },
+  "feed": {
+   "Gold": "live"
+  },
+  "thesis": {
+   "Gold": {
+    "id": "T20261223-1721-15m",
+    "verdict": "modified"
+   }
+  },
+  "flags": {
+   "Gold": []
+  },
+  "rejected": [],
+  "ref": {
+   "Gold": 3633.9
+  },
+  "out": {}
  }
 ]
