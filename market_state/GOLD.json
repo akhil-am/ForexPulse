@@ -2,9 +2,9 @@
  "asset": "Gold",
  "symbol": "GC=F",
  "source": "NinjaTrader bridge GC 02-27 live 15m candles from 2026-12-24T07:45:00+00:00, Yahoo GC=F (delayed) before that and for the other timeframe, completed candles",
- "updated": "2026-12-24T15:51:22+00:00",
- "last_candle": "2026-12-24T15:30:00+00:00",
- "price": 3654.6,
+ "updated": "2026-12-24T16:02:17+00:00",
+ "last_candle": "2026-12-24T15:45:00+00:00",
+ "price": 3649.3,
  "zones": {
   "GOLD-1H-FVG-bear-20261218T0200Z": {
    "tf": "1H",
@@ -288,7 +288,7 @@
    "first_seen": "2026-12-18T07:02:20+00:00",
    "state": "touched 1x, 64% in",
    "displacement": false,
-   "rvol": 0.8,
+   "rvol": 0.7,
    "history": [
     [
      "2026-12-18T07:02:20+00:00",
@@ -512,7 +512,7 @@
    "first_seen": "2026-12-18T07:02:20+00:00",
    "state": "touched 3x, 48% in",
    "displacement": false,
-   "rvol": 0.8,
+   "rvol": 0.7,
    "history": [
     [
      "2026-12-18T07:02:20+00:00",
@@ -542,7 +542,7 @@
    "first_seen": "2026-12-21T19:02:22+00:00",
    "state": "touched 1x, 7% in",
    "displacement": false,
-   "rvol": 2.2,
+   "rvol": 1.9,
    "history": [
     [
      "2026-12-21T19:02:22+00:00",
@@ -650,7 +650,7 @@
    "hi": 3650.6001,
    "created": "2026-12-24T03:00:00+00:00",
    "first_seen": "2026-12-24T04:31:44+00:00",
-   "state": "touched 1x, 60% in",
+   "state": "touched 2x, 60% in",
    "displacement": false,
    "rvol": 0.8,
    "history": [
@@ -661,6 +661,10 @@
     [
      "2026-12-24T15:02:22+00:00",
      "touched 1x, 60% in"
+    ],
+    [
+     "2026-12-24T16:02:17+00:00",
+     "touched 2x, 60% in"
     ]
    ]
   },
@@ -1896,7 +1900,7 @@
     "lower high",
     "lower low"
    ],
-   "swing_high": 3664.1,
+   "swing_high": 3663.4,
    "swing_low": 3645.3,
    "last_event": {
     "kind": "BOS",
@@ -1912,11 +1916,11 @@
  "failed_areas": [
   {
    "tf": "1H",
-   "kind": "IFVG",
+   "kind": "breaker",
    "side": "bear",
-   "lo": 3657.60009765625,
-   "hi": 3661.199951171875,
-   "failed": "2026-12-21T12:00:00+00:00",
+   "lo": 3646.39990234375,
+   "hi": 3661.60009765625,
+   "failed": "2026-12-21T13:00:00+00:00",
    "retested": true
   },
   {
@@ -1930,33 +1934,6 @@
   }
  ],
  "measures": [
-  {
-   "t": "2026-12-24T04:21:23+00:00",
-   "leg_1h": {
-    "dir": "down",
-    "atr": 1.7,
-    "eff": 0.31,
-    "vol": 0.8
-   },
-   "leg_15m": {
-    "dir": "up",
-    "atr": 5.2,
-    "eff": 0.96,
-    "vol": 1.1
-   },
-   "effort": {
-    "vol": 0.8,
-    "body": 1.1,
-    "progress": 2.3,
-    "per_vol": 3.03
-   },
-   "regime": {
-    "1H": "consolidating",
-    "15m": "consolidating"
-   },
-   "flow": 0.9,
-   "pressure_tests": 0
-  },
   {
    "t": "2026-12-24T05:41:14+00:00",
    "leg_1h": {
@@ -2253,38 +2230,65 @@
    },
    "flow": 1.5,
    "pressure_tests": 0
+  },
+  {
+   "t": "2026-12-24T16:02:17+00:00",
+   "leg_1h": {
+    "dir": "down",
+    "atr": 1.7,
+    "eff": 0.3,
+    "vol": 0.8
+   },
+   "leg_15m": {
+    "dir": "up",
+    "atr": 3.3,
+    "eff": 0.59,
+    "vol": 1.8
+   },
+   "effort": {
+    "vol": 1.8,
+    "body": 2.7,
+    "progress": 1.6,
+    "per_vol": null
+   },
+   "regime": {
+    "1H": "consolidating",
+    "15m": "consolidating"
+   },
+   "flow": 1.4,
+   "pressure_tests": 0
   }
  ],
  "measures_now": {
-  "t": "2026-12-24T15:51:22+00:00",
+  "t": "2026-12-24T16:02:17+00:00",
   "leg_1h": {
    "dir": "down",
    "atr": 1.7,
-   "eff": 0.29,
+   "eff": 0.3,
    "vol": 0.8
   },
   "leg_15m": {
-   "dir": "down",
-   "atr": 3.7,
-   "eff": 1.0,
-   "vol": 1.6
+   "dir": "up",
+   "atr": 3.3,
+   "eff": 0.59,
+   "vol": 1.8
   },
   "effort": {
-   "vol": 1.6,
-   "body": 2.6,
-   "progress": 1.0,
+   "vol": 1.8,
+   "body": 2.7,
+   "progress": 1.6,
    "per_vol": null
   },
   "regime": {
    "1H": "consolidating",
    "15m": "consolidating"
   },
-  "flow": 1.5,
+  "flow": 1.4,
   "pressure_tests": 0
  },
  "freshness": {
-  "last_candle_end": "2026-12-24T15:45+00:00",
-  "age_minutes": 6,
+  "last_candle_end": "2026-12-24T16:00+00:00",
+  "age_minutes": 2,
   "missing_24h": 11,
   "duplicates": 0,
   "volume": true,
@@ -2299,7 +2303,7 @@
     "15m"
    ],
    "contract": "GC 02-27",
-   "newest_bar": "2026-12-24T15:51+00:00",
+   "newest_bar": "2026-12-24T16:02+00:00",
    "live_from": "2026-12-24T07:45:00+00:00",
    "yahoo_filled": 0,
    "partial": 0
@@ -2511,7 +2515,7 @@
    "lo": 3641.7,
    "hi": 3650.6001,
    "created": "2026-12-24T03:00:00+00:00",
-   "state": "touched 1x, 60% in"
+   "state": "touched 2x, 60% in"
   },
   "GOLD-15m-OB-bear-20261224T0945Z": {
    "tf": "15m",
@@ -2533,24 +2537,24 @@
   }
  },
  "last_read": {
-  "t": "2026-12-24T15:51:22+00:00",
-  "trigger": "GOLD rejected from the 4H bear OB 3,661.6-3,688.0 (+1.2 ATR away); GOLD rejected from the 15m bear FVG 3,663.3-3,666.5 (+1.2 ATR away); GOLD the primary scenario reached its objective (reached its objective 3,658.1 in the 15m candle to 9:15 pm): what follows decides",
+  "t": "2026-12-24T16:02:17+00:00",
+  "trigger": "GOLD pending condition met: 15m close below 3,650.8 confirming rotation; GOLD 15m push up smaller or less efficient (2.7 -> 3.3 ATR, eff 0.84 -> 0.59); GOLD 15m made a lower high 3,663.4 in a 1H uptrend",
   "call": "Neutral",
   "strength": "Normal",
-  "why": "Price swept Asia high 3,658.1 and rejected 4H bear OB 3,661.6-3,688.0. Conflicting 1H bullish structure and 15m overhead supply keep bias neutral",
-  "changed": "Rejected 4H supply after previous bullish objective reached",
+  "why": "Price rejected 4H bear supply at 3,661.6-3,688.0 and closed below 3,650.8, pressing into 15m bull OB 3,641.7-3,650.6 while 1H structure stays bullish",
+  "changed": "15m closed below 3,650.8 into 15m bull OB",
   "pending": [
    {
-    "condition": "15m close below 3,650.8 confirming rotation",
-    "level": 3650.8,
+    "condition": "15m close below 3,641.7 breaking demand",
+    "level": 3641.7,
     "direction": "below",
-    "zone": null
+    "zone": "GOLD-15m-OB-bull-20261224T0300Z"
    },
    {
     "condition": "15m close above 3,664.1 shifting structure",
     "level": 3664.1,
     "direction": "above",
-    "zone": "GOLD-4H-OB-bear-20261221T0300Z"
+    "zone": null
    }
   ],
   "strategy": "3",
@@ -2559,120 +2563,50 @@
   "stage": "emerging opposing pressure",
   "regime": "consolidating",
   "evidence": "moderate",
-  "primary": "Rejection from 4H bear supply rotates price back downward through 3,654.6 to test the 15m bull OB at 3,641.7-3,650.6",
-  "alternative": "Bulls absorb selling around 3,654.6 and break above 3,664.1 to test 3,677.6",
-  "changes_view": "A 15m close above 3,664.1 protected high shifts technical view to Bullish",
-  "draw": "Untaken 15m swing low at 3,645.3",
+  "primary": "Bearish rotation continues through 15m bull OB 3,641.7-3,650.6 to test 3,642.2 yesterday's high and 3,634.9 low",
+  "alternative": "Demand at 3,641.7 holds, rotating price back up to test 3,658.1 Asia high",
+  "changes_view": "A 15m close above 3,664.1 protected high turns bias Bullish; below 3,641.7 turns Bearish",
+  "draw": "Yesterday's high at 3,642.2",
   "evidence_for": [
-   "Swept Asia high 3,658.1 twice and closed below",
-   "Strong rejection from 4H bear OB 3,661.6-3,688.0",
-   "15m structure down with protected high at 3,664.1"
+   "15m close 3,649.3 confirmed below 3,650.8",
+   "Rejection from 4H bear OB 3,661.6-3,688.0",
+   "Sweep of 3,658.1 Asia high failed to hold"
   ],
   "evidence_against": [
    "1H structure remains technically bullish",
-   "15m bull OB 3,641.7-3,650.6 held on previous test",
-   "Volume during New York remains below average"
+   "15m bull OB 3,641.7-3,650.6 previously held twice",
+   "Volume during New York session is below average"
   ],
-  "control": "Neither",
-  "control_trend": "deteriorating",
-  "momentum": "weak",
-  "efficiency": "deteriorating",
+  "control": "Bears",
+  "control_trend": "strengthening",
+  "momentum": "moderate",
+  "efficiency": "stable",
   "opposing": "emerging",
   "vulnerability": "moderate",
-  "continuation": "poor",
-  "control_note": "Bulls lost momentum at overhead 4H supply; sellers re-emerged with sweeps, leaving directional control unresolved",
+  "continuation": "moderate",
+  "control_note": "1H bullish structure conflicts with active 15m bearish rotation following strong rejection at 4H overhead supply",
   "view_changes": [
    {
     "level": 3664.1,
     "direction": "above",
     "source": "primary invalidation",
-    "text": "Price rejects 4H bear OB 3,661.6-3,688.0 and sweeps 3,658.1, driving rotation down into 15m bull OB 3,641.7-3,650.6"
+    "text": "Sustained pressure accepts through 3,641.7-3,650.6 demand to target 3,642.2 yesterday's high and 3,634.9 internal swing "
    },
    {
-    "level": 3650.8,
+    "level": 3641.7,
     "direction": "below",
     "source": "pending",
-    "text": "15m close below 3,650.8 confirming rotation"
+    "text": "15m close below 3,641.7 breaking demand"
    }
   ],
   "view_changes_rejected": [],
   "thesis": {
    "id": "T20261224-1551-15m",
-   "verdict": "new",
+   "verdict": "strengthened",
    "flags": []
   }
  },
  "reads": [
-  {
-   "t": "2026-12-24T04:21:23+00:00",
-   "trigger": "GOLD pending condition met: 15m close above Asia high 3,650.8; GOLD 15m BOS up with the 1H trend; GOLD price is at the pending level 3,650.8 (15m close above Asia high 3,650.8)",
-   "call": "Bullish",
-   "strength": "Normal",
-   "why": "Bulls achieved a 15m BOS up through 3,650.8, absorbing overhead supply within the 4H bear FVG. Invalidation is a 15m close below 3,644.3",
-   "changed": "15m BOS up through 3,650.8 confirmed",
-   "pending": [
-    {
-     "condition": "15m close above 4H FVG distal edge 3,657.5",
-     "level": 3657.5,
-     "direction": "above",
-     "zone": "GOLD-4H-FVG-bear-20261221T1100Z"
-    },
-    {
-     "condition": "15m close back below broken resistance 3,644.3",
-     "level": 3644.3,
-     "direction": "below",
-     "zone": null
-    }
-   ],
-   "strategy": "3",
-   "structure": "Bullish",
-   "pressure": "Bullish",
-   "stage": "established",
-   "regime": "consolidating",
-   "evidence": "moderate",
-   "primary": "Price continues through the 4H bear FVG 3,649.8-3,657.5 and expands toward the 4H bearish order block at 3,661.6",
-   "alternative": "Rejection from the 4H bear FVG closes back below 3,644.3, triggering a rotation toward 3,634.9",
-   "changes_view": "A 15m close below 3,644.3 would signal failed continuation and shift pressure to neutral",
-   "draw": "4H bear OB at 3,661.6",
-   "evidence_for": [
-    "15m BOS up through 3,650.8 confirmed",
-    "1H structure remains aligned bullish",
-    "Reaction at 4H FVG classified as weak"
-   ],
-   "evidence_against": [
-    "Price trades inside 4H bear FVG 3,649.8-3,657.5",
-    "Dealing range sits at 140% premium",
-    "15m BOS lacked displacement (RVOL 0.8)"
-   ],
-   "control": "Bulls",
-   "control_trend": "strengthening",
-   "momentum": "moderate",
-   "efficiency": "improving",
-   "opposing": "emerging",
-   "vulnerability": "low",
-   "continuation": "moderate",
-   "control_note": "Bulls strengthened control via a 15m BOS at 3,650.8, pressing through overhead 4H resistance without encountering decisive opposing displacement",
-   "view_changes": [
-    {
-     "level": 3657.5,
-     "direction": "above",
-     "source": "pending",
-     "text": "15m close above 4H FVG distal edge 3,657.5"
-    },
-    {
-     "level": 3644.3,
-     "direction": "below",
-     "source": "pending",
-     "text": "15m close back below broken resistance 3,644.3"
-    }
-   ],
-   "view_changes_rejected": [],
-   "thesis": {
-    "id": "T20261224-0351-15m",
-    "verdict": "strengthened",
-    "flags": []
-   }
-  },
   {
    "t": "2026-12-24T05:41:14+00:00",
    "trigger": "GOLD pending condition met: 15m close above 4H FVG distal edge 3,657.5; GOLD the primary scenario reached its objective (reached its objective 3,661.6 in the 15m candle to 11:00 am): what follows decides; GOLD 15m push up smaller or less efficient (5.2 -> 0.3 ATR, eff 0.96 -> 0.25)",
@@ -3399,6 +3333,76 @@
    "thesis": {
     "id": "T20261224-1551-15m",
     "verdict": "new",
+    "flags": []
+   }
+  },
+  {
+   "t": "2026-12-24T16:02:17+00:00",
+   "trigger": "GOLD pending condition met: 15m close below 3,650.8 confirming rotation; GOLD 15m push up smaller or less efficient (2.7 -> 3.3 ATR, eff 0.84 -> 0.59); GOLD 15m made a lower high 3,663.4 in a 1H uptrend",
+   "call": "Neutral",
+   "strength": "Normal",
+   "why": "Price rejected 4H bear supply at 3,661.6-3,688.0 and closed below 3,650.8, pressing into 15m bull OB 3,641.7-3,650.6 while 1H structure stays bullish",
+   "changed": "15m closed below 3,650.8 into 15m bull OB",
+   "pending": [
+    {
+     "condition": "15m close below 3,641.7 breaking demand",
+     "level": 3641.7,
+     "direction": "below",
+     "zone": "GOLD-15m-OB-bull-20261224T0300Z"
+    },
+    {
+     "condition": "15m close above 3,664.1 shifting structure",
+     "level": 3664.1,
+     "direction": "above",
+     "zone": null
+    }
+   ],
+   "strategy": "3",
+   "structure": "Bullish",
+   "pressure": "Bearish",
+   "stage": "emerging opposing pressure",
+   "regime": "consolidating",
+   "evidence": "moderate",
+   "primary": "Bearish rotation continues through 15m bull OB 3,641.7-3,650.6 to test 3,642.2 yesterday's high and 3,634.9 low",
+   "alternative": "Demand at 3,641.7 holds, rotating price back up to test 3,658.1 Asia high",
+   "changes_view": "A 15m close above 3,664.1 protected high turns bias Bullish; below 3,641.7 turns Bearish",
+   "draw": "Yesterday's high at 3,642.2",
+   "evidence_for": [
+    "15m close 3,649.3 confirmed below 3,650.8",
+    "Rejection from 4H bear OB 3,661.6-3,688.0",
+    "Sweep of 3,658.1 Asia high failed to hold"
+   ],
+   "evidence_against": [
+    "1H structure remains technically bullish",
+    "15m bull OB 3,641.7-3,650.6 previously held twice",
+    "Volume during New York session is below average"
+   ],
+   "control": "Bears",
+   "control_trend": "strengthening",
+   "momentum": "moderate",
+   "efficiency": "stable",
+   "opposing": "emerging",
+   "vulnerability": "moderate",
+   "continuation": "moderate",
+   "control_note": "1H bullish structure conflicts with active 15m bearish rotation following strong rejection at 4H overhead supply",
+   "view_changes": [
+    {
+     "level": 3664.1,
+     "direction": "above",
+     "source": "primary invalidation",
+     "text": "Sustained pressure accepts through 3,641.7-3,650.6 demand to target 3,642.2 yesterday's high and 3,634.9 internal swing "
+    },
+    {
+     "level": 3641.7,
+     "direction": "below",
+     "source": "pending",
+     "text": "15m close below 3,641.7 breaking demand"
+    }
+   ],
+   "view_changes_rejected": [],
+   "thesis": {
+    "id": "T20261224-1551-15m",
+    "verdict": "strengthened",
     "flags": []
    }
   }
@@ -4799,10 +4803,10 @@
    "status": "open",
    "thesis": null,
    "revision": null,
-   "checked_to": "2026-12-24T15:30:00+00:00",
+   "checked_to": "2026-12-24T15:45:00+00:00",
    "straddle": "the 15m candle to 9:00 pm was forming at the read: its close counted, its range not",
-   "bars": 1,
-   "best": 0.15
+   "bars": 2,
+   "best": 0.46
   },
   {
    "id": "2026-12-24T15:22:58+00:00-0",
@@ -4859,7 +4863,9 @@
    "invalidation_direction": "above",
    "status": "open",
    "thesis": "T20261224-1551-15m",
-   "revision": 0
+   "revision": 0,
+   "checked_to": "2026-12-24T15:45:00+00:00",
+   "straddle": "the 15m candle to 9:30 pm was forming at the read: its close counted, its range not"
   },
   {
    "id": "2026-12-24T15:51:22+00:00-1",
@@ -4885,30 +4891,64 @@
    "invalidation_direction": "below",
    "status": "open",
    "thesis": null,
+   "revision": null,
+   "checked_to": "2026-12-24T15:45:00+00:00",
+   "straddle": "the 15m candle to 9:30 pm was forming at the read: its close counted, its range not"
+  },
+  {
+   "id": "2026-12-24T16:02:17+00:00-0",
+   "made": "2026-12-24T16:02:17+00:00",
+   "price": 3649.3,
+   "atr15": 6.766072450833185,
+   "atr1h": 13.813396857760608,
+   "role": "primary",
+   "dir": "down",
+   "horizon": "15m",
+   "path": "Sustained pressure accepts through 3,641.7-3,650.6 demand to target 3,642.2 yesterday's high and 3,634.9 internal swing low",
+   "area": "GOLD-15m-OB-bull-20261224T0300Z",
+   "objective": 3642.2,
+   "area_box": {
+    "lo": 3641.699951171875,
+    "hi": 3650.60009765625,
+    "side": "bull",
+    "kind": "OB",
+    "tf": "15m"
+   },
+   "expected_reaction": "acceptance",
+   "invalidation": 3664.1,
+   "invalidation_direction": "above",
+   "status": "open",
+   "thesis": "T20261224-1551-15m",
+   "revision": 1
+  },
+  {
+   "id": "2026-12-24T16:02:17+00:00-1",
+   "made": "2026-12-24T16:02:17+00:00",
+   "price": 3649.3,
+   "atr15": 6.766072450833185,
+   "atr1h": 13.813396857760608,
+   "role": "alternative",
+   "dir": "up",
+   "horizon": "15m",
+   "path": "Price defends 15m bull OB 3,641.7-3,650.6, rotating upward to retest 3,658.1 Asia high and 3,664.1 protected high",
+   "area": "GOLD-15m-OB-bull-20261224T0300Z",
+   "objective": 3658.1,
+   "area_box": {
+    "lo": 3641.699951171875,
+    "hi": 3650.60009765625,
+    "side": "bull",
+    "kind": "OB",
+    "tf": "15m"
+   },
+   "expected_reaction": "rejection",
+   "invalidation": 3641.7,
+   "invalidation_direction": "below",
+   "status": "open",
+   "thesis": null,
    "revision": null
   }
  ],
  "narrative": [
-  {
-   "key": "regime-1H-mixed-consolidating-20261224",
-   "t": "2026-12-24T08:11:34+00:00",
-   "text": "[early] 1H regime reading mixed -> consolidating"
-  },
-  {
-   "key": "read-2026-12-24T08:11:34+00:00",
-   "t": "2026-12-24T08:11:34+00:00",
-   "text": "AI read: Bullish Slight, developing weakness, thesis T20261224-0541-1H maintained, Bulls deteriorating - primary: Price absorbs supply within 4H bear OB 3,661.6-3,688.0 and pushes through 3,676.6 toward 3,708.0 equal hig"
-  },
-  {
-   "key": "exp-2026-12-24T07:02:26+00:00-0-open-True-False",
-   "t": "2026-12-24T08:31:40+00:00",
-   "text": "expectation primary bullish 1H (read 12:32 pm): \"Price absorbs resistance inside 4H bear OB 3,661.6-3,688.0 and expands through 3,676.6 toward 4H equal highs at 3,708.0\"; at its area expected continuation, got weak react"
-  },
-  {
-   "key": "exp-2026-12-24T07:02:26+00:00-1-open-True-False",
-   "t": "2026-12-24T08:31:40+00:00",
-   "text": "expectation alternative bearish 15m (read 12:32 pm): \"Rejection from 4H bear OB 3,661.6-3,688.0 drives a corrective pullback into 1H bull FVG 3,658.1-3,662.9\"; at its area expected rejection, got weak reaction - weaker t"
-  },
   {
    "key": "fade-20261224T0800",
    "t": "2026-12-24T08:51:17+00:00",
@@ -5188,6 +5228,26 @@
    "key": "read-2026-12-24T15:51:22+00:00",
    "t": "2026-12-24T15:51:22+00:00",
    "text": "AI read: Neutral Normal, emerging opposing pressure, thesis T20261224-1551-15m new, Neither deteriorating - primary: Price rejects 4H bear OB 3,661.6-3,688.0 and sweeps 3,658.1, driving rotation down into 15m bull OB 3,6"
+  },
+  {
+   "key": "pending-2026-12-24T15:51:22+00:00-15m close below 3,650.8 confirming rotat",
+   "t": "2026-12-24T16:02:17+00:00",
+   "text": "[significant] pending condition met: 15m close below 3,650.8 confirming rotation"
+  },
+  {
+   "key": "fade-20261224T1515",
+   "t": "2026-12-24T16:02:17+00:00",
+   "text": "[early] 15m push up smaller or less efficient (2.7 -> 3.3 ATR, eff 0.84 -> 0.59)"
+  },
+  {
+   "key": "no-new-high-20261224T1545",
+   "t": "2026-12-24T16:02:17+00:00",
+   "text": "[early] 15m made a lower high 3,663.4 in a 1H uptrend"
+  },
+  {
+   "key": "read-2026-12-24T16:02:17+00:00",
+   "t": "2026-12-24T16:02:17+00:00",
+   "text": "AI read: Neutral Normal, emerging opposing pressure, thesis T20261224-1551-15m strengthened, Bears strengthening - primary: Sustained pressure accepts through 3,641.7-3,650.6 demand to target 3,642.2 yesterday's high and"
   }
  ],
  "theses": [
@@ -6267,30 +6327,30 @@
    "current": {
     "dir": "down",
     "horizon": "15m",
-    "path": "Price rejects 4H bear OB 3,661.6-3,688.0 and sweeps 3,658.1, driving rotation down into 15m bull OB 3,641.7-3,650.6",
-    "area": "GOLD-4H-OB-bear-20261221T0300Z",
-    "objective": 3645.3,
+    "path": "Sustained pressure accepts through 3,641.7-3,650.6 demand to target 3,642.2 yesterday's high and 3,634.9 internal swing low",
+    "area": "GOLD-15m-OB-bull-20261224T0300Z",
+    "objective": 3642.2,
     "invalidation": 3664.1,
     "invalidation_direction": "above",
-    "expected_reaction": "continuation"
+    "expected_reaction": "acceptance"
    },
    "reading": {
     "structure": "Bullish",
     "pressure": "Bearish",
     "stage": "emerging opposing pressure",
     "evidence_for": [
-     "Swept Asia high 3,658.1 twice and closed below",
-     "Strong rejection from 4H bear OB 3,661.6-3,688.0",
-     "15m structure down with protected high at 3,664.1"
+     "15m close 3,649.3 confirmed below 3,650.8",
+     "Rejection from 4H bear OB 3,661.6-3,688.0",
+     "Sweep of 3,658.1 Asia high failed to hold"
     ],
     "evidence_against": [
      "1H structure remains technically bullish",
-     "15m bull OB 3,641.7-3,650.6 held on previous test",
-     "Volume during New York remains below average"
+     "15m bull OB 3,641.7-3,650.6 previously held twice",
+     "Volume during New York session is below average"
     ]
    },
    "original_expectation": "2026-12-24T15:51:22+00:00-0",
-   "current_expectation": "2026-12-24T15:51:22+00:00-0",
+   "current_expectation": "2026-12-24T16:02:17+00:00-0",
    "revisions": [
     {
      "t": "2026-12-24T15:51:22+00:00",
@@ -6299,6 +6359,17 @@
      "path": "Price rejects 4H bear OB 3,661.6-3,688.0 and sweeps 3,658.1, driving rotation down into 15m bull OB 3,641.7-3,650.6",
      "changes": [],
      "expectation": "2026-12-24T15:51:22+00:00-0"
+    },
+    {
+     "t": "2026-12-24T16:02:17+00:00",
+     "verdict": "strengthened",
+     "reason": "Pending condition met with 15m close below 3,650.8, confirming rotation toward 15m bull OB objective",
+     "path": "Sustained pressure accepts through 3,641.7-3,650.6 demand to target 3,642.2 yesterday's high and 3,634.9 internal swing low",
+     "changes": [
+      "area",
+      "expected_reaction"
+     ],
+     "expectation": "2026-12-24T16:02:17+00:00-0"
     }
    ]
   }
