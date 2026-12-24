@@ -1,8 +1,8 @@
 {
  "asset": "Gold",
  "symbol": "GC=F",
- "source": "NinjaTrader bridge GC 02-27 live 15m candles from 2026-12-24T07:15:00+00:00, Yahoo GC=F (delayed) before that and for the other timeframe, completed candles",
- "updated": "2026-12-24T15:31:50+00:00",
+ "source": "NinjaTrader bridge GC 02-27 live 15m candles from 2026-12-24T07:30:00+00:00, Yahoo GC=F (delayed) before that and for the other timeframe, completed candles",
+ "updated": "2026-12-24T15:41:43+00:00",
  "last_candle": "2026-12-24T15:15:00+00:00",
  "price": 3657.6,
  "zones": {
@@ -288,7 +288,7 @@
    "first_seen": "2026-12-18T07:02:20+00:00",
    "state": "touched 1x, 64% in",
    "displacement": false,
-   "rvol": 0.7,
+   "rvol": 0.8,
    "history": [
     [
      "2026-12-18T07:02:20+00:00",
@@ -512,7 +512,7 @@
    "first_seen": "2026-12-18T07:02:20+00:00",
    "state": "touched 3x, 48% in",
    "displacement": false,
-   "rvol": 0.7,
+   "rvol": 0.8,
    "history": [
     [
      "2026-12-18T07:02:20+00:00",
@@ -540,9 +540,9 @@
    "hi": 3688.0,
    "created": "2026-12-21T03:00:00+00:00",
    "first_seen": "2026-12-21T19:02:22+00:00",
-   "state": "fresh",
+   "state": "touched 1x, 7% in",
    "displacement": false,
-   "rvol": 1.9,
+   "rvol": 2.2,
    "history": [
     [
      "2026-12-21T19:02:22+00:00",
@@ -555,6 +555,10 @@
     [
      "2026-12-24T08:11:34+00:00",
      "fresh"
+    ],
+    [
+     "2026-12-24T15:41:43+00:00",
+     "touched 1x, 7% in"
     ]
    ]
   },
@@ -1917,12 +1921,12 @@
   },
   {
    "tf": "4H",
-   "kind": "breaker",
-   "side": "bear",
-   "lo": 3632.699951171875,
-   "hi": 3667.199951171875,
-   "failed": "2026-12-21T23:00:00+00:00",
-   "retested": true
+   "kind": "IFVG",
+   "side": "bull",
+   "lo": 3649.800048828125,
+   "hi": 3657.5,
+   "failed": "2026-12-24T11:00:00+00:00",
+   "retested": false
   }
  ],
  "measures": [
@@ -2252,11 +2256,11 @@
   }
  ],
  "measures_now": {
-  "t": "2026-12-24T15:31:50+00:00",
+  "t": "2026-12-24T15:41:43+00:00",
   "leg_1h": {
    "dir": "down",
    "atr": 1.7,
-   "eff": 0.3,
+   "eff": 0.29,
    "vol": 0.8
   },
   "leg_15m": {
@@ -2280,8 +2284,8 @@
  },
  "freshness": {
   "last_candle_end": "2026-12-24T15:30+00:00",
-  "age_minutes": 1,
-  "missing_24h": 9,
+  "age_minutes": 11,
+  "missing_24h": 10,
   "duplicates": 0,
   "volume": true,
   "rolled": true,
@@ -2295,8 +2299,8 @@
     "15m"
    ],
    "contract": "GC 02-27",
-   "newest_bar": "2026-12-24T15:31+00:00",
-   "live_from": "2026-12-24T07:15:00+00:00",
+   "newest_bar": "2026-12-24T15:41+00:00",
+   "live_from": "2026-12-24T07:30:00+00:00",
    "yahoo_filled": 0,
    "partial": 0
   }
@@ -4845,11 +4849,6 @@
  ],
  "narrative": [
   {
-   "key": "regime-1H-consolidating-mixed-20261224",
-   "t": "2026-12-24T07:02:26+00:00",
-   "text": "[early] 1H regime reading consolidating -> mixed"
-  },
-  {
    "key": "exp-2026-12-24T05:41:14+00:00-0-open-True-False",
    "t": "2026-12-24T07:02:26+00:00",
    "text": "expectation primary bullish 1H (read 11:11 am): \"Price holds above 3,657.5 support, absorbing supply inside 4H bear OB 3,661.6-3,688.0 to push toward 3,708.0\"; at its area expected acceptance, got weak reaction - opposit"
@@ -4873,6 +4872,11 @@
    "key": "exp-2026-12-23T18:21:37+00:00-1-expired-True-True",
    "t": "2026-12-24T07:30:00+00:00",
    "text": "expectation alternative bearish 1H (read 11:51 pm): \"Failure at 3,628.6 sparks rotation through 3,617.0 down to test 3,607.0 London low\"; at its area expected rejection, got weak reaction - weaker than expected; neither "
+  },
+  {
+   "key": "liq-today's Asia high-20261224T0730",
+   "t": "2026-12-24T07:30:00+00:00",
+   "text": "took today's Asia high 3,658.1, then accepted"
   },
   {
    "key": "regime-1H-mixed-consolidating-20261224",
@@ -6302,9 +6306,9 @@
    "name": "today's Asia high",
    "level": 3658.10009765625,
    "kind": "high",
-   "t": "2026-12-24T07:15:00+00:00",
+   "t": "2026-12-24T07:30:00+00:00",
    "outcome": "accepted",
-   "away": -2.1,
+   "away": -1.7,
    "closes_beyond": 5,
    "bars": 4
   },
