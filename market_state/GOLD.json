@@ -2,9 +2,9 @@
  "asset": "Gold",
  "symbol": "GC=F",
  "source": "NinjaTrader bridge GC 02-27 live 15m candles from 2026-12-24T08:45:00+00:00, Yahoo GC=F (delayed) before that and for the other timeframe, completed candles",
- "updated": "2026-12-24T16:51:23+00:00",
- "last_candle": "2026-12-24T16:30:00+00:00",
- "price": 3644.2,
+ "updated": "2026-12-24T17:02:13+00:00",
+ "last_candle": "2026-12-24T16:45:00+00:00",
+ "price": 3648.0,
  "zones": {
   "GOLD-1H-FVG-bear-20261218T0200Z": {
    "tf": "1H",
@@ -650,7 +650,7 @@
    "hi": 3650.6001,
    "created": "2026-12-24T03:00:00+00:00",
    "first_seen": "2026-12-24T04:31:44+00:00",
-   "state": "touched 2x, 74% in",
+   "state": "touched 2x, 84% in",
    "displacement": false,
    "rvol": 0.8,
    "history": [
@@ -669,6 +669,10 @@
     [
      "2026-12-24T16:51:23+00:00",
      "touched 2x, 74% in"
+    ],
+    [
+     "2026-12-24T17:02:13+00:00",
+     "touched 2x, 84% in"
     ]
    ]
   },
@@ -1913,7 +1917,7 @@
     "t": "2026-12-24T16:30:00+00:00",
     "vol": 1.4,
     "disp": false,
-    "failed": null
+    "failed": "2026-12-24T16:45:00+00:00"
    }
   }
  },
@@ -2264,7 +2268,7 @@
   }
  ],
  "measures_now": {
-  "t": "2026-12-24T16:51:23+00:00",
+  "t": "2026-12-24T17:02:13+00:00",
   "leg_1h": {
    "dir": "down",
    "atr": 1.7,
@@ -2278,21 +2282,21 @@
    "vol": 1.3
   },
   "effort": {
-   "vol": 1.1,
-   "body": 1.6,
-   "progress": 0.2,
-   "per_vol": 0.13
+   "vol": 0.8,
+   "body": 0.9,
+   "progress": 1.1,
+   "per_vol": null
   },
   "regime": {
    "1H": "consolidating",
    "15m": "consolidating"
   },
-  "flow": 1.4,
+  "flow": 1.1,
   "pressure_tests": 0
  },
  "freshness": {
-  "last_candle_end": "2026-12-24T16:45+00:00",
-  "age_minutes": 6,
+  "last_candle_end": "2026-12-24T17:00+00:00",
+  "age_minutes": 2,
   "missing_24h": 15,
   "duplicates": 0,
   "volume": true,
@@ -2307,7 +2311,7 @@
     "15m"
    ],
    "contract": "GC 02-27",
-   "newest_bar": "2026-12-24T16:51+00:00",
+   "newest_bar": "2026-12-24T17:02+00:00",
    "live_from": "2026-12-24T08:45:00+00:00",
    "yahoo_filled": 0,
    "partial": 0
@@ -4737,10 +4741,10 @@
    "status": "open",
    "thesis": null,
    "revision": null,
-   "checked_to": "2026-12-24T16:30:00+00:00",
+   "checked_to": "2026-12-24T16:45:00+00:00",
    "straddle": "the 15m candle to 9:00 pm was forming at the read: its close counted, its range not",
-   "bars": 5,
-   "best": 0.54
+   "bars": 6,
+   "best": 0.59
   },
   {
    "id": "2026-12-24T15:22:58+00:00-0",
@@ -4862,14 +4866,15 @@
    "status": "open",
    "thesis": "T20261224-1551-15m",
    "revision": 1,
-   "checked_to": "2026-12-24T16:30:00+00:00",
+   "checked_to": "2026-12-24T16:45:00+00:00",
    "straddle": "the 15m candle to 9:45 pm was forming at the read: its close counted, its range not",
-   "bars": 2,
+   "bars": 3,
    "touch": "2026-12-24T16:15:00+00:00",
    "touch_after": [
-    3644.2
+    3644.2,
+    3648.0
    ],
-   "best": 0.75
+   "best": 0.87
   },
   {
    "id": "2026-12-24T16:02:17+00:00-1",
@@ -4896,12 +4901,13 @@
    "status": "open",
    "thesis": null,
    "revision": null,
-   "checked_to": "2026-12-24T16:30:00+00:00",
+   "checked_to": "2026-12-24T16:45:00+00:00",
    "straddle": "the 15m candle to 9:45 pm was forming at the read: its close counted, its range not",
-   "bars": 2,
+   "bars": 3,
    "touch": "2026-12-24T16:15:00+00:00",
    "touch_after": [
-    3644.2
+    3644.2,
+    3648.0
    ],
    "best": 0.36,
    "restated": 1
@@ -4930,15 +4936,12 @@
    "invalidation_direction": "above",
    "status": "open",
    "thesis": "T20261224-1551-15m",
-   "revision": 2
+   "revision": 2,
+   "checked_to": "2026-12-24T16:45:00+00:00",
+   "straddle": "the 15m candle to 10:30 pm was forming at the read: its close counted, its range not"
   }
  ],
  "narrative": [
-  {
-   "key": "exp-2026-12-24T07:02:26+00:00-1-expired-True-False",
-   "t": "2026-12-24T09:15:00+00:00",
-   "text": "expectation alternative bearish 15m (read 12:32 pm): \"Rejection from 4H bear OB 3,661.6-3,688.0 drives a corrective pullback into 1H bull FVG 3,658.1-3,662.9\"; at its area expected rejection, got weak reaction - weaker t"
-  },
   {
    "key": "15m-BOS-up-20261224T0900",
    "t": "2026-12-24T09:21:27+00:00",
@@ -5233,6 +5236,11 @@
    "key": "read-2026-12-24T16:51:23+00:00",
    "t": "2026-12-24T16:51:23+00:00",
    "text": "AI read: Neutral Normal, emerging opposing pressure, thesis T20261224-1551-15m maintained, Bears steady - primary: Price closes below 3,641.7, extending the 15m downward rotation into 3,634.9 swing low and 3,632.7 last w"
+  },
+  {
+   "key": "15m-failed-20261224T1630",
+   "t": "2026-12-24T17:02:13+00:00",
+   "text": "[early] 15m break down through 3,645.7 failed (inside a 15m range)"
   }
  ],
  "theses": [
