@@ -1,8 +1,30 @@
 {
- "last_check": "2026-12-24T09:21:27+00:00",
- "checked": "2026-12-24T09:00:00+00:00",
- "early_kinds": [],
- "carry": [],
+ "last_check": "2026-12-24T09:31:49+00:00",
+ "checked": "2026-12-24T09:15:00+00:00",
+ "early_kinds": [
+  "failed break"
+ ],
+ "carry": [
+  {
+   "key": "15m-failed-20261224T0900",
+   "tier": "early",
+   "kind": "failed break",
+   "what": "15m break up through 3,673.8 failed (inside a 15m range)",
+   "dir": "down",
+   "range_pos": null,
+   "weakens": null,
+   "t": "2026-12-24T09:15:00+00:00",
+   "bar": 15,
+   "level": 3673.8,
+   "strength": null,
+   "near": true,
+   "atr": 13.483669422540284,
+   "market": "GOLD",
+   "first_seen": "2026-12-24T09:31:49+00:00",
+   "why": "early: needs a second kind of sign, the same sign again, or one at a key area against the view, 30 min after the last read",
+   "eligible_at": null
+  }
+ ],
  "avoided": {
   "2026-12-16": {
    "early sign not yet confirmed": 34,
@@ -51,13 +73,20 @@
   },
   "2026-12-24": {
    "no new candle since the last check": 10,
-   "early sign not yet confirmed": 20,
+   "early sign not yet confirmed": 21,
    "same development at an area just read": 10,
    "waiting for the minimum gap (kept for the next check)": 2,
    "no material change since the last read": 1
   }
  },
- "open": [],
+ "open": [
+  {
+   "what": "15m break up through 3,673.8 failed (inside a 15m range)",
+   "tier": "early",
+   "first_seen": "2026-12-24T09:31:49+00:00",
+   "why": "early: needs a second kind of sign, the same sign again, or one at a key area against the view, 30 min after the last read"
+  }
+ ],
  "attempted": "2026-12-24T09:21:27+00:00",
  "api": {
   "day": "2026-12-24",
@@ -492,7 +521,7 @@
   "mode": "partly live",
   "why": "only 1 shared 1h candles to compare",
   "since": "2026-12-24T08:11:34+00:00",
-  "checked": "2026-12-24T09:21:27+00:00",
+  "checked": "2026-12-24T09:31:49+00:00",
   "last_live": "2026-12-24T08:02:23+00:00"
  }
 }
