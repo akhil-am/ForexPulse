@@ -1,8 +1,49 @@
 {
- "last_check": "2026-12-24T17:11:37+00:00",
- "checked": "2026-12-24T16:45:00+00:00",
- "early_kinds": [],
+ "last_check": "2026-12-24T17:21:16+00:00",
+ "checked": "2026-12-24T17:00:00+00:00",
+ "early_kinds": [
+  "momentum fading",
+  "no new extreme"
+ ],
  "carry": [
+  {
+   "key": "fade-20261224T1630",
+   "tier": "early",
+   "kind": "momentum fading",
+   "what": "15m push up smaller or less efficient (3.2 -> 1.0 ATR, eff 0.59 -> 0.68)",
+   "dir": null,
+   "range_pos": null,
+   "weakens": "up",
+   "t": "2026-12-24T16:30:00+00:00",
+   "bar": 15,
+   "level": null,
+   "strength": null,
+   "near": false,
+   "atr": 13.748164688233064,
+   "market": "GOLD",
+   "first_seen": "2026-12-24T17:21:16+00:00",
+   "why": "early: needs a second kind of sign, the same sign again, or one at a key area against the view, 30 min after the last read",
+   "eligible_at": null
+  },
+  {
+   "key": "no-new-high-20261224T1700",
+   "tier": "early",
+   "kind": "no new extreme",
+   "what": "15m made a lower high 3,652.5 in a 1H uptrend",
+   "dir": null,
+   "range_pos": null,
+   "weakens": "up",
+   "t": "2026-12-24T17:00:00+00:00",
+   "bar": 15,
+   "level": 3652.5,
+   "strength": null,
+   "near": false,
+   "atr": 13.748164688233064,
+   "market": "GOLD",
+   "first_seen": "2026-12-24T17:21:16+00:00",
+   "why": "early: needs a second kind of sign, the same sign again, or one at a key area against the view, 30 min after the last read",
+   "eligible_at": null
+  },
   {
    "key": "15m-failed-20261224T1630",
    "tier": "early",
@@ -72,13 +113,25 @@
   },
   "2026-12-24": {
    "no new candle since the last check": 16,
-   "early sign not yet confirmed": 33,
+   "early sign not yet confirmed": 34,
    "same development at an area just read": 22,
    "waiting for the minimum gap (kept for the next check)": 3,
    "no material change since the last read": 2
   }
  },
  "open": [
+  {
+   "what": "15m push up smaller or less efficient (3.2 -> 1.0 ATR, eff 0.59 -> 0.68)",
+   "tier": "early",
+   "first_seen": "2026-12-24T17:21:16+00:00",
+   "why": "early: needs a second kind of sign, the same sign again, or one at a key area against the view, 30 min after the last read"
+  },
+  {
+   "what": "15m made a lower high 3,652.5 in a 1H uptrend",
+   "tier": "early",
+   "first_seen": "2026-12-24T17:21:16+00:00",
+   "why": "early: needs a second kind of sign, the same sign again, or one at a key area against the view, 30 min after the last read"
+  },
   {
    "what": "15m break down through 3,645.7 failed (inside a 15m range)",
    "tier": "early",
@@ -615,7 +668,7 @@
   "mode": "partly live",
   "why": "only 0 shared 1h candles to compare",
   "since": "2026-12-24T15:31:50+00:00",
-  "checked": "2026-12-24T17:11:37+00:00",
+  "checked": "2026-12-24T17:21:16+00:00",
   "last_live": "2026-12-24T08:02:23+00:00"
  }
 }
