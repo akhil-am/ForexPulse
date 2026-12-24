@@ -1,8 +1,30 @@
 {
- "last_check": "2026-12-24T01:02:07+00:00",
+ "last_check": "2026-12-24T01:11:37+00:00",
  "checked": "2026-12-24T00:45:00+00:00",
- "early_kinds": [],
- "carry": [],
+ "early_kinds": [
+  "pending near"
+ ],
+ "carry": [
+  {
+   "key": "pending-near-2026-12-24T01:02:07+00:00-15m close below today's Asia low",
+   "tier": "early",
+   "kind": "pending near",
+   "what": "price is at the pending level 3,626.8 (15m close below today's Asia low)",
+   "dir": null,
+   "range_pos": null,
+   "weakens": null,
+   "t": "2026-12-24T00:45:00+00:00",
+   "bar": 15,
+   "level": 3626.8,
+   "strength": null,
+   "near": true,
+   "atr": 13.323235429564392,
+   "market": "GOLD",
+   "first_seen": "2026-12-24T01:11:37+00:00",
+   "why": "early: needs a second kind of sign, the same sign again, or one at a key area against the view, 30 min after the last read",
+   "eligible_at": null
+  }
+ ],
  "avoided": {
   "2026-12-16": {
    "early sign not yet confirmed": 34,
@@ -51,11 +73,18 @@
   },
   "2026-12-24": {
    "no new candle since the last check": 1,
-   "early sign not yet confirmed": 4,
+   "early sign not yet confirmed": 5,
    "same development at an area just read": 1
   }
  },
- "open": [],
+ "open": [
+  {
+   "what": "price is at the pending level 3,626.8 (15m close below today's Asia low)",
+   "tier": "early",
+   "first_seen": "2026-12-24T01:11:37+00:00",
+   "why": "early: needs a second kind of sign, the same sign again, or one at a key area against the view, 30 min after the last read"
+  }
+ ],
  "attempted": "2026-12-24T01:02:07+00:00",
  "api": {
   "day": "2026-12-24",
@@ -498,9 +527,9 @@
  "feed": {
   "configured": "bridge",
   "mode": "live",
-  "why": "the newest candle lacks a minute: waiting for it",
+  "why": null,
   "since": "2026-12-23T23:02:19+00:00",
-  "checked": "2026-12-24T01:02:07+00:00",
-  "last_live": "2026-12-24T01:02:07+00:00"
+  "checked": "2026-12-24T01:11:37+00:00",
+  "last_live": "2026-12-24T01:11:37+00:00"
  }
 }
