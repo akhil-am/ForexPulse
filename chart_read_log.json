@@ -18166,6 +18166,9 @@
    },
    "4h": {
     "Gold": 0.97
+   },
+   "24h": {
+    "Gold": 2.03
    }
   },
   "review": {
@@ -20857,7 +20860,11 @@
   "ref": {
    "Gold": 3657.5
   },
-  "out": {},
+  "out": {
+   "4h": {
+    "Gold": 0.09
+   }
+  },
   "review": {
    "scenarios": {
     "2026-12-24T11:31:43+00:00-0": {
@@ -20939,14 +20946,14 @@
     "2026-12-24T15:02:22+00:00-0": {
      "role": "primary",
      "dir": "up",
-     "status": "open",
+     "status": "fulfilled",
      "area": null,
      "stalled": false
     },
     "2026-12-24T15:02:22+00:00-1": {
      "role": "alternative",
      "dir": "down",
-     "status": "open",
+     "status": "invalidated",
      "area": null,
      "stalled": false
     }
@@ -21014,6 +21021,24 @@
   "ref": {
    "Gold": 3661.7
   },
-  "out": {}
+  "out": {},
+  "review": {
+   "scenarios": {
+    "2026-12-24T15:22:58+00:00-0": {
+     "role": "primary",
+     "dir": "up",
+     "status": "open",
+     "area": null,
+     "stalled": false
+    },
+    "2026-12-24T15:22:58+00:00-1": {
+     "role": "alternative",
+     "dir": "down",
+     "status": "open",
+     "area": null,
+     "stalled": false
+    }
+   }
+  }
  }
 ]

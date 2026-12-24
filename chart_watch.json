@@ -1,8 +1,69 @@
 {
- "last_check": "2026-12-24T15:22:58+00:00",
- "checked": "2026-12-24T14:45:00+00:00",
- "early_kinds": [],
- "carry": [],
+ "last_check": "2026-12-24T15:31:50+00:00",
+ "checked": "2026-12-24T15:15:00+00:00",
+ "early_kinds": [
+  "pending near",
+  "sweep"
+ ],
+ "carry": [
+  {
+   "key": "sweep-today's Asia high-20261224T1515",
+   "tier": "early",
+   "kind": "sweep",
+   "what": "swept today's Asia high 3,658.1 and closed back (RVOL 1.2) (inside a 15m range)",
+   "dir": "down",
+   "range_pos": null,
+   "weakens": null,
+   "t": "2026-12-24T15:15:00+00:00",
+   "bar": 15,
+   "level": 3658.1001,
+   "strength": 1.2,
+   "near": true,
+   "atr": 13.483669422540288,
+   "market": "GOLD",
+   "first_seen": "2026-12-24T15:31:50+00:00",
+   "why": "early: needs a second kind of sign, the same sign again, or one at a key area against the view, 30 min after the last read",
+   "eligible_at": null
+  },
+  {
+   "key": "sweep-today's London low-20261224T1515",
+   "tier": "early",
+   "kind": "sweep",
+   "what": "swept today's London low 3,656.9 and closed back (RVOL 1.2)",
+   "dir": "up",
+   "range_pos": null,
+   "weakens": null,
+   "t": "2026-12-24T15:15:00+00:00",
+   "bar": 15,
+   "level": 3656.9,
+   "strength": 1.2,
+   "near": true,
+   "atr": 13.483669422540288,
+   "market": "GOLD",
+   "first_seen": "2026-12-24T15:31:50+00:00",
+   "why": "early: needs a second kind of sign, the same sign again, or one at a key area against the view, 30 min after the last read",
+   "eligible_at": null
+  },
+  {
+   "key": "pending-near-2026-12-24T15:22:58+00:00-15m close above Asia high",
+   "tier": "early",
+   "kind": "pending near",
+   "what": "price is at the pending level 3,658.1 (15m close above Asia high)",
+   "dir": null,
+   "range_pos": null,
+   "weakens": null,
+   "t": "2026-12-24T15:15:00+00:00",
+   "bar": 15,
+   "level": 3658.1,
+   "strength": null,
+   "near": true,
+   "atr": 13.483669422540288,
+   "market": "GOLD",
+   "first_seen": "2026-12-24T15:31:50+00:00",
+   "why": "early: needs a second kind of sign, the same sign again, or one at a key area against the view, 30 min after the last read",
+   "eligible_at": null
+  }
+ ],
  "avoided": {
   "2026-12-16": {
    "early sign not yet confirmed": 34,
@@ -51,13 +112,32 @@
   },
   "2026-12-24": {
    "no new candle since the last check": 14,
-   "early sign not yet confirmed": 29,
+   "early sign not yet confirmed": 30,
    "same development at an area just read": 22,
    "waiting for the minimum gap (kept for the next check)": 3,
    "no material change since the last read": 2
   }
  },
- "open": [],
+ "open": [
+  {
+   "what": "swept today's Asia high 3,658.1 and closed back (RVOL 1.2) (inside a 15m range)",
+   "tier": "early",
+   "first_seen": "2026-12-24T15:31:50+00:00",
+   "why": "early: needs a second kind of sign, the same sign again, or one at a key area against the view, 30 min after the last read"
+  },
+  {
+   "what": "swept today's London low 3,656.9 and closed back (RVOL 1.2)",
+   "tier": "early",
+   "first_seen": "2026-12-24T15:31:50+00:00",
+   "why": "early: needs a second kind of sign, the same sign again, or one at a key area against the view, 30 min after the last read"
+  },
+  {
+   "what": "price is at the pending level 3,658.1 (15m close above Asia high)",
+   "tier": "early",
+   "first_seen": "2026-12-24T15:31:50+00:00",
+   "why": "early: needs a second kind of sign, the same sign again, or one at a key area against the view, 30 min after the last read"
+  }
+ ],
  "attempted": "2026-12-24T15:22:58+00:00",
  "api": {
   "day": "2026-12-24",
@@ -476,10 +556,10 @@
  ],
  "feed": {
   "configured": "bridge",
-  "mode": "delayed",
-  "why": "only 2 shared 15m candles to compare",
-  "since": "2026-12-24T15:02:22+00:00",
-  "checked": "2026-12-24T15:22:58+00:00",
+  "mode": "partly live",
+  "why": "only 0 shared 1h candles to compare",
+  "since": "2026-12-24T15:31:50+00:00",
+  "checked": "2026-12-24T15:31:50+00:00",
   "last_live": "2026-12-24T08:02:23+00:00"
  }
 }
