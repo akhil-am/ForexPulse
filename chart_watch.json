@@ -1,8 +1,30 @@
 {
- "last_check": "2026-12-24T06:11:18+00:00",
- "checked": "2026-12-24T05:45:00+00:00",
- "early_kinds": [],
- "carry": [],
+ "last_check": "2026-12-24T06:21:35+00:00",
+ "checked": "2026-12-24T06:00:00+00:00",
+ "early_kinds": [
+  "expectation failed"
+ ],
+ "carry": [
+  {
+   "key": "expect-2026-12-24T05:41:14+00:00-1-invalidated",
+   "tier": "early",
+   "kind": "expectation failed",
+   "what": "the alternative scenario was invalidated (invalidated by a 15m close 3,668.0 above 3,665.5 at 11:45 am)",
+   "dir": "up",
+   "range_pos": null,
+   "weakens": null,
+   "t": "2026-12-24T06:15:00+00:00",
+   "bar": 15,
+   "level": 3665.5,
+   "strength": null,
+   "near": true,
+   "atr": 13.23491627721402,
+   "market": "GOLD",
+   "first_seen": "2026-12-24T06:21:35+00:00",
+   "why": "early: needs a second kind of sign, the same sign again, or one at a key area against the view, 30 min after the last read",
+   "eligible_at": null
+  }
+ ],
  "avoided": {
   "2026-12-16": {
    "early sign not yet confirmed": 34,
@@ -51,12 +73,19 @@
   },
   "2026-12-24": {
    "no new candle since the last check": 6,
-   "early sign not yet confirmed": 11,
+   "early sign not yet confirmed": 12,
    "same development at an area just read": 10,
    "waiting for the minimum gap (kept for the next check)": 2
   }
  },
- "open": [],
+ "open": [
+  {
+   "what": "the alternative scenario was invalidated (invalidated by a 15m close 3,668.0 above 3,665.5 at 11:45 am)",
+   "tier": "early",
+   "first_seen": "2026-12-24T06:21:35+00:00",
+   "why": "early: needs a second kind of sign, the same sign again, or one at a key area against the view, 30 min after the last read"
+  }
+ ],
  "attempted": "2026-12-24T05:41:14+00:00",
  "api": {
   "day": "2026-12-24",
@@ -577,26 +606,7 @@
    "commit": "a4f6438c2c3dd1d02068eb47c72934868958a4b2"
   }
  },
- "bypass_levels": [
-  {
-   "level": 3644.3,
-   "side": "above",
-   "t": "2026-12-24T03:02:38+00:00",
-   "why": "primary objective reached"
-  },
-  {
-   "level": 3642.2,
-   "side": "below",
-   "t": "2026-12-24T03:21:28+00:00",
-   "why": "pending condition met"
-  },
-  {
-   "level": 3642.2,
-   "side": "below",
-   "t": "2026-12-24T03:21:28+00:00",
-   "why": "primary invalidated"
-  }
- ],
+ "bypass_levels": [],
  "bypasses": [
   "2026-12-24T03:02:38+00:00",
   "2026-12-24T03:21:28+00:00"
@@ -604,9 +614,9 @@
  "feed": {
   "configured": "bridge",
   "mode": "live",
-  "why": "the newest candle lacks a minute: waiting for it",
+  "why": null,
   "since": "2026-12-23T23:02:19+00:00",
-  "checked": "2026-12-24T06:11:18+00:00",
-  "last_live": "2026-12-24T06:11:18+00:00"
+  "checked": "2026-12-24T06:21:35+00:00",
+  "last_live": "2026-12-24T06:21:35+00:00"
  }
 }
