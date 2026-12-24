@@ -19057,6 +19057,9 @@
   "out": {
    "1h": {
     "Gold": 0.15
+   },
+   "4h": {
+    "Gold": -0.16
    }
   },
   "review": {
@@ -19149,7 +19152,7 @@
     "2026-12-23T21:41:21+00:00-0": {
      "role": "primary",
      "dir": "up",
-     "status": "open",
+     "status": "expired",
      "area": "observed",
      "stalled": false
     }
@@ -19223,14 +19226,14 @@
     "2026-12-23T21:50:55+00:00-0": {
      "role": "primary",
      "dir": "up",
-     "status": "open",
+     "status": "expired",
      "area": "observed",
      "stalled": false
     },
     "2026-12-23T21:50:55+00:00-1": {
      "role": "alternative",
      "dir": "down",
-     "status": "open",
+     "status": "fulfilled",
      "area": null,
      "stalled": false
     }
@@ -19310,14 +19313,14 @@
     "2026-12-23T22:21:26+00:00-0": {
      "role": "primary",
      "dir": "up",
-     "status": "open",
+     "status": "expired",
      "area": null,
      "stalled": false
     },
     "2026-12-23T22:21:26+00:00-1": {
      "role": "alternative",
      "dir": "down",
-     "status": "open",
+     "status": "fulfilled",
      "area": null,
      "stalled": false
     }
@@ -19398,14 +19401,14 @@
      "role": "primary",
      "dir": "up",
      "status": "open",
-     "area": null,
-     "stalled": false
+     "area": "observed",
+     "stalled": true
     },
     "2026-12-23T23:32:02+00:00-1": {
      "role": "alternative",
      "dir": "down",
      "status": "open",
-     "area": null,
+     "area": "opposite (rejected instead)",
      "stalled": false
     }
    }
@@ -19472,13 +19475,17 @@
   "ref": {
    "Gold": 3633.9
   },
-  "out": {},
+  "out": {
+   "1h": {
+    "Gold": -0.14
+   }
+  },
   "review": {
    "scenarios": {
     "2026-12-24T00:02:19+00:00-0": {
      "role": "primary",
      "dir": "up",
-     "status": "open",
+     "status": "invalidated",
      "area": null,
      "stalled": false
     },
@@ -19491,5 +19498,68 @@
     }
    }
   }
+ },
+ {
+  "id": "chart|2026-12-24T01:02:07+00:00",
+  "t": "2026-12-24T01:02:07+00:00",
+  "day": "day|2026-12-24T01:01:51+00:00",
+  "trigger": "GOLD pending condition met: 15m close below 1H bull FVG distal edge; GOLD the primary scenario was invalidated (invalidated by a 15m close 3,627.4 below 3,627.6 at 6:30 am); GOLD price is at the pending level 3,635.8 (15m close above 15m bear OB proximal edge)",
+  "tier": "significant technical event",
+  "strategy": "3",
+  "bias": {
+   "Gold": "flat"
+  },
+  "strength": {
+   "Gold": "normal"
+  },
+  "assessment": {
+   "Gold": {
+    "structure": "Bullish",
+    "pressure": "Bearish",
+    "stage": "emerging opposing pressure",
+    "regime": "correcting",
+    "evidence": "moderate",
+    "control": "Bears",
+    "control_trend": "steady",
+    "momentum": "moderate",
+    "efficiency": "stable",
+    "opposing": "emerging",
+    "vulnerability": "moderate",
+    "continuation": "moderate"
+   }
+  },
+  "usage": {
+   "prompt": 16290,
+   "cached": 0,
+   "answer": 1378,
+   "thinking": 1543,
+   "seconds": 24.9
+  },
+  "data_age": {
+   "Gold": 2
+  },
+  "timing": {
+   "data_age_min": 2,
+   "detected_after_close_min": 2,
+   "waited_min": 41,
+   "gemini_s": 24.9
+  },
+  "feed": {
+   "Gold": "live"
+  },
+  "thesis": {
+   "Gold": {
+    "id": "T20261224-0102-15m",
+    "verdict": "new"
+   }
+  },
+  "flags": {
+   "Gold": []
+  },
+  "rejected": [],
+  "ref": {
+   "Gold": 3628.6
+  },
+  "out": {}
  }
 ]
