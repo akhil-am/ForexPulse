@@ -1,11 +1,11 @@
 {
- "taken_at": "2026-12-26T05:53:41.308472+00:00",
+ "taken_at": "2026-12-26T13:02:20.845828+00:00",
  "providers": [
   {
    "name": "Yahoo Finance",
    "status": "DELAYED",
-   "mode": "delayed",
-   "last_success": "2026-12-26T05:50:49.402385+00:00",
+   "mode": "historical",
+   "last_success": "2026-12-26T12:59:22.661519+00:00",
    "latest_data": "2026-12-24T18:55:00+00:00",
    "errors": [],
    "rate_limit": null,
@@ -49,7 +49,7 @@
    "name": "FRED",
    "status": "CONNECTED",
    "mode": "historical",
-   "last_success": "2026-12-26T05:50:56.667337+00:00",
+   "last_success": "2026-12-26T12:59:29.560672+00:00",
    "latest_data": "2026-12-25T00:00:00+00:00",
    "errors": [],
    "rate_limit": null,
@@ -80,7 +80,7 @@
    "name": "CFTC COT",
    "status": "CONNECTED",
    "mode": "historical",
-   "last_success": "2026-12-26T05:50:49.910687+00:00",
+   "last_success": "2026-12-26T12:59:25.507327+00:00",
    "latest_data": "2026-12-21T00:00:00+00:00",
    "errors": [],
    "rate_limit": null,
@@ -99,10 +99,10 @@
   },
   {
    "name": "GDELT",
-   "status": "FAILED",
-   "mode": "unknown",
-   "last_success": null,
-   "latest_data": null,
+   "status": "DELAYED",
+   "mode": "delayed",
+   "last_success": "2026-12-26T13:02:20.845406+00:00",
+   "latest_data": "2026-12-26T06:30:00+00:00",
    "errors": [
     "tone:monetary_policy: GDELT: time budget reached, skipped",
     "tone:oil_energy: GDELT: time budget reached, skipped",
@@ -112,23 +112,36 @@
    "key_env": null,
    "key_present": true,
    "availability": {
-    "articles:gold": "rate",
+    "articles:gold": "empty",
     "articles:monetary_policy": "rate",
-    "articles:oil_energy": "rate",
-    "articles:geopolitics": "rate",
-    "tone:gold": "timeout",
+    "articles:oil_energy": "ok",
+    "articles:geopolitics": "ok",
+    "tone:gold": "ok",
     "tone:monetary_policy": "timeout",
     "tone:oil_energy": "timeout",
     "tone:geopolitics": "timeout"
    },
-   "stale": [],
+   "stale": [
+    {
+     "endpoint": "articles:oil_energy",
+     "latest": "2026-12-26T06:30:00+00:00",
+     "age_h": 6.5,
+     "max_age_h": 6
+    },
+    {
+     "endpoint": "articles:geopolitics",
+     "latest": "2026-12-26T06:30:00+00:00",
+     "age_h": 6.5,
+     "max_age_h": 6
+    }
+   ],
    "source": "https://www.gdeltproject.org"
   },
   {
    "name": "Twelve Data",
    "status": "DELAYED",
    "mode": "delayed",
-   "last_success": "2026-12-26T05:50:48.353069+00:00",
+   "last_success": "2026-12-26T12:59:21.777855+00:00",
    "latest_data": "2026-12-26T00:00:00+00:00",
    "errors": [],
    "rate_limit": "5 remaining",
@@ -603,6 +616,16 @@
      72801.0
     ],
     "pct_rank_52w": 54
+   }
+  }
+ },
+ "GDELT": {
+  "trend": {
+   "gold": {
+    "tone": {
+     "now": 1.02,
+     "prior": -0.394
+    }
    }
   }
  }
