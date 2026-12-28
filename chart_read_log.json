@@ -23047,14 +23047,14 @@
      "role": "primary",
      "dir": "flat",
      "status": "open",
-     "area": null,
+     "area": "observed",
      "stalled": true
     },
     "2026-12-28T04:51:24+00:00-1": {
      "role": "alternative",
      "dir": "down",
      "status": "open",
-     "area": null,
+     "area": "as expected",
      "stalled": false
     }
    }
@@ -23140,5 +23140,70 @@
     }
    }
   }
+ },
+ {
+  "id": "chart|2026-12-28T06:21:17+00:00",
+  "t": "2026-12-28T06:21:17+00:00",
+  "day": "day|2026-12-28T06:01:59+00:00",
+  "trigger": "GOLD 15m push down smaller or less efficient (7.7 -> 2.4 ATR, eff 0.8 -> 0.6); GOLD 15m made a higher low 3,609.8 in a 1H downtrend",
+  "tier": "early warning",
+  "strategy": "3",
+  "bias": {
+   "Gold": "down"
+  },
+  "strength": {
+   "Gold": "slight"
+  },
+  "assessment": {
+   "Gold": {
+    "structure": "Bearish",
+    "pressure": "Bearish",
+    "stage": "emerging opposing pressure",
+    "regime": "consolidating",
+    "evidence": "moderate",
+    "control": "Bears",
+    "control_trend": "deteriorating",
+    "momentum": "weak",
+    "efficiency": "deteriorating",
+    "opposing": "emerging",
+    "vulnerability": "moderate",
+    "continuation": "weak"
+   }
+  },
+  "usage": {
+   "prompt": 16123,
+   "cached": 0,
+   "answer": 1477,
+   "thinking": 1761,
+   "seconds": 22.0
+  },
+  "data_age": {
+   "Gold": 6
+  },
+  "timing": {
+   "data_age_min": 6,
+   "detected_after_close_min": 36,
+   "waited_min": 0,
+   "gemini_s": 22.0
+  },
+  "feed": {
+   "Gold": "live"
+  },
+  "thesis": {
+   "Gold": {
+    "id": "T20261228-0531-15m",
+    "verdict": "weakened"
+   }
+  },
+  "flags": {
+   "Gold": []
+  },
+  "rejected": [
+   "GOLD: scenario rejected - expects a rejection at a bear area that does not defend a bullish move: {\"role\": \"alternative\", \"direction\": \"Bullish\", \"path\": \"Responsive buying holds the 3,609.8 higher low, lifting price t"
+  ],
+  "ref": {
+   "Gold": 3620.4
+  },
+  "out": {}
  }
 ]
