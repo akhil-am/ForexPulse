@@ -387,20 +387,20 @@
   },
   "2026-12-28": {
    "hourly macro": {
-    "calls": 8,
+    "calls": 9,
     "failed": 0,
-    "prompt": 73473,
+    "prompt": 81672,
     "cached": 0,
-    "answer": 13529,
+    "answer": 15262,
     "thinking": 10509,
     "searches": 0,
     "retries": 0,
-    "usd": 0.145247,
-    "seconds": 166.7
+    "usd": 0.157895,
+    "seconds": 178.2
    },
    "technical view": {
-    "calls": 10,
-    "failed": 0,
+    "calls": 11,
+    "failed": 1,
     "prompt": 161171,
     "cached": 0,
     "answer": 14615,
@@ -413,38 +413,6 @@
   }
  },
  "calls": [
-  {
-   "t": "2026-12-21T09:02:12+00:00",
-   "day": "2026-12-21",
-   "purpose": "hourly macro",
-   "model": "gemini-3.8-flash",
-   "ok": true,
-   "prompt": 14655,
-   "cached": 0,
-   "answer": 1374,
-   "thinking": 804,
-   "seconds": 16.2,
-   "grounded": false,
-   "searches": 0,
-   "attempts": 1,
-   "usd": 0.019159
-  },
-  {
-   "t": "2026-12-21T09:32:13+00:00",
-   "day": "2026-12-21",
-   "purpose": "technical view",
-   "model": "gemini-3.8-flash",
-   "ok": true,
-   "prompt": 16175,
-   "cached": 0,
-   "answer": 1412,
-   "thinking": 857,
-   "seconds": 16.1,
-   "grounded": false,
-   "searches": 0,
-   "attempts": 1,
-   "usd": 0.02064
-  },
   {
    "t": "2026-12-21T10:02:11+00:00",
    "day": "2026-12-21",
@@ -5212,6 +5180,38 @@
    "searches": 0,
    "attempts": 1,
    "usd": 0.021518
+  },
+  {
+   "t": "2026-12-28T03:02:15+00:00",
+   "day": "2026-12-28",
+   "purpose": "hourly macro",
+   "model": "gemini-3.8-flash",
+   "ok": true,
+   "prompt": 8199,
+   "cached": 0,
+   "answer": 1733,
+   "thinking": 0,
+   "seconds": 11.5,
+   "grounded": false,
+   "searches": 0,
+   "attempts": 1,
+   "usd": 0.012648
+  },
+  {
+   "t": "2026-12-28T03:03:19+00:00",
+   "day": "2026-12-28",
+   "purpose": "technical view",
+   "model": "gemini-3.8-flash",
+   "ok": false,
+   "prompt": 0,
+   "cached": 0,
+   "answer": 0,
+   "thinking": 0,
+   "seconds": null,
+   "grounded": false,
+   "searches": 0,
+   "attempts": 1,
+   "usd": 0.0
   }
  ]
 }

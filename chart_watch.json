@@ -1,8 +1,65 @@
 {
- "last_check": "2026-12-28T02:51:31+00:00",
- "checked": "2026-12-28T02:30:00+00:00",
- "early_kinds": [],
- "carry": [],
+ "last_check": "2026-12-28T03:02:15+00:00",
+ "checked": "2026-12-28T02:45:00+00:00",
+ "early_kinds": [
+  "acceptance",
+  "displacement"
+ ],
+ "carry": [
+  {
+   "key": "accept-GOLD-1H-OB-bull-20261223T1800Z",
+   "tier": "early",
+   "kind": "acceptance",
+   "what": "closed through the respected 1H bull OB 3,616.0-3,625.5 (1H ranging: areas get crossed both ways)",
+   "dir": "down",
+   "range_pos": "below the box",
+   "weakens": null,
+   "t": "2026-12-28T02:45:00+00:00",
+   "bar": 15,
+   "level": 3620.75,
+   "strength": null,
+   "near": true,
+   "atr": 16.547456396955905,
+   "market": "GOLD",
+   "first_seen": "2026-12-28T03:02:15+00:00"
+  },
+  {
+   "key": "disp-bear-20261228T0245",
+   "tier": "early",
+   "kind": "displacement",
+   "what": "15m bear displacement on RVOL 2.0",
+   "dir": "down",
+   "range_pos": "below the box",
+   "weakens": null,
+   "t": "2026-12-28T02:45:00+00:00",
+   "bar": 15,
+   "level": 3606.0,
+   "strength": 2.0,
+   "near": true,
+   "atr": 16.547456396955905,
+   "market": "GOLD",
+   "first_seen": "2026-12-28T03:02:15+00:00"
+  },
+  {
+   "key": "pending-2026-12-28T02:51:31+00:00-15m close below Asia low",
+   "tier": "significant",
+   "kind": "pending met",
+   "what": "pending condition met: 15m close below Asia low",
+   "dir": null,
+   "range_pos": "below the box",
+   "weakens": null,
+   "t": "2026-12-28T02:45:00+00:00",
+   "bar": 15,
+   "level": 3613.3,
+   "strength": null,
+   "near": true,
+   "atr": 16.547456396955905,
+   "market": "GOLD",
+   "decisive": "pending condition met",
+   "side": "below",
+   "first_seen": "2026-12-28T03:02:15+00:00"
+  }
+ ],
  "avoided": {
   "2026-12-16": {
    "early sign not yet confirmed": 34,
@@ -66,8 +123,25 @@
    "waiting for the minimum gap (kept for the next check)": 1
   }
  },
- "open": [],
- "attempted": "2026-12-28T02:51:31+00:00",
+ "open": [
+  {
+   "what": "closed through the respected 1H bull OB 3,616.0-3,625.5 (1H ranging: areas get crossed both ways)",
+   "tier": "early",
+   "first_seen": "2026-12-28T03:02:15+00:00"
+  },
+  {
+   "what": "15m bear displacement on RVOL 2.0",
+   "tier": "early",
+   "first_seen": "2026-12-28T03:02:15+00:00"
+  },
+  {
+   "what": "pending condition met: 15m close below Asia low",
+   "tier": "significant",
+   "first_seen": "2026-12-28T03:02:15+00:00",
+   "decisive": "pending condition met"
+  }
+ ],
+ "attempted": "2026-12-28T03:02:15+00:00",
  "api": {
   "day": "2026-12-28",
   "calls": 8,
@@ -652,18 +726,28 @@
    "side": "below",
    "t": "2026-12-28T02:51:31+00:00",
    "why": "pending condition met"
+  },
+  {
+   "level": 3613.3,
+   "side": "below",
+   "t": "2026-12-28T03:02:15+00:00",
+   "why": "pending condition met"
   }
  ],
  "bypasses": [
-  "2026-12-28T01:02:13+00:00",
-  "2026-12-28T02:51:31+00:00"
+  "2026-12-28T02:51:31+00:00",
+  "2026-12-28T03:02:15+00:00"
  ],
  "feed": {
   "configured": "bridge",
   "mode": "live",
   "why": null,
   "since": "2026-12-28T02:11:20+00:00",
-  "checked": "2026-12-28T02:51:31+00:00",
-  "last_live": "2026-12-28T02:51:31+00:00"
+  "checked": "2026-12-28T03:02:15+00:00",
+  "last_live": "2026-12-28T03:02:15+00:00"
+ },
+ "ai_down": {
+  "since": "2026-12-28T03:02:15+00:00",
+  "error": "HTTPSConnectionPool(host='generativelanguage.googleapis.com', port=443): Read timed out. (read timeout=60)"
  }
 }
