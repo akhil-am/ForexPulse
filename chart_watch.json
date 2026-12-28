@@ -1,8 +1,29 @@
 {
- "last_check": "2026-12-28T23:41:22+00:00",
- "checked": "2026-12-28T23:15:00+00:00",
- "early_kinds": [],
+ "last_check": "2026-12-28T23:55:44+00:00",
+ "checked": "2026-12-28T23:30:00+00:00",
+ "early_kinds": [
+  "momentum fading",
+  "no new extreme",
+  "pending near"
+ ],
  "carry": [
+  {
+   "key": "disp-bull-20261228T2330",
+   "tier": "significant",
+   "kind": "displacement",
+   "what": "15m bull displacement on RVOL 1.6 against the 1H trend",
+   "dir": "up",
+   "range_pos": "above the box",
+   "weakens": null,
+   "t": "2026-12-28T23:30:00+00:00",
+   "bar": 15,
+   "level": 3620.9,
+   "strength": 1.6,
+   "near": true,
+   "atr": 12.138510268352155,
+   "market": "GOLD",
+   "first_seen": "2026-12-28T23:55:44+00:00"
+  },
   {
    "key": "pending-2026-12-28T11:21:27+00:00-15m close below London low",
    "tier": "significant",
@@ -11,7 +32,7 @@
    "dir": null,
    "range_pos": "lower edge",
    "weakens": null,
-   "t": "2026-12-28T23:15:00+00:00",
+   "t": "2026-12-28T23:30:00+00:00",
    "bar": 15,
    "level": 3600.0,
    "strength": null,
@@ -21,9 +42,58 @@
    "decisive": "pending condition met",
    "side": "below",
    "first_seen": "2026-12-28T22:02:07+00:00",
-   "decisive_note": "this level already started a bypass read in the last 3 h: normal gap",
-   "why": "significant: 20 min after the last read",
-   "eligible_at": "2026-12-28T23:53:31+00:00"
+   "decisive_note": "this level already started a bypass read in the last 3 h: normal gap"
+  },
+  {
+   "key": "pending-near-2026-12-28T11:21:27+00:00-15m close above 15m protected high",
+   "tier": "early",
+   "kind": "pending near",
+   "what": "price is at the pending level 3,623.2 (15m close above 15m protected high)",
+   "dir": null,
+   "range_pos": "above the box",
+   "weakens": null,
+   "t": "2026-12-28T23:30:00+00:00",
+   "bar": 15,
+   "level": 3623.2,
+   "strength": null,
+   "near": true,
+   "atr": 12.138510268352155,
+   "market": "GOLD",
+   "first_seen": "2026-12-28T23:55:44+00:00"
+  },
+  {
+   "key": "fade-20261228T2300",
+   "tier": "early",
+   "kind": "momentum fading",
+   "what": "15m push down smaller or less efficient (1.0 -> 0.9 ATR, eff 0.93 -> 0.32)",
+   "dir": null,
+   "range_pos": "above the box",
+   "weakens": "down",
+   "t": "2026-12-28T23:00:00+00:00",
+   "bar": 15,
+   "level": null,
+   "strength": null,
+   "near": true,
+   "atr": 12.138510268352155,
+   "market": "GOLD",
+   "first_seen": "2026-12-28T23:55:44+00:00"
+  },
+  {
+   "key": "no-new-low-20261228T2330",
+   "tier": "early",
+   "kind": "no new extreme",
+   "what": "15m made a higher low 3,605.5 in a 1H downtrend",
+   "dir": null,
+   "range_pos": "middle",
+   "weakens": "down",
+   "t": "2026-12-28T23:30:00+00:00",
+   "bar": 15,
+   "level": 3605.5,
+   "strength": null,
+   "near": true,
+   "atr": 12.138510268352155,
+   "market": "GOLD",
+   "first_seen": "2026-12-28T23:55:44+00:00"
   },
   {
    "key": "15m-BOS-up-20261228T2315",
@@ -41,9 +111,7 @@
    "atr": 12.13849389203783,
    "market": "GOLD",
    "first_seen": "2026-12-28T23:33:31+00:00",
-   "carried": true,
-   "why": "early: needs a second kind of sign, the same sign again, or one at a key area against the view, 30 min after the last read",
-   "eligible_at": null
+   "carried": true
   }
  ],
  "avoided": {
@@ -113,21 +181,38 @@
  },
  "open": [
   {
+   "what": "15m bull displacement on RVOL 1.6 against the 1H trend",
+   "tier": "significant",
+   "first_seen": "2026-12-28T23:55:44+00:00"
+  },
+  {
    "what": "pending condition met: 15m close below London low",
    "tier": "significant",
    "first_seen": "2026-12-28T22:02:07+00:00",
-   "decisive": "pending condition met",
-   "why": "significant: 20 min after the last read",
-   "eligible_at": "2026-12-28T23:53:31+00:00"
+   "decisive": "pending condition met"
+  },
+  {
+   "what": "price is at the pending level 3,623.2 (15m close above 15m protected high)",
+   "tier": "early",
+   "first_seen": "2026-12-28T23:55:44+00:00"
+  },
+  {
+   "what": "15m push down smaller or less efficient (1.0 -> 0.9 ATR, eff 0.93 -> 0.32)",
+   "tier": "early",
+   "first_seen": "2026-12-28T23:55:44+00:00"
+  },
+  {
+   "what": "15m made a higher low 3,605.5 in a 1H downtrend",
+   "tier": "early",
+   "first_seen": "2026-12-28T23:55:44+00:00"
   },
   {
    "what": "15m BOS up through 3,610.1 with displacement (middle of the 1H range: rotation)",
    "tier": "early",
-   "first_seen": "2026-12-28T23:33:31+00:00",
-   "why": "early: needs a second kind of sign, the same sign again, or one at a key area against the view, 30 min after the last read"
+   "first_seen": "2026-12-28T23:33:31+00:00"
   }
  ],
- "attempted": "2026-12-28T23:33:31+00:00",
+ "attempted": "2026-12-28T23:55:44+00:00",
  "api": {
   "day": "2026-12-28",
   "calls": 19,
@@ -560,12 +645,12 @@
   "mode": "live",
   "why": null,
   "since": "2026-12-28T23:02:10+00:00",
-  "checked": "2026-12-28T23:41:22+00:00",
-  "last_live": "2026-12-28T23:41:22+00:00"
+  "checked": "2026-12-28T23:55:44+00:00",
+  "last_live": "2026-12-28T23:55:44+00:00"
  },
  "ai_down": {
   "since": "2026-12-28T12:21:25+00:00",
-  "error": "Gemini: no model could answer. ."
+  "error": "Gemini: no model could answer. gemini-flash-latest: quota (Your project has exceeded its monthly spending cap. Please go to AI Studio at ht); gemini-3.5-flash-l"
  },
- "quota_until": "2026-12-28T23:01:40+00:00"
+ "quota_until": "2026-12-29T00:25:44+00:00"
 }
