@@ -23298,5 +23298,75 @@
     }
    }
   }
+ },
+ {
+  "id": "chart|2026-12-28T07:41:25+00:00",
+  "t": "2026-12-28T07:41:25+00:00",
+  "day": "day|2026-12-28T07:02:05+00:00",
+  "trigger": "GOLD price is at the pending level 3,608.0 (15m close below bull FVG distal edge); GOLD 15m compressing at the 4H bull OB 3,595.8-3,635.0",
+  "tier": "early warning",
+  "strategy": "3",
+  "bias": {
+   "Gold": "down"
+  },
+  "strength": {
+   "Gold": "slight"
+  },
+  "assessment": {
+   "Gold": {
+    "structure": "Bearish",
+    "pressure": "Bearish",
+    "stage": "emerging opposing pressure",
+    "regime": "consolidating",
+    "evidence": "moderate",
+    "control": "Bears",
+    "control_trend": "deteriorating",
+    "momentum": "weak",
+    "efficiency": "deteriorating",
+    "opposing": "emerging",
+    "vulnerability": "moderate",
+    "continuation": "poor"
+   }
+  },
+  "usage": {
+   "prompt": 16537,
+   "cached": 0,
+   "answer": 1324,
+   "thinking": 720,
+   "seconds": 14.2
+  },
+  "data_age": {
+   "Gold": 11
+  },
+  "timing": {
+   "data_age_min": 11,
+   "detected_after_close_min": 2,
+   "waited_min": 10,
+   "gemini_s": 14.2
+  },
+  "feed": {
+   "Gold": "live"
+  },
+  "thesis": {
+   "Gold": {
+    "id": null,
+    "verdict": null
+   }
+  },
+  "flags": {
+   "Gold": [
+    "no valid primary scenario although the evidence is not insufficient"
+   ]
+  },
+  "rejected": [
+   "GOLD: pending level 3 is outside real prices",
+   "GOLD: pending level 3 is outside real prices",
+   "GOLD: scenario rejected - objective 3 is outside real prices: {\"role\": \"primary\", \"direction\": \"Bearish\", \"path\": \"Price breaks below 3,609.8 swing low and accepts beneath 3,608.0 to",
+   "GOLD: scenario rejected - objective 3 is outside real prices: {\"role\": \"alternative\", \"direction\": \"Bullish\", \"path\": \"Buyers defend 3,608.0 distal edge, pushing back above 3,618.7 t"
+  ],
+  "ref": {
+   "Gold": 3610.8
+  },
+  "out": {}
  }
 ]
