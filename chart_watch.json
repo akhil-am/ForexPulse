@@ -1,5 +1,5 @@
 {
- "last_check": "2026-12-28T22:31:40+00:00",
+ "last_check": "2026-12-28T22:42:53+00:00",
  "checked": "2026-12-28T21:45:00+00:00",
  "early_kinds": [],
  "carry": [
@@ -21,7 +21,9 @@
    "decisive": "pending condition met",
    "side": "below",
    "first_seen": "2026-12-28T22:02:07+00:00",
-   "decisive_note": "this level already started a bypass read in the last 3 h: normal gap"
+   "decisive_note": "this level already started a bypass read in the last 3 h: normal gap",
+   "why": "significant: 20 min after the last read",
+   "eligible_at": "2026-12-28T22:51:40+00:00"
   },
   {
    "key": "15m-CHoCH-up-20261228T2030",
@@ -39,25 +41,9 @@
    "atr": 13.259434226010526,
    "market": "GOLD",
    "first_seen": "2026-12-28T20:51:14+00:00",
-   "carried": true
-  },
-  {
-   "key": "no-new-low-20261228T2015",
-   "tier": "early",
-   "kind": "no new extreme",
-   "what": "15m made a higher low 3,599.8 in a 1H downtrend",
-   "dir": null,
-   "range_pos": "lower edge",
-   "weakens": "down",
-   "t": "2026-12-28T20:15:00+00:00",
-   "bar": 15,
-   "level": 3599.8,
-   "strength": null,
-   "near": true,
-   "atr": 13.259434226010526,
-   "market": "GOLD",
-   "first_seen": "2026-12-28T20:31:50+00:00",
-   "carried": true
+   "carried": true,
+   "why": "early: needs a second kind of sign, the same sign again, or one at a key area against the view, 30 min after the last read",
+   "eligible_at": null
   }
  ],
  "avoided": {
@@ -120,7 +106,7 @@
    "same development at an area just read": 5,
    "no new candle since the last check": 14,
    "early sign not yet confirmed": 23,
-   "waiting for the minimum gap (kept for the next check)": 26,
+   "waiting for the minimum gap (kept for the next check)": 27,
    "no material change since the last read": 4,
    "Gemini paused after a quota error": 17
   }
@@ -130,17 +116,15 @@
    "what": "pending condition met: 15m close below London low",
    "tier": "significant",
    "first_seen": "2026-12-28T22:02:07+00:00",
-   "decisive": "pending condition met"
+   "decisive": "pending condition met",
+   "why": "significant: 20 min after the last read",
+   "eligible_at": "2026-12-28T22:51:40+00:00"
   },
   {
    "what": "15m CHoCH up through 3,606.0 (inside a 15m range)",
    "tier": "early",
-   "first_seen": "2026-12-28T20:51:14+00:00"
-  },
-  {
-   "what": "15m made a higher low 3,599.8 in a 1H downtrend",
-   "tier": "early",
-   "first_seen": "2026-12-28T20:31:50+00:00"
+   "first_seen": "2026-12-28T20:51:14+00:00",
+   "why": "early: needs a second kind of sign, the same sign again, or one at a key area against the view, 30 min after the last read"
   }
  ],
  "attempted": "2026-12-28T22:31:40+00:00",
@@ -576,7 +560,7 @@
   "mode": "delayed",
   "why": "newest bar ended 28 Dec 21:59 UTC: not live",
   "since": "2026-12-28T22:11:21+00:00",
-  "checked": "2026-12-28T22:31:40+00:00",
+  "checked": "2026-12-28T22:42:53+00:00",
   "last_live": "2026-12-28T22:02:07+00:00"
  },
  "ai_down": {
