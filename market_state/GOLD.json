@@ -1,10 +1,10 @@
 {
  "asset": "Gold",
  "symbol": "GC=F",
- "source": "NinjaTrader bridge GC 02-27 live 1H and 15m candles from 2026-12-28T12:30:00+00:00, Yahoo GC=F (delayed) before that, completed candles",
- "updated": "2026-12-28T20:41:24+00:00",
- "last_candle": "2026-12-28T20:15:00+00:00",
- "price": 3604.3,
+ "source": "NinjaTrader bridge GC 02-27 live 1H and 15m candles from 2026-12-28T12:45:00+00:00, Yahoo GC=F (delayed) before that, completed candles",
+ "updated": "2026-12-28T20:51:14+00:00",
+ "last_candle": "2026-12-28T20:30:00+00:00",
+ "price": 3606.6,
  "zones": {
   "GOLD-1H-OB-bear-20261221T0000Z": {
    "tf": "1H",
@@ -1699,7 +1699,7 @@
    }
   },
   "15m": {
-   "trend": "down",
+   "trend": "up",
    "swings": [
     "higher high",
     "higher low"
@@ -1707,13 +1707,13 @@
    "swing_high": 3606.0,
    "swing_low": 3599.8,
    "last_event": {
-    "kind": "BOS",
-    "dir": "down",
-    "level": 3608.699951171875,
-    "t": "2026-12-28T12:00:00+00:00",
-    "vol": 1.0,
+    "kind": "CHoCH",
+    "dir": "up",
+    "level": 3606.0,
+    "t": "2026-12-28T20:30:00+00:00",
+    "vol": 0.6,
     "disp": false,
-    "failed": "2026-12-28T12:45:00+00:00"
+    "failed": null
    }
   }
  },
@@ -2064,7 +2064,7 @@
   }
  ],
  "measures_now": {
-  "t": "2026-12-28T20:41:24+00:00",
+  "t": "2026-12-28T20:51:14+00:00",
   "leg_1h": {
    "dir": "down",
    "atr": 2.1,
@@ -2079,8 +2079,8 @@
   },
   "effort": {
    "vol": 0.7,
-   "body": 1.4,
-   "progress": 0.2,
+   "body": 1.2,
+   "progress": 1.1,
    "per_vol": null
   },
   "regime": {
@@ -2091,8 +2091,8 @@
   "pressure_tests": 0
  },
  "freshness": {
-  "last_candle_end": "2026-12-28T20:30+00:00",
-  "age_minutes": 11,
+  "last_candle_end": "2026-12-28T20:45+00:00",
+  "age_minutes": 6,
   "missing_24h": 308,
   "duplicates": 0,
   "volume": true,
@@ -2108,8 +2108,8 @@
     "15m"
    ],
    "contract": "GC 02-27",
-   "newest_bar": "2026-12-28T20:41+00:00",
-   "live_from": "2026-12-28T12:30:00+00:00",
+   "newest_bar": "2026-12-28T20:51+00:00",
+   "live_from": "2026-12-28T12:45:00+00:00",
    "yahoo_filled": 0,
    "partial": 0
   }
@@ -4587,11 +4587,6 @@
  ],
  "narrative": [
   {
-   "key": "compress-GOLD-4H-OB-bull-20261201T2300Z",
-   "t": "2026-12-28T07:31:44+00:00",
-   "text": "[early] 15m compressing at the 4H bull OB 3,595.8-3,635.0"
-  },
-  {
    "key": "read-2026-12-28T07:41:25+00:00",
    "t": "2026-12-28T07:41:25+00:00",
    "text": "AI read: Bearish Slight, emerging opposing pressure, Bears deteriorating"
@@ -4885,6 +4880,11 @@
    "key": "no-new-low-20261228T2015",
    "t": "2026-12-28T20:31:50+00:00",
    "text": "[early] 15m made a higher low 3,599.8 in a 1H downtrend"
+  },
+  {
+   "key": "15m-CHoCH-up-20261228T2030",
+   "t": "2026-12-28T20:51:14+00:00",
+   "text": "[early] 15m CHoCH up through 3,606.0 (inside a 15m range)"
   }
  ],
  "theses": [
