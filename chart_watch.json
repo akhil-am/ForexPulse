@@ -1,8 +1,30 @@
 {
- "last_check": "2026-12-28T01:02:13+00:00",
+ "last_check": "2026-12-28T01:11:25+00:00",
  "checked": "2026-12-28T00:45:00+00:00",
- "early_kinds": [],
- "carry": [],
+ "early_kinds": [
+  "regime change"
+ ],
+ "carry": [
+  {
+   "key": "regime-1H-consolidating-mixed-20261228",
+   "tier": "early",
+   "kind": "regime change",
+   "what": "1H regime reading consolidating -> mixed",
+   "dir": null,
+   "range_pos": "middle",
+   "weakens": null,
+   "t": "2026-12-28T00:45:00+00:00",
+   "bar": 15,
+   "level": null,
+   "strength": null,
+   "near": false,
+   "atr": 14.458703155995249,
+   "market": "GOLD",
+   "first_seen": "2026-12-28T01:11:25+00:00",
+   "why": "early: needs a second kind of sign, the same sign again, or one at a key area against the view, 30 min after the last read",
+   "eligible_at": null
+  }
+ ],
  "avoided": {
   "2026-12-16": {
    "early sign not yet confirmed": 34,
@@ -62,10 +84,17 @@
   "2026-12-28": {
    "same development at an area just read": 1,
    "no new candle since the last check": 2,
-   "early sign not yet confirmed": 2
+   "early sign not yet confirmed": 3
   }
  },
- "open": [],
+ "open": [
+  {
+   "what": "1H regime reading consolidating -> mixed",
+   "tier": "early",
+   "first_seen": "2026-12-28T01:11:25+00:00",
+   "why": "early: needs a second kind of sign, the same sign again, or one at a key area against the view, 30 min after the last read"
+  }
+ ],
  "attempted": "2026-12-28T01:02:13+00:00",
  "api": {
   "day": "2026-12-28",
@@ -588,9 +617,9 @@
  "feed": {
   "configured": "bridge",
   "mode": "partly live",
-  "why": "only 1 shared 1h candles to compare",
+  "why": "only 2 shared 1h candles to compare",
   "since": "2026-12-27T23:21:24+00:00",
-  "checked": "2026-12-28T01:02:13+00:00",
+  "checked": "2026-12-28T01:11:25+00:00",
   "last_live": "2026-12-24T08:02:23+00:00"
  }
 }
