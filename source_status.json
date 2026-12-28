@@ -1,12 +1,12 @@
 {
- "generated_at": "2026-12-28T06:29:27.816146+00:00",
+ "generated_at": "2026-12-28T22:29:05.586100+00:00",
  "providers": [
   {
    "name": "Yahoo Finance",
    "status": "DELAYED",
    "mode": "live",
-   "last_success": "2026-12-28T06:26:30.489969+00:00",
-   "latest_data": "2026-12-28T06:15:00+00:00",
+   "last_success": "2026-12-28T22:26:23.826921+00:00",
+   "latest_data": "2026-12-28T22:15:00+00:00",
    "errors": [],
    "rate_limit": null,
    "key_env": null,
@@ -19,20 +19,26 @@
    },
    "stale": [
     {
-     "endpoint": "US10Y",
-     "latest": "2026-12-24T18:55:00+00:00",
-     "age_h": 35.6,
-     "max_age_h": 20
+     "endpoint": "Gold",
+     "latest": "2026-12-28T21:55:00+00:00",
+     "age_h": 0.6,
+     "max_age_h": 0.5
+    },
+    {
+     "endpoint": "Oil (WTI)",
+     "latest": "2026-12-28T21:55:00+00:00",
+     "age_h": 0.6,
+     "max_age_h": 0.5
     }
    ],
    "source": "https://finance.yahoo.com"
   },
   {
    "name": "FRED",
-   "status": "DELAYED",
+   "status": "CONNECTED",
    "mode": "historical",
-   "last_success": "2026-12-28T06:26:36.998575+00:00",
-   "latest_data": "2026-12-27T00:00:00+00:00",
+   "last_success": "2026-12-28T22:26:30.388641+00:00",
+   "latest_data": "2026-12-28T00:00:00+00:00",
    "errors": [],
    "rate_limit": null,
    "key_env": "FRED_API_KEY",
@@ -55,39 +61,14 @@
     "St. Louis Fed financial stress index": "ok",
     "Chicago Fed NFCI": "ok"
    },
-   "stale": [
-    {
-     "endpoint": "US 2Y Treasury yield",
-     "latest": "2026-12-22T00:00:00+00:00",
-     "age_h": 150.5,
-     "max_age_h": 144
-    },
-    {
-     "endpoint": "US 10Y Treasury yield",
-     "latest": "2026-12-22T00:00:00+00:00",
-     "age_h": 150.5,
-     "max_age_h": 144
-    },
-    {
-     "endpoint": "10Y real yield (TIPS)",
-     "latest": "2026-12-22T00:00:00+00:00",
-     "age_h": 150.5,
-     "max_age_h": 144
-    },
-    {
-     "endpoint": "Fed funds effective rate",
-     "latest": "2026-12-22T00:00:00+00:00",
-     "age_h": 150.5,
-     "max_age_h": 144
-    }
-   ],
+   "stale": [],
    "source": "https://fred.stlouisfed.org"
   },
   {
    "name": "CFTC COT",
    "status": "CONNECTED",
    "mode": "historical",
-   "last_success": "2026-12-28T06:26:32.599151+00:00",
+   "last_success": "2026-12-28T22:26:26.939492+00:00",
    "latest_data": "2026-12-21T00:00:00+00:00",
    "errors": [],
    "rate_limit": null,
@@ -108,8 +89,8 @@
    "name": "GDELT",
    "status": "CONNECTED",
    "mode": "live",
-   "last_success": "2026-12-28T06:28:42.540128+00:00",
-   "latest_data": "2026-12-28T06:00:00+00:00",
+   "last_success": "2026-12-28T22:29:05.585902+00:00",
+   "latest_data": "2026-12-28T21:45:00+00:00",
    "errors": [
     "tone:monetary_policy: GDELT: time budget reached, skipped",
     "tone:oil_energy: GDELT: time budget reached, skipped",
@@ -120,10 +101,10 @@
    "key_present": true,
    "availability": {
     "articles:gold": "rate",
-    "articles:monetary_policy": "rate",
-    "articles:oil_energy": "ok",
+    "articles:monetary_policy": "ok",
+    "articles:oil_energy": "rate",
     "articles:geopolitics": "rate",
-    "tone:gold": "timeout",
+    "tone:gold": "ok",
     "tone:monetary_policy": "timeout",
     "tone:oil_energy": "timeout",
     "tone:geopolitics": "timeout"
@@ -134,9 +115,9 @@
   {
    "name": "Twelve Data",
    "status": "DELAYED",
-   "mode": "delayed",
-   "last_success": "2026-12-28T06:26:29.066039+00:00",
-   "latest_data": "2026-12-28T00:00:00+00:00",
+   "mode": "live",
+   "last_success": "2026-12-28T22:26:22.569969+00:00",
+   "latest_data": "2026-12-29T00:00:00+00:00",
    "errors": [],
    "rate_limit": "5 remaining",
    "key_env": "TWELVEDATA_API_KEY",
@@ -149,14 +130,14 @@
    "stale": [
     {
      "endpoint": "Gold spot (XAU/USD)",
-     "latest": "2026-12-27T20:00:00+00:00",
-     "age_h": 10.5,
+     "latest": "2026-12-28T20:00:00+00:00",
+     "age_h": 2.5,
      "max_age_h": 0.5
     },
     {
      "endpoint": "EUR/USD",
-     "latest": "2026-12-27T20:00:00+00:00",
-     "age_h": 10.5,
+     "latest": "2026-12-28T20:00:00+00:00",
+     "age_h": 2.5,
      "max_age_h": 0.5
     }
    ],
