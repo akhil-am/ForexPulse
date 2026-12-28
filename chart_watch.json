@@ -1,8 +1,27 @@
 {
- "last_check": "2026-12-28T23:21:20+00:00",
- "checked": "2026-12-28T23:00:00+00:00",
- "early_kinds": [],
+ "last_check": "2026-12-28T23:33:31+00:00",
+ "checked": "2026-12-28T23:15:00+00:00",
+ "early_kinds": [
+  "15m shift"
+ ],
  "carry": [
+  {
+   "key": "15m-BOS-up-20261228T2315",
+   "tier": "early",
+   "kind": "15m shift",
+   "what": "15m BOS up through 3,610.1 with displacement (middle of the 1H range: rotation)",
+   "dir": "up",
+   "range_pos": "middle",
+   "weakens": null,
+   "t": "2026-12-28T23:15:00+00:00",
+   "bar": 15,
+   "level": 3610.1001,
+   "strength": null,
+   "near": true,
+   "atr": 12.13849389203783,
+   "market": "GOLD",
+   "first_seen": "2026-12-28T23:33:31+00:00"
+  },
   {
    "key": "pending-2026-12-28T11:21:27+00:00-15m close below London low",
    "tier": "significant",
@@ -11,19 +30,17 @@
    "dir": null,
    "range_pos": "lower edge",
    "weakens": null,
-   "t": "2026-12-28T23:00:00+00:00",
+   "t": "2026-12-28T23:15:00+00:00",
    "bar": 15,
    "level": 3600.0,
    "strength": null,
    "near": true,
-   "atr": 12.138498363647718,
+   "atr": 12.13849389203783,
    "market": "GOLD",
    "decisive": "pending condition met",
    "side": "below",
    "first_seen": "2026-12-28T22:02:07+00:00",
-   "decisive_note": "this level already started a bypass read in the last 3 h: normal gap",
-   "why": "significant: 20 min after the last read",
-   "eligible_at": "2026-12-28T23:22:10+00:00"
+   "decisive_note": "this level already started a bypass read in the last 3 h: normal gap"
   }
  ],
  "avoided": {
@@ -93,15 +110,18 @@
  },
  "open": [
   {
+   "what": "15m BOS up through 3,610.1 with displacement (middle of the 1H range: rotation)",
+   "tier": "early",
+   "first_seen": "2026-12-28T23:33:31+00:00"
+  },
+  {
    "what": "pending condition met: 15m close below London low",
    "tier": "significant",
    "first_seen": "2026-12-28T22:02:07+00:00",
-   "decisive": "pending condition met",
-   "why": "significant: 20 min after the last read",
-   "eligible_at": "2026-12-28T23:22:10+00:00"
+   "decisive": "pending condition met"
   }
  ],
- "attempted": "2026-12-28T23:02:10+00:00",
+ "attempted": "2026-12-28T23:33:31+00:00",
  "api": {
   "day": "2026-12-28",
   "calls": 19,
@@ -534,8 +554,8 @@
   "mode": "live",
   "why": null,
   "since": "2026-12-28T23:02:10+00:00",
-  "checked": "2026-12-28T23:21:20+00:00",
-  "last_live": "2026-12-28T23:21:20+00:00"
+  "checked": "2026-12-28T23:33:31+00:00",
+  "last_live": "2026-12-28T23:33:31+00:00"
  },
  "ai_down": {
   "since": "2026-12-28T12:21:25+00:00",
