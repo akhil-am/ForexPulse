@@ -1,5 +1,5 @@
 {
- "last_check": "2026-12-28T12:31:40+00:00",
+ "last_check": "2026-12-28T12:41:25+00:00",
  "checked": "2026-12-28T12:15:00+00:00",
  "early_kinds": [],
  "carry": [
@@ -18,9 +18,7 @@
    "near": true,
    "atr": 14.967784478681397,
    "market": "GOLD",
-   "first_seen": "2026-12-28T12:21:25+00:00",
-   "why": "significant: 20 min after the last read",
-   "eligible_at": "2026-12-28T12:41:25+00:00"
+   "first_seen": "2026-12-28T12:21:25+00:00"
   },
   {
    "key": "15m-BOS-down-20261228T1200",
@@ -38,9 +36,7 @@
    "atr": 14.967784478681397,
    "market": "GOLD",
    "first_seen": "2026-12-28T12:21:25+00:00",
-   "carried": true,
-   "why": "early: needs a second kind of sign, the same sign again, or one at a key area against the view, 30 min after the last read",
-   "eligible_at": null
+   "carried": true
   },
   {
    "key": "expect-2026-12-28T11:21:27+00:00-1-invalidated",
@@ -58,9 +54,7 @@
    "atr": 14.967784478681397,
    "market": "GOLD",
    "first_seen": "2026-12-28T12:21:25+00:00",
-   "carried": true,
-   "why": "early: needs a second kind of sign, the same sign again, or one at a key area against the view, 30 min after the last read",
-   "eligible_at": null
+   "carried": true
   }
  ],
  "avoided": {
@@ -131,24 +125,20 @@
   {
    "what": "after opposing pressure (emerging opposing pressure), price broke structure down again: BOS through 3,608.7 - the established side may have regained control",
    "tier": "significant",
-   "first_seen": "2026-12-28T12:21:25+00:00",
-   "why": "significant: 20 min after the last read",
-   "eligible_at": "2026-12-28T12:41:25+00:00"
+   "first_seen": "2026-12-28T12:21:25+00:00"
   },
   {
    "what": "15m BOS down with the 1H trend",
    "tier": "early",
-   "first_seen": "2026-12-28T12:21:25+00:00",
-   "why": "early: needs a second kind of sign, the same sign again, or one at a key area against the view, 30 min after the last read"
+   "first_seen": "2026-12-28T12:21:25+00:00"
   },
   {
    "what": "the less likely scenario was invalidated (invalidated by a 15m close 3,607.2 below 3,608.7 at 5:45 pm)",
    "tier": "early",
-   "first_seen": "2026-12-28T12:21:25+00:00",
-   "why": "early: needs a second kind of sign, the same sign again, or one at a key area against the view, 30 min after the last read"
+   "first_seen": "2026-12-28T12:21:25+00:00"
   }
  ],
- "attempted": "2026-12-28T12:21:25+00:00",
+ "attempted": "2026-12-28T12:41:25+00:00",
  "api": {
   "day": "2026-12-28",
   "calls": 19,
@@ -577,11 +567,12 @@
   "mode": "live",
   "why": null,
   "since": "2026-12-28T02:11:20+00:00",
-  "checked": "2026-12-28T12:31:40+00:00",
-  "last_live": "2026-12-28T12:31:40+00:00"
+  "checked": "2026-12-28T12:41:25+00:00",
+  "last_live": "2026-12-28T12:41:25+00:00"
  },
  "ai_down": {
   "since": "2026-12-28T12:21:25+00:00",
-  "error": "HTTPSConnectionPool(host='generativelanguage.googleapis.com', port=443): Read timed out. (read timeout=60)"
- }
+  "error": "Gemini: no model could answer. gemini-flash-latest: quota (Your project has exceeded its monthly spending cap. Please go to AI Studio at ht); gemini-3.5-flash-l"
+ },
+ "quota_until": "2026-12-28T13:11:25+00:00"
 }
