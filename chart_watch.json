@@ -1,8 +1,63 @@
 {
- "last_check": "2026-12-28T12:11:26+00:00",
- "checked": "2026-12-28T11:45:00+00:00",
- "early_kinds": [],
- "carry": [],
+ "last_check": "2026-12-28T12:21:25+00:00",
+ "checked": "2026-12-28T12:00:00+00:00",
+ "early_kinds": [
+  "continuation",
+  "expectation failed"
+ ],
+ "carry": [
+  {
+   "key": "15m-BOS-down-20261228T1200",
+   "tier": "early",
+   "kind": "continuation",
+   "what": "15m BOS down with the 1H trend",
+   "dir": "down",
+   "range_pos": null,
+   "weakens": null,
+   "t": "2026-12-28T12:00:00+00:00",
+   "bar": 15,
+   "level": 3608.7,
+   "strength": null,
+   "near": true,
+   "atr": 14.967784478681397,
+   "market": "GOLD",
+   "first_seen": "2026-12-28T12:21:25+00:00"
+  },
+  {
+   "key": "expect-2026-12-28T11:21:27+00:00-1-invalidated",
+   "tier": "early",
+   "kind": "expectation failed",
+   "what": "the less likely scenario was invalidated (invalidated by a 15m close 3,607.2 below 3,608.7 at 5:45 pm)",
+   "dir": "down",
+   "range_pos": null,
+   "weakens": null,
+   "t": "2026-12-28T12:15:00+00:00",
+   "bar": 15,
+   "level": 3608.7,
+   "strength": null,
+   "near": true,
+   "atr": 14.967784478681397,
+   "market": "GOLD",
+   "first_seen": "2026-12-28T12:21:25+00:00"
+  },
+  {
+   "key": "failed-transition-20261228T1200",
+   "tier": "significant",
+   "kind": "failed transition",
+   "what": "after opposing pressure (emerging opposing pressure), price broke structure down again: BOS through 3,608.7 - the established side may have regained control",
+   "dir": "down",
+   "range_pos": null,
+   "weakens": null,
+   "t": "2026-12-28T12:00:00+00:00",
+   "bar": 15,
+   "level": 3608.7,
+   "strength": null,
+   "near": true,
+   "atr": 14.967784478681397,
+   "market": "GOLD",
+   "first_seen": "2026-12-28T12:21:25+00:00"
+  }
+ ],
  "avoided": {
   "2026-12-16": {
    "early sign not yet confirmed": 34,
@@ -67,8 +122,24 @@
    "no material change since the last read": 4
   }
  },
- "open": [],
- "attempted": "2026-12-28T11:21:27+00:00",
+ "open": [
+  {
+   "what": "15m BOS down with the 1H trend",
+   "tier": "early",
+   "first_seen": "2026-12-28T12:21:25+00:00"
+  },
+  {
+   "what": "the less likely scenario was invalidated (invalidated by a 15m close 3,607.2 below 3,608.7 at 5:45 pm)",
+   "tier": "early",
+   "first_seen": "2026-12-28T12:21:25+00:00"
+  },
+  {
+   "what": "after opposing pressure (emerging opposing pressure), price broke structure down again: BOS through 3,608.7 - the established side may have regained control",
+   "tier": "significant",
+   "first_seen": "2026-12-28T12:21:25+00:00"
+  }
+ ],
+ "attempted": "2026-12-28T12:21:25+00:00",
  "api": {
   "day": "2026-12-28",
   "calls": 19,
@@ -497,7 +568,11 @@
   "mode": "live",
   "why": null,
   "since": "2026-12-28T02:11:20+00:00",
-  "checked": "2026-12-28T12:11:26+00:00",
-  "last_live": "2026-12-28T12:11:26+00:00"
+  "checked": "2026-12-28T12:21:25+00:00",
+  "last_live": "2026-12-28T12:21:25+00:00"
+ },
+ "ai_down": {
+  "since": "2026-12-28T12:21:25+00:00",
+  "error": "HTTPSConnectionPool(host='generativelanguage.googleapis.com', port=443): Read timed out. (read timeout=60)"
  }
 }
