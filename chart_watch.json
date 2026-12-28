@@ -1,44 +1,8 @@
 {
- "last_check": "2026-12-28T15:02:03+00:00",
+ "last_check": "2026-12-28T15:11:25+00:00",
  "checked": "2026-12-28T14:45:00+00:00",
- "early_kinds": [
-  "sweep"
- ],
+ "early_kinds": [],
  "carry": [
-  {
-   "key": "sweep-today's Asia low-20261228T1445",
-   "tier": "early",
-   "kind": "sweep",
-   "what": "swept today's Asia low 3,597.5 and closed back (RVOL 2.0) (inside a 15m range)",
-   "dir": "up",
-   "range_pos": "lower edge",
-   "weakens": null,
-   "t": "2026-12-28T14:45:00+00:00",
-   "bar": 15,
-   "level": 3597.5,
-   "strength": 2.0,
-   "near": true,
-   "atr": 15.089180728802493,
-   "market": "GOLD",
-   "first_seen": "2026-12-28T15:02:03+00:00"
-  },
-  {
-   "key": "sweep-today's London low-20261228T1445",
-   "tier": "early",
-   "kind": "sweep",
-   "what": "swept today's London low 3,600.0 and closed back (RVOL 2.0) (inside a 15m range)",
-   "dir": "up",
-   "range_pos": "lower edge",
-   "weakens": null,
-   "t": "2026-12-28T14:45:00+00:00",
-   "bar": 15,
-   "level": 3600.0,
-   "strength": 2.0,
-   "near": true,
-   "atr": 15.089180728802493,
-   "market": "GOLD",
-   "first_seen": "2026-12-28T15:02:03+00:00"
-  },
   {
    "key": "pending-2026-12-28T11:21:27+00:00-15m close below London low",
    "tier": "significant",
@@ -57,6 +21,42 @@
    "decisive": "pending condition met",
    "side": "below",
    "first_seen": "2026-12-28T13:31:54+00:00"
+  },
+  {
+   "key": "sweep-today's Asia low-20261228T1445",
+   "tier": "early",
+   "kind": "sweep",
+   "what": "swept today's Asia low 3,597.5 and closed back (RVOL 2.0) (inside a 15m range)",
+   "dir": "up",
+   "range_pos": "lower edge",
+   "weakens": null,
+   "t": "2026-12-28T14:45:00+00:00",
+   "bar": 15,
+   "level": 3597.5,
+   "strength": 2.0,
+   "near": true,
+   "atr": 15.089180728802493,
+   "market": "GOLD",
+   "first_seen": "2026-12-28T15:02:03+00:00",
+   "carried": true
+  },
+  {
+   "key": "sweep-today's London low-20261228T1445",
+   "tier": "early",
+   "kind": "sweep",
+   "what": "swept today's London low 3,600.0 and closed back (RVOL 2.0) (inside a 15m range)",
+   "dir": "up",
+   "range_pos": "lower edge",
+   "weakens": null,
+   "t": "2026-12-28T14:45:00+00:00",
+   "bar": 15,
+   "level": 3600.0,
+   "strength": 2.0,
+   "near": true,
+   "atr": 15.089180728802493,
+   "market": "GOLD",
+   "first_seen": "2026-12-28T15:02:03+00:00",
+   "carried": true
   },
   {
    "key": "sweep-today's Asia low-20261228T1430",
@@ -239,24 +239,6 @@
    "carried": true
   },
   {
-   "key": "15m-failed-20261228T1200",
-   "tier": "early",
-   "kind": "failed break",
-   "what": "15m break down through 3,608.7 failed (inside a 15m range)",
-   "dir": "up",
-   "range_pos": null,
-   "weakens": null,
-   "t": "2026-12-28T12:45:00+00:00",
-   "bar": 15,
-   "level": 3608.7,
-   "strength": null,
-   "near": true,
-   "atr": 14.705831779498775,
-   "market": "GOLD",
-   "first_seen": "2026-12-28T13:02:09+00:00",
-   "carried": true
-  },
-  {
    "key": "failed-transition-20261228T1200",
    "tier": "significant",
    "kind": "failed transition",
@@ -342,6 +324,12 @@
  },
  "open": [
   {
+   "what": "pending condition met: 15m close below London low",
+   "tier": "significant",
+   "first_seen": "2026-12-28T13:31:54+00:00",
+   "decisive": "pending condition met"
+  },
+  {
    "what": "swept today's Asia low 3,597.5 and closed back (RVOL 2.0) (inside a 15m range)",
    "tier": "early",
    "first_seen": "2026-12-28T15:02:03+00:00"
@@ -350,12 +338,6 @@
    "what": "swept today's London low 3,600.0 and closed back (RVOL 2.0) (inside a 15m range)",
    "tier": "early",
    "first_seen": "2026-12-28T15:02:03+00:00"
-  },
-  {
-   "what": "pending condition met: 15m close below London low",
-   "tier": "significant",
-   "first_seen": "2026-12-28T13:31:54+00:00",
-   "decisive": "pending condition met"
   },
   {
    "what": "swept today's Asia low 3,597.5 and closed back (RVOL 4.1) (inside a 15m range)",
@@ -383,7 +365,7 @@
    "first_seen": "2026-12-28T14:02:12+00:00"
   }
  ],
- "attempted": "2026-12-28T15:02:03+00:00",
+ "attempted": "2026-12-28T15:11:25+00:00",
  "api": {
   "day": "2026-12-28",
   "calls": 19,
@@ -800,19 +782,28 @@
    "commit": "a4f6438c2c3dd1d02068eb47c72934868958a4b2"
   }
  },
- "bypass_levels": [],
- "bypasses": [],
+ "bypass_levels": [
+  {
+   "level": 3600.0,
+   "side": "below",
+   "t": "2026-12-28T15:11:25+00:00",
+   "why": "pending condition met"
+  }
+ ],
+ "bypasses": [
+  "2026-12-28T15:11:25+00:00"
+ ],
  "feed": {
   "configured": "bridge",
   "mode": "live",
   "why": null,
   "since": "2026-12-28T02:11:20+00:00",
-  "checked": "2026-12-28T15:02:03+00:00",
-  "last_live": "2026-12-28T15:02:03+00:00"
+  "checked": "2026-12-28T15:11:25+00:00",
+  "last_live": "2026-12-28T15:11:25+00:00"
  },
  "ai_down": {
   "since": "2026-12-28T12:21:25+00:00",
-  "error": "Gemini: no model could answer. ."
+  "error": "Gemini: no model could answer. gemini-flash-latest: quota (Your project has exceeded its monthly spending cap. Please go to AI Studio at ht); gemini-3.5-flash-l"
  },
- "quota_until": "2026-12-28T14:51:34+00:00"
+ "quota_until": "2026-12-28T15:41:25+00:00"
 }
