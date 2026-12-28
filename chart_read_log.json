@@ -21916,6 +21916,9 @@
   "out": {
    "1h": {
     "Gold": -0.4
+   },
+   "4h": {
+    "Gold": -1.11
    }
   },
   "review": {
@@ -22683,18 +22686,84 @@
     "2026-12-28T02:51:31+00:00-0": {
      "role": "primary",
      "dir": "down",
-     "status": "open",
+     "status": "fulfilled",
      "area": null,
      "stalled": false
     },
     "2026-12-28T02:51:31+00:00-1": {
      "role": "alternative",
      "dir": "up",
-     "status": "open",
+     "status": "invalidated",
      "area": null,
      "stalled": false
     }
    }
   }
+ },
+ {
+  "id": "chart|2026-12-28T03:21:26+00:00",
+  "t": "2026-12-28T03:21:26+00:00",
+  "day": "day|2026-12-28T03:02:01+00:00",
+  "trigger": "GOLD pending condition met: 15m close below Asia low; GOLD the primary scenario reached its objective (reached its objective 3,613.3 in the 15m candle to 8:45 am): what follows decides; GOLD 15m close 3,604.7 below the published bias-change level 3,605.8 (\"close below 3,605.8 strengthens it\")",
+  "tier": "decisive technical event",
+  "strategy": "3",
+  "bias": {
+   "Gold": "down"
+  },
+  "strength": {
+   "Gold": "normal"
+  },
+  "assessment": {
+   "Gold": {
+    "structure": "Bearish",
+    "pressure": "Bearish",
+    "stage": "established",
+    "regime": "trending",
+    "evidence": "strong",
+    "control": "Bears",
+    "control_trend": "strengthening",
+    "momentum": "strong",
+    "efficiency": "improving",
+    "opposing": "none",
+    "vulnerability": "low",
+    "continuation": "strong"
+   }
+  },
+  "usage": {
+   "prompt": 16452,
+   "cached": 0,
+   "answer": 1385,
+   "thinking": 1592,
+   "seconds": 20.2
+  },
+  "data_age": {
+   "Gold": 6
+  },
+  "timing": {
+   "data_age_min": 6,
+   "detected_after_close_min": 0,
+   "waited_min": 19,
+   "gemini_s": 20.2
+  },
+  "feed": {
+   "Gold": "live"
+  },
+  "thesis": {
+   "Gold": {
+    "id": "T20261228-0321-15m",
+    "verdict": "new"
+   }
+  },
+  "flags": {
+   "Gold": [
+    "cites 3,605.8, which is not in the facts",
+    "cites 3,616.0, which is not in the facts"
+   ]
+  },
+  "rejected": [],
+  "ref": {
+   "Gold": 3607.4
+  },
+  "out": {}
  }
 ]
