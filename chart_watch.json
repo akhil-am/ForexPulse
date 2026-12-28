@@ -1,8 +1,29 @@
 {
- "last_check": "2026-12-28T12:51:26+00:00",
- "checked": "2026-12-28T12:30:00+00:00",
- "early_kinds": [],
+ "last_check": "2026-12-28T13:02:09+00:00",
+ "checked": "2026-12-28T12:45:00+00:00",
+ "early_kinds": [
+  "failed break"
+ ],
  "carry": [
+  {
+   "key": "15m-failed-20261228T1200",
+   "tier": "early",
+   "kind": "failed break",
+   "what": "15m break down through 3,608.7 failed (inside a 15m range)",
+   "dir": "up",
+   "range_pos": null,
+   "weakens": null,
+   "t": "2026-12-28T12:45:00+00:00",
+   "bar": 15,
+   "level": 3608.7,
+   "strength": null,
+   "near": true,
+   "atr": 14.705831779498775,
+   "market": "GOLD",
+   "first_seen": "2026-12-28T13:02:09+00:00",
+   "why": "Gemini paused after a quota error",
+   "eligible_at": "2026-12-28T13:11:25+00:00"
+  },
   {
    "key": "failed-transition-20261228T1200",
    "tier": "significant",
@@ -19,8 +40,9 @@
    "atr": 14.96781883946024,
    "market": "GOLD",
    "first_seen": "2026-12-28T12:21:25+00:00",
-   "why": "significant: 20 min after the last read",
-   "eligible_at": "2026-12-28T13:01:25+00:00"
+   "why": "Gemini paused after a quota error",
+   "eligible_at": "2026-12-28T13:11:25+00:00",
+   "carried": true
   },
   {
    "key": "15m-BOS-down-20261228T1200",
@@ -39,8 +61,8 @@
    "market": "GOLD",
    "first_seen": "2026-12-28T12:21:25+00:00",
    "carried": true,
-   "why": "early: needs a second kind of sign, the same sign again, or one at a key area against the view, 30 min after the last read",
-   "eligible_at": null
+   "why": "Gemini paused after a quota error",
+   "eligible_at": "2026-12-28T13:11:25+00:00"
   },
   {
    "key": "expect-2026-12-28T11:21:27+00:00-1-invalidated",
@@ -59,8 +81,8 @@
    "market": "GOLD",
    "first_seen": "2026-12-28T12:21:25+00:00",
    "carried": true,
-   "why": "early: needs a second kind of sign, the same sign again, or one at a key area against the view, 30 min after the last read",
-   "eligible_at": null
+   "why": "Gemini paused after a quota error",
+   "eligible_at": "2026-12-28T13:11:25+00:00"
   }
  ],
  "avoided": {
@@ -124,28 +146,38 @@
    "no new candle since the last check": 14,
    "early sign not yet confirmed": 23,
    "waiting for the minimum gap (kept for the next check)": 4,
-   "no material change since the last read": 4
+   "no material change since the last read": 4,
+   "Gemini paused after a quota error": 1
   }
  },
  "open": [
   {
+   "what": "15m break down through 3,608.7 failed (inside a 15m range)",
+   "tier": "early",
+   "first_seen": "2026-12-28T13:02:09+00:00",
+   "why": "Gemini paused after a quota error",
+   "eligible_at": "2026-12-28T13:11:25+00:00"
+  },
+  {
    "what": "after opposing pressure (emerging opposing pressure), price broke structure down again: BOS through 3,608.7 - the established side may have regained control",
    "tier": "significant",
    "first_seen": "2026-12-28T12:21:25+00:00",
-   "why": "significant: 20 min after the last read",
-   "eligible_at": "2026-12-28T13:01:25+00:00"
+   "why": "Gemini paused after a quota error",
+   "eligible_at": "2026-12-28T13:11:25+00:00"
   },
   {
    "what": "15m BOS down with the 1H trend",
    "tier": "early",
    "first_seen": "2026-12-28T12:21:25+00:00",
-   "why": "early: needs a second kind of sign, the same sign again, or one at a key area against the view, 30 min after the last read"
+   "why": "Gemini paused after a quota error",
+   "eligible_at": "2026-12-28T13:11:25+00:00"
   },
   {
    "what": "the less likely scenario was invalidated (invalidated by a 15m close 3,607.2 below 3,608.7 at 5:45 pm)",
    "tier": "early",
    "first_seen": "2026-12-28T12:21:25+00:00",
-   "why": "early: needs a second kind of sign, the same sign again, or one at a key area against the view, 30 min after the last read"
+   "why": "Gemini paused after a quota error",
+   "eligible_at": "2026-12-28T13:11:25+00:00"
   }
  ],
  "attempted": "2026-12-28T12:41:25+00:00",
@@ -577,8 +609,8 @@
   "mode": "live",
   "why": null,
   "since": "2026-12-28T02:11:20+00:00",
-  "checked": "2026-12-28T12:51:26+00:00",
-  "last_live": "2026-12-28T12:51:26+00:00"
+  "checked": "2026-12-28T13:02:09+00:00",
+  "last_live": "2026-12-28T13:02:09+00:00"
  },
  "ai_down": {
   "since": "2026-12-28T12:21:25+00:00",
