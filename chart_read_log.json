@@ -21933,7 +21933,7 @@
     "2026-12-27T23:21:24+00:00-2": {
      "role": "less likely",
      "dir": "up",
-     "status": "open",
+     "status": "invalidated",
      "area": null,
      "stalled": false
     }
@@ -22000,6 +22000,89 @@
   "rejected": [],
   "ref": {
    "Gold": 3638.9
+  },
+  "out": {},
+  "review": {
+   "scenarios": {
+    "2026-12-27T23:51:16+00:00-0": {
+     "role": "primary",
+     "dir": "down",
+     "status": "open",
+     "area": null,
+     "stalled": false
+    },
+    "2026-12-27T23:51:16+00:00-1": {
+     "role": "alternative",
+     "dir": "up",
+     "status": "invalidated",
+     "area": null,
+     "stalled": false
+    }
+   }
+  }
+ },
+ {
+  "id": "chart|2026-12-28T00:02:23+00:00",
+  "t": "2026-12-28T00:02:23+00:00",
+  "day": "day|2026-12-28T00:02:03+00:00",
+  "trigger": "GOLD pending condition met: 15m close below protected low; GOLD 15m CHoCH down through 3,640.2 (inside a 15m range); GOLD rejected from the 15m bear FVG 3,647.4-3,649.9 (+1.3 ATR away) (middle of the 1H range: rotation)",
+  "tier": "decisive technical event",
+  "strategy": "3",
+  "bias": {
+   "Gold": "down"
+  },
+  "strength": {
+   "Gold": "slight"
+  },
+  "assessment": {
+   "Gold": {
+    "structure": "Bullish",
+    "pressure": "Bearish",
+    "stage": "emerging opposing pressure",
+    "regime": "consolidating",
+    "evidence": "moderate",
+    "control": "Bears",
+    "control_trend": "strengthening",
+    "momentum": "moderate",
+    "efficiency": "improving",
+    "opposing": "none",
+    "vulnerability": "moderate",
+    "continuation": "moderate"
+   }
+  },
+  "usage": {
+   "prompt": 16066,
+   "cached": 0,
+   "answer": 1505,
+   "thinking": 2568,
+   "seconds": 23.8
+  },
+  "data_age": {
+   "Gold": 2
+  },
+  "timing": {
+   "data_age_min": 2,
+   "detected_after_close_min": 2,
+   "waited_min": 0,
+   "gemini_s": 23.8
+  },
+  "feed": {
+   "Gold": "partly live"
+  },
+  "thesis": {
+   "Gold": {
+    "id": "T20261227-2351-15m",
+    "verdict": "strengthened"
+   }
+  },
+  "flags": {
+   "Gold": []
+  },
+  "rejected": [
+   "GOLD: scenario rejected - expects a rejection at a bear area that does not defend a bullish move: {\"role\": \"alternative\", \"direction\": \"Bullish\", \"path\": \"Sweep of 3,632.7 finds strong responsive bidding, lifting price"
+  ],
+  "ref": {
+   "Gold": 3640.3
   },
   "out": {}
  }
