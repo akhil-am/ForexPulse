@@ -1,6 +1,6 @@
 {
- "last_check": "2026-12-28T13:11:39+00:00",
- "checked": "2026-12-28T12:45:00+00:00",
+ "last_check": "2026-12-28T13:21:23+00:00",
+ "checked": "2026-12-28T13:00:00+00:00",
  "early_kinds": [],
  "carry": [
   {
@@ -19,7 +19,9 @@
    "atr": 14.705831779498775,
    "market": "GOLD",
    "first_seen": "2026-12-28T13:02:09+00:00",
-   "carried": true
+   "carried": true,
+   "why": "early: needs a second kind of sign, the same sign again, or one at a key area against the view, 30 min after the last read",
+   "eligible_at": null
   },
   {
    "key": "failed-transition-20261228T1200",
@@ -37,7 +39,9 @@
    "atr": 14.96781883946024,
    "market": "GOLD",
    "first_seen": "2026-12-28T12:21:25+00:00",
-   "carried": true
+   "carried": true,
+   "why": "significant: 20 min after the last read",
+   "eligible_at": "2026-12-28T13:31:39+00:00"
   },
   {
    "key": "15m-BOS-down-20261228T1200",
@@ -55,7 +59,9 @@
    "atr": 14.967784478681397,
    "market": "GOLD",
    "first_seen": "2026-12-28T12:21:25+00:00",
-   "carried": true
+   "carried": true,
+   "why": "early: needs a second kind of sign, the same sign again, or one at a key area against the view, 30 min after the last read",
+   "eligible_at": null
   },
   {
    "key": "expect-2026-12-28T11:21:27+00:00-1-invalidated",
@@ -73,7 +79,9 @@
    "atr": 14.967784478681397,
    "market": "GOLD",
    "first_seen": "2026-12-28T12:21:25+00:00",
-   "carried": true
+   "carried": true,
+   "why": "early: needs a second kind of sign, the same sign again, or one at a key area against the view, 30 min after the last read",
+   "eligible_at": null
   }
  ],
  "avoided": {
@@ -136,7 +144,7 @@
    "same development at an area just read": 5,
    "no new candle since the last check": 14,
    "early sign not yet confirmed": 23,
-   "waiting for the minimum gap (kept for the next check)": 4,
+   "waiting for the minimum gap (kept for the next check)": 5,
    "no material change since the last read": 4,
    "Gemini paused after a quota error": 1
   }
@@ -145,22 +153,27 @@
   {
    "what": "15m break down through 3,608.7 failed (inside a 15m range)",
    "tier": "early",
-   "first_seen": "2026-12-28T13:02:09+00:00"
+   "first_seen": "2026-12-28T13:02:09+00:00",
+   "why": "early: needs a second kind of sign, the same sign again, or one at a key area against the view, 30 min after the last read"
   },
   {
    "what": "after opposing pressure (emerging opposing pressure), price broke structure down again: BOS through 3,608.7 - the established side may have regained control",
    "tier": "significant",
-   "first_seen": "2026-12-28T12:21:25+00:00"
+   "first_seen": "2026-12-28T12:21:25+00:00",
+   "why": "significant: 20 min after the last read",
+   "eligible_at": "2026-12-28T13:31:39+00:00"
   },
   {
    "what": "15m BOS down with the 1H trend",
    "tier": "early",
-   "first_seen": "2026-12-28T12:21:25+00:00"
+   "first_seen": "2026-12-28T12:21:25+00:00",
+   "why": "early: needs a second kind of sign, the same sign again, or one at a key area against the view, 30 min after the last read"
   },
   {
    "what": "the less likely scenario was invalidated (invalidated by a 15m close 3,607.2 below 3,608.7 at 5:45 pm)",
    "tier": "early",
-   "first_seen": "2026-12-28T12:21:25+00:00"
+   "first_seen": "2026-12-28T12:21:25+00:00",
+   "why": "early: needs a second kind of sign, the same sign again, or one at a key area against the view, 30 min after the last read"
   }
  ],
  "attempted": "2026-12-28T13:11:39+00:00",
@@ -592,8 +605,8 @@
   "mode": "live",
   "why": null,
   "since": "2026-12-28T02:11:20+00:00",
-  "checked": "2026-12-28T13:11:39+00:00",
-  "last_live": "2026-12-28T13:11:39+00:00"
+  "checked": "2026-12-28T13:21:23+00:00",
+  "last_live": "2026-12-28T13:21:23+00:00"
  },
  "ai_down": {
   "since": "2026-12-28T12:21:25+00:00",
