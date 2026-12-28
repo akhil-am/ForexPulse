@@ -22513,14 +22513,14 @@
     "2026-12-28T02:02:43+00:00-0": {
      "role": "primary",
      "dir": "up",
-     "status": "open",
+     "status": "invalidated",
      "area": null,
      "stalled": false
     },
     "2026-12-28T02:02:43+00:00-1": {
      "role": "alternative",
      "dir": "down",
-     "status": "open",
+     "status": "fulfilled",
      "area": null,
      "stalled": false
     }
@@ -22589,6 +22589,89 @@
   ],
   "ref": {
    "Gold": 3616.5
+  },
+  "out": {},
+  "review": {
+   "scenarios": {
+    "2026-12-28T02:41:32+00:00-0": {
+     "role": "primary",
+     "dir": "flat",
+     "status": "open",
+     "area": null,
+     "stalled": false
+    },
+    "2026-12-28T02:41:32+00:00-1": {
+     "role": "alternative",
+     "dir": "down",
+     "status": "open",
+     "area": null,
+     "stalled": false
+    }
+   }
+  }
+ },
+ {
+  "id": "chart|2026-12-28T02:51:31+00:00",
+  "t": "2026-12-28T02:51:31+00:00",
+  "day": "day|2026-12-28T02:02:07+00:00",
+  "trigger": "GOLD pending condition met: 15m close below equal lows",
+  "tier": "decisive technical event",
+  "strategy": "3",
+  "bias": {
+   "Gold": "down"
+  },
+  "strength": {
+   "Gold": "slight"
+  },
+  "assessment": {
+   "Gold": {
+    "structure": "Bullish",
+    "pressure": "Bearish",
+    "stage": "emerging opposing pressure",
+    "regime": "correcting",
+    "evidence": "moderate",
+    "control": "Bears",
+    "control_trend": "strengthening",
+    "momentum": "moderate",
+    "efficiency": "improving",
+    "opposing": "emerging",
+    "vulnerability": "moderate",
+    "continuation": "moderate"
+   }
+  },
+  "usage": {
+   "prompt": 15936,
+   "cached": 0,
+   "answer": 1495,
+   "thinking": 1056,
+   "seconds": 16.4
+  },
+  "data_age": {
+   "Gold": 6
+  },
+  "timing": {
+   "data_age_min": 6,
+   "detected_after_close_min": 7,
+   "waited_min": 0,
+   "gemini_s": 16.4
+  },
+  "feed": {
+   "Gold": "live"
+  },
+  "thesis": {
+   "Gold": {
+    "id": "T20261228-0251-15m",
+    "verdict": "replaced"
+   }
+  },
+  "flags": {
+   "Gold": [
+    "cites 3,620.4, which is not in the facts"
+   ]
+  },
+  "rejected": [],
+  "ref": {
+   "Gold": 3616.9
   },
   "out": {}
  }
