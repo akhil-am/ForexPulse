@@ -2,9 +2,9 @@
  "asset": "Gold",
  "symbol": "GC=F",
  "source": "NinjaTrader bridge GC 02-27 live 1H and 15m candles from 2026-12-28T05:45:00+00:00, Yahoo GC=F (delayed) before that, completed candles",
- "updated": "2026-12-28T13:51:16+00:00",
- "last_candle": "2026-12-28T13:30:00+00:00",
- "price": 3603.7,
+ "updated": "2026-12-28T14:02:12+00:00",
+ "last_candle": "2026-12-28T13:45:00+00:00",
+ "price": 3604.6,
  "zones": {
   "GOLD-1H-OB-bear-20261221T0000Z": {
    "tf": "1H",
@@ -122,7 +122,7 @@
    "hi": 3598.5,
    "created": "2026-12-23T15:00:00+00:00",
    "first_seen": "2026-12-23T18:02:16+00:00",
-   "state": "touched 1x, 6% in",
+   "state": "touched 2x, 26% in",
    "displacement": false,
    "rvol": 2.0,
    "history": [
@@ -137,6 +137,10 @@
     [
      "2026-12-28T05:02:41+00:00",
      "touched 1x, 6% in"
+    ],
+    [
+     "2026-12-28T14:02:12+00:00",
+     "touched 2x, 26% in"
     ]
    ]
   },
@@ -1622,19 +1626,13 @@
    "name": "today's London low",
    "level": 3600.0,
    "kind": "low",
-   "status": "swept 2026-12-28T13:30:00+00:00"
+   "status": "swept 2026-12-28T13:45:00+00:00"
   },
   "GOLD-EQH-1H-20261218T0100Z": {
    "name": "equal highs 1H",
    "level": 3731.8,
    "kind": "high",
    "status": "untaken"
-  },
-  "GOLD-EQL-1H-20261228T0400Z": {
-   "name": "equal lows 1H",
-   "level": 3596.8999,
-   "kind": "low",
-   "status": "swept 2026-12-28T13:30:00+00:00"
   },
   "GOLD-EQH-4H-20261220T2300Z": {
    "name": "equal highs 4H",
@@ -2052,7 +2050,7 @@
   }
  ],
  "measures_now": {
-  "t": "2026-12-28T13:51:16+00:00",
+  "t": "2026-12-28T14:02:12+00:00",
   "leg_1h": {
    "dir": "down",
    "atr": 1.8,
@@ -2066,21 +2064,21 @@
    "vol": 1.0
   },
   "effort": {
-   "vol": 1.9,
-   "body": 2.2,
-   "progress": 1.0,
-   "per_vol": 0.82
+   "vol": 3.1,
+   "body": 2.7,
+   "progress": 0.8,
+   "per_vol": 0.21
   },
   "regime": {
    "1H": "consolidating",
    "15m": "consolidating"
   },
-  "flow": 2.8,
+  "flow": 2.9,
   "pressure_tests": 0
  },
  "freshness": {
-  "last_candle_end": "2026-12-28T13:45+00:00",
-  "age_minutes": 6,
+  "last_candle_end": "2026-12-28T14:00+00:00",
+  "age_minutes": 2,
   "missing_24h": 346,
   "duplicates": 0,
   "volume": true,
@@ -2096,7 +2094,7 @@
     "15m"
    ],
    "contract": "GC 02-27",
-   "newest_bar": "2026-12-28T13:51+00:00",
+   "newest_bar": "2026-12-28T14:02+00:00",
    "live_from": "2026-12-28T05:45:00+00:00",
    "yahoo_filled": 0,
    "partial": 0
@@ -4575,16 +4573,6 @@
  ],
  "narrative": [
   {
-   "key": "pending-2026-12-28T04:02:18+00:00-15m close above bear FVG distal edge",
-   "t": "2026-12-28T04:51:24+00:00",
-   "text": "[significant] pending condition met: 15m close above bear FVG distal edge"
-  },
-  {
-   "key": "fade-20261228T0400",
-   "t": "2026-12-28T04:51:24+00:00",
-   "text": "[early] 15m push down smaller or less efficient (4.9 -> 7.7 ATR, eff 1.0 -> 0.8)"
-  },
-  {
    "key": "read-2026-12-28T04:51:24+00:00",
    "t": "2026-12-28T04:51:24+00:00",
    "text": "AI read: Neutral Normal, emerging opposing pressure, thesis T20261228-0451-15m new, Neither deteriorating - primary: Price consolidates inside 15m bear OB 3,620.5-3,632.2, absorbing overhead supply before attempting expa"
@@ -4873,6 +4861,16 @@
    "key": "reject-GOLD-1H-OB-bull-20261223T1500Z-20261228T1315",
    "t": "2026-12-28T13:51:16+00:00",
    "text": "[significant] rejected from the 1H bull OB 3,581.6-3,598.5 (+1.1 ATR away)"
+  },
+  {
+   "key": "sweep-today's London low-20261228T1345",
+   "t": "2026-12-28T14:02:12+00:00",
+   "text": "[early] swept today's London low 3,600.0 and closed back (RVOL 3.0) (inside a 15m range)"
+  },
+  {
+   "key": "churn-20261228T1345",
+   "t": "2026-12-28T14:02:12+00:00",
+   "text": "[early] last 15m candle on RVOL 3.0 with a small body: heavy two-way trade"
   }
  ],
  "theses": [
@@ -6026,19 +6024,9 @@
    "kind": "low",
    "t": "2026-12-28T13:15:00+00:00",
    "outcome": "rejected",
-   "away": 1.0,
+   "away": 1.1,
    "closes_beyond": 1,
-   "bars": 1
-  },
-  {
-   "name": "equal lows 1H",
-   "level": 3596.89990234375,
-   "kind": "low",
-   "t": "2026-12-28T13:15:00+00:00",
-   "outcome": "rejected",
-   "away": 1.0,
-   "closes_beyond": 1,
-   "bars": 1
+   "bars": 2
   }
  ]
 }
