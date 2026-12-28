@@ -21944,6 +21944,12 @@
      "area": null,
      "stalled": false
     }
+   },
+   "stage": {
+    "stage": "emerging opposing pressure",
+    "pressure": "Neutral",
+    "verdict": "not confirmed within 12h",
+    "checked": "2026-12-28T11:21:27+00:00"
    }
   }
  },
@@ -23567,5 +23573,72 @@
     }
    }
   }
+ },
+ {
+  "id": "chart|2026-12-28T11:21:27+00:00",
+  "t": "2026-12-28T11:21:27+00:00",
+  "day": "day|2026-12-28T11:01:57+00:00",
+  "trigger": "GOLD 15m push down smaller or less efficient (2.8 -> 1.4 ATR, eff 0.77 -> 0.83); GOLD 15m made a higher low 3,608.7 in a 1H downtrend",
+  "tier": "early warning",
+  "strategy": "3",
+  "bias": {
+   "Gold": "flat"
+  },
+  "strength": {
+   "Gold": "normal"
+  },
+  "assessment": {
+   "Gold": {
+    "structure": "Bearish",
+    "pressure": "Neutral",
+    "stage": "emerging opposing pressure",
+    "regime": "consolidating",
+    "evidence": "moderate",
+    "control": "Neither",
+    "control_trend": "deteriorating",
+    "momentum": "weak",
+    "efficiency": "deteriorating",
+    "opposing": "emerging",
+    "vulnerability": "moderate",
+    "continuation": "poor"
+   }
+  },
+  "usage": {
+   "prompt": 15989,
+   "cached": 0,
+   "answer": 1516,
+   "thinking": 1027,
+   "seconds": 17.0
+  },
+  "data_age": {
+   "Gold": 6
+  },
+  "timing": {
+   "data_age_min": 6,
+   "detected_after_close_min": 36,
+   "waited_min": 0,
+   "gemini_s": 17.0
+  },
+  "feed": {
+   "Gold": "live"
+  },
+  "thesis": {
+   "Gold": {
+    "id": null,
+    "verdict": null
+   }
+  },
+  "flags": {
+   "Gold": [
+    "no valid primary scenario although the evidence is not insufficient"
+   ]
+  },
+  "rejected": [
+   "GOLD: scenario rejected - invalidation 3 is outside real prices: {\"role\": \"primary\", \"direction\": \"Neutral\", \"path\": \"Price continues two-sided rotational auction within 3,600.0-3,618.7"
+  ],
+  "ref": {
+   "Gold": 3612.4
+  },
+  "out": {}
  }
 ]
