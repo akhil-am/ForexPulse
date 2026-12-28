@@ -22092,13 +22092,17 @@
   "ref": {
    "Gold": 3640.3
   },
-  "out": {},
+  "out": {
+   "1h": {
+    "Gold": -0.2
+   }
+  },
   "review": {
    "scenarios": {
     "2026-12-28T00:02:23+00:00-0": {
      "role": "primary",
      "dir": "down",
-     "status": "open",
+     "status": "invalidated",
      "area": null,
      "stalled": false
     }
@@ -22241,6 +22245,87 @@
   "rejected": [],
   "ref": {
    "Gold": 3632.3
+  },
+  "out": {},
+  "review": {
+   "scenarios": {
+    "2026-12-28T00:51:22+00:00-1": {
+     "role": "alternative",
+     "dir": "up",
+     "status": "open",
+     "area": null,
+     "stalled": false
+    },
+    "2026-12-28T00:51:22+00:00-0": {
+     "role": "primary",
+     "dir": "down",
+     "status": "invalidated",
+     "area": null,
+     "stalled": false
+    }
+   }
+  }
+ },
+ {
+  "id": "chart|2026-12-28T01:02:13+00:00",
+  "t": "2026-12-28T01:02:13+00:00",
+  "day": "day|2026-12-28T01:02:01+00:00",
+  "trigger": "GOLD the primary scenario was invalidated (invalidated by a 15m close 3,648.8 above 3,647.0 at 6:30 am); GOLD 15m bull displacement on RVOL 1.8; GOLD price is at the pending level 3,649.9 (15m close above 15m bear FVG)",
+  "tier": "decisive technical event",
+  "strategy": "3",
+  "bias": {
+   "Gold": "up"
+  },
+  "strength": {
+   "Gold": "slight"
+  },
+  "assessment": {
+   "Gold": {
+    "structure": "Bullish",
+    "pressure": "Bullish",
+    "stage": "failed transition",
+    "regime": "consolidating",
+    "evidence": "moderate",
+    "control": "Neither",
+    "control_trend": "strengthening",
+    "momentum": "moderate",
+    "efficiency": "improving",
+    "opposing": "emerging",
+    "vulnerability": "moderate",
+    "continuation": "moderate"
+   }
+  },
+  "usage": {
+   "prompt": 16090,
+   "cached": 0,
+   "answer": 1360,
+   "thinking": 1123,
+   "seconds": 16.2
+  },
+  "data_age": {
+   "Gold": 2
+  },
+  "timing": {
+   "data_age_min": 2,
+   "detected_after_close_min": 0,
+   "waited_min": 0,
+   "gemini_s": 16.2
+  },
+  "feed": {
+   "Gold": "partly live"
+  },
+  "thesis": {
+   "Gold": {
+    "id": "T20261228-0102-15m",
+    "verdict": "new"
+   }
+  },
+  "flags": {
+   "Gold": []
+  },
+  "rejected": [],
+  "ref": {
+   "Gold": 3633.0
   },
   "out": {}
  }
