@@ -1,5 +1,5 @@
 {
- "last_check": "2026-12-28T19:31:48+00:00",
+ "last_check": "2026-12-28T19:41:18+00:00",
  "checked": "2026-12-28T19:15:00+00:00",
  "early_kinds": [],
  "carry": [
@@ -16,12 +16,14 @@
    "level": 3600.0,
    "strength": null,
    "near": true,
-   "atr": 13.787101230443287,
+   "atr": 13.787080776821758,
    "market": "GOLD",
    "decisive": "pending condition met",
    "side": "below",
    "first_seen": "2026-12-28T17:41:28+00:00",
-   "decisive_note": "this level already started a bypass read in the last 3 h: normal gap"
+   "decisive_note": "this level already started a bypass read in the last 3 h: normal gap",
+   "why": "significant: 20 min after the last read",
+   "eligible_at": "2026-12-28T19:51:48+00:00"
   },
   {
    "key": "sweep-today's London low-20261228T1900",
@@ -39,7 +41,9 @@
    "atr": 13.787080776821758,
    "market": "GOLD",
    "first_seen": "2026-12-28T19:21:20+00:00",
-   "carried": true
+   "carried": true,
+   "why": "early: needs a second kind of sign, the same sign again, or one at a key area against the view, 30 min after the last read",
+   "eligible_at": null
   },
   {
    "key": "sweep-today's Asia low-20261228T1845",
@@ -57,7 +61,9 @@
    "atr": 13.787092926024926,
    "market": "GOLD",
    "first_seen": "2026-12-28T19:02:07+00:00",
-   "carried": true
+   "carried": true,
+   "why": "early: needs a second kind of sign, the same sign again, or one at a key area against the view, 30 min after the last read",
+   "eligible_at": null
   },
   {
    "key": "sweep-today's London low-20261228T1845",
@@ -75,7 +81,9 @@
    "atr": 13.787092926024926,
    "market": "GOLD",
    "first_seen": "2026-12-28T19:02:07+00:00",
-   "carried": true
+   "carried": true,
+   "why": "early: needs a second kind of sign, the same sign again, or one at a key area against the view, 30 min after the last read",
+   "eligible_at": null
   },
   {
    "key": "fade-20261228T1800",
@@ -93,7 +101,9 @@
    "atr": 14.139946228026856,
    "market": "GOLD",
    "first_seen": "2026-12-28T18:51:28+00:00",
-   "carried": true
+   "carried": true,
+   "why": "early: needs a second kind of sign, the same sign again, or one at a key area against the view, 30 min after the last read",
+   "eligible_at": null
   },
   {
    "key": "no-new-low-20261228T1830",
@@ -111,7 +121,9 @@
    "atr": 14.139946228026856,
    "market": "GOLD",
    "first_seen": "2026-12-28T18:51:28+00:00",
-   "carried": true
+   "carried": true,
+   "why": "early: needs a second kind of sign, the same sign again, or one at a key area against the view, 30 min after the last read",
+   "eligible_at": null
   },
   {
    "key": "sweep-today's London low-20261228T1800",
@@ -129,7 +141,9 @@
    "atr": 14.139946228026856,
    "market": "GOLD",
    "first_seen": "2026-12-28T18:21:26+00:00",
-   "carried": true
+   "carried": true,
+   "why": "early: needs a second kind of sign, the same sign again, or one at a key area against the view, 30 min after the last read",
+   "eligible_at": null
   },
   {
    "key": "sweep-today's London low-20261228T1730",
@@ -147,7 +161,9 @@
    "atr": 14.68916838934213,
    "market": "GOLD",
    "first_seen": "2026-12-28T17:51:25+00:00",
-   "carried": true
+   "carried": true,
+   "why": "early: needs a second kind of sign, the same sign again, or one at a key area against the view, 30 min after the last read",
+   "eligible_at": null
   }
  ],
  "avoided": {
@@ -210,7 +226,7 @@
    "same development at an area just read": 5,
    "no new candle since the last check": 14,
    "early sign not yet confirmed": 23,
-   "waiting for the minimum gap (kept for the next check)": 15,
+   "waiting for the minimum gap (kept for the next check)": 16,
    "no material change since the last read": 4,
    "Gemini paused after a quota error": 16
   }
@@ -220,42 +236,51 @@
    "what": "pending condition met: 15m close below London low",
    "tier": "significant",
    "first_seen": "2026-12-28T17:41:28+00:00",
-   "decisive": "pending condition met"
+   "decisive": "pending condition met",
+   "why": "significant: 20 min after the last read",
+   "eligible_at": "2026-12-28T19:51:48+00:00"
   },
   {
    "what": "swept today's London low 3,600.0 and closed back (RVOL 0.5) (inside a 15m range)",
    "tier": "early",
-   "first_seen": "2026-12-28T19:21:20+00:00"
+   "first_seen": "2026-12-28T19:21:20+00:00",
+   "why": "early: needs a second kind of sign, the same sign again, or one at a key area against the view, 30 min after the last read"
   },
   {
    "what": "swept today's Asia low 3,597.5 and closed back (RVOL 0.8) (inside a 15m range)",
    "tier": "early",
-   "first_seen": "2026-12-28T19:02:07+00:00"
+   "first_seen": "2026-12-28T19:02:07+00:00",
+   "why": "early: needs a second kind of sign, the same sign again, or one at a key area against the view, 30 min after the last read"
   },
   {
    "what": "swept today's London low 3,600.0 and closed back (RVOL 0.8) (inside a 15m range)",
    "tier": "early",
-   "first_seen": "2026-12-28T19:02:07+00:00"
+   "first_seen": "2026-12-28T19:02:07+00:00",
+   "why": "early: needs a second kind of sign, the same sign again, or one at a key area against the view, 30 min after the last read"
   },
   {
    "what": "15m push down smaller or less efficient (1.9 -> 1.1 ATR, eff 1.0 -> 0.29)",
    "tier": "early",
-   "first_seen": "2026-12-28T18:51:28+00:00"
+   "first_seen": "2026-12-28T18:51:28+00:00",
+   "why": "early: needs a second kind of sign, the same sign again, or one at a key area against the view, 30 min after the last read"
   },
   {
    "what": "15m made a higher low 3,597.9 in a 1H downtrend",
    "tier": "early",
-   "first_seen": "2026-12-28T18:51:28+00:00"
+   "first_seen": "2026-12-28T18:51:28+00:00",
+   "why": "early: needs a second kind of sign, the same sign again, or one at a key area against the view, 30 min after the last read"
   },
   {
    "what": "swept today's London low 3,600.0 and closed back (RVOL 0.8) (inside a 15m range)",
    "tier": "early",
-   "first_seen": "2026-12-28T18:21:26+00:00"
+   "first_seen": "2026-12-28T18:21:26+00:00",
+   "why": "early: needs a second kind of sign, the same sign again, or one at a key area against the view, 30 min after the last read"
   },
   {
    "what": "swept today's London low 3,600.0 and closed back (RVOL 0.4) (inside a 15m range)",
    "tier": "early",
-   "first_seen": "2026-12-28T17:51:25+00:00"
+   "first_seen": "2026-12-28T17:51:25+00:00",
+   "why": "early: needs a second kind of sign, the same sign again, or one at a key area against the view, 30 min after the last read"
   }
  ],
  "attempted": "2026-12-28T19:31:48+00:00",
@@ -691,8 +716,8 @@
   "mode": "live",
   "why": null,
   "since": "2026-12-28T02:11:20+00:00",
-  "checked": "2026-12-28T19:31:48+00:00",
-  "last_live": "2026-12-28T19:31:48+00:00"
+  "checked": "2026-12-28T19:41:18+00:00",
+  "last_live": "2026-12-28T19:41:18+00:00"
  },
  "ai_down": {
   "since": "2026-12-28T12:21:25+00:00",
