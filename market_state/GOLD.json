@@ -2,9 +2,9 @@
  "asset": "Gold",
  "symbol": "GC=F",
  "source": "NinjaTrader bridge GC 02-27 live 1H and 15m candles from 2026-12-28T21:30:00+00:00, Yahoo GC=F (delayed) before that, completed candles",
- "updated": "2026-12-29T06:41:30+00:00",
- "last_candle": "2026-12-29T06:15:00+00:00",
- "price": 3628.1,
+ "updated": "2026-12-29T06:51:28+00:00",
+ "last_candle": "2026-12-29T06:30:00+00:00",
+ "price": 3631.9,
  "zones": {
   "GOLD-1H-OB-bear-20261221T0000Z": {
    "tf": "1H",
@@ -1614,7 +1614,7 @@
   },
   "GOLD-ASH-2026-12-29": {
    "name": "today's Asia high (session still open)",
-   "level": 3632.3,
+   "level": 3632.6,
    "kind": "high",
    "status": "untaken"
   },
@@ -1687,7 +1687,7 @@
    }
   },
   "15m": {
-   "trend": "down",
+   "trend": "up",
    "swings": [
     "higher high",
     "higher low"
@@ -1696,12 +1696,12 @@
    "swing_low": 3615.5,
    "last_event": {
     "kind": "CHoCH",
-    "dir": "down",
-    "level": 3610.7,
-    "t": "2026-12-29T02:00:00+00:00",
-    "vol": 2.0,
-    "disp": true,
-    "failed": "2026-12-29T02:15:00+00:00"
+    "dir": "up",
+    "level": 3629.7,
+    "t": "2026-12-29T06:30:00+00:00",
+    "vol": 0.9,
+    "disp": false,
+    "failed": null
    }
   }
  },
@@ -2052,7 +2052,7 @@
   }
  ],
  "measures_now": {
-  "t": "2026-12-29T06:41:30+00:00",
+  "t": "2026-12-29T06:51:28+00:00",
   "leg_1h": {
    "dir": "down",
    "atr": 2.1,
@@ -2066,21 +2066,21 @@
    "vol": 0.7
   },
   "effort": {
-   "vol": 1.0,
-   "body": 0.8,
-   "progress": 0.8,
-   "per_vol": 1.5
+   "vol": 1.1,
+   "body": 1.0,
+   "progress": 1.5,
+   "per_vol": null
   },
   "regime": {
    "1H": "consolidating",
    "15m": "consolidating"
   },
-  "flow": 1.5,
+  "flow": 1.1,
   "pressure_tests": 0
  },
  "freshness": {
-  "last_candle_end": "2026-12-29T06:30+00:00",
-  "age_minutes": 11,
+  "last_candle_end": "2026-12-29T06:45+00:00",
+  "age_minutes": 6,
   "missing_24h": 0,
   "duplicates": 0,
   "volume": true,
@@ -2096,7 +2096,7 @@
     "15m"
    ],
    "contract": "GC 02-27",
-   "newest_bar": "2026-12-29T06:41+00:00",
+   "newest_bar": "2026-12-29T06:51+00:00",
    "live_from": "2026-12-28T21:30:00+00:00",
    "yahoo_filled": 3,
    "partial": 0
@@ -4575,16 +4575,6 @@
  ],
  "narrative": [
   {
-   "key": "exp-2026-12-28T04:51:24+00:00-1-fulfilled-True-False",
-   "t": "2026-12-28T13:30:00+00:00",
-   "text": "expectation alternative bearish 1H (read 10:21 am): \"Sellers reject 1H bear OB 3,629.5-3,650.4 and push price back below 3,620.5 toward Asia low 3,597.5\"; at its area expected rejection, got strong rejection - as expecte"
-  },
-  {
-   "key": "exp-2026-12-28T10:51:23+00:00-1-fulfilled-True-False",
-   "t": "2026-12-28T13:30:00+00:00",
-   "text": "expectation alternative bearish 1H (read 4:21 pm): \"Sellers reject 3,616.6-3,623.2 and drive through 3,600.0 to target Asia low liquidity at 3,597.5\"; at its area expected rejection, got strong rejection - as expected; r"
-  },
-  {
    "key": "exp-2026-12-28T11:21:27+00:00-0-fulfilled-False-False",
    "t": "2026-12-28T13:30:00+00:00",
    "text": "expectation alternative bearish 1H (read 4:51 pm): \"Sellers reject 3,616.6-3,623.2 supply and push through 3,600.0 toward Asia low liquidity at 3,597.5\"; reached its objective 3,597.5 in the 15m candle to 7:00 pm"
@@ -4873,6 +4863,16 @@
    "key": "range-failed-above-20261229T0600",
    "t": "2026-12-29T06:21:16+00:00",
    "text": "[significant] breakout above the 1H range 3,596.0-3,629.7 failed (closed back inside)"
+  },
+  {
+   "key": "15m-CHoCH-up-20261229T0630",
+   "t": "2026-12-29T06:51:28+00:00",
+   "text": "[early] 15m CHoCH up through 3,629.7 (inside a 15m range)"
+  },
+  {
+   "key": "compress-GOLD-4H-FVG-bear-20261227T2300Z",
+   "t": "2026-12-29T06:51:28+00:00",
+   "text": "[early] 15m compressing at the 4H bear FVG 3,631.3-3,640.2"
   }
  ],
  "theses": [
