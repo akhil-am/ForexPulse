@@ -475,8 +475,8 @@
     "seconds": 0.0
    },
    "technical view": {
-    "calls": 3,
-    "failed": 3,
+    "calls": 4,
+    "failed": 4,
     "prompt": 0,
     "cached": 0,
     "answer": 0,
@@ -487,52 +487,20 @@
     "seconds": 0.0
    },
    "macro retry": {
-    "calls": 1,
-    "failed": 1,
+    "calls": 2,
+    "failed": 2,
     "prompt": 0,
     "cached": 0,
     "answer": 0,
     "thinking": 0,
     "searches": 0,
-    "retries": 9,
+    "retries": 18,
     "usd": 0.0,
     "seconds": 0.0
    }
   }
  },
  "calls": [
-  {
-   "t": "2026-12-23T15:41:42+00:00",
-   "day": "2026-12-23",
-   "purpose": "release macro",
-   "model": "gemini-3.8-flash",
-   "ok": true,
-   "prompt": 13869,
-   "cached": 0,
-   "answer": 1360,
-   "thinking": 624,
-   "seconds": 16.7,
-   "grounded": false,
-   "searches": 0,
-   "attempts": 1,
-   "usd": 0.017842
-  },
-  {
-   "t": "2026-12-23T16:02:25+00:00",
-   "day": "2026-12-23",
-   "purpose": "hourly macro",
-   "model": "gemini-3.8-flash",
-   "ok": true,
-   "prompt": 5589,
-   "cached": 0,
-   "answer": 1114,
-   "thinking": 615,
-   "seconds": 14.5,
-   "grounded": false,
-   "searches": 0,
-   "attempts": 1,
-   "usd": 0.010675
-  },
   {
    "t": "2026-12-23T16:11:45+00:00",
    "day": "2026-12-23",
@@ -5299,6 +5267,38 @@
    "grounded": false,
    "searches": 0,
    "attempts": 10,
+   "usd": 0.0
+  },
+  {
+   "t": "2026-12-29T20:31:51+00:00",
+   "day": "2026-12-30",
+   "purpose": "macro retry",
+   "model": "gemini-flash-lite-latest",
+   "ok": false,
+   "prompt": 0,
+   "cached": 0,
+   "answer": 0,
+   "thinking": 0,
+   "seconds": null,
+   "grounded": false,
+   "searches": 0,
+   "attempts": 10,
+   "usd": 0.0
+  },
+  {
+   "t": "2026-12-29T20:31:54+00:00",
+   "day": "2026-12-30",
+   "purpose": "technical view",
+   "model": null,
+   "ok": false,
+   "prompt": 0,
+   "cached": 0,
+   "answer": 0,
+   "thinking": 0,
+   "seconds": null,
+   "grounded": false,
+   "searches": 0,
+   "attempts": 0,
    "usd": 0.0
   }
  ]
