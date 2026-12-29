@@ -1,6 +1,6 @@
 {
- "last_check": "2026-12-29T00:31:54+00:00",
- "checked": "2026-12-29T00:00:00+00:00",
+ "last_check": "2026-12-29T00:41:21+00:00",
+ "checked": "2026-12-29T00:15:00+00:00",
  "early_kinds": [],
  "carry": [
   {
@@ -11,7 +11,7 @@
    "dir": null,
    "range_pos": "lower edge",
    "weakens": null,
-   "t": "2026-12-29T00:00:00+00:00",
+   "t": "2026-12-29T00:15:00+00:00",
    "bar": 15,
    "level": 3600.0,
    "strength": null,
@@ -279,7 +279,7 @@
    "first_seen": "2026-12-28T23:55:44+00:00"
   }
  ],
- "attempted": "2026-12-29T00:31:54+00:00",
+ "attempted": "2026-12-29T00:41:21+00:00",
  "api": {
   "day": "2026-12-28",
   "calls": 19,
@@ -696,21 +696,28 @@
    "commit": "a4f6438c2c3dd1d02068eb47c72934868958a4b2"
   }
  },
- "bypass_levels": [],
+ "bypass_levels": [
+  {
+   "level": 3600.0,
+   "side": "below",
+   "t": "2026-12-29T00:41:21+00:00",
+   "why": "pending condition met"
+  }
+ ],
  "bypasses": [
-  "2026-12-28T21:21:27+00:00"
+  "2026-12-29T00:41:21+00:00"
  ],
  "feed": {
   "configured": "bridge",
   "mode": "live",
-  "why": "the newest candle lacks a minute: waiting for it",
+  "why": null,
   "since": "2026-12-28T23:02:10+00:00",
-  "checked": "2026-12-29T00:31:54+00:00",
-  "last_live": "2026-12-29T00:31:54+00:00"
+  "checked": "2026-12-29T00:41:21+00:00",
+  "last_live": "2026-12-29T00:41:21+00:00"
  },
  "ai_down": {
   "since": "2026-12-28T12:21:25+00:00",
-  "error": "Gemini: no model could answer. ."
+  "error": "Gemini: no model could answer. gemini-flash-latest: quota (Your project has exceeded its monthly spending cap. Please go to AI Studio at ht); gemini-3.5-flash-l"
  },
- "quota_until": "2026-12-29T00:25:44+00:00"
+ "quota_until": "2026-12-29T01:11:21+00:00"
 }
