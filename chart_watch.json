@@ -1,8 +1,44 @@
 {
- "last_check": "2026-12-29T13:11:22+00:00",
- "checked": "2026-12-29T12:45:00+00:00",
- "early_kinds": [],
+ "last_check": "2026-12-29T13:21:28+00:00",
+ "checked": "2026-12-29T13:00:00+00:00",
+ "early_kinds": [
+  "effort without result"
+ ],
  "carry": [
+  {
+   "key": "sweep-today's London low-20261229T1300",
+   "tier": "significant",
+   "kind": "sweep",
+   "what": "swept today's London low 3,597.6 and closed back (RVOL 2.9)",
+   "dir": "up",
+   "range_pos": null,
+   "weakens": null,
+   "t": "2026-12-29T13:00:00+00:00",
+   "bar": 15,
+   "level": 3597.6,
+   "strength": 2.9,
+   "near": true,
+   "atr": 12.864785017305794,
+   "market": "GOLD",
+   "first_seen": "2026-12-29T13:21:28+00:00"
+  },
+  {
+   "key": "sweep-equal lows 1H-20261229T1300",
+   "tier": "significant",
+   "kind": "sweep",
+   "what": "swept equal lows 1H 3,597.5 and closed back (RVOL 2.9)",
+   "dir": "up",
+   "range_pos": null,
+   "weakens": null,
+   "t": "2026-12-29T13:00:00+00:00",
+   "bar": 15,
+   "level": 3597.5,
+   "strength": 2.9,
+   "near": true,
+   "atr": 12.864785017305794,
+   "market": "GOLD",
+   "first_seen": "2026-12-29T13:21:28+00:00"
+  },
   {
    "key": "pending-2026-12-28T11:21:27+00:00-15m close below London low",
    "tier": "significant",
@@ -11,19 +47,17 @@
    "dir": null,
    "range_pos": null,
    "weakens": null,
-   "t": "2026-12-29T12:45:00+00:00",
+   "t": "2026-12-29T13:00:00+00:00",
    "bar": 15,
    "level": 3600.0,
    "strength": null,
    "near": true,
-   "atr": 12.86478086509661,
+   "atr": 12.864785017305794,
    "market": "GOLD",
    "decisive": "pending condition met",
    "side": "below",
    "first_seen": "2026-12-29T10:41:24+00:00",
-   "decisive_note": "this level already started a bypass read in the last 3 h: normal gap",
-   "why": "significant: 20 min after the last read",
-   "eligible_at": "2026-12-29T13:11:27+00:00"
+   "decisive_note": "this level already started a bypass read in the last 3 h: normal gap"
   },
   {
    "key": "pending-2026-12-28T11:21:27+00:00-15m close above 15m protected high",
@@ -33,19 +67,34 @@
    "dir": null,
    "range_pos": null,
    "weakens": null,
-   "t": "2026-12-29T12:45:00+00:00",
+   "t": "2026-12-29T13:00:00+00:00",
    "bar": 15,
    "level": 3623.2,
    "strength": null,
    "near": true,
-   "atr": 12.86478086509661,
+   "atr": 12.864785017305794,
    "market": "GOLD",
    "decisive": "pending condition met",
    "side": "above",
    "first_seen": "2026-12-29T09:44:40+00:00",
-   "decisive_note": "this level already started a bypass read in the last 3 h: normal gap",
-   "why": "significant: 20 min after the last read",
-   "eligible_at": "2026-12-29T13:11:27+00:00"
+   "decisive_note": "this level already started a bypass read in the last 3 h: normal gap"
+  },
+  {
+   "key": "churn-20261229T1300",
+   "tier": "early",
+   "kind": "effort without result",
+   "what": "last 15m candle on RVOL 2.9 with a small body: heavy two-way trade",
+   "dir": null,
+   "range_pos": null,
+   "weakens": null,
+   "t": "2026-12-29T13:00:00+00:00",
+   "bar": 15,
+   "level": null,
+   "strength": null,
+   "near": true,
+   "atr": 12.864785017305794,
+   "market": "GOLD",
+   "first_seen": "2026-12-29T13:21:28+00:00"
   },
   {
    "key": "no-new-low-20261229T1215",
@@ -63,29 +112,7 @@
    "atr": 13.46976400856558,
    "market": "GOLD",
    "first_seen": "2026-12-29T12:31:47+00:00",
-   "carried": true,
-   "why": "early: needs a second kind of sign, the same sign again, or one at a key area against the view, 30 min after the last read",
-   "eligible_at": null
-  },
-  {
-   "key": "accept-GOLD-1H-OB-bull-20261228T1800Z",
-   "tier": "early",
-   "kind": "acceptance",
-   "what": "closed through the respected 1H bull OB 3,596.0-3,605.2 (1H ranging: areas get crossed both ways)",
-   "dir": "down",
-   "range_pos": null,
-   "weakens": null,
-   "t": "2026-12-29T11:45:00+00:00",
-   "bar": 15,
-   "level": 3600.6,
-   "strength": null,
-   "near": true,
-   "atr": 13.469770236879347,
-   "market": "GOLD",
-   "first_seen": "2026-12-29T11:21:26+00:00",
-   "carried": true,
-   "why": "early: needs a second kind of sign, the same sign again, or one at a key area against the view, 30 min after the last read",
-   "eligible_at": null
+   "carried": true
   },
   {
    "key": "sweep-today's Asia low-20261229T1130",
@@ -103,29 +130,7 @@
    "atr": 13.679620181712925,
    "market": "GOLD",
    "first_seen": "2026-12-29T11:51:24+00:00",
-   "carried": true,
-   "why": "significant: 20 min after the last read",
-   "eligible_at": "2026-12-29T13:11:27+00:00"
-  },
-  {
-   "key": "sweep-today's Asia low-20261229T1100",
-   "tier": "early",
-   "kind": "sweep",
-   "what": "swept today's Asia low 3,607.4 and closed back (RVOL 0.8) (inside a 15m range)",
-   "dir": "up",
-   "range_pos": null,
-   "weakens": null,
-   "t": "2026-12-29T11:00:00+00:00",
-   "bar": 15,
-   "level": 3607.3999,
-   "strength": 0.8,
-   "near": true,
-   "atr": 13.72898333202392,
-   "market": "GOLD",
-   "first_seen": "2026-12-29T11:21:26+00:00",
-   "carried": true,
-   "why": "early: needs a second kind of sign, the same sign again, or one at a key area against the view, 30 min after the last read",
-   "eligible_at": null
+   "carried": true
   },
   {
    "key": "reject-GOLD-15m-FVG-bear-20261229T0930Z-20261229T0945",
@@ -143,9 +148,7 @@
    "atr": 12.70044358833346,
    "market": "GOLD",
    "first_seen": "2026-12-29T10:31:58+00:00",
-   "carried": true,
-   "why": "significant: 20 min after the last read",
-   "eligible_at": "2026-12-29T13:11:27+00:00"
+   "carried": true
   },
   {
    "key": "failed-transition-20261229T0930",
@@ -163,29 +166,7 @@
    "atr": 12.647283272613928,
    "market": "GOLD",
    "first_seen": "2026-12-29T09:51:29+00:00",
-   "carried": true,
-   "why": "significant: 20 min after the last read",
-   "eligible_at": "2026-12-29T13:11:27+00:00"
-  },
-  {
-   "key": "range-failed-above-20261229T0900",
-   "tier": "significant",
-   "kind": "failed range breakout",
-   "what": "breakout above the 1H range 3,596.0-3,629.7 failed (closed back inside)",
-   "dir": "down",
-   "range_pos": "upper edge",
-   "weakens": null,
-   "t": "2026-12-29T09:00:00+00:00",
-   "bar": 15,
-   "level": 3629.7,
-   "strength": null,
-   "near": true,
-   "atr": 12.638937013169539,
-   "market": "GOLD",
-   "first_seen": "2026-12-29T09:21:21+00:00",
-   "carried": true,
-   "why": "significant: 20 min after the last read",
-   "eligible_at": "2026-12-29T13:11:27+00:00"
+   "carried": true
   }
  ],
  "avoided": {
@@ -259,62 +240,49 @@
  },
  "open": [
   {
+   "what": "swept today's London low 3,597.6 and closed back (RVOL 2.9)",
+   "tier": "significant",
+   "first_seen": "2026-12-29T13:21:28+00:00"
+  },
+  {
+   "what": "swept equal lows 1H 3,597.5 and closed back (RVOL 2.9)",
+   "tier": "significant",
+   "first_seen": "2026-12-29T13:21:28+00:00"
+  },
+  {
    "what": "pending condition met: 15m close below London low",
    "tier": "significant",
    "first_seen": "2026-12-29T10:41:24+00:00",
-   "decisive": "pending condition met",
-   "why": "significant: 20 min after the last read",
-   "eligible_at": "2026-12-29T13:11:27+00:00"
+   "decisive": "pending condition met"
   },
   {
    "what": "pending condition met: 15m close above 15m protected high",
    "tier": "significant",
    "first_seen": "2026-12-29T09:44:40+00:00",
-   "decisive": "pending condition met",
-   "why": "significant: 20 min after the last read",
-   "eligible_at": "2026-12-29T13:11:27+00:00"
+   "decisive": "pending condition met"
+  },
+  {
+   "what": "last 15m candle on RVOL 2.9 with a small body: heavy two-way trade",
+   "tier": "early",
+   "first_seen": "2026-12-29T13:21:28+00:00"
   },
   {
    "what": "15m made a higher low 3,599.1 in a 1H downtrend",
    "tier": "early",
-   "first_seen": "2026-12-29T12:31:47+00:00",
-   "why": "early: needs a second kind of sign, the same sign again, or one at a key area against the view, 30 min after the last read"
-  },
-  {
-   "what": "closed through the respected 1H bull OB 3,596.0-3,605.2 (1H ranging: areas get crossed both ways)",
-   "tier": "early",
-   "first_seen": "2026-12-29T11:21:26+00:00",
-   "why": "early: needs a second kind of sign, the same sign again, or one at a key area against the view, 30 min after the last read"
+   "first_seen": "2026-12-29T12:31:47+00:00"
   },
   {
    "what": "swept today's Asia low 3,607.4 and closed back (RVOL 0.8)",
    "tier": "significant",
-   "first_seen": "2026-12-29T11:51:24+00:00",
-   "why": "significant: 20 min after the last read",
-   "eligible_at": "2026-12-29T13:11:27+00:00"
-  },
-  {
-   "what": "swept today's Asia low 3,607.4 and closed back (RVOL 0.8) (inside a 15m range)",
-   "tier": "early",
-   "first_seen": "2026-12-29T11:21:26+00:00",
-   "why": "early: needs a second kind of sign, the same sign again, or one at a key area against the view, 30 min after the last read"
+   "first_seen": "2026-12-29T11:51:24+00:00"
   },
   {
    "what": "rejected from the 15m bear FVG 3,624.0-3,625.3 (+1.6 ATR away)",
    "tier": "significant",
-   "first_seen": "2026-12-29T10:31:58+00:00",
-   "why": "significant: 20 min after the last read",
-   "eligible_at": "2026-12-29T13:11:27+00:00"
-  },
-  {
-   "what": "after opposing pressure (emerging opposing pressure), price broke structure down again: CHoCH through 3,623.6 - the established side may have regained control",
-   "tier": "significant",
-   "first_seen": "2026-12-29T09:51:29+00:00",
-   "why": "significant: 20 min after the last read",
-   "eligible_at": "2026-12-29T13:11:27+00:00"
+   "first_seen": "2026-12-29T10:31:58+00:00"
   }
  ],
- "attempted": "2026-12-29T12:51:27+00:00",
+ "attempted": "2026-12-29T13:21:28+00:00",
  "api": {
   "day": "2026-12-28",
   "calls": 19,
@@ -753,12 +721,12 @@
   "mode": "live",
   "why": null,
   "since": "2026-12-29T06:11:26+00:00",
-  "checked": "2026-12-29T13:11:22+00:00",
-  "last_live": "2026-12-29T13:11:22+00:00"
+  "checked": "2026-12-29T13:21:28+00:00",
+  "last_live": "2026-12-29T13:21:28+00:00"
  },
  "ai_down": {
   "since": "2026-12-28T12:21:25+00:00",
   "error": "Gemini: no model could answer. gemini-flash-latest: quota (Your project has exceeded its monthly spending cap. Please go to AI Studio at ht); gemini-3.5-flash-l"
  },
- "quota_until": "2026-12-29T13:21:27+00:00"
+ "quota_until": "2026-12-29T13:51:28+00:00"
 }
