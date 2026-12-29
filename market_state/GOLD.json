@@ -2,9 +2,9 @@
  "asset": "Gold",
  "symbol": "GC=F",
  "source": "NinjaTrader bridge GC 02-27 live 1H and 15m candles from 2026-12-28T21:00:00+00:00, Yahoo GC=F (delayed) before that, completed candles",
- "updated": "2026-12-29T06:11:26+00:00",
- "last_candle": "2026-12-29T05:45:00+00:00",
- "price": 3629.2,
+ "updated": "2026-12-29T06:21:16+00:00",
+ "last_candle": "2026-12-29T06:00:00+00:00",
+ "price": 3628.5,
  "zones": {
   "GOLD-1H-OB-bear-20261221T0000Z": {
    "tf": "1H",
@@ -498,6 +498,24 @@
     ]
    ]
   },
+  "GOLD-15m-FVG-bull-20261229T0545Z": {
+   "tf": "15m",
+   "kind": "FVG",
+   "side": "bull",
+   "lo": 3622.8,
+   "hi": 3625.2,
+   "created": "2026-12-29T05:45:00+00:00",
+   "first_seen": "2026-12-29T06:21:16+00:00",
+   "state": "fresh",
+   "displacement": true,
+   "rvol": 1.7,
+   "history": [
+    [
+     "2026-12-29T06:21:16+00:00",
+     "fresh"
+    ]
+   ]
+  },
   "GOLD-15m-OB-bull-20261228T2300Z": {
    "tf": "15m",
    "kind": "OB",
@@ -517,6 +535,24 @@
     [
      "2026-12-29T02:21:30+00:00",
      "touched 1x, 50% in"
+    ]
+   ]
+  },
+  "GOLD-15m-OB-bull-20261229T0515Z": {
+   "tf": "15m",
+   "kind": "OB",
+   "side": "bull",
+   "lo": 3615.5,
+   "hi": 3618.9,
+   "created": "2026-12-29T05:15:00+00:00",
+   "first_seen": "2026-12-29T06:21:16+00:00",
+   "state": "fresh",
+   "displacement": true,
+   "rvol": 1.7,
+   "history": [
+    [
+     "2026-12-29T06:21:16+00:00",
+     "fresh"
     ]
    ]
   }
@@ -1578,7 +1614,7 @@
   },
   "GOLD-ASH-2026-12-29": {
    "name": "today's Asia high (session still open)",
-   "level": 3630.1,
+   "level": 3630.7,
    "kind": "high",
    "status": "untaken"
   },
@@ -2016,7 +2052,7 @@
   }
  ],
  "measures_now": {
-  "t": "2026-12-29T06:11:26+00:00",
+  "t": "2026-12-29T06:21:16+00:00",
   "leg_1h": {
    "dir": "down",
    "atr": 2.1,
@@ -2030,21 +2066,21 @@
    "vol": 0.7
   },
   "effort": {
-   "vol": 0.7,
-   "body": 0.6,
-   "progress": 0.9,
-   "per_vol": 1.93
+   "vol": 0.8,
+   "body": 0.7,
+   "progress": 0.5,
+   "per_vol": 0.25
   },
   "regime": {
    "1H": "consolidating",
    "15m": "consolidating"
   },
-  "flow": 1.1,
+  "flow": 1.3,
   "pressure_tests": 0
  },
  "freshness": {
-  "last_candle_end": "2026-12-29T06:00+00:00",
-  "age_minutes": 11,
+  "last_candle_end": "2026-12-29T06:15+00:00",
+  "age_minutes": 6,
   "missing_24h": 0,
   "duplicates": 0,
   "volume": true,
@@ -2060,7 +2096,7 @@
     "15m"
    ],
    "contract": "GC 02-27",
-   "newest_bar": "2026-12-29T06:11+00:00",
+   "newest_bar": "2026-12-29T06:21+00:00",
    "live_from": "2026-12-28T21:00:00+00:00",
    "yahoo_filled": 5,
    "partial": 0
@@ -4539,16 +4575,6 @@
  ],
  "narrative": [
   {
-   "key": "liq-today's Asia low-20261228T1315",
-   "t": "2026-12-28T13:15:00+00:00",
-   "text": "took today's Asia low 3,597.5, then rejected"
-  },
-  {
-   "key": "liq-equal lows 1H-20261228T1315",
-   "t": "2026-12-28T13:15:00+00:00",
-   "text": "took equal lows 1H 3,596.9, then rejected"
-  },
-  {
    "key": "exp-2026-12-28T04:51:24+00:00-1-fulfilled-True-False",
    "t": "2026-12-28T13:30:00+00:00",
    "text": "expectation alternative bearish 1H (read 10:21 am): \"Sellers reject 1H bear OB 3,629.5-3,650.4 and push price back below 3,620.5 toward Asia low 3,597.5\"; at its area expected rejection, got strong rejection - as expecte"
@@ -4837,6 +4863,16 @@
    "key": "no-new-low-20261229T0545",
    "t": "2026-12-29T06:01:59+00:00",
    "text": "[early] 15m made a higher low 3,615.5 in a 1H downtrend"
+  },
+  {
+   "key": "reject-GOLD-15m-OB-bull-20261229T0515Z-20261229T0530",
+   "t": "2026-12-29T06:21:16+00:00",
+   "text": "[early] rejected from the 15m bull OB 3,615.5-3,618.9 (+1.3 ATR away) (middle of the 1H range: rotation)"
+  },
+  {
+   "key": "range-failed-above-20261229T0600",
+   "t": "2026-12-29T06:21:16+00:00",
+   "text": "[significant] breakout above the 1H range 3,596.0-3,629.7 failed (closed back inside)"
   }
  ],
  "theses": [
@@ -5944,16 +5980,6 @@
   }
  ],
  "liquidity_taken": [
-  {
-   "name": "today's Asia high (session still open)",
-   "level": 3630.1,
-   "kind": "high",
-   "t": "2026-12-28T05:00:00+00:00",
-   "outcome": "rejected",
-   "away": 1.3,
-   "closes_beyond": 0,
-   "bars": 4
-  },
   {
    "name": "today's Asia low (session still open)",
    "level": 3607.4,
