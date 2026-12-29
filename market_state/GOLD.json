@@ -2,9 +2,9 @@
  "asset": "Gold",
  "symbol": "GC=F",
  "source": "NinjaTrader bridge GC 02-27 live 1H and 15m candles from 2026-12-29T11:45:00+00:00, Yahoo GC=F (delayed) before that, completed candles",
- "updated": "2026-12-29T19:51:26+00:00",
- "last_candle": "2026-12-29T19:30:00+00:00",
- "price": 3553.6,
+ "updated": "2026-12-29T20:02:08+00:00",
+ "last_candle": "2026-12-29T19:45:00+00:00",
+ "price": 3555.0,
  "zones": {
   "GOLD-1H-FVG-bear-20261229T1000Z": {
    "tf": "1H",
@@ -2092,7 +2092,7 @@
   }
  ],
  "measures_now": {
-  "t": "2026-12-29T19:51:26+00:00",
+  "t": "2026-12-29T20:02:08+00:00",
   "leg_1h": {
    "dir": "up",
    "atr": 1.1,
@@ -2108,19 +2108,19 @@
   "effort": {
    "vol": 0.6,
    "body": 0.6,
-   "progress": 1.2,
-   "per_vol": 1.04
+   "progress": 1.1,
+   "per_vol": 0.92
   },
   "regime": {
-   "1H": "mixed",
+   "1H": "trending",
    "15m": "trending"
   },
-  "flow": 0.5,
+  "flow": 0.6,
   "pressure_tests": 0
  },
  "freshness": {
-  "last_candle_end": "2026-12-29T19:45+00:00",
-  "age_minutes": 6,
+  "last_candle_end": "2026-12-29T20:00+00:00",
+  "age_minutes": 2,
   "missing_24h": 0,
   "duplicates": 0,
   "volume": true,
@@ -2136,7 +2136,7 @@
     "15m"
    ],
    "contract": "GC 02-27",
-   "newest_bar": "2026-12-29T19:51+00:00",
+   "newest_bar": "2026-12-29T20:02+00:00",
    "live_from": "2026-12-29T11:45:00+00:00",
    "yahoo_filled": 0,
    "partial": 0
@@ -4615,16 +4615,6 @@
  ],
  "narrative": [
   {
-   "key": "15m-failed-20261229T0200",
-   "t": "2026-12-29T02:32:09+00:00",
-   "text": "[early] 15m break down through 3,610.7 failed (inside a 15m range)"
-  },
-  {
-   "key": "disp-bull-20261229T0215",
-   "t": "2026-12-29T02:32:09+00:00",
-   "text": "[early] 15m bull displacement on RVOL 1.5 against the 1H trend (inside a 15m range)"
-  },
-  {
    "key": "reject-GOLD-1H-OB-bull-20261222T1200Z-20261229T0200",
    "t": "2026-12-29T02:51:26+00:00",
    "text": "[significant] rejected from the 1H bull OB 3,587.3-3,609.7 (+2.1 ATR away)"
@@ -4800,6 +4790,11 @@
    "text": "[early] 15m made a higher low 3,599.1 in a 1H downtrend"
   },
   {
+   "key": "liq-today's London low-20261229T1300",
+   "t": "2026-12-29T13:00:00+00:00",
+   "text": "took today's London low 3,597.6, then rejected"
+  },
+  {
    "key": "sweep-today's London low-20261229T1300",
    "t": "2026-12-29T13:21:28+00:00",
    "text": "[significant] swept today's London low 3,597.6 and closed back (RVOL 2.9)"
@@ -4913,6 +4908,11 @@
    "key": "failed-transition-20261229T1830",
    "t": "2026-12-29T18:51:32+00:00",
    "text": "[significant] after opposing pressure (emerging opposing pressure), price broke structure down again: BOS through 3,560.6 - the established side may have regained control"
+  },
+  {
+   "key": "regime-1H-consolidating-trending-20261229",
+   "t": "2026-12-29T20:02:08+00:00",
+   "text": "[early] 1H regime reading consolidating -> trending"
   }
  ],
  "theses": [
@@ -6021,16 +6021,6 @@
  ],
  "liquidity_taken": [
   {
-   "name": "today's London low",
-   "level": 3597.60009765625,
-   "kind": "low",
-   "t": "2026-12-28T18:45:00+00:00",
-   "outcome": "rejected",
-   "away": 1.0,
-   "closes_beyond": 0,
-   "bars": 4
-  },
-  {
    "name": "today's Asia high",
    "level": 3632.60009765625,
    "kind": "high",
@@ -6048,6 +6038,16 @@
    "outcome": "accepted",
    "away": 0.1,
    "closes_beyond": 3,
+   "bars": 4
+  },
+  {
+   "name": "today's London low",
+   "level": 3597.60009765625,
+   "kind": "low",
+   "t": "2026-12-29T13:00:00+00:00",
+   "outcome": "rejected",
+   "away": 0.8,
+   "closes_beyond": 0,
    "bars": 4
   },
   {
