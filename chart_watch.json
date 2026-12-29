@@ -1,5 +1,5 @@
 {
- "last_check": "2026-12-29T21:31:55+00:00",
+ "last_check": "2026-12-29T21:41:31+00:00",
  "checked": "2026-12-29T21:15:00+00:00",
  "early_kinds": [
   "regime change"
@@ -23,7 +23,9 @@
    "decisive": "pending condition met",
    "side": "below",
    "first_seen": "2026-12-29T19:11:26+00:00",
-   "decisive_note": "this level already started a bypass read in the last 3 h: normal gap"
+   "decisive_note": "this level already started a bypass read in the last 3 h: normal gap",
+   "why": "significant: 20 min after the last read",
+   "eligible_at": "2026-12-29T21:51:55+00:00"
   },
   {
    "key": "pending-2026-12-28T11:21:27+00:00-15m close above 15m protected high",
@@ -43,7 +45,9 @@
    "decisive": "pending condition met",
    "side": "above",
    "first_seen": "2026-12-29T18:21:41+00:00",
-   "decisive_note": "this level already started a bypass read in the last 3 h: normal gap"
+   "decisive_note": "this level already started a bypass read in the last 3 h: normal gap",
+   "why": "significant: 20 min after the last read",
+   "eligible_at": "2026-12-29T21:51:55+00:00"
   },
   {
    "key": "regime-1H-consolidating-trending-20261229",
@@ -60,7 +64,9 @@
    "near": false,
    "atr": 12.740110393121347,
    "market": "GOLD",
-   "first_seen": "2026-12-29T20:02:08+00:00"
+   "first_seen": "2026-12-29T20:02:08+00:00",
+   "why": "early: needs a second kind of sign, the same sign again, or one at a key area against the view, 30 min after the last read",
+   "eligible_at": null
   },
   {
    "key": "compress-GOLD-15m-FVG-bear-20261229T1830Z",
@@ -78,7 +84,9 @@
    "atr": 13.243193572171917,
    "market": "GOLD",
    "first_seen": "2026-12-29T20:51:26+00:00",
-   "carried": true
+   "carried": true,
+   "why": "early: needs a second kind of sign, the same sign again, or one at a key area against the view, 30 min after the last read",
+   "eligible_at": null
   },
   {
    "key": "fade-20261229T1930",
@@ -96,7 +104,9 @@
    "atr": 13.268529727788556,
    "market": "GOLD",
    "first_seen": "2026-12-29T20:21:24+00:00",
-   "carried": true
+   "carried": true,
+   "why": "early: needs a second kind of sign, the same sign again, or one at a key area against the view, 30 min after the last read",
+   "eligible_at": null
   },
   {
    "key": "failed-transition-20261229T1830",
@@ -114,7 +124,9 @@
    "atr": 13.546516154646666,
    "market": "GOLD",
    "first_seen": "2026-12-29T18:51:32+00:00",
-   "carried": true
+   "carried": true,
+   "why": "significant: 20 min after the last read",
+   "eligible_at": "2026-12-29T21:51:55+00:00"
   },
   {
    "key": "failed-transition-20261229T1730",
@@ -132,7 +144,9 @@
    "atr": 13.950101027803557,
    "market": "GOLD",
    "first_seen": "2026-12-29T17:45:15+00:00",
-   "carried": true
+   "carried": true,
+   "why": "significant: 20 min after the last read",
+   "eligible_at": "2026-12-29T21:51:55+00:00"
   }
  ],
  "avoided": {
@@ -200,7 +214,7 @@
    "Gemini paused after a quota error": 17
   },
   "2026-12-29": {
-   "waiting for the minimum gap (kept for the next check)": 42,
+   "waiting for the minimum gap (kept for the next check)": 43,
    "Gemini paused after a quota error": 46
   }
  },
@@ -209,38 +223,49 @@
    "what": "pending condition met: 15m close below London low",
    "tier": "significant",
    "first_seen": "2026-12-29T19:11:26+00:00",
-   "decisive": "pending condition met"
+   "decisive": "pending condition met",
+   "why": "significant: 20 min after the last read",
+   "eligible_at": "2026-12-29T21:51:55+00:00"
   },
   {
    "what": "pending condition met: 15m close above 15m protected high",
    "tier": "significant",
    "first_seen": "2026-12-29T18:21:41+00:00",
-   "decisive": "pending condition met"
+   "decisive": "pending condition met",
+   "why": "significant: 20 min after the last read",
+   "eligible_at": "2026-12-29T21:51:55+00:00"
   },
   {
    "what": "1H regime reading consolidating -> trending",
    "tier": "early",
-   "first_seen": "2026-12-29T20:02:08+00:00"
+   "first_seen": "2026-12-29T20:02:08+00:00",
+   "why": "early: needs a second kind of sign, the same sign again, or one at a key area against the view, 30 min after the last read"
   },
   {
    "what": "15m compressing at the 15m bear FVG 3,560.8-3,562.3",
    "tier": "early",
-   "first_seen": "2026-12-29T20:51:26+00:00"
+   "first_seen": "2026-12-29T20:51:26+00:00",
+   "why": "early: needs a second kind of sign, the same sign again, or one at a key area against the view, 30 min after the last read"
   },
   {
    "what": "15m push down smaller or less efficient (7.6 -> 3.1 ATR, eff 0.83 -> 0.79)",
    "tier": "early",
-   "first_seen": "2026-12-29T20:21:24+00:00"
+   "first_seen": "2026-12-29T20:21:24+00:00",
+   "why": "early: needs a second kind of sign, the same sign again, or one at a key area against the view, 30 min after the last read"
   },
   {
    "what": "after opposing pressure (emerging opposing pressure), price broke structure down again: BOS through 3,560.6 - the established side may have regained control",
    "tier": "significant",
-   "first_seen": "2026-12-29T18:51:32+00:00"
+   "first_seen": "2026-12-29T18:51:32+00:00",
+   "why": "significant: 20 min after the last read",
+   "eligible_at": "2026-12-29T21:51:55+00:00"
   },
   {
    "what": "after opposing pressure (emerging opposing pressure), price broke structure down again: BOS through 3,565.2 - the established side may have regained control",
    "tier": "significant",
-   "first_seen": "2026-12-29T17:45:15+00:00"
+   "first_seen": "2026-12-29T17:45:15+00:00",
+   "why": "significant: 20 min after the last read",
+   "eligible_at": "2026-12-29T21:51:55+00:00"
   }
  ],
  "attempted": "2026-12-29T21:31:55+00:00",
@@ -682,8 +707,8 @@
   "mode": "live",
   "why": null,
   "since": "2026-12-29T06:11:26+00:00",
-  "checked": "2026-12-29T21:31:55+00:00",
-  "last_live": "2026-12-29T21:31:55+00:00"
+  "checked": "2026-12-29T21:41:31+00:00",
+  "last_live": "2026-12-29T21:41:31+00:00"
  },
  "ai_down": {
   "since": "2026-12-28T12:21:25+00:00",
