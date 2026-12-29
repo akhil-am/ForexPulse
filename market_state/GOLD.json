@@ -2,9 +2,9 @@
  "asset": "Gold",
  "symbol": "GC=F",
  "source": "NinjaTrader bridge GC 02-27 live 1H and 15m candles from 2026-12-28T14:45:00+00:00, Yahoo GC=F (delayed) before that, completed candles",
- "updated": "2026-12-28T23:55:44+00:00",
- "last_candle": "2026-12-28T23:30:00+00:00",
- "price": 3620.9,
+ "updated": "2026-12-29T00:02:20+00:00",
+ "last_candle": "2026-12-28T23:45:00+00:00",
+ "price": 3616.3,
  "zones": {
   "GOLD-1H-OB-bear-20261221T0000Z": {
    "tf": "1H",
@@ -1632,17 +1632,17 @@
   }
  ],
  "liquidity": {
-  "GOLD-PDH-2026-12-24": {
+  "GOLD-PDH-2026-12-28": {
    "name": "yesterday's high",
-   "level": 3663.3999,
+   "level": 3659.8999,
    "kind": "high",
    "status": "untaken"
   },
-  "GOLD-PDL-2026-12-24": {
+  "GOLD-PDL-2026-12-28": {
    "name": "yesterday's low",
-   "level": 3621.3999,
+   "level": 3594.1001,
    "kind": "low",
-   "status": "taken today"
+   "status": "untaken"
   },
   "GOLD-PWH-2026-W52": {
    "name": "last week's high",
@@ -1672,7 +1672,7 @@
    "name": "today's London high",
    "level": 3618.7,
    "kind": "high",
-   "status": "taken today"
+   "status": "swept 2026-12-28T23:45:00+00:00"
   },
   "GOLD-LOL-2026-12-28": {
    "name": "today's London low",
@@ -1690,7 +1690,7 @@
    "name": "equal lows 1H",
    "level": 3596.0,
    "kind": "low",
-   "status": "swept 2026-12-28T14:45:00+00:00"
+   "status": "untaken"
   },
   "GOLD-EQH-4H-20261220T2300Z": {
    "name": "equal highs 4H",
@@ -2108,7 +2108,7 @@
   }
  ],
  "measures_now": {
-  "t": "2026-12-28T23:55:44+00:00",
+  "t": "2026-12-29T00:02:20+00:00",
   "leg_1h": {
    "dir": "down",
    "atr": 2.1,
@@ -2122,27 +2122,27 @@
    "vol": 0.5
   },
   "effort": {
-   "vol": 0.8,
-   "body": 1.2,
-   "progress": 2.7,
-   "per_vol": 2.59
+   "vol": 0.6,
+   "body": 1.5,
+   "progress": 1.8,
+   "per_vol": 2.5
   },
   "regime": {
    "1H": "consolidating",
-   "15m": "trending"
+   "15m": "mixed"
   },
   "flow": 1.1,
   "pressure_tests": 0
  },
  "freshness": {
-  "last_candle_end": "2026-12-28T23:45+00:00",
-  "age_minutes": 10,
+  "last_candle_end": "2026-12-29T00:00+00:00",
+  "age_minutes": 2,
   "missing_24h": 308,
   "duplicates": 0,
   "volume": true,
   "rolled": true,
   "roll_window": false,
-  "session": "after hours",
+  "session": "Asia",
   "feed": {
    "mode": "live",
    "configured": "bridge",
@@ -2152,7 +2152,7 @@
     "15m"
    ],
    "contract": "GC 02-27",
-   "newest_bar": "2026-12-28T23:55+00:00",
+   "newest_bar": "2026-12-29T00:02+00:00",
    "live_from": "2026-12-28T14:45:00+00:00",
    "yahoo_filled": 3,
    "partial": 0
@@ -4631,21 +4631,6 @@
  ],
  "narrative": [
   {
-   "key": "exp-2026-12-28T08:21:41+00:00-0-open-False-True",
-   "t": "2026-12-28T09:31:46+00:00",
-   "text": "expectation primary bearish 15m (read 1:51 pm): \"Price tests 15m bear FVG 3,615.5-3,616.3, fails to accept above, and continues downward toward 3,597.5\"; stalled: 11% of the way to its objective at half its horizon"
-  },
-  {
-   "key": "exp-2026-12-28T08:21:41+00:00-0-open-True-True",
-   "t": "2026-12-28T09:51:22+00:00",
-   "text": "expectation primary bearish 15m (read 1:51 pm): \"Price tests 15m bear FVG 3,615.5-3,616.3, fails to accept above, and continues downward toward 3,597.5\"; at its area expected rejection, got weak reaction - weaker than ex"
-  },
-  {
-   "key": "exp-2026-12-28T08:21:41+00:00-1-open-True-False",
-   "t": "2026-12-28T09:51:22+00:00",
-   "text": "expectation alternative bullish 15m (read 1:51 pm): \"Failed break below 3,609.8 fuels a short squeeze through 3,616.3 to test protected swing high at 3,623.2\"; at its area expected continuation, got weak reaction - obser"
-  },
-  {
    "key": "exp-2026-12-28T08:21:41+00:00-0-expired-True-True",
    "t": "2026-12-28T10:30:00+00:00",
    "text": "expectation primary bearish 15m (read 1:51 pm): \"Price tests 15m bear FVG 3,615.5-3,616.3, fails to accept above, and continues downward toward 3,597.5\"; at its area expected rejection, got weak reaction - weaker than ex"
@@ -4929,6 +4914,21 @@
    "key": "no-new-low-20261228T2330",
    "t": "2026-12-28T23:55:44+00:00",
    "text": "[early] 15m made a higher low 3,605.5 in a 1H downtrend"
+  },
+  {
+   "key": "sweep-today's London high-20261228T2345",
+   "t": "2026-12-29T00:02:20+00:00",
+   "text": "[early] swept today's London high 3,618.7 and closed back (RVOL 0.4)"
+  },
+  {
+   "key": "reject-GOLD-15m-OB-bear-20261228T0630Z-20261228T2330",
+   "t": "2026-12-29T00:02:20+00:00",
+   "text": "[significant] rejected from the 15m bear OB 3,616.6-3,623.2 (+1.0 ATR away)"
+  },
+  {
+   "key": "reject-GOLD-15m-OB-bear-20261228T0145Z-20261228T2330",
+   "t": "2026-12-29T00:02:20+00:00",
+   "text": "[significant] rejected from the 15m bear OB 3,620.5-3,632.2 (+1.0 ATR away)"
   }
  ],
  "theses": [
@@ -6044,16 +6044,6 @@
    "outcome": "rejected",
    "away": 3.6,
    "closes_beyond": 0,
-   "bars": 4
-  },
-  {
-   "name": "yesterday's low",
-   "level": 3621.39990234375,
-   "kind": "low",
-   "t": "2026-12-28T01:45:00+00:00",
-   "outcome": "accepted",
-   "away": -1.8,
-   "closes_beyond": 2,
    "bars": 4
   },
   {
