@@ -1,8 +1,25 @@
 {
- "last_check": "2026-12-29T01:41:19+00:00",
- "checked": "2026-12-29T01:15:00+00:00",
+ "last_check": "2026-12-29T01:51:27+00:00",
+ "checked": "2026-12-29T01:30:00+00:00",
  "early_kinds": [],
  "carry": [
+  {
+   "key": "15m-failed-20261229T0100",
+   "tier": "significant",
+   "kind": "failed break",
+   "what": "15m break up through 3,622.1 failed",
+   "dir": "down",
+   "range_pos": "upper edge",
+   "weakens": null,
+   "t": "2026-12-29T01:30:00+00:00",
+   "bar": 15,
+   "level": 3622.1,
+   "strength": null,
+   "near": true,
+   "atr": 12.195955864337716,
+   "market": "GOLD",
+   "first_seen": "2026-12-29T01:51:27+00:00"
+  },
   {
    "key": "pending-2026-12-28T11:21:27+00:00-15m close below London low",
    "tier": "significant",
@@ -11,19 +28,17 @@
    "dir": null,
    "range_pos": "lower edge",
    "weakens": null,
-   "t": "2026-12-29T01:15:00+00:00",
+   "t": "2026-12-29T01:30:00+00:00",
    "bar": 15,
    "level": 3600.0,
    "strength": null,
    "near": true,
-   "atr": 12.253088088810314,
+   "atr": 12.195955864337716,
    "market": "GOLD",
    "decisive": "pending condition met",
    "side": "below",
    "first_seen": "2026-12-28T22:02:07+00:00",
-   "decisive_note": "this level already started a bypass read in the last 3 h: normal gap",
-   "why": "Gemini paused after a quota error",
-   "eligible_at": "2026-12-29T01:41:28+00:00"
+   "decisive_note": "this level already started a bypass read in the last 3 h: normal gap"
   },
   {
    "key": "pending-2026-12-28T11:21:27+00:00-15m close above 15m protected high",
@@ -33,18 +48,33 @@
    "dir": null,
    "range_pos": "above the box",
    "weakens": null,
-   "t": "2026-12-29T01:15:00+00:00",
+   "t": "2026-12-29T01:30:00+00:00",
    "bar": 15,
    "level": 3623.2,
    "strength": null,
    "near": true,
-   "atr": 12.253088088810314,
+   "atr": 12.195955864337716,
    "market": "GOLD",
    "decisive": "pending condition met",
    "side": "above",
-   "first_seen": "2026-12-29T01:31:41+00:00",
-   "why": "Gemini paused after a quota error",
-   "eligible_at": "2026-12-29T01:41:28+00:00"
+   "first_seen": "2026-12-29T01:31:41+00:00"
+  },
+  {
+   "key": "range-failed-above-20261229T0100",
+   "tier": "significant",
+   "kind": "failed range breakout",
+   "what": "breakout above the 1H range 3,594.1-3,622.1 failed (closed back inside)",
+   "dir": "down",
+   "range_pos": "upper edge",
+   "weakens": null,
+   "t": "2026-12-29T01:00:00+00:00",
+   "bar": 15,
+   "level": 3622.1,
+   "strength": null,
+   "near": true,
+   "atr": 12.195955864337716,
+   "market": "GOLD",
+   "first_seen": "2026-12-29T01:51:27+00:00"
   },
   {
    "key": "15m-BOS-up-20261229T0100",
@@ -62,8 +92,6 @@
    "atr": 12.253088088810314,
    "market": "GOLD",
    "first_seen": "2026-12-29T01:31:41+00:00",
-   "why": "Gemini paused after a quota error",
-   "eligible_at": "2026-12-29T01:41:28+00:00",
    "carried": true
   },
   {
@@ -82,8 +110,6 @@
    "atr": 12.253088088810314,
    "market": "GOLD",
    "first_seen": "2026-12-29T01:31:41+00:00",
-   "why": "Gemini paused after a quota error",
-   "eligible_at": "2026-12-29T01:41:28+00:00",
    "carried": true
   },
   {
@@ -102,9 +128,7 @@
    "atr": 12.457172899749407,
    "market": "GOLD",
    "first_seen": "2026-12-29T00:02:20+00:00",
-   "carried": true,
-   "why": "Gemini paused after a quota error",
-   "eligible_at": "2026-12-29T01:41:28+00:00"
+   "carried": true
   },
   {
    "key": "reject-GOLD-15m-OB-bear-20261228T0145Z-20261228T2330",
@@ -122,9 +146,7 @@
    "atr": 12.457188106326994,
    "market": "GOLD",
    "first_seen": "2026-12-29T00:02:20+00:00",
-   "carried": true,
-   "why": "Gemini paused after a quota error",
-   "eligible_at": "2026-12-29T01:41:28+00:00"
+   "carried": true
   },
   {
    "key": "sweep-today's London high-20261228T2345",
@@ -142,9 +164,7 @@
    "atr": 12.457188106326994,
    "market": "GOLD",
    "first_seen": "2026-12-29T00:02:20+00:00",
-   "carried": true,
-   "why": "Gemini paused after a quota error",
-   "eligible_at": "2026-12-29T01:41:28+00:00"
+   "carried": true
   },
   {
    "key": "disp-bull-20261228T2330",
@@ -162,9 +182,7 @@
    "atr": 12.138510268352155,
    "market": "GOLD",
    "first_seen": "2026-12-28T23:55:44+00:00",
-   "carried": true,
-   "why": "Gemini paused after a quota error",
-   "eligible_at": "2026-12-29T01:41:28+00:00"
+   "carried": true
   },
   {
    "key": "pending-near-2026-12-28T11:21:27+00:00-15m close above 15m protected high",
@@ -182,9 +200,7 @@
    "atr": 12.138510268352155,
    "market": "GOLD",
    "first_seen": "2026-12-28T23:55:44+00:00",
-   "carried": true,
-   "why": "Gemini paused after a quota error",
-   "eligible_at": "2026-12-29T01:41:28+00:00"
+   "carried": true
   },
   {
    "key": "fade-20261228T2300",
@@ -202,9 +218,7 @@
    "atr": 12.138510268352155,
    "market": "GOLD",
    "first_seen": "2026-12-28T23:55:44+00:00",
-   "carried": true,
-   "why": "Gemini paused after a quota error",
-   "eligible_at": "2026-12-29T01:41:28+00:00"
+   "carried": true
   },
   {
    "key": "no-new-low-20261228T2330",
@@ -222,9 +236,7 @@
    "atr": 12.138510268352155,
    "market": "GOLD",
    "first_seen": "2026-12-28T23:55:44+00:00",
-   "carried": true,
-   "why": "Gemini paused after a quota error",
-   "eligible_at": "2026-12-29T01:41:28+00:00"
+   "carried": true
   }
  ],
  "avoided": {
@@ -298,65 +310,49 @@
  },
  "open": [
   {
+   "what": "15m break up through 3,622.1 failed",
+   "tier": "significant",
+   "first_seen": "2026-12-29T01:51:27+00:00"
+  },
+  {
    "what": "pending condition met: 15m close below London low",
    "tier": "significant",
    "first_seen": "2026-12-28T22:02:07+00:00",
-   "decisive": "pending condition met",
-   "why": "Gemini paused after a quota error",
-   "eligible_at": "2026-12-29T01:41:28+00:00"
+   "decisive": "pending condition met"
   },
   {
    "what": "pending condition met: 15m close above 15m protected high",
    "tier": "significant",
    "first_seen": "2026-12-29T01:31:41+00:00",
-   "decisive": "pending condition met",
-   "why": "Gemini paused after a quota error",
-   "eligible_at": "2026-12-29T01:41:28+00:00"
+   "decisive": "pending condition met"
+  },
+  {
+   "what": "breakout above the 1H range 3,594.1-3,622.1 failed (closed back inside)",
+   "tier": "significant",
+   "first_seen": "2026-12-29T01:51:27+00:00"
   },
   {
    "what": "15m BOS up through 3,622.1",
    "tier": "significant",
-   "first_seen": "2026-12-29T01:31:41+00:00",
-   "why": "Gemini paused after a quota error",
-   "eligible_at": "2026-12-29T01:41:28+00:00"
+   "first_seen": "2026-12-29T01:31:41+00:00"
   },
   {
    "what": "15m made a higher low 3,610.7 in a 1H downtrend",
    "tier": "early",
-   "first_seen": "2026-12-29T01:31:41+00:00",
-   "why": "Gemini paused after a quota error",
-   "eligible_at": "2026-12-29T01:41:28+00:00"
+   "first_seen": "2026-12-29T01:31:41+00:00"
   },
   {
    "what": "rejected from the 15m bear OB 3,616.6-3,623.2 (+1.5 ATR away)",
    "tier": "significant",
-   "first_seen": "2026-12-29T00:02:20+00:00",
-   "why": "Gemini paused after a quota error",
-   "eligible_at": "2026-12-29T01:41:28+00:00"
+   "first_seen": "2026-12-29T00:02:20+00:00"
   },
   {
    "what": "rejected from the 15m bear OB 3,620.5-3,632.2 (+1.0 ATR away)",
    "tier": "significant",
-   "first_seen": "2026-12-29T00:02:20+00:00",
-   "why": "Gemini paused after a quota error",
-   "eligible_at": "2026-12-29T01:41:28+00:00"
-  },
-  {
-   "what": "swept today's London high 3,618.7 and closed back (RVOL 0.4)",
-   "tier": "early",
-   "first_seen": "2026-12-29T00:02:20+00:00",
-   "why": "Gemini paused after a quota error",
-   "eligible_at": "2026-12-29T01:41:28+00:00"
-  },
-  {
-   "what": "15m bull displacement on RVOL 1.6 against the 1H trend",
-   "tier": "significant",
-   "first_seen": "2026-12-28T23:55:44+00:00",
-   "why": "Gemini paused after a quota error",
-   "eligible_at": "2026-12-29T01:41:28+00:00"
+   "first_seen": "2026-12-29T00:02:20+00:00"
   }
  ],
- "attempted": "2026-12-29T01:11:28+00:00",
+ "attempted": "2026-12-29T01:51:27+00:00",
  "api": {
   "day": "2026-12-28",
   "calls": 19,
@@ -789,12 +785,12 @@
   "mode": "live",
   "why": null,
   "since": "2026-12-28T23:02:10+00:00",
-  "checked": "2026-12-29T01:41:19+00:00",
-  "last_live": "2026-12-29T01:41:19+00:00"
+  "checked": "2026-12-29T01:51:27+00:00",
+  "last_live": "2026-12-29T01:51:27+00:00"
  },
  "ai_down": {
   "since": "2026-12-28T12:21:25+00:00",
   "error": "Gemini: no model could answer. gemini-flash-latest: quota (Your project has exceeded its monthly spending cap. Please go to AI Studio at ht); gemini-3.5-flash-l"
  },
- "quota_until": "2026-12-29T01:41:28+00:00"
+ "quota_until": "2026-12-29T02:21:27+00:00"
 }
