@@ -1,8 +1,8 @@
 {
  "asset": "Gold",
  "symbol": "GC=F",
- "source": "NinjaTrader bridge GC 02-27 live 1H and 15m candles from 2026-12-29T09:15:00+00:00, Yahoo GC=F (delayed) before that, completed candles",
- "updated": "2026-12-29T17:31:51+00:00",
+ "source": "NinjaTrader bridge GC 02-27 live 1H and 15m candles from 2026-12-29T09:30:00+00:00, Yahoo GC=F (delayed) before that, completed candles",
+ "updated": "2026-12-29T17:41:30+00:00",
  "last_candle": "2026-12-29T17:15:00+00:00",
  "price": 3568.3,
  "zones": {
@@ -210,7 +210,7 @@
    "first_seen": "2026-12-18T07:02:20+00:00",
    "state": "touched 1x, 64% in",
    "displacement": false,
-   "rvol": 0.8,
+   "rvol": 0.7,
    "history": [
     [
      "2026-12-18T07:02:20+00:00",
@@ -232,7 +232,7 @@
    "first_seen": "2026-12-28T07:02:32+00:00",
    "state": "touched 1x, 72% in",
    "displacement": true,
-   "rvol": 1.5,
+   "rvol": 1.4,
    "history": [
     [
      "2026-12-28T07:02:32+00:00",
@@ -364,7 +364,7 @@
    "first_seen": "2026-12-18T07:02:20+00:00",
    "state": "touched 3x, 48% in",
    "displacement": false,
-   "rvol": 0.8,
+   "rvol": 0.7,
    "history": [
     [
      "2026-12-18T07:02:20+00:00",
@@ -394,7 +394,7 @@
    "first_seen": "2026-12-21T19:02:22+00:00",
    "state": "touched 1x, 7% in",
    "displacement": false,
-   "rvol": 2.2,
+   "rvol": 1.9,
    "history": [
     [
      "2026-12-21T19:02:22+00:00",
@@ -424,7 +424,7 @@
    "first_seen": "2026-12-28T07:02:32+00:00",
    "state": "fresh",
    "displacement": true,
-   "rvol": 1.5,
+   "rvol": 1.4,
    "history": [
     [
      "2026-12-28T07:02:32+00:00",
@@ -472,20 +472,20 @@
     ]
    ]
   },
-  "GOLD-15m-OB-bear-20261229T0900Z": {
+  "GOLD-15m-OB-bear-20261229T0830Z": {
    "tf": "15m",
    "kind": "OB",
    "side": "bear",
-   "lo": 3627.8,
-   "hi": 3631.5,
-   "created": "2026-12-29T09:00:00+00:00",
-   "first_seen": "2026-12-29T10:02:19+00:00",
+   "lo": 3630.0,
+   "hi": 3637.7,
+   "created": "2026-12-29T08:30:00+00:00",
+   "first_seen": "2026-12-29T17:41:30+00:00",
    "state": "fresh",
    "displacement": false,
    "rvol": 1.0,
    "history": [
     [
-     "2026-12-29T10:02:19+00:00",
+     "2026-12-29T17:41:30+00:00",
      "fresh"
     ]
    ]
@@ -510,30 +510,6 @@
   }
  },
  "retired": [
-  {
-   "tf": "15m",
-   "kind": "FVG",
-   "side": "bull",
-   "lo": 3605.2,
-   "hi": 3608.0,
-   "created": "2026-12-28T04:15:00+00:00",
-   "first_seen": "2026-12-28T04:51:24+00:00",
-   "state": "touched 1x, 82% in",
-   "displacement": false,
-   "rvol": 0.6,
-   "history": [
-    [
-     "2026-12-28T04:51:24+00:00",
-     "fresh"
-    ],
-    [
-     "2026-12-28T07:48:11+00:00",
-     "touched 1x, 82% in"
-    ]
-   ],
-   "id": "GOLD-15m-FVG-bull-20261228T0415Z",
-   "ended": "2026-12-28T08:02:30+00:00"
-  },
   {
    "tf": "15m",
    "kind": "FVG",
@@ -1561,6 +1537,26 @@
    ],
    "id": "GOLD-1H-OB-bull-20261223T1500Z",
    "ended": "2026-12-29T16:02:06+00:00"
+  },
+  {
+   "tf": "15m",
+   "kind": "OB",
+   "side": "bear",
+   "lo": 3627.8,
+   "hi": 3631.5,
+   "created": "2026-12-29T09:00:00+00:00",
+   "first_seen": "2026-12-29T10:02:19+00:00",
+   "state": "fresh",
+   "displacement": false,
+   "rvol": 1.0,
+   "history": [
+    [
+     "2026-12-29T10:02:19+00:00",
+     "fresh"
+    ]
+   ],
+   "id": "GOLD-15m-OB-bear-20261229T0900Z",
+   "ended": "2026-12-29T17:41:30+00:00"
   }
  ],
  "liquidity": {
@@ -2028,7 +2024,7 @@
   }
  ],
  "measures_now": {
-  "t": "2026-12-29T17:31:51+00:00",
+  "t": "2026-12-29T17:41:30+00:00",
   "leg_1h": {
    "dir": "up",
    "atr": 1.1,
@@ -2056,7 +2052,7 @@
  },
  "freshness": {
   "last_candle_end": "2026-12-29T17:30+00:00",
-  "age_minutes": 1,
+  "age_minutes": 11,
   "missing_24h": 0,
   "duplicates": 0,
   "volume": true,
@@ -2072,8 +2068,8 @@
     "15m"
    ],
    "contract": "GC 02-27",
-   "newest_bar": "2026-12-29T17:31+00:00",
-   "live_from": "2026-12-29T09:15:00+00:00",
+   "newest_bar": "2026-12-29T17:41+00:00",
+   "live_from": "2026-12-29T09:30:00+00:00",
    "yahoo_filled": 0,
    "partial": 0
   }
