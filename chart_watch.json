@@ -1,10 +1,29 @@
 {
- "last_check": "2026-12-29T19:01:57+00:00",
+ "last_check": "2026-12-29T19:11:26+00:00",
  "checked": "2026-12-29T18:45:00+00:00",
  "early_kinds": [
   "regime change"
  ],
  "carry": [
+  {
+   "key": "pending-2026-12-28T11:21:27+00:00-15m close below London low",
+   "tier": "significant",
+   "kind": "pending met",
+   "what": "pending condition met: 15m close below London low",
+   "dir": null,
+   "range_pos": null,
+   "weakens": null,
+   "t": "2026-12-29T18:45:00+00:00",
+   "bar": 15,
+   "level": 3600.0,
+   "strength": null,
+   "near": true,
+   "atr": 13.573807473624507,
+   "market": "GOLD",
+   "decisive": "pending condition met",
+   "side": "below",
+   "first_seen": "2026-12-29T19:11:26+00:00"
+  },
   {
    "key": "pending-2026-12-28T11:21:27+00:00-15m close above 15m protected high",
    "tier": "significant",
@@ -23,23 +42,6 @@
    "decisive": "pending condition met",
    "side": "above",
    "first_seen": "2026-12-29T18:21:41+00:00"
-  },
-  {
-   "key": "regime-1H-consolidating-mixed-20261229",
-   "tier": "early",
-   "kind": "regime change",
-   "what": "1H regime reading consolidating -> mixed",
-   "dir": null,
-   "range_pos": null,
-   "weakens": null,
-   "t": "2026-12-29T18:45:00+00:00",
-   "bar": 15,
-   "level": null,
-   "strength": null,
-   "near": false,
-   "atr": 13.573807473624507,
-   "market": "GOLD",
-   "first_seen": "2026-12-29T17:01:59+00:00"
   },
   {
    "key": "failed-transition-20261229T1830",
@@ -222,7 +224,7 @@
   {
    "what": "pending condition met: 15m close below London low",
    "tier": "significant",
-   "first_seen": "2026-12-29T14:51:37+00:00",
+   "first_seen": "2026-12-29T19:11:26+00:00",
    "decisive": "pending condition met"
   },
   {
@@ -262,7 +264,7 @@
    "first_seen": "2026-12-29T17:45:15+00:00"
   }
  ],
- "attempted": "2026-12-29T19:01:57+00:00",
+ "attempted": "2026-12-29T19:11:26+00:00",
  "api": {
   "day": "2026-12-28",
   "calls": 19,
@@ -679,19 +681,34 @@
    "commit": "a4f6438c2c3dd1d02068eb47c72934868958a4b2"
   }
  },
- "bypass_levels": [],
- "bypasses": [],
+ "bypass_levels": [
+  {
+   "level": 3600.0,
+   "side": "below",
+   "t": "2026-12-29T19:11:26+00:00",
+   "why": "pending condition met"
+  },
+  {
+   "level": 3623.2,
+   "side": "above",
+   "t": "2026-12-29T19:11:26+00:00",
+   "why": "pending condition met"
+  }
+ ],
+ "bypasses": [
+  "2026-12-29T19:11:26+00:00"
+ ],
  "feed": {
   "configured": "bridge",
   "mode": "live",
   "why": null,
   "since": "2026-12-29T06:11:26+00:00",
-  "checked": "2026-12-29T19:01:57+00:00",
-  "last_live": "2026-12-29T19:01:57+00:00"
+  "checked": "2026-12-29T19:11:26+00:00",
+  "last_live": "2026-12-29T19:11:26+00:00"
  },
  "ai_down": {
   "since": "2026-12-28T12:21:25+00:00",
-  "error": "Gemini: no model could answer. ."
+  "error": "Gemini: no model could answer. gemini-flash-latest: quota (Your project has exceeded its monthly spending cap. Please go to AI Studio at ht); gemini-3.5-flash-l"
  },
- "quota_until": "2026-12-29T18:51:41+00:00"
+ "quota_until": "2026-12-29T19:41:26+00:00"
 }
