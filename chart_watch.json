@@ -1,8 +1,11 @@
 {
- "last_check": "2026-12-29T22:02:01+00:00",
- "checked": "2026-12-29T21:30:00+00:00",
+ "last_check": "2026-12-29T22:11:30+00:00",
+ "checked": "2026-12-29T21:45:00+00:00",
  "early_kinds": [
   "compression at area",
+  "deep pullback",
+  "momentum fading",
+  "no new extreme",
   "regime change"
  ],
  "carry": [
@@ -14,17 +17,16 @@
    "dir": null,
    "range_pos": null,
    "weakens": null,
-   "t": "2026-12-29T21:30:00+00:00",
+   "t": "2026-12-29T21:45:00+00:00",
    "bar": 15,
    "level": 3600.0,
    "strength": null,
    "near": true,
-   "atr": 12.740110393121347,
+   "atr": 12.20153410745153,
    "market": "GOLD",
    "decisive": "pending condition met",
    "side": "below",
-   "first_seen": "2026-12-29T19:11:26+00:00",
-   "decisive_note": "this level already started a bypass read in the last 3 h: normal gap"
+   "first_seen": "2026-12-29T19:11:26+00:00"
   },
   {
    "key": "pending-2026-12-28T11:21:27+00:00-15m close above 15m protected high",
@@ -34,17 +36,67 @@
    "dir": null,
    "range_pos": null,
    "weakens": null,
-   "t": "2026-12-29T21:30:00+00:00",
+   "t": "2026-12-29T21:45:00+00:00",
    "bar": 15,
    "level": 3623.2,
    "strength": null,
    "near": true,
-   "atr": 12.740110393121347,
+   "atr": 12.20153410745153,
    "market": "GOLD",
    "decisive": "pending condition met",
    "side": "above",
-   "first_seen": "2026-12-29T18:21:41+00:00",
-   "decisive_note": "this level already started a bypass read in the last 3 h: normal gap"
+   "first_seen": "2026-12-29T18:21:41+00:00"
+  },
+  {
+   "key": "fade-20261229T2115",
+   "tier": "early",
+   "kind": "momentum fading",
+   "what": "15m push down smaller or less efficient (3.1 -> 1.3 ATR, eff 0.79 -> 0.7)",
+   "dir": null,
+   "range_pos": null,
+   "weakens": "down",
+   "t": "2026-12-29T21:15:00+00:00",
+   "bar": 15,
+   "level": null,
+   "strength": null,
+   "near": false,
+   "atr": 12.20153410745153,
+   "market": "GOLD",
+   "first_seen": "2026-12-29T22:11:30+00:00"
+  },
+  {
+   "key": "no-new-low-20261229T2145",
+   "tier": "early",
+   "kind": "no new extreme",
+   "what": "15m made a higher low 3,552.2 in a 1H downtrend",
+   "dir": null,
+   "range_pos": null,
+   "weakens": "down",
+   "t": "2026-12-29T21:45:00+00:00",
+   "bar": 15,
+   "level": 3552.2,
+   "strength": null,
+   "near": false,
+   "atr": 12.20153410745153,
+   "market": "GOLD",
+   "first_seen": "2026-12-29T22:11:30+00:00"
+  },
+  {
+   "key": "pullback-20261229T2115",
+   "tier": "early",
+   "kind": "deep pullback",
+   "what": "15m pullback against the 1H trend is 62% of the leg before",
+   "dir": "up",
+   "range_pos": null,
+   "weakens": null,
+   "t": "2026-12-29T21:45:00+00:00",
+   "bar": 15,
+   "level": null,
+   "strength": null,
+   "near": false,
+   "atr": 12.20153410745153,
+   "market": "GOLD",
+   "first_seen": "2026-12-29T22:11:30+00:00"
   },
   {
    "key": "compress-GOLD-15m-FVG-bear-20261229T1830Z",
@@ -54,31 +106,14 @@
    "dir": null,
    "range_pos": null,
    "weakens": null,
-   "t": "2026-12-29T21:30:00+00:00",
+   "t": "2026-12-29T21:45:00+00:00",
    "bar": 15,
    "level": 3561.55,
    "strength": null,
    "near": false,
-   "atr": 12.740110393121347,
+   "atr": 12.20153410745153,
    "market": "GOLD",
    "first_seen": "2026-12-29T20:51:26+00:00"
-  },
-  {
-   "key": "regime-1H-consolidating-trending-20261229",
-   "tier": "early",
-   "kind": "regime change",
-   "what": "1H regime reading consolidating -> trending",
-   "dir": null,
-   "range_pos": null,
-   "weakens": null,
-   "t": "2026-12-29T21:30:00+00:00",
-   "bar": 15,
-   "level": null,
-   "strength": null,
-   "near": false,
-   "atr": 12.740110393121347,
-   "market": "GOLD",
-   "first_seen": "2026-12-29T20:02:08+00:00"
   },
   {
    "key": "fade-20261229T1930",
@@ -200,6 +235,21 @@
    "decisive": "pending condition met"
   },
   {
+   "what": "15m push down smaller or less efficient (3.1 -> 1.3 ATR, eff 0.79 -> 0.7)",
+   "tier": "early",
+   "first_seen": "2026-12-29T22:11:30+00:00"
+  },
+  {
+   "what": "15m made a higher low 3,552.2 in a 1H downtrend",
+   "tier": "early",
+   "first_seen": "2026-12-29T22:11:30+00:00"
+  },
+  {
+   "what": "15m pullback against the 1H trend is 62% of the leg before",
+   "tier": "early",
+   "first_seen": "2026-12-29T22:11:30+00:00"
+  },
+  {
    "what": "15m compressing at the 15m bear FVG 3,560.8-3,562.3",
    "tier": "early",
    "first_seen": "2026-12-29T20:51:26+00:00"
@@ -213,14 +263,9 @@
    "what": "15m push down smaller or less efficient (7.6 -> 3.1 ATR, eff 0.83 -> 0.79)",
    "tier": "early",
    "first_seen": "2026-12-29T20:21:24+00:00"
-  },
-  {
-   "what": "after opposing pressure (emerging opposing pressure), price broke structure down again: BOS through 3,560.6 - the established side may have regained control",
-   "tier": "significant",
-   "first_seen": "2026-12-29T18:51:32+00:00"
   }
  ],
- "attempted": "2026-12-29T22:02:01+00:00",
+ "attempted": "2026-12-29T22:11:30+00:00",
  "api": {
   "day": "2026-12-28",
   "calls": 19,
@@ -641,30 +686,30 @@
   {
    "level": 3600.0,
    "side": "below",
-   "t": "2026-12-29T19:11:26+00:00",
+   "t": "2026-12-29T22:11:30+00:00",
    "why": "pending condition met"
   },
   {
    "level": 3623.2,
    "side": "above",
-   "t": "2026-12-29T19:11:26+00:00",
+   "t": "2026-12-29T22:11:30+00:00",
    "why": "pending condition met"
   }
  ],
  "bypasses": [
-  "2026-12-29T19:11:26+00:00"
+  "2026-12-29T22:11:30+00:00"
  ],
  "feed": {
   "configured": "bridge",
-  "mode": "live",
-  "why": "the newest candle lacks a minute: waiting for it",
-  "since": "2026-12-29T06:11:26+00:00",
-  "checked": "2026-12-29T22:02:01+00:00",
+  "mode": "delayed",
+  "why": "newest bar ended 29 Dec 21:59 UTC: not live",
+  "since": "2026-12-29T22:11:30+00:00",
+  "checked": "2026-12-29T22:11:30+00:00",
   "last_live": "2026-12-29T22:02:01+00:00"
  },
  "ai_down": {
   "since": "2026-12-28T12:21:25+00:00",
-  "error": "Gemini: no model could answer. ."
+  "error": "Gemini: no model could answer. gemini-flash-latest: quota (Your project has exceeded its monthly spending cap. Please go to AI Studio at ht); gemini-3.5-flash-l"
  },
- "quota_until": "2026-12-29T20:21:26+00:00"
+ "quota_until": "2026-12-29T22:41:30+00:00"
 }
