@@ -487,36 +487,20 @@
     "seconds": 0.0
    },
    "macro retry": {
-    "calls": 15,
-    "failed": 15,
+    "calls": 16,
+    "failed": 16,
     "prompt": 0,
     "cached": 0,
     "answer": 0,
     "thinking": 0,
     "searches": 0,
-    "retries": 135,
+    "retries": 144,
     "usd": 0.0,
     "seconds": 0.0
    }
   }
  },
  "calls": [
-  {
-   "t": "2026-12-24T15:02:22+00:00",
-   "day": "2026-12-24",
-   "purpose": "hourly macro",
-   "model": "gemini-3.8-flash",
-   "ok": true,
-   "prompt": 13450,
-   "cached": 0,
-   "answer": 1309,
-   "thinking": 752,
-   "seconds": 19.8,
-   "grounded": false,
-   "searches": 0,
-   "attempts": 1,
-   "usd": 0.017816
-  },
   {
    "t": "2026-12-24T15:02:44+00:00",
    "day": "2026-12-24",
@@ -5289,6 +5273,22 @@
    "t": "2026-12-30T10:21:42+00:00",
    "day": "2026-12-30",
    "purpose": "technical view",
+   "model": "gemini-flash-lite-latest",
+   "ok": false,
+   "prompt": 0,
+   "cached": 0,
+   "answer": 0,
+   "thinking": 0,
+   "seconds": null,
+   "grounded": false,
+   "searches": 0,
+   "attempts": 10,
+   "usd": 0.0
+  },
+  {
+   "t": "2026-12-30T10:31:48+00:00",
+   "day": "2026-12-30",
+   "purpose": "macro retry",
    "model": "gemini-flash-lite-latest",
    "ok": false,
    "prompt": 0,
