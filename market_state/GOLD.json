@@ -1,10 +1,10 @@
 {
  "asset": "Gold",
  "symbol": "GC=F",
- "source": "NinjaTrader bridge GC 02-27 live 1H and 15m candles from 2026-12-29T16:00:00+00:00, Yahoo GC=F (delayed) before that, completed candles",
- "updated": "2026-12-30T01:21:16+00:00",
- "last_candle": "2026-12-30T01:00:00+00:00",
- "price": 3548.9,
+ "source": "NinjaTrader bridge GC 02-27 live 1H and 15m candles from 2026-12-29T16:15:00+00:00, Yahoo GC=F (delayed) before that, completed candles",
+ "updated": "2026-12-30T01:31:47+00:00",
+ "last_candle": "2026-12-30T01:15:00+00:00",
+ "price": 3549.8,
  "zones": {
   "GOLD-1H-FVG-bear-20261229T1000Z": {
    "tf": "1H",
@@ -548,6 +548,24 @@
     ]
    ]
   },
+  "GOLD-15m-FVG-bear-20261230T0100Z": {
+   "tf": "15m",
+   "kind": "FVG",
+   "side": "bear",
+   "lo": 3553.2,
+   "hi": 3555.6,
+   "created": "2026-12-30T01:00:00+00:00",
+   "first_seen": "2026-12-30T01:31:47+00:00",
+   "state": "fresh",
+   "displacement": false,
+   "rvol": 4.8,
+   "history": [
+    [
+     "2026-12-30T01:31:47+00:00",
+     "fresh"
+    ]
+   ]
+  },
   "GOLD-15m-OB-bear-20261229T0830Z": {
    "tf": "15m",
    "kind": "OB",
@@ -621,6 +639,24 @@
     [
      "2026-12-30T01:02:01+00:00",
      "touched 1x, 4% in"
+    ]
+   ]
+  },
+  "GOLD-15m-OB-bear-20261230T0045Z": {
+   "tf": "15m",
+   "kind": "OB",
+   "side": "bear",
+   "lo": 3555.6,
+   "hi": 3562.4,
+   "created": "2026-12-30T00:45:00+00:00",
+   "first_seen": "2026-12-30T01:31:47+00:00",
+   "state": "fresh",
+   "displacement": false,
+   "rvol": 4.8,
+   "history": [
+    [
+     "2026-12-30T01:31:47+00:00",
+     "fresh"
     ]
    ]
   }
@@ -1660,7 +1696,7 @@
     "higher high",
     "lower low"
    ],
-   "swing_high": 3560.0,
+   "swing_high": 3562.4,
    "swing_low": 3550.4,
    "last_event": {
     "kind": "BOS",
@@ -2020,35 +2056,35 @@
   }
  ],
  "measures_now": {
-  "t": "2026-12-30T01:21:16+00:00",
+  "t": "2026-12-30T01:31:47+00:00",
   "leg_1h": {
    "dir": "down",
    "atr": 4.8,
    "eff": 1.0,
-   "vol": 1.8
+   "vol": 1.9
   },
   "leg_15m": {
-   "dir": "down",
-   "atr": 2.1,
-   "eff": 0.26,
-   "vol": 0.4
+   "dir": "up",
+   "atr": 2.6,
+   "eff": 0.8,
+   "vol": 0.5
   },
   "effort": {
-   "vol": 0.7,
-   "body": 1.8,
-   "progress": 1.2,
+   "vol": 1.0,
+   "body": 1.4,
+   "progress": 1.7,
    "per_vol": null
   },
   "regime": {
    "1H": "trending",
    "15m": "consolidating"
   },
-  "flow": 1.0,
+  "flow": 1.2,
   "pressure_tests": 0
  },
  "freshness": {
-  "last_candle_end": "2026-12-30T01:15+00:00",
-  "age_minutes": 6,
+  "last_candle_end": "2026-12-30T01:30+00:00",
+  "age_minutes": 1,
   "missing_24h": 0,
   "duplicates": 0,
   "volume": true,
@@ -2064,8 +2100,8 @@
     "15m"
    ],
    "contract": "GC 02-27",
-   "newest_bar": "2026-12-30T01:21+00:00",
-   "live_from": "2026-12-29T16:00:00+00:00",
+   "newest_bar": "2026-12-30T01:31+00:00",
+   "live_from": "2026-12-29T16:15:00+00:00",
    "yahoo_filled": 3,
    "partial": 0
   }
@@ -4543,11 +4579,6 @@
  ],
  "narrative": [
   {
-   "key": "range-failed-above-20261229T0730",
-   "t": "2026-12-29T08:04:05+00:00",
-   "text": "[significant] breakout above the 1H range 3,596.0-3,629.7 failed (closed back inside)"
-  },
-  {
    "key": "reject-GOLD-15m-FVG-bull-20261229T0545Z-20261229T0745",
    "t": "2026-12-29T08:21:27+00:00",
    "text": "[significant] rejected from the 15m bull FVG 3,622.8-3,625.2 (+1.0 ATR away)"
@@ -4811,6 +4842,11 @@
    "key": "regime-1H-consolidating-trending-20261230",
    "t": "2026-12-30T00:21:17+00:00",
    "text": "[early] 1H regime reading consolidating -> trending"
+  },
+  {
+   "key": "liq-yesterday's low-20261230T0100",
+   "t": "2026-12-30T01:00:00+00:00",
+   "text": "took yesterday's low 3,550.2, then accepted"
   },
   {
    "key": "pullback-20261229T2330",
@@ -5963,10 +5999,10 @@
    "level": 3550.2,
    "kind": "low",
    "t": "2026-12-30T01:00:00+00:00",
-   "outcome": "just taken",
-   "away": -0.3,
-   "closes_beyond": 1,
-   "bars": 0
+   "outcome": "accepted",
+   "away": -0.1,
+   "closes_beyond": 2,
+   "bars": 1
   }
  ]
 }
