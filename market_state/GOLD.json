@@ -1,10 +1,10 @@
 {
  "asset": "Gold",
  "symbol": "GC=F",
- "source": "NinjaTrader bridge GC 02-27 live 1H and 15m candles from 2026-12-30T06:00:00+00:00, Yahoo GC=F (delayed) before that, completed candles",
- "updated": "2026-12-30T14:11:41+00:00",
- "last_candle": "2026-12-30T13:45:00+00:00",
- "price": 3549.0,
+ "source": "NinjaTrader bridge GC 02-27 live 1H and 15m candles from 2026-12-30T06:15:00+00:00, Yahoo GC=F (delayed) before that, completed candles",
+ "updated": "2026-12-30T14:21:26+00:00",
+ "last_candle": "2026-12-30T14:00:00+00:00",
+ "price": 3557.4,
  "zones": {
   "GOLD-1H-FVG-bear-20261229T1000Z": {
    "tf": "1H",
@@ -592,6 +592,24 @@
     ]
    ]
   },
+  "GOLD-15m-FVG-bull-20261230T1345Z": {
+   "tf": "15m",
+   "kind": "FVG",
+   "side": "bull",
+   "lo": 3541.4,
+   "hi": 3548.9,
+   "created": "2026-12-30T13:45:00+00:00",
+   "first_seen": "2026-12-30T14:21:26+00:00",
+   "state": "fresh",
+   "displacement": true,
+   "rvol": 2.9,
+   "history": [
+    [
+     "2026-12-30T14:21:26+00:00",
+     "fresh"
+    ]
+   ]
+  },
   "GOLD-15m-OB-bear-20261229T1415Z": {
    "tf": "15m",
    "kind": "OB",
@@ -628,50 +646,26 @@
     ]
    ]
   },
-  "GOLD-15m-OB-bear-20261230T1200Z": {
+  "GOLD-15m-OB-bull-20261230T1315Z": {
    "tf": "15m",
    "kind": "OB",
-   "side": "bear",
-   "lo": 3543.0,
-   "hi": 3549.7,
-   "created": "2026-12-30T12:00:00+00:00",
-   "first_seen": "2026-12-30T12:51:31+00:00",
-   "state": "touched 1x, 100% in, far edge swept",
+   "side": "bull",
+   "lo": 3531.7,
+   "hi": 3540.6,
+   "created": "2026-12-30T13:15:00+00:00",
+   "first_seen": "2026-12-30T14:21:26+00:00",
+   "state": "fresh",
    "displacement": true,
-   "rvol": 2.8,
+   "rvol": 2.9,
    "history": [
     [
-     "2026-12-30T12:51:31+00:00",
+     "2026-12-30T14:21:26+00:00",
      "fresh"
-    ],
-    [
-     "2026-12-30T14:11:41+00:00",
-     "touched 1x, 100% in, far edge swept"
     ]
    ]
   }
  },
  "retired": [
-  {
-   "tf": "15m",
-   "kind": "OB",
-   "side": "bear",
-   "lo": 3630.0,
-   "hi": 3637.7,
-   "created": "2026-12-29T08:30:00+00:00",
-   "first_seen": "2026-12-29T23:41:20+00:00",
-   "state": "fresh",
-   "displacement": false,
-   "rvol": 1.2,
-   "history": [
-    [
-     "2026-12-29T23:41:20+00:00",
-     "fresh"
-    ]
-   ],
-   "id": "GOLD-15m-OB-bear-20261229T0830Z",
-   "ended": "2026-12-30T00:11:20+00:00"
-  },
   {
    "tf": "15m",
    "kind": "OB",
@@ -1619,6 +1613,30 @@
    ],
    "id": "GOLD-15m-FVG-bear-20261230T1215Z",
    "ended": "2026-12-30T14:11:41+00:00"
+  },
+  {
+   "tf": "15m",
+   "kind": "OB",
+   "side": "bear",
+   "lo": 3543.0,
+   "hi": 3549.7,
+   "created": "2026-12-30T12:00:00+00:00",
+   "first_seen": "2026-12-30T12:51:31+00:00",
+   "state": "touched 1x, 100% in, far edge swept",
+   "displacement": true,
+   "rvol": 2.8,
+   "history": [
+    [
+     "2026-12-30T12:51:31+00:00",
+     "fresh"
+    ],
+    [
+     "2026-12-30T14:11:41+00:00",
+     "touched 1x, 100% in, far edge swept"
+    ]
+   ],
+   "id": "GOLD-15m-OB-bear-20261230T1200Z",
+   "ended": "2026-12-30T14:21:26+00:00"
   }
  ],
  "liquidity": {
@@ -1632,7 +1650,7 @@
    "name": "yesterday's low",
    "level": 3550.2,
    "kind": "low",
-   "status": "swept 2026-12-30T11:30:00+00:00"
+   "status": "swept 2026-12-30T14:00:00+00:00"
   },
   "GOLD-PWH-2026-W52": {
    "name": "last week's high",
@@ -2086,7 +2104,7 @@
   }
  ],
  "measures_now": {
-  "t": "2026-12-30T14:11:41+00:00",
+  "t": "2026-12-30T14:21:26+00:00",
   "leg_1h": {
    "dir": "up",
    "atr": 3.5,
@@ -2100,21 +2118,21 @@
    "vol": 1.1
   },
   "effort": {
-   "vol": 2.6,
-   "body": 1.8,
-   "progress": 0.9,
-   "per_vol": 0.12
+   "vol": 2.5,
+   "body": 1.9,
+   "progress": 2.0,
+   "per_vol": 0.29
   },
   "regime": {
    "1H": "consolidating",
    "15m": "consolidating"
   },
-  "flow": 2.3,
+  "flow": 2.4,
   "pressure_tests": 0
  },
  "freshness": {
-  "last_candle_end": "2026-12-30T14:00+00:00",
-  "age_minutes": 11,
+  "last_candle_end": "2026-12-30T14:15+00:00",
+  "age_minutes": 6,
   "missing_24h": 0,
   "duplicates": 0,
   "volume": true,
@@ -2130,8 +2148,8 @@
     "15m"
    ],
    "contract": "GC 02-27",
-   "newest_bar": "2026-12-30T14:11+00:00",
-   "live_from": "2026-12-30T06:00:00+00:00",
+   "newest_bar": "2026-12-30T14:21+00:00",
+   "live_from": "2026-12-30T06:15:00+00:00",
    "yahoo_filled": 0,
    "partial": 0
   }
@@ -4609,16 +4627,6 @@
  ],
  "narrative": [
   {
-   "key": "liq-today's London low (session still open)-20261229T1730",
-   "t": "2026-12-29T17:30:00+00:00",
-   "text": "took today's London low (session still open) 3,563.5, then accepted"
-  },
-  {
-   "key": "15m-BOS-down-20261229T1730",
-   "t": "2026-12-29T17:45:15+00:00",
-   "text": "[early] 15m BOS down with the 1H trend"
-  },
-  {
    "key": "failed-transition-20261229T1730",
    "t": "2026-12-29T17:45:15+00:00",
    "text": "[significant] after opposing pressure (emerging opposing pressure), price broke structure down again: BOS through 3,565.2 - the established side may have regained control"
@@ -4907,6 +4915,16 @@
    "key": "disp-bull-20261230T1345",
    "t": "2026-12-30T14:11:41+00:00",
    "text": "[early] 15m bull displacement on RVOL 2.9 against the 1H trend (inside a 15m range)"
+  },
+  {
+   "key": "sweep-yesterday's low-20261230T1400",
+   "t": "2026-12-30T14:21:26+00:00",
+   "text": "[early] swept yesterday's low 3,550.2 and closed back (RVOL 2.5) (inside a 15m range)"
+  },
+  {
+   "key": "disp-bull-20261230T1400",
+   "t": "2026-12-30T14:21:26+00:00",
+   "text": "[early] 15m bull displacement on RVOL 2.5 against the 1H trend (inside a 15m range)"
   }
  ],
  "theses": [
