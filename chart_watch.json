@@ -1,10 +1,50 @@
 {
- "last_check": "2026-12-30T14:41:28+00:00",
- "checked": "2026-12-30T14:15:00+00:00",
+ "last_check": "2026-12-30T14:51:19+00:00",
+ "checked": "2026-12-30T14:30:00+00:00",
  "early_kinds": [
-  "acceptance"
+  "effort without result"
  ],
  "carry": [
+  {
+   "key": "pending-2026-12-28T11:21:27+00:00-15m close below London low",
+   "tier": "significant",
+   "kind": "pending met",
+   "what": "pending condition met: 15m close below London low",
+   "dir": null,
+   "range_pos": null,
+   "weakens": null,
+   "t": "2026-12-30T14:30:00+00:00",
+   "bar": 15,
+   "level": 3600.0,
+   "strength": null,
+   "near": true,
+   "atr": 12.546922025369327,
+   "market": "GOLD",
+   "decisive": "pending condition met",
+   "side": "below",
+   "first_seen": "2026-12-30T12:11:29+00:00",
+   "why": "Gemini paused after a quota error",
+   "eligible_at": "2026-12-30T15:01:55+00:00"
+  },
+  {
+   "key": "churn-20261230T1430",
+   "tier": "early",
+   "kind": "effort without result",
+   "what": "last 15m candle on RVOL 2.6 with a small body: heavy two-way trade",
+   "dir": null,
+   "range_pos": null,
+   "weakens": null,
+   "t": "2026-12-30T14:30:00+00:00",
+   "bar": 15,
+   "level": null,
+   "strength": null,
+   "near": true,
+   "atr": 12.546922025369327,
+   "market": "GOLD",
+   "first_seen": "2026-12-30T14:51:19+00:00",
+   "why": "Gemini paused after a quota error",
+   "eligible_at": "2026-12-30T15:01:55+00:00"
+  },
   {
    "key": "accept-GOLD-1H-FVG-bear-20261230T1100Z",
    "tier": "early",
@@ -22,28 +62,8 @@
    "market": "GOLD",
    "first_seen": "2026-12-30T14:31:55+00:00",
    "why": "Gemini paused after a quota error",
-   "eligible_at": "2026-12-30T15:01:55+00:00"
-  },
-  {
-   "key": "pending-2026-12-28T11:21:27+00:00-15m close below London low",
-   "tier": "significant",
-   "kind": "pending met",
-   "what": "pending condition met: 15m close below London low",
-   "dir": null,
-   "range_pos": null,
-   "weakens": null,
-   "t": "2026-12-30T14:15:00+00:00",
-   "bar": 15,
-   "level": 3600.0,
-   "strength": null,
-   "near": true,
-   "atr": 12.546922025369327,
-   "market": "GOLD",
-   "decisive": "pending condition met",
-   "side": "below",
-   "first_seen": "2026-12-30T12:11:29+00:00",
-   "why": "Gemini paused after a quota error",
-   "eligible_at": "2026-12-30T15:01:55+00:00"
+   "eligible_at": "2026-12-30T15:01:55+00:00",
+   "carried": true
   },
   {
    "key": "sweep-yesterday's low-20261230T1400",
@@ -296,22 +316,29 @@
   },
   "2026-12-30": {
    "waiting for the minimum gap (kept for the next check)": 38,
-   "Gemini paused after a quota error": 23
+   "Gemini paused after a quota error": 24
   }
  },
  "open": [
-  {
-   "what": "2 closes beyond the 1H bear FVG 3,549.7-3,554.3 (1H ranging: areas get crossed both ways)",
-   "tier": "early",
-   "first_seen": "2026-12-30T14:31:55+00:00",
-   "why": "Gemini paused after a quota error",
-   "eligible_at": "2026-12-30T15:01:55+00:00"
-  },
   {
    "what": "pending condition met: 15m close below London low",
    "tier": "significant",
    "first_seen": "2026-12-30T12:11:29+00:00",
    "decisive": "pending condition met",
+   "why": "Gemini paused after a quota error",
+   "eligible_at": "2026-12-30T15:01:55+00:00"
+  },
+  {
+   "what": "last 15m candle on RVOL 2.6 with a small body: heavy two-way trade",
+   "tier": "early",
+   "first_seen": "2026-12-30T14:51:19+00:00",
+   "why": "Gemini paused after a quota error",
+   "eligible_at": "2026-12-30T15:01:55+00:00"
+  },
+  {
+   "what": "2 closes beyond the 1H bear FVG 3,549.7-3,554.3 (1H ranging: areas get crossed both ways)",
+   "tier": "early",
+   "first_seen": "2026-12-30T14:31:55+00:00",
    "why": "Gemini paused after a quota error",
    "eligible_at": "2026-12-30T15:01:55+00:00"
   },
@@ -347,13 +374,6 @@
    "what": "15m bull displacement on RVOL 2.9 against the 1H trend (inside a 15m range)",
    "tier": "early",
    "first_seen": "2026-12-30T14:11:41+00:00",
-   "why": "Gemini paused after a quota error",
-   "eligible_at": "2026-12-30T15:01:55+00:00"
-  },
-  {
-   "what": "15m bull displacement on RVOL 2.2 against the 1H trend",
-   "tier": "significant",
-   "first_seen": "2026-12-30T13:51:28+00:00",
    "why": "Gemini paused after a quota error",
    "eligible_at": "2026-12-30T15:01:55+00:00"
   }
@@ -782,8 +802,8 @@
   "mode": "live",
   "why": null,
   "since": "2026-12-29T23:02:12+00:00",
-  "checked": "2026-12-30T14:41:28+00:00",
-  "last_live": "2026-12-30T14:41:28+00:00"
+  "checked": "2026-12-30T14:51:19+00:00",
+  "last_live": "2026-12-30T14:51:19+00:00"
  },
  "ai_down": {
   "since": "2026-12-28T12:21:25+00:00",
