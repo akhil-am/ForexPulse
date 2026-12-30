@@ -1,189 +1,4 @@
 {
- "G|2026-12-17T12:00:00+00:00": {
-  "t": "2026-12-17T12:00:00+00:00",
-  "tier": "core",
-  "pre": true,
-  "actuals": {
-   "2026-12-17T07:00:00-05:00|GBP|Official Bank Rate": {
-    "v": "4.00%",
-    "src": "web search (verify)",
-    "ref": "theguardian.com"
-   }
-  },
-  "lookups": {
-   "2026-12-17T07:00:00-05:00|GBP|Monetary Policy Summary": {
-    "misses": 5,
-    "last": "2026-12-17T13:18:21.208412+00:00"
-   },
-   "2026-12-17T07:00:00-05:00|GBP|MPC Official Bank Rate Votes": {
-    "misses": 5,
-    "last": "2026-12-17T13:18:21.208412+00:00"
-   }
-  },
-  "lookup_calls": 5,
-  "lookup_rejects": {
-   "2026-12-17T07:00:00-05:00|GBP|MPC Official Bank Rate Votes": [
-    "not exactly one number: 4-0-5 | 2026-12-17 | bankofengland.co.uk",
-    "not exactly one number: 4-0-5 | 2026-12-17 | bankofengland.co.uk",
-    "not exactly one number: 4-0-5 | 2026-12-17 | forexfactory.com",
-    "not exactly one number: 4-0-5 | 2026-12-17 | forexfactory.com"
-   ]
-  },
-  "pending": [
-   "2026-12-17T07:00:00-05:00|GBP|Monetary Policy Summary",
-   "2026-12-17T07:00:00-05:00|GBP|MPC Official Bank Rate Votes"
-  ],
-  "alert_id": "scheduled|2026-12-17T12:08:44.930273+00:00|Official Bank Rate",
-  "post": true,
-  "week_refreshed": true
- },
- "G|2026-12-17T13:15:00+00:00": {
-  "t": "2026-12-17T13:15:00+00:00",
-  "tier": "core",
-  "pre": true,
-  "actuals": {
-   "2026-12-17T08:15:00-05:00|EUR|Monetary Policy Statement": {
-    "v": "released",
-    "src": "no number"
-   },
-   "2026-12-17T08:15:00-05:00|EUR|Main Refinancing Rate": {
-    "v": "2.90%",
-    "src": "web search (verify)",
-    "ref": "ecb.europa.eu"
-   }
-  },
-  "lookup_calls": 1,
-  "pending": [],
-  "alert_id": "scheduled|2026-12-17T13:19:17.456557+00:00|Main Refinancing Rate",
-  "post": true,
-  "week_refreshed": true
- },
- "G|2026-12-17T13:30:00+00:00": {
-  "t": "2026-12-17T13:30:00+00:00",
-  "tier": "conditional",
-  "pre_would_skip": true,
-  "pre": true,
-  "actuals": {
-   "2026-12-17T08:30:00-05:00|USD|Unemployment Claims": {
-    "v": "181K",
-    "src": "web search (verify)",
-    "ref": "dol.gov"
-   }
-  },
-  "lookups": {
-   "2026-12-17T08:30:00-05:00|USD|Unemployment Claims": {
-    "misses": 1,
-    "last": "2026-12-17T13:31:30.456315+00:00"
-   }
-  },
-  "lookup_calls": 2,
-  "pending": [],
-  "alert_id": "scheduled|2026-12-17T13:37:15.095449+00:00|Unemployment Claims",
-  "post": true,
-  "week_refreshed": true
- },
- "G|2026-12-17T13:45:00+00:00": {
-  "t": "2026-12-17T13:45:00+00:00",
-  "tier": "core",
-  "pre": true,
-  "actuals": {
-   "2026-12-17T08:45:00-05:00|EUR|ECB Press Conference": {
-    "v": "released",
-    "src": "no number"
-   }
-  },
-  "pending": [],
-  "alert_id": "scheduled|2026-12-17T13:47:01.886365+00:00|ECB Press Conference",
-  "post": true,
-  "week_refreshed": true
- },
- "G|2026-12-18T03:30:00+00:00": {
-  "t": "2026-12-18T03:30:00+00:00",
-  "tier": "core",
-  "pre": true,
-  "actuals": {
-   "2026-12-17T22:30:00-05:00|JPY|Monetary Policy Statement": {
-    "v": "released",
-    "src": "no number"
-   },
-   "2026-12-17T22:30:00-05:00|JPY|BOJ Policy Rate": {
-    "v": "1.5%",
-    "src": "web search (verify)",
-    "ref": "boj.or.jp"
-   }
-  },
-  "lookup_calls": 1,
-  "pending": [],
-  "alert_id": "scheduled|2026-12-18T03:33:54.534589+00:00|BOJ Policy Rate",
-  "post": true,
-  "week_refreshed": true
- },
- "G|2026-12-18T06:30:00+00:00": {
-  "t": "2026-12-18T06:30:00+00:00",
-  "tier": "core",
-  "pre": true,
-  "actuals": {
-   "2026-12-18T01:30:00-05:00|JPY|BOJ Press Conference": {
-    "v": "released",
-    "src": "no number"
-   }
-  },
-  "pending": [],
-  "alert_id": "scheduled|2026-12-18T06:33:48.154645+00:00|BOJ Press Conference",
-  "post": true,
-  "week_refreshed": true
- },
- "G|2026-12-18T02:53:00+00:00": {
-  "t": "2026-12-18T02:53:00+00:00",
-  "actuals": {
-   "2026-12-17T21:53:00-05:00|JPY|Monetary Policy Statement": {
-    "v": "released",
-    "src": "no number"
-   },
-   "2026-12-17T21:53:00-05:00|JPY|BOJ Policy Rate": {
-    "v": "1.50%",
-    "src": "web search (verify)",
-    "ref": "boj.or.jp"
-   }
-  },
-  "lookup_calls": 1,
-  "pending": [],
-  "alert_id": "scheduled|2026-12-18T03:47:35.121117+00:00|BOJ Policy Rate",
-  "post": true,
-  "week_refreshed": true
- },
- "G|2026-12-23T13:30:00+00:00": {
-  "t": "2026-12-23T13:30:00+00:00",
-  "tier": "core",
-  "pre": true,
-  "actuals": {
-   "2026-12-23T08:30:00-05:00|USD|Core PCE Price Index m/m": {
-    "v": "0.2%",
-    "src": "web search (verify)",
-    "ref": "bea.gov"
-   },
-   "2026-12-23T08:30:00-05:00|USD|Final GDP q/q": {
-    "v": "4.3%",
-    "src": "web search (verify)",
-    "ref": "bea.gov"
-   }
-  },
-  "lookups": {
-   "2026-12-23T08:30:00-05:00|USD|Core PCE Price Index m/m": {
-    "misses": 1,
-    "last": "2026-12-23T13:32:59.374119+00:00"
-   },
-   "2026-12-23T08:30:00-05:00|USD|Final GDP q/q": {
-    "misses": 1,
-    "last": "2026-12-23T13:32:59.374119+00:00"
-   }
-  },
-  "lookup_calls": 2,
-  "pending": [],
-  "alert_id": "scheduled|2026-12-23T13:38:51.177609+00:00|Core PCE Price Index m/m",
-  "post": true,
-  "week_refreshed": true
- },
  "G|2026-12-23T15:30:00+00:00": {
   "t": "2026-12-23T15:30:00+00:00",
   "tier": "conditional",
@@ -224,5 +39,23 @@
  },
  "G|2026-12-24T13:30:00+00:00": {
   "t": "2026-12-24T13:30:00+00:00"
+ },
+ "G|2026-12-30T14:45:00+00:00": {
+  "t": "2026-12-30T14:45:00+00:00",
+  "tier": "conditional",
+  "pre_would_skip": true,
+  "pre": true
+ },
+ "G|2026-12-30T15:30:00+00:00": {
+  "t": "2026-12-30T15:30:00+00:00"
+ },
+ "G|2026-12-30T19:00:00+00:00": {
+  "t": "2026-12-30T19:00:00+00:00"
+ },
+ "G|2026-12-31T01:30:00+00:00": {
+  "t": "2026-12-31T01:30:00+00:00"
+ },
+ "G|2026-12-31T13:30:00+00:00": {
+  "t": "2026-12-31T13:30:00+00:00"
  }
 }
