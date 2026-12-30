@@ -1,5 +1,5 @@
 {
- "last_check": "2026-12-30T07:02:12+00:00",
+ "last_check": "2026-12-30T07:11:33+00:00",
  "checked": "2026-12-30T06:45:00+00:00",
  "early_kinds": [
   "momentum fading",
@@ -24,7 +24,9 @@
    "decisive": "pending condition met",
    "side": "below",
    "first_seen": "2026-12-30T03:32:08+00:00",
-   "decisive_note": "this level already started a bypass read in the last 3 h: normal gap"
+   "decisive_note": "this level already started a bypass read in the last 3 h: normal gap",
+   "why": "significant: 20 min after the last read",
+   "eligible_at": "2026-12-30T07:22:12+00:00"
   },
   {
    "key": "pending-2026-12-28T11:21:27+00:00-15m close above 15m protected high",
@@ -41,7 +43,9 @@
    "near": true,
    "atr": 12.094828791033589,
    "market": "GOLD",
-   "first_seen": "2026-12-30T07:02:12+00:00"
+   "first_seen": "2026-12-30T07:02:12+00:00",
+   "why": "significant: 20 min after the last read",
+   "eligible_at": "2026-12-30T07:22:12+00:00"
   },
   {
    "key": "fade-20261230T0615",
@@ -58,7 +62,9 @@
    "near": true,
    "atr": 12.094828791033589,
    "market": "GOLD",
-   "first_seen": "2026-12-30T07:02:12+00:00"
+   "first_seen": "2026-12-30T07:02:12+00:00",
+   "why": "early: needs a second kind of sign, the same sign again, or one at a key area against the view, 30 min after the last read",
+   "eligible_at": null
   },
   {
    "key": "regime-1H-consolidating-mixed-20261230",
@@ -75,7 +81,9 @@
    "near": true,
    "atr": 12.094828791033589,
    "market": "GOLD",
-   "first_seen": "2026-12-30T06:02:09+00:00"
+   "first_seen": "2026-12-30T06:02:09+00:00",
+   "why": "early: needs a second kind of sign, the same sign again, or one at a key area against the view, 30 min after the last read",
+   "eligible_at": null
   },
   {
    "key": "range-failed-above-20261230T0615",
@@ -92,25 +100,9 @@
    "near": true,
    "atr": 12.094828791033589,
    "market": "GOLD",
-   "first_seen": "2026-12-30T06:51:28+00:00"
-  },
-  {
-   "key": "pullback-20261230T0415",
-   "tier": "early",
-   "kind": "deep pullback",
-   "what": "15m pullback against the 1H trend is 207% of the leg before",
-   "dir": "up",
-   "range_pos": "upper edge",
-   "weakens": null,
-   "t": "2026-12-30T05:30:00+00:00",
-   "bar": 15,
-   "level": null,
-   "strength": null,
-   "near": true,
-   "atr": 12.281381997925221,
-   "market": "GOLD",
-   "first_seen": "2026-12-30T05:02:14+00:00",
-   "carried": true
+   "first_seen": "2026-12-30T06:51:28+00:00",
+   "why": "significant: 20 min after the last read",
+   "eligible_at": "2026-12-30T07:22:12+00:00"
   },
   {
    "key": "15m-CHoCH-up-20261230T0500",
@@ -128,7 +120,9 @@
    "atr": 11.853173168000698,
    "market": "GOLD",
    "first_seen": "2026-12-30T05:21:26+00:00",
-   "carried": true
+   "carried": true,
+   "why": "early: needs a second kind of sign, the same sign again, or one at a key area against the view, 30 min after the last read",
+   "eligible_at": null
   },
   {
    "key": "disp-bull-20261230T0500",
@@ -146,7 +140,9 @@
    "atr": 11.853173168000698,
    "market": "GOLD",
    "first_seen": "2026-12-30T05:21:26+00:00",
-   "carried": true
+   "carried": true,
+   "why": "significant: 20 min after the last read",
+   "eligible_at": "2026-12-30T07:22:12+00:00"
   },
   {
    "key": "expand-20261230T0500",
@@ -164,7 +160,9 @@
    "atr": 11.853173168000698,
    "market": "GOLD",
    "first_seen": "2026-12-30T05:21:26+00:00",
-   "carried": true
+   "carried": true,
+   "why": "significant: 20 min after the last read",
+   "eligible_at": "2026-12-30T07:22:12+00:00"
   }
  ],
  "avoided": {
@@ -236,7 +234,7 @@
    "Gemini paused after a quota error": 49
   },
   "2026-12-30": {
-   "waiting for the minimum gap (kept for the next check)": 23,
+   "waiting for the minimum gap (kept for the next check)": 24,
    "Gemini paused after a quota error": 7
   }
  },
@@ -245,42 +243,55 @@
    "what": "pending condition met: 15m close below London low",
    "tier": "significant",
    "first_seen": "2026-12-30T03:32:08+00:00",
-   "decisive": "pending condition met"
+   "decisive": "pending condition met",
+   "why": "significant: 20 min after the last read",
+   "eligible_at": "2026-12-30T07:22:12+00:00"
   },
   {
    "what": "pending condition met: 15m close above 15m protected high",
    "tier": "significant",
-   "first_seen": "2026-12-30T07:02:12+00:00"
+   "first_seen": "2026-12-30T07:02:12+00:00",
+   "why": "significant: 20 min after the last read",
+   "eligible_at": "2026-12-30T07:22:12+00:00"
   },
   {
    "what": "15m push up smaller or less efficient (1.3 -> 4.4 ATR, eff 1.0 -> 0.79)",
    "tier": "early",
-   "first_seen": "2026-12-30T07:02:12+00:00"
+   "first_seen": "2026-12-30T07:02:12+00:00",
+   "why": "early: needs a second kind of sign, the same sign again, or one at a key area against the view, 30 min after the last read"
   },
   {
    "what": "1H regime reading consolidating -> mixed",
    "tier": "early",
-   "first_seen": "2026-12-30T06:02:09+00:00"
+   "first_seen": "2026-12-30T06:02:09+00:00",
+   "why": "early: needs a second kind of sign, the same sign again, or one at a key area against the view, 30 min after the last read"
   },
   {
    "what": "breakout above the 1H range 3,541.3-3,580.2 failed (closed back inside)",
    "tier": "significant",
-   "first_seen": "2026-12-30T06:51:28+00:00"
-  },
-  {
-   "what": "15m pullback against the 1H trend is 207% of the leg before",
-   "tier": "early",
-   "first_seen": "2026-12-30T05:02:14+00:00"
+   "first_seen": "2026-12-30T06:51:28+00:00",
+   "why": "significant: 20 min after the last read",
+   "eligible_at": "2026-12-30T07:22:12+00:00"
   },
   {
    "what": "15m CHoCH up through 3,566.6 with displacement (middle of the 1H range: rotation)",
    "tier": "early",
-   "first_seen": "2026-12-30T05:21:26+00:00"
+   "first_seen": "2026-12-30T05:21:26+00:00",
+   "why": "early: needs a second kind of sign, the same sign again, or one at a key area against the view, 30 min after the last read"
   },
   {
    "what": "15m bull displacement on RVOL 2.0 against the 1H trend",
    "tier": "significant",
-   "first_seen": "2026-12-30T05:21:26+00:00"
+   "first_seen": "2026-12-30T05:21:26+00:00",
+   "why": "significant: 20 min after the last read",
+   "eligible_at": "2026-12-30T07:22:12+00:00"
+  },
+  {
+   "what": "15m expansion up out of consolidation (RVOL 2.0)",
+   "tier": "significant",
+   "first_seen": "2026-12-30T05:21:26+00:00",
+   "why": "significant: 20 min after the last read",
+   "eligible_at": "2026-12-30T07:22:12+00:00"
   }
  ],
  "attempted": "2026-12-30T07:02:12+00:00",
@@ -722,8 +733,8 @@
   "mode": "live",
   "why": null,
   "since": "2026-12-29T23:02:12+00:00",
-  "checked": "2026-12-30T07:02:12+00:00",
-  "last_live": "2026-12-30T07:02:12+00:00"
+  "checked": "2026-12-30T07:11:33+00:00",
+  "last_live": "2026-12-30T07:11:33+00:00"
  },
  "ai_down": {
   "since": "2026-12-28T12:21:25+00:00",
