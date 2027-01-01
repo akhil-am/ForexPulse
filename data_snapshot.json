@@ -1,11 +1,11 @@
 {
- "taken_at": "2027-01-01T06:53:53.693773+00:00",
+ "taken_at": "2027-01-01T19:53:29.467943+00:00",
  "providers": [
   {
    "name": "Yahoo Finance",
    "status": "DELAYED",
    "mode": "delayed",
-   "last_success": "2027-01-01T06:50:55.439913+00:00",
+   "last_success": "2027-01-01T19:50:47.048549+00:00",
    "latest_data": "2026-12-31T23:00:00+00:00",
    "errors": [
     "Gold: Yahoo Finance/Gold: no data returned",
@@ -24,8 +24,14 @@
     {
      "endpoint": "DXY",
      "latest": "2026-12-31T23:00:00+00:00",
-     "age_h": 7.9,
+     "age_h": 20.9,
      "max_age_h": 2
+    },
+    {
+     "endpoint": "US10Y",
+     "latest": "2026-12-31T19:55:00+00:00",
+     "age_h": 24.0,
+     "max_age_h": 20
     }
    ],
    "source": "https://finance.yahoo.com"
@@ -34,8 +40,8 @@
    "name": "FRED",
    "status": "CONNECTED",
    "mode": "historical",
-   "last_success": "2027-01-01T06:51:03.058795+00:00",
-   "latest_data": "2026-12-31T00:00:00+00:00",
+   "last_success": "2027-01-01T19:50:54.223392+00:00",
+   "latest_data": "2027-01-01T00:00:00+00:00",
    "errors": [],
    "rate_limit": null,
    "key_env": "FRED_API_KEY",
@@ -65,7 +71,7 @@
    "name": "CFTC COT",
    "status": "CONNECTED",
    "mode": "historical",
-   "last_success": "2027-01-01T06:50:57.278160+00:00",
+   "last_success": "2027-01-01T19:50:49.445141+00:00",
    "latest_data": "2026-12-28T00:00:00+00:00",
    "errors": [],
    "rate_limit": null,
@@ -86,8 +92,8 @@
    "name": "GDELT",
    "status": "CONNECTED",
    "mode": "live",
-   "last_success": "2027-01-01T06:52:27.499898+00:00",
-   "latest_data": "2027-01-01T06:30:00+00:00",
+   "last_success": "2027-01-01T19:51:56.811416+00:00",
+   "latest_data": "2027-01-01T19:30:00+00:00",
    "errors": [
     "tone:monetary_policy: GDELT: time budget reached, skipped",
     "tone:oil_energy: GDELT: time budget reached, skipped",
@@ -99,9 +105,9 @@
    "availability": {
     "articles:gold": "rate",
     "articles:monetary_policy": "ok",
-    "articles:oil_energy": "ok",
+    "articles:oil_energy": "rate",
     "articles:geopolitics": "rate",
-    "tone:gold": "rate",
+    "tone:gold": "timeout",
     "tone:monetary_policy": "timeout",
     "tone:oil_energy": "timeout",
     "tone:geopolitics": "timeout"
@@ -113,7 +119,7 @@
    "name": "Twelve Data",
    "status": "DELAYED",
    "mode": "delayed",
-   "last_success": "2027-01-01T06:50:54.886816+00:00",
+   "last_success": "2027-01-01T19:50:46.189755+00:00",
    "latest_data": "2027-01-01T00:00:00+00:00",
    "errors": [],
    "rate_limit": "5 remaining",
@@ -128,13 +134,13 @@
     {
      "endpoint": "Gold spot (XAU/USD)",
      "latest": "2026-12-31T20:00:00+00:00",
-     "age_h": 10.9,
+     "age_h": 23.9,
      "max_age_h": 0.5
     },
     {
      "endpoint": "EUR/USD",
      "latest": "2026-12-31T20:00:00+00:00",
-     "age_h": 10.9,
+     "age_h": 23.9,
      "max_age_h": 0.5
     }
    ],
@@ -229,7 +235,7 @@
    "series": "DFEDTARU",
    "value": 4.25,
    "prev": 4.25,
-   "date": "2026-12-31",
+   "date": "2027-01-01",
    "unit": "%"
   },
   "CPI YoY": {
