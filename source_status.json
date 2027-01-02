@@ -1,11 +1,11 @@
 {
- "generated_at": "2027-01-02T06:11:08.250929+00:00",
+ "generated_at": "2027-01-02T13:43:50.827792+00:00",
  "providers": [
   {
    "name": "Yahoo Finance",
    "status": "DELAYED",
-   "mode": "delayed",
-   "last_success": "2027-01-02T06:07:59.699143+00:00",
+   "mode": "historical",
+   "last_success": "2027-01-02T13:40:43.107920+00:00",
    "latest_data": "2026-12-31T23:00:00+00:00",
    "errors": [
     "Gold: Yahoo Finance/Gold: no data returned",
@@ -40,8 +40,8 @@
    "name": "FRED",
    "status": "CONNECTED",
    "mode": "historical",
-   "last_success": "2027-01-02T06:08:06.857879+00:00",
-   "latest_data": "2027-01-01T00:00:00+00:00",
+   "last_success": "2027-01-02T13:40:49.669715+00:00",
+   "latest_data": "2027-01-02T00:00:00+00:00",
    "errors": [],
    "rate_limit": null,
    "key_env": "FRED_API_KEY",
@@ -71,7 +71,7 @@
    "name": "CFTC COT",
    "status": "CONNECTED",
    "mode": "historical",
-   "last_success": "2027-01-02T06:08:02.672307+00:00",
+   "last_success": "2027-01-02T13:40:45.127242+00:00",
    "latest_data": "2026-12-28T00:00:00+00:00",
    "errors": [],
    "rate_limit": null,
@@ -90,10 +90,10 @@
   },
   {
    "name": "GDELT",
-   "status": "CONNECTED",
-   "mode": "live",
-   "last_success": "2027-01-02T06:10:18.426801+00:00",
-   "latest_data": "2027-01-02T05:45:00+00:00",
+   "status": "FAILED",
+   "mode": "unknown",
+   "last_success": null,
+   "latest_data": null,
    "errors": [
     "tone:monetary_policy: GDELT: time budget reached, skipped",
     "tone:oil_energy: GDELT: time budget reached, skipped",
@@ -105,9 +105,9 @@
    "availability": {
     "articles:gold": "rate",
     "articles:monetary_policy": "rate",
-    "articles:oil_energy": "ok",
-    "articles:geopolitics": "ok",
-    "tone:gold": "rate",
+    "articles:oil_energy": "rate",
+    "articles:geopolitics": "rate",
+    "tone:gold": "timeout",
     "tone:monetary_policy": "timeout",
     "tone:oil_energy": "timeout",
     "tone:geopolitics": "timeout"
@@ -119,7 +119,7 @@
    "name": "Twelve Data",
    "status": "DELAYED",
    "mode": "delayed",
-   "last_success": "2027-01-02T06:07:58.907807+00:00",
+   "last_success": "2027-01-02T13:40:41.665567+00:00",
    "latest_data": "2027-01-02T00:00:00+00:00",
    "errors": [],
    "rate_limit": "5 remaining",
